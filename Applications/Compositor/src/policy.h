@@ -216,6 +216,7 @@ static void policy_apply_visibility(struct nextspace_toplevel *view)
     color_pick_finish(view->server, NEXTSPACE_WINDOW_V1_COLOR_PICK_PHASE_CANCELLED, 0);
   if (!visible) { policy_dismiss_popups(view); drag_cancel_origin(view); }
   wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
+  if (visible) apply_dock_tile_size(view);
   policy_update_popups(view->server);
   if (!visible && view->server->grabbed_toplevel == view) reset_cursor_mode(view->server);
   policy_refresh_pointer(view->server);

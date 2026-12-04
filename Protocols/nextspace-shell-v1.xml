@@ -19,7 +19,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
   </copyright>
-  <interface name="nextspace_shell_v1" version="24">
+  <interface name="nextspace_shell_v1" version="25">
     <description summary="session-authorized desktop window control">
       Only the Wayland connection supplied by the session supervisor can see or
       bind this global. An application ID, PID or same-user public connection
@@ -83,7 +83,7 @@
       <description summary="control shell presentation without changing application state">
         Suppress or restore a mapped window in scene rendering, hit testing and
         focus selection. This preserves its buffers, geometry, minimization and
-        AppKit state. The shell uses it for Dock/IconYard presentation. It is not
+        AppKit state. The shell uses it for Dock and menu presentation. It is not
         an application hide notification. State survives shell replacement;
         activate restores presentation as well as minimization and shading.
       </description>
@@ -451,6 +451,28 @@
       </description>
       <arg name="serial" type="uint"/><arg name="pid" type="uint"/><arg name="window_number" type="uint"/>
     </request>
+    <request name="place_dock_tile" since="25">
+      <description summary="place and scale an application or minimized window icon">
+        Size is a logical square extent from 1 through 64. The compositor
+        scales the surface and its pointer coordinates together. Requests for
+        other windows or for an icon being interactively moved are ignored.
+      </description>
+      <arg name="id" type="uint"/><arg name="x" type="int"/><arg name="y" type="int"/>
+      <arg name="size" type="uint"/>
+    </request>
+    <request name="get_window_thumbnail" since="25">
+      <description summary="capture the retained contents of a minimized window">
+        If the window is still minimized and can be captured, a window_thumbnail
+        event follows. No image is sent while the session is locked.
+      </description>
+      <arg name="id" type="uint"/>
+    </request>
+    <event name="window_thumbnail" since="25">
+      <description summary="PNG thumbnail of the specified minimized window">
+        The shell owns the descriptor and must close it after reading the PNG.
+      </description>
+      <arg name="id" type="uint"/><arg name="png" type="fd"/>
+    </event>
   </interface>
   <interface name="nextspace_output_configuration_v1" version="1">
     <description summary="compositor-owned test, apply, confirm and rollback">

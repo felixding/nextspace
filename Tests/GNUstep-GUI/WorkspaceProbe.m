@@ -417,7 +417,6 @@ static BOOL saveWorkspaceDefault(NSString *key, id value)
 @interface NSObject (WorkspaceMenuActions)
 - (void)setDockCollapse:(id)sender;
 - (void)setDockVisibility:(id)sender;
-- (void)setIconYardVisibility:(id)sender;
 - (void)showPrefsPanel:(id)sender;
 - (void)switchModule:(id)sender;
 - (void)setDockLevel:(id)sender;
@@ -1772,7 +1771,6 @@ int main(int argc, char **argv)
     } else if ([mode isEqual:@"--dock-action"] && argc > 2) {
       NSString *action = [NSString stringWithUTF8String:argv[2]];
       BOOL collapse = [action isEqual:@"collapse"] || [action isEqual:@"expand"];
-      BOOL yard = [action hasSuffix:@"-yard"];
       NSString *title = collapse ? ([action isEqual:@"collapse"] ? @"Collapse" : @"Uncollapse") :
         ([action hasPrefix:@"hide"] ? @"Hide" : @"Show");
       DockAction *sender = [[DockAction alloc] initWithTitle:title];
@@ -1781,7 +1779,6 @@ int main(int argc, char **argv)
       id controller = [(id)[connection rootProxy] delegate];
       if (!controller) { [sender release]; [pool drain]; return 1; }
       if (collapse) [controller setDockCollapse:sender];
-      else if (yard) [controller setIconYardVisibility:sender];
       else [controller setDockVisibility:sender];
       output = [NSDictionary dictionaryWithObject:[sender title] forKey:@"title"];
       [sender release];

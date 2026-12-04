@@ -596,6 +596,9 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
 
 #if NEXTSPACE_BUILD_WAYLAND
   NSMenu *menu = [NSApp mainMenu];
+  NSMenu *toolsMenu = [[menu itemWithTitle:@"Tools"] submenu];
+  id<NSMenuItem> yard = [toolsMenu itemWithTitle:@"Icon Yard"];
+  if (yard) [toolsMenu removeItem:yard];
   NSMenuItem *applications = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Applications", @"")
     action:@selector(showApplications:) keyEquivalent:@""];
   [applications setTarget:self];
@@ -1243,21 +1246,6 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
   }
 }
 
-// Icon Yard
-- (void)setIconYardVisibility:(id)sender
-{
-  id<WSWindowManager> manager = WSCurrentWindowManager();
-
-  if ([[sender title] isEqualToString:@"Hide"]) {
-    [manager setIconYardVisible:NO];
-    [sender setTitle:@"Show"];
-  } else {
-    [manager setIconYardVisible:YES];
-    // if (scr->dock->mapped)
-    [sender setTitle:@"Hide"];
-  }
-}
-
 //--- Validation
 // FileViewer-related validation processed in FileViewer.m
 - (BOOL)validateMenuItem:(id<NSMenuItem>)menuItem
@@ -1298,10 +1286,6 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
       } else {
         [menuItem setTitle:@"Show"];
       }
-    }
-  } else if ([menuTitle isEqualToString:@"Icon Yard"]) {
-    if ([[menuItem title] isEqualToString:@"Hide"] && ![WSCurrentWindowManager() isIconYardVisible]) {
-      [menuItem setTitle:@"Show"];
     }
   } else if ([menuTitle isEqualToString:@"Disk"]) {
     if ([[menuItem title] isEqualToString:@"Initialize..."])

@@ -831,7 +831,7 @@ failure without weakening behavior assertions or deadlines.
   production output suite in all four Workspace run-loop modes. The real
   AppKit zoom API also maximizes and restores the native fixture in every rotated
   layout, including a delegate veto and windows without autosave names. The real
-  Workspace visibility/restart test checks Dock and IconYard work areas, and the
+  Workspace visibility/restart test checks Dock work areas, and the
   settings fixture preserves the existing overlap preferences. This latest GUI
   API has been qualified in the staged modern Lima runtime; the classic runtime
   and complete server-frame parity remain release gates.
@@ -1056,7 +1056,7 @@ failure without weakening behavior assertions or deadlines.
   double-clicking their pinned icons. Adopt the running native icon, activate GTK
   without another process, and restore the launcher after exit. Exercise the real
   Dock/Advanced preference views through Workspace's existing connection, persist
-  edits/collapse through restart, and hide/show Dock and IconYard independently.
+  edits and collapse through restart, and hide and show the Dock.
   Hide and Hide Others followed by native Dock unhide retain the same toplevel,
   logical geometry and shade state. Client-hidden reusable menus and miniwindows
   remain separate from the shell's presentation policy.
@@ -1066,18 +1066,17 @@ failure without weakening behavior assertions or deadlines.
   preserve the X11 files. Both runtimes exercise atomic shortcut replacement,
   invalid/duplicate rejection, shifted keys and restoration in four run-loop modes.
   Check normal/keep-on-top ordering and timed automatic raising/lowering against
-  a partially overlapping document. Keep overflow pins accessible in IconYard.
-  Application and launcher icons share one backend tracker with miniwindows.
-  Real serial-validated drags cover logical jitter thresholds, Escape, pin/unpin,
-  unlocked slot swaps and locked pins through all five densities. Save free
-  positions in the separate native settings and recover them after Workspace
-  replacement, including replacement during a live grab. Miniwindow dragging
-  and double-click restoration pass at 100%, 150% and 200%. Foreign groups
-  receive one IconYard tile when unpinned and keep their existing process on
-  double-click and re-pinning.
-  The Foundation model separately verifies legacy import, height profiles,
-  persistence and unchanged X11 settings. Icon dragging, full hide/workspace,
-  remaining preferences, assets and session policy remain open.
+  a partially overlapping document. Check that even distant saved pins join
+  the same Dock. Real serial-validated drags cover jitter, Escape, pinning,
+  unpinning, unlocked swaps and locked pins at five densities. Temporary app
+  tiles and an active grab survive Workspace replacement. A short output
+  exercises scaled tiles, click targets and the gap above Trash. Native and
+  foreign window previews restore the selected window. A foreign app keeps
+  its process on activation and re-pinning.
+  The Foundation model verifies that the active legacy layout persists across
+  display heights and restarts while preserving the original profiles and X11
+  settings. Full hide/workspace, remaining preferences, assets and session
+  policy remain open.
 
 `drag.py --matrix` drives actual AppKit and GTK drag APIs through the compositor's
 normal pointer path. Forty-seven cases cover Unicode text, file URI lists, copy/move,

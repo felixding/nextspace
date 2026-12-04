@@ -35,8 +35,6 @@
 - (void)setDockVisible:(BOOL)visible;
 - (BOOL)isDockCollapsed;
 - (void)setDockCollapsed:(BOOL)collapsed;
-- (BOOL)isIconYardVisible;
-- (void)setIconYardVisible:(BOOL)visible;
 - (void)updateUsableArea;
 - (NSInteger)desktopIndex;
 - (NSDictionary *)desktopSettings:(NSDictionary *)changes;

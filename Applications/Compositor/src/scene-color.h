@@ -12,6 +12,7 @@ struct scene_color_render {
   struct wlr_render_pass *pass;
   struct wl_array textures;
   GPtrArray *exclude;
+  struct wlr_scene_node *include_hidden;
   struct nextspace_decoration *omit_shadow;
   struct wlr_box clip;
   int output_x, output_y, pixel_x, pixel_y;
@@ -53,7 +54,8 @@ static struct wlr_texture *scene_color_texture(struct scene_color_render *render
 static bool scene_color_node(struct scene_color_render *render,
     struct wlr_scene_node *node, int parent_x, int parent_y)
 {
-  if (!node->enabled || (render->exclude && g_ptr_array_find(render->exclude, node, NULL))) return true;
+  if ((!node->enabled && node != render->include_hidden) ||
+      (render->exclude && g_ptr_array_find(render->exclude, node, NULL))) return true;
   int x = parent_x + node->x, y = parent_y + node->y;
   if (node->type == WLR_SCENE_NODE_TREE) {
     struct wlr_scene_node *child;
@@ -134,6 +136,22 @@ static bool scene_read_pixels(struct scene_color_render render, struct wlr_buffe
   });
   wlr_texture_destroy(texture);
   return ok;
+}
+
+static cairo_surface_t *scene_capture_image(struct scene_color_render render,
+    struct wlr_scene_node *node, int x, int y, int width, int height, bool transparent)
+{
+  if (width <= 0 || height <= 0 || (uint64_t)width * height > 64 * 1024 * 1024) return NULL;
+  struct wlr_buffer *buffer = scene_capture_buffer(render.server, width, height);
+  if (!buffer) return NULL;
+  cairo_surface_t *image = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+  bool ok = cairo_surface_status(image) == CAIRO_STATUS_SUCCESS &&
+    scene_read_pixels(render, buffer, node, x, y, transparent,
+      cairo_image_surface_get_data(image), cairo_image_surface_get_stride(image));
+  wlr_buffer_drop(buffer);
+  if (!ok) { cairo_surface_destroy(image); return NULL; }
+  cairo_surface_mark_dirty(image);
+  return image;
 }
 
 static bool scene_sample_color(struct nextspace_server *server,

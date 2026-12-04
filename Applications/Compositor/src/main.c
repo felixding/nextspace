@@ -316,6 +316,7 @@ struct nextspace_toplevel {
   bool shaded;
   bool selected;
   bool minimized;
+  uint32_t dock_tile_size;
   bool shell_hidden, client_hidden;
   struct wl_listener request_minimize;
   struct wl_listener set_title, set_app_id, set_parent;
@@ -446,6 +447,7 @@ static void input_popup_update_all(struct nextspace_server *server);
 static void server_new_keyboard(struct nextspace_server *server, struct wlr_input_device *device);
 static void decoration_update(struct nextspace_toplevel *view);
 static struct nextspace_toplevel *shell_view(struct nextspace_server *server, uint32_t id);
+static void shell_get_window_thumbnail(struct wl_client *, struct wl_resource *, uint32_t);
 static void decoration_set_title_appearance(struct nextspace_server *server,
   const char *font, uint32_t antialiased, uint32_t justification);
 static void decoration_update_all(struct nextspace_server *server);
@@ -495,7 +497,9 @@ static pid_t view_pid(struct nextspace_toplevel *view) {
 }
 static void view_geometry(struct nextspace_toplevel *view, struct wlr_box *box) {
   *box = view->xdg_toplevel->base->geometry;
-  if (decoration_visible(view)) {
+  if (view->dock_tile_size) {
+    *box = (struct wlr_box){0, 0, view->dock_tile_size, view->dock_tile_size};
+  } else if (decoration_visible(view)) {
     box->x = box->y = 0;
     box->width += ns_frame_horizontal(view->frame);
     box->height += ns_frame_vertical(view->frame);
@@ -551,6 +555,22 @@ static struct wlr_scene_buffer *view_buffer(struct nextspace_toplevel *view) {
   struct view_buffer_search search = {.surface = view_surface(view)};
   wlr_scene_node_for_each_buffer(&view->scene_tree->node, find_view_buffer, &search);
   return search.buffer;
+}
+
+static void apply_dock_tile_size(struct nextspace_toplevel *view)
+{
+  if (!view->dock_tile_size) return;
+  struct wlr_scene_buffer *buffer = view_buffer(view);
+  if (buffer)
+    wlr_scene_buffer_set_dest_size(buffer, view->dock_tile_size, view->dock_tile_size);
+}
+
+static void dock_tile_surface_point(struct nextspace_toplevel *view, struct wlr_surface *surface,
+    double *x, double *y)
+{
+  if (!view || !view->dock_tile_size || surface != view_surface(view)) return;
+  *x *= (double)surface->current.width / view->dock_tile_size;
+  *y *= (double)surface->current.height / view->dock_tile_size;
 }
 
 #include "appmenu.h"
@@ -626,7 +646,9 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
     if (toplevel->lock_panel) session_lock_focus(server, surface);
     return;
   }
-  if (screenshot_accessory(toplevel) == 1) return; /* The thumbnail keeps the document focused. */
+  /* Feedback and Dock previews keep the current document focused until activated. */
+  if (screenshot_accessory(toplevel) == 1 ||
+      (toplevel->dock_tile_size && (toplevel->style & 128))) return;
 	struct wlr_seat *seat = server->seat;
 	struct nextspace_toplevel *requested = toplevel;
 	if (toplevel->application_window && !toplevel->application_window->accepts_focus) {
@@ -1148,6 +1170,7 @@ static struct nextspace_toplevel *desktop_toplevel_at(
 		tree = tree->node.parent;
 	}
 	struct nextspace_toplevel *view = tree ? tree->node.data : NULL;
+  if (*surface) dock_tile_surface_point(view, *surface, sx, sy);
   return scene_surface || (view && decoration_visible(view)) ? view : NULL;
 }
 
@@ -1340,6 +1363,7 @@ static void process_cursor_motion(struct nextspace_server *server, uint32_t time
       surface = search.surface;
       toplevel = view_for_surface(server, surface);
       sx = server->cursor->x - x; sy = server->cursor->y - y;
+      dock_tile_surface_point(toplevel, surface, &sx, &sy);
     }
   }
   shell_pointer_changed(server, toplevel);
@@ -1901,6 +1925,7 @@ static void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
 	/* Called when a new surface state is committed. */
 	struct nextspace_toplevel *toplevel = wl_container_of(listener, toplevel, commit);
   decoration_commit(toplevel);
+  apply_dock_tile_size(toplevel);
   if (toplevel->shaded) policy_update_clip(toplevel);
   policy_center_fullscreen(toplevel);
   contain_foreign_dialog(toplevel);

@@ -266,10 +266,6 @@ static cairo_surface_t *screenshot_pixels(struct nextspace_server *server,
   int height = lround((box.y - bounds.y + box.height) * scale) - py;
   if (!view && wlr_box_equal(&box, &bounds))
     wlr_output_transformed_resolution(output->wlr_output, &width, &height);
-  if (width <= 0 || height <= 0 || (uint64_t)width * height > 64 * 1024 * 1024) return NULL;
-  struct wlr_buffer *buffer = scene_capture_buffer(server, width, height);
-  if (!buffer) return NULL;
-  cairo_surface_t *image = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
   g_autoptr(GPtrArray) exclude = g_ptr_array_new();
   struct scene_color_render render = {
     .server = server, .scale = scale, .output_x = bounds.x, .output_y = bounds.y,
@@ -289,13 +285,7 @@ static cairo_surface_t *screenshot_pixels(struct nextspace_server *server,
     if (!wlr_scene_node_coords(node, &x, &y)) { x = node->x; y = node->y; }
     x -= node->x; y -= node->y;
   }
-  bool ok = cairo_surface_status(image) == CAIRO_STATUS_SUCCESS &&
-    scene_read_pixels(render, buffer, node, x, y, view != NULL,
-      cairo_image_surface_get_data(image), cairo_image_surface_get_stride(image));
-  wlr_buffer_drop(buffer);
-  if (!ok) { cairo_surface_destroy(image); return NULL; }
-  cairo_surface_mark_dirty(image);
-  return image;
+  return scene_capture_image(render, node, x, y, width, height, view != NULL);
 }
 
 static char *screenshot_path(const char *label, const char *extension, int location)
@@ -340,9 +330,38 @@ static bool screenshot_copy_image(struct nextspace_server *server, cairo_surface
     clipboard_set_png(server, png->data, png->len);
 }
 
-static cairo_status_t screenshot_preview_write(void *file, const unsigned char *bytes, unsigned length)
+static cairo_status_t preview_png_write(void *file, const unsigned char *bytes, unsigned length)
 {
   return fwrite(bytes, 1, length, file) == length ? CAIRO_STATUS_SUCCESS : CAIRO_STATUS_WRITE_ERROR;
+}
+
+static void shell_get_window_thumbnail(struct wl_client *client, struct wl_resource *resource, uint32_t id)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(resource);
+  struct nextspace_toplevel *view = shell_view(server, id);
+  if (!view || !view->minimized || server->locked || (view->style & (64 | 128)) ||
+      !view_surface(view)->buffer) return;
+  struct wlr_box box;
+  view_geometry(view, &box);
+  if (box.width <= 0 || box.height <= 0) return;
+  if (view->shaded && decoration_visible(view)) box.height = view->frame.top;
+  double scale = fmin(1., 192. / MAX(box.width, box.height));
+  struct wlr_scene_node *node = &view->scene_tree->node;
+  struct scene_color_render render = {
+    .server = server, .scale = scale, .output_x = box.x, .output_y = box.y,
+    .include_hidden = node, .omit_shadow = view->decoration,
+  };
+  cairo_surface_t *image = scene_capture_image(render, node, -node->x, -node->y,
+    MAX(1, lround(box.width * scale)), MAX(1, lround(box.height * scale)), true);
+  if (!image) return;
+  FILE *file = tmpfile();
+  if (file) {
+    if (cairo_surface_write_to_png_stream(image, preview_png_write, file) == CAIRO_STATUS_SUCCESS &&
+        fseek(file, 0, SEEK_SET) == 0)
+      nextspace_shell_v1_send_window_thumbnail(resource, id, fileno(file));
+    fclose(file);
+  }
+  cairo_surface_destroy(image);
 }
 
 static bool screenshot_send_feedback(struct nextspace_server *server, struct nextspace_output *output,
@@ -363,7 +382,7 @@ static bool screenshot_send_feedback(struct nextspace_server *server, struct nex
     cairo_set_source_surface(cr, image, 0, 0);
     cairo_paint(cr);
     cairo_destroy(cr);
-    ok = cairo_surface_write_to_png_stream(preview, screenshot_preview_write, file) == CAIRO_STATUS_SUCCESS;
+    ok = cairo_surface_write_to_png_stream(preview, preview_png_write, file) == CAIRO_STATUS_SUCCESS;
     cairo_surface_destroy(preview);
   }
   ok = ok && fseek(file, 0, SEEK_SET) == 0;

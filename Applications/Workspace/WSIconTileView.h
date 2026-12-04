@@ -5,6 +5,8 @@
 {
   NSCell *_imageCell;
   NSCell *_tileCell;
+  NSImage *_thumbnail;
 }
 - (void)setImage:(NSImage *)image;
+- (void)setThumbnailData:(NSData *)data;
 @end

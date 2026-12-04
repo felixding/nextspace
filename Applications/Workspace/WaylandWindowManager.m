@@ -53,8 +53,9 @@ static NSArray *windowManagerRunLoopModes(void)
   WSDockSettings *_dockSettings;
   NSArray *_dockEntries;
   NSMutableDictionary *_dockIcons;
-  NSMutableDictionary *_yardIcons, *_yardApplications;
-  NSInteger _dockHeight;
+  NSMutableDictionary *_minimizedDockIcons;
+  NSDictionary *_dockApplications, *_dockApplicationNames;
+  NSInteger _dockHeight, _dockSettingsHeight, _dockTileSize;
   NSSet *_dockWindowIDs;
   NSNumber *_movingIcon;
   BOOL _dockHovering, _dockAutoRaised;
@@ -62,7 +63,7 @@ static NSArray *windowManagerRunLoopModes(void)
   NSMutableDictionary *_launchedCommands;
   NSMutableDictionary *_foreignApplications;
   NSMutableDictionary *_pendingShades;
-  BOOL _dockVisible, _dockCollapsed, _yardVisible, _focusEventsEnabled;
+  BOOL _dockVisible, _dockCollapsed, _focusEventsEnabled;
   BOOL _updating, _startupFinished, _stopping;
 }
 - (void)windowsChanged:(NSNotification *)notification;
@@ -71,8 +72,10 @@ static NSArray *windowManagerRunLoopModes(void)
 - (void)layoutIcons;
 - (void)layoutMenus;
 - (NSRect)primaryScreenFrame;
-- (NSInteger)dockScreenHeight;
+- (NSDictionary *)pinForName:(NSString *)name;
+- (NSString *)dockNameForWindow:(NSDictionary *)window amongPins:(NSArray *)pins;
 - (void)activateDockApplication:(NSString *)name;
+- (void)restoreDockWindow:(NSNumber *)identifier;
 - (void)launchDockEntry:(NSDictionary *)entry;
 - (NSDictionary *)desktopSettings:(NSDictionary *)changes;
 @end
@@ -106,28 +109,37 @@ static NSArray *shortcutValues(NSDictionary *settings)
   return values;
 }
 
-/* Views retain their name; the application owns the policy object. */
+/* The application owns the policy object. */
 @interface WSNativeDockIconView : WSIconTileView
 {
   WSWaylandWindowManager *_manager;
   NSString *_name;
+  NSNumber *_preview;
+  BOOL _clickedPreview;
 }
-- (id)initWithName:(NSString *)name manager:(WSWaylandWindowManager *)manager;
+- (id)initWithName:(NSString *)name preview:(NSNumber *)preview manager:(WSWaylandWindowManager *)manager;
 @end
 @implementation WSNativeDockIconView
-- (id)initWithName:(NSString *)name manager:(WSWaylandWindowManager *)manager
+- (id)initWithName:(NSString *)name preview:(NSNumber *)preview manager:(WSWaylandWindowManager *)manager
 {
   if ((self = [super initWithFrame:NSMakeRect(0, 0, 64, 64)])) {
-    _name = [name copy]; _manager = manager;
+    _name = [name copy]; _preview = [preview retain]; _manager = manager;
   }
   return self;
 }
-- (void)dealloc { [_name release]; [super dealloc]; }
+- (void)dealloc { [_name release]; [_preview release]; [super dealloc]; }
 - (BOOL)acceptsFirstMouse:(NSEvent *)event { return YES; }
 - (void)mouseDown:(NSEvent *)event
 {
-  if ([event clickCount] == 2) [_manager activateDockApplication:_name];
+  if (_preview) _clickedPreview = [event clickCount] == 1;
+  else if ([event clickCount] == 2) [_manager activateDockApplication:_name];
   else [GSServerForWindow([self window]) dragIconWindow:[[self window] windowNumber] event:event];
+}
+- (void)mouseUp:(NSEvent *)event
+{
+  if (_clickedPreview && NSPointInRect([self convertPoint:[event locationInWindow] fromView:nil], [self bounds]))
+    [_manager restoreDockWindow:_preview];
+  _clickedPreview = NO;
 }
 @end
 
@@ -149,17 +161,6 @@ static NSArray *commandArguments(NSString *command)
   }
   g_strfreev(tokens);
   return arguments;
-}
-
-static NSInteger dockSlot(NSDictionary *entry)
-{
-  id position = [entry objectForKey:@"Position"];
-  if (![position isKindOfClass:[NSString class]]) return -1;
-  NSScanner *scanner = [NSScanner scannerWithString:position];
-  int x, y;
-  if (![scanner scanInt:&x] || ![scanner scanString:@"," intoString:NULL] ||
-      ![scanner scanInt:&y] || ![scanner isAtEnd] || x != 0 || y < 0 || y > 1024) return -1;
-  return y;
 }
 
 static NSString *windowApplicationName(NSDictionary *window)
@@ -233,7 +234,14 @@ static NSString *commandForPID(pid_t pid)
   NSArray *screens = [NSScreen screens];
   return [screens count] ? [[screens objectAtIndex:0] frame] : NSZeroRect;
 }
-- (NSInteger)dockScreenHeight { return (NSInteger)[self primaryScreenFrame].size.height; }
+- (NSInteger)dockSettingsHeight
+{
+  if (!_dockSettingsHeight) {
+    _dockSettingsHeight = (NSInteger)[self primaryScreenFrame].size.height;
+    if (_dockSettingsHeight > 0) [_dockSettings migrateApplicationsForHeight:_dockSettingsHeight];
+  }
+  return _dockSettingsHeight;
+}
 - (id)init
 {
   if (!(self = [super init])) return nil;
@@ -256,12 +264,12 @@ static NSString *commandForPID(pid_t pid)
   _pendingShades = [NSMutableDictionary new];
   _launchIcons = [NSMutableDictionary new];
   _launchedCommands = [NSMutableDictionary new];
-  _dockVisible = _yardVisible = _focusEventsEnabled = YES;
+  _dockVisible = _focusEventsEnabled = YES;
   _dockSettings = [[WSDockSettings alloc] initWithDefaults:[NSUserDefaults standardUserDefaults]
     domain:@"Workspace" legacyDirectory:[WSDockSettings legacyDirectory]];
   [_connection setMaximizedDragMode:[_dockSettings maximizedDragMode]];
   _dockIcons = [NSMutableDictionary new];
-  _yardIcons = [NSMutableDictionary new]; _yardApplications = [NSMutableDictionary new];
+  _minimizedDockIcons = [NSMutableDictionary new];
   _dockCollapsed = [[[_dockSettings dock] objectForKey:@"Collapsed"] boolValue];
   NSNotificationCenter *local = [NSNotificationCenter defaultCenter];
   [local addObserver:self selector:@selector(windowsChanged:)
@@ -308,7 +316,8 @@ static NSString *commandForPID(pid_t pid)
   [_nativeMenus release];
   [_connection release]; [_center release]; [_recyclerIcon release]; [_dockSettings release];
   [_dockEntries release]; [_dockIcons release]; [_dockWindowIDs release];
-  [_yardIcons release]; [_yardApplications release];
+  [_minimizedDockIcons release];
+  [_dockApplications release]; [_dockApplicationNames release];
   [_foreignApplications release]; [_pendingShades release]; [_launchIcons release];
   [_launchedCommands release];
   [_movingIcon release];
@@ -403,10 +412,7 @@ static NSString *commandForPID(pid_t pid)
     if ([pid intValue] <= 1 || [pid intValue] == getpid() || [pids containsObject:pid] ||
         ([[window objectForKey:@"flags"] unsignedIntValue] & 2)) continue;
     [pids addObject:pid];
-    BOOL docked = NO;
-    for (NSDictionary *entry in _dockEntries)
-      if ([self window:window belongsToDockApplication:[entry objectForKey:@"Name"]]) { docked = YES; break; }
-    if (docked) continue;
+    if ([self pinForName:[self dockNameForWindow:window amongPins:_dockEntries]]) continue;
     NSString *command = commandForPID([pid intValue]);
     if (command) [applications addObject:@{@"Name": [windowApplicationName(window) stringByAppendingString:@".GNUstep"],
                                          @"Command": command}];
@@ -534,8 +540,6 @@ static NSString *commandForPID(pid_t pid)
     _dockCollapsed = collapsed; [self layoutIcons];
   }
 }
-- (BOOL)isIconYardVisible { return _yardVisible; }
-- (void)setIconYardVisible:(BOOL)visible { _yardVisible = visible; [self layoutIcons]; }
 - (NSInteger)desktopIndex { return [_connection desktopIndex]; }
 - (NSDictionary *)desktopSettings:(NSDictionary *)changes
 {
@@ -566,7 +570,8 @@ static NSString *commandForPID(pid_t pid)
 }
 - (BOOL)shouldRestoreWorkspaceWindows
 {
-  for (id entry in [_dockSettings applicationsForHeight:[self dockScreenHeight]])
+  NSInteger height = (NSInteger)[self primaryScreenFrame].size.height;
+  for (id entry in [_dockSettings applicationsForHeight:height])
     if ([entry isKindOfClass:[NSDictionary class]] && [[entry objectForKey:@"Name"] isEqualToString:@"Workspace.GNUstep"])
       return [[entry objectForKey:@"AutoLaunch"] boolValue];
   return YES;
@@ -620,7 +625,7 @@ static NSString *commandForPID(pid_t pid)
       [screen setBackgroundColorRed:red green:green blue:blue];
   }
   _startupFinished = YES;
-  for (id entry in [_dockSettings applicationsForHeight:[self dockScreenHeight]])
+  for (id entry in [_dockSettings applicationsForHeight:[self dockSettingsHeight]])
     if ([entry isKindOfClass:[NSDictionary class]] && [[entry objectForKey:@"AutoLaunch"] boolValue] &&
         ![[entry objectForKey:@"Name"] isEqualToString:@"Workspace.GNUstep"] &&
         ![[entry objectForKey:@"Name"] isEqualToString:@"Recycler.GNUstep"])
@@ -651,16 +656,17 @@ static NSString *commandForPID(pid_t pid)
   }
 }
 - (NSInteger)dockSlotCount
-{ return MAX(2, [self dockScreenHeight] / 64); }
+{ return [_dockEntries count] + 2; }
 - (NSDictionary *)dockApplicationAtSlot:(NSInteger)slot
 {
   if (slot < 0 || slot >= [self dockSlotCount]) return nil;
   if (slot == [self dockSlotCount] - 1)
     return @{ @"Name": @"Recycler.GNUstep", @"Command": @"", @"Lock": @"Yes" };
-  for (id entry in [_dockSettings applicationsForHeight:[self dockScreenHeight]])
-    if ([entry isKindOfClass:[NSDictionary class]] && dockSlot(entry) == slot &&
-        [[entry objectForKey:@"Name"] isKindOfClass:[NSString class]]) return entry;
-  return slot == 0 ? @{ @"Name": @"Workspace.GNUstep", @"Command": @"", @"Lock": @"Yes" } : nil;
+  if (slot > 0) return [_dockEntries objectAtIndex:slot - 1];
+  for (id entry in [_dockSettings applicationsForHeight:[self dockSettingsHeight]])
+    if ([entry isKindOfClass:[NSDictionary class]] &&
+        [[entry objectForKey:@"Name"] isEqual:@"Workspace.GNUstep"]) return entry;
+  return @{ @"Name": @"Workspace.GNUstep", @"Command": @"", @"Lock": @"Yes" };
 }
 - (NSImage *)imageForDockApplication:(NSDictionary *)entry
 {
@@ -704,32 +710,35 @@ static NSString *commandForPID(pid_t pid)
 {
   NSString *name = [[self dockApplicationAtSlot:slot] objectForKey:@"Name"];
   if (name && [_dockSettings setValue:value forKey:key application:name
-      height:[self dockScreenHeight]]) [self dockSettingsChanged];
+      height:[self dockSettingsHeight]]) [self dockSettingsChanged];
 }
 - (void)setDockImageAtPath:(NSString *)path atSlot:(NSInteger)slot
 {
   NSString *name = [[self dockApplicationAtSlot:slot] objectForKey:@"Name"];
   if (name && [_dockSettings setIconPath:path forApplication:name]) [self dockSettingsChanged];
 }
-- (BOOL)window:(NSDictionary *)window belongsToDockApplication:(NSString *)name
+- (NSString *)dockNameForWindow:(NSDictionary *)window amongPins:(NSArray *)pins
 {
   NSString *identifier = windowApplicationName(window);
-  NSString *instance = [name stringByDeletingPathExtension];
-  if ([identifier isEqualToString:instance] || [identifier isEqualToString:[name pathExtension]]) return YES;
   WSDesktopApplication *desktop = desktopApplicationForWindow(window);
-  if (desktop && [desktop isEqual:WSDesktopApplicationForWindowID(instance)]) return YES;
-  /* A GTK application without a session bus can advertise its executable name
-     instead of its application ID. Match the actual native peer executable. */
-  if ([[window objectForKey:@"flags"] unsignedIntValue] & 2) return NO;
-  for (NSDictionary *entry in _dockEntries) {
-    if (![[entry objectForKey:@"Name"] isEqualToString:name]) continue;
-    NSArray *arguments = commandArguments([entry objectForKey:@"Command"]);
-    NSString *path = [arguments count] ? [arguments objectAtIndex:0] : nil;
-    if (![path isAbsolutePath]) return NO;
-    NSString *executable = nativeWindowExecutable(window);
-    return [[path stringByResolvingSymlinksInPath] isEqualToString:executable];
+  NSString *executable = nil;
+  for (NSDictionary *entry in pins) {
+    NSString *name = [entry objectForKey:@"Name"];
+    NSString *instance = [name stringByDeletingPathExtension];
+    if ([identifier isEqualToString:instance] || [identifier isEqualToString:[name pathExtension]] ||
+        (desktop && [desktop isEqual:WSDesktopApplicationForWindowID(instance)])) return name;
+    /* Match a pinned command when a toolkit reports a different application ID. */
+    NSString *path = [commandArguments([entry objectForKey:@"Command"]) firstObject];
+    if ([path isAbsolutePath]) {
+      if (!executable) executable = nativeWindowExecutable(window) ?: @"";
+      if ([[path stringByResolvingSymlinksInPath] isEqualToString:executable]) return name;
+    }
   }
-  return NO;
+  if (desktop) return [desktop identifier];
+  NSString *name = [[window objectForKey:@"app_id"] length] ? identifier :
+    [(executable ?: nativeWindowExecutable(window)) lastPathComponent];
+  if (![name length]) name = identifier;
+  return [name length] ? [name stringByAppendingString:@".GNUstep"] : nil;
 }
 - (void)launchDockEntry:(NSDictionary *)entry
 {
@@ -782,27 +791,36 @@ static NSString *commandForPID(pid_t pid)
 }
 - (void)activateDockApplication:(NSString *)name
 {
+  NSDictionary *pin = [self pinForName:name];
+  NSArray *pins = pin ? @[pin] : _dockEntries;
   if ([self activateApplicationMatching:^BOOL(NSDictionary *window) {
-    return [self window:window belongsToDockApplication:name];
+    return [name isEqualToString:[self dockNameForWindow:window amongPins:pins]];
   }]) return;
-  for (NSDictionary *entry in _dockEntries)
-    if ([[entry objectForKey:@"Name"] isEqualToString:name]) {
-      [self launchDockEntry:entry]; break;
-    }
+  if (pin) [self launchDockEntry:pin];
 }
-- (NSWindow *)iconForApplication:(NSString *)name inDictionary:(NSMutableDictionary *)icons
+- (void)restoreDockWindow:(NSNumber *)identifier
 {
-  NSWindow *window = [icons objectForKey:name];
-  if (!window) {
-    window = [[[WSNativeIconWindow alloc] initWithContentRect:NSMakeRect(0, 0, 64, 64)
-      styleMask:NSIconWindowMask backing:NSBackingStoreBuffered defer:NO] autorelease];
-    WSNativeDockIconView *icon = [[WSNativeDockIconView alloc] initWithName:name manager:self];
-    [window setContentView:icon]; [icon release];
-    [window setReleasedWhenClosed:NO]; [window setLevel:NSDockWindowLevel];
-    [window setTitle:[name stringByDeletingPathExtension]]; [window setExcludedFromWindowsMenu:YES];
-    [icons setObject:window forKey:name];
-  }
+  NSDictionary *window = [_connection windowForID:identifier];
+  if ([[window objectForKey:@"flags"] unsignedIntValue] & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)
+    [_connection activateWindow:identifier];
+}
+- (NSWindow *)dockTileWithName:(NSString *)name preview:(NSNumber *)identifier
+{
+  NSWindow *window = [[[WSNativeIconWindow alloc] initWithContentRect:NSMakeRect(0, 0, 64, 64)
+    styleMask:identifier ? NSMiniWindowMask : NSIconWindowMask backing:NSBackingStoreBuffered defer:NO] autorelease];
+  WSNativeDockIconView *icon = [[WSNativeDockIconView alloc] initWithName:name preview:identifier manager:self];
+  [window setContentView:icon]; [icon release];
+  [window setReleasedWhenClosed:NO]; [window setLevel:NSDockWindowLevel];
+  [window setExcludedFromWindowsMenu:YES];
   return window;
+}
+- (void)removeIcons:(NSMutableDictionary *)icons except:(NSSet *)keys
+{
+  for (id key in [icons allKeys])
+    if (![keys containsObject:key]) {
+      [[icons objectForKey:key] orderOut:self];
+      [icons removeObjectForKey:key];
+    }
 }
 - (void)setUpApplicationIcon:(NSWindow *)window entry:(NSDictionary *)entry
 {
@@ -818,65 +836,56 @@ static NSString *commandForPID(pid_t pid)
 {
   if (!_startupFinished || _dockHeight == height) return;
   _dockHeight = height;
-  [_dockEntries release]; _dockEntries = nil;
   NSMutableArray *entries = [NSMutableArray array];
   NSMutableSet *names = [NSMutableSet set], *slots = [NSMutableSet set];
-  for (id entry in [_dockSettings applicationsForHeight:height]) {
+  for (id entry in [_dockSettings applicationsForHeight:[self dockSettingsHeight]]) {
     if (![entry isKindOfClass:[NSDictionary class]]) continue;
     NSString *name = [entry objectForKey:@"Name"];
-    NSInteger slot = dockSlot(entry);
+    NSInteger slot = WSDockSlot(entry);
     if (![name isKindOfClass:[NSString class]] || ![name length] || slot <= 0 ||
         [name isEqualToString:@"Recycler.GNUstep"] || [name isEqualToString:@"Workspace.GNUstep"] ||
         [names containsObject:name] || [slots containsObject:@(slot)]) continue;
     [names addObject:name]; [slots addObject:@(slot)]; [entries addObject:entry];
-    NSWindow *window = [self iconForApplication:name inDictionary:_dockIcons];
-    [self setUpApplicationIcon:window entry:entry];
-    [window orderFrontRegardless];
+    NSWindow *window = [_dockIcons objectForKey:name];
+    if (window) [self setUpApplicationIcon:window entry:entry];
   }
+  [entries sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+    return [@(WSDockSlot(a)) compare:@(WSDockSlot(b))];
+  }];
+  [_dockEntries release];
   _dockEntries = [entries copy];
-  for (NSString *name in [_dockIcons allKeys])
-    if (![names containsObject:name]) {
-      [[_dockIcons objectForKey:name] orderOut:self]; [_dockIcons removeObjectForKey:name];
-    }
 }
-- (void)refreshYardApplications
+- (NSWindow *)applicationDockTile:(NSDictionary *)entry
 {
-  if (!_startupFinished) return;
-  NSArray *windows = [_connection windows];
-  NSMutableDictionary *applications = [NSMutableDictionary dictionary];
-  pid_t menuHost = [_nativeMenus hostPID];
-  for (NSDictionary *window in windows) {
-    pid_t pid = [[window objectForKey:@"pid"] intValue];
-    // The session host presents other applications' menus and controls.
-    if (pid == getpid() || (menuHost > 0 && pid == menuHost) ||
-        ([[window objectForKey:@"flags"] unsignedIntValue] & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN) ||
-        ([[window objectForKey:@"style"] unsignedIntValue] & (NSIconWindowMask | NSMiniWindowMask))) continue;
-    /* A parented panel belongs to its existing application. Mixed-toolkit
-     * processes can export different app IDs for its main and panel windows. */
-    NSNumber *parent = [window objectForKey:@"parent_id"];
-    if ([parent unsignedIntValue] && [_connection windowForID:parent]) continue;
-    WSDesktopApplication *desktop = desktopApplicationForWindow(window);
-    NSString *identifier = [[desktop identifier] stringByDeletingPathExtension] ?: windowApplicationName(window);
-    NSString *name = [identifier stringByAppendingString:@".GNUstep"];
-    if (![identifier length] || [applications objectForKey:name]) continue;
-    BOOL represented = NO;
-    for (NSDictionary *entry in _dockEntries)
-      if ([self window:window belongsToDockApplication:[entry objectForKey:@"Name"]]) { represented = YES; break; }
-    if (!represented) for (NSDictionary *icon in windows)
-      if (([[icon objectForKey:@"style"] unsignedIntValue] & NSIconWindowMask) &&
-          [[icon objectForKey:@"pid"] intValue] != getpid() &&
-          [self window:icon belongsToDockApplication:name]) { represented = YES; break; }
-    if (represented) continue;
-    [applications setObject:window forKey:name];
-    NSWindow *icon = [self iconForApplication:name inDictionary:_yardIcons];
-    [self setUpApplicationIcon:icon entry:@{@"Name": name}];
-    [icon orderFrontRegardless];
+  NSString *name = [entry objectForKey:@"Name"];
+  NSWindow *tile = [_dockIcons objectForKey:name];
+  if (!tile) {
+    tile = [self dockTileWithName:name preview:nil];
+    [self setUpApplicationIcon:tile entry:entry];
+    [_dockIcons setObject:tile forKey:name];
+    [tile orderFrontRegardless];
   }
-  [_yardApplications setDictionary:applications];
-  for (NSString *name in [_yardIcons allKeys])
-    if (![applications objectForKey:name]) {
-      [[_yardIcons objectForKey:name] orderOut:self]; [_yardIcons removeObjectForKey:name];
-    }
+  return tile;
+}
+- (NSWindow *)minimizedDockTile:(NSDictionary *)source
+{
+  NSNumber *identifier = [source objectForKey:@"id"];
+  NSWindow *tile = [_minimizedDockIcons objectForKey:identifier];
+  NSString *title = [source objectForKey:@"title"];
+  if (!tile) {
+    NSString *name = [self dockNameForWindow:source amongPins:_dockEntries];
+    tile = [self dockTileWithName:nil preview:identifier];
+    [self setUpApplicationIcon:tile entry:@{@"Name": name ?: @"Unknown.GNUstep"}];
+    [_minimizedDockIcons setObject:tile forKey:identifier];
+    [_connection requestThumbnailForWindow:identifier];
+    [tile orderFrontRegardless];
+  }
+  if ([title length] && ![title isEqualToString:[[tile contentView] toolTip]]) {
+    [tile setTitle:title];
+    [[tile contentView] setToolTip:title];
+  }
+  [(WSIconTileView *)[tile contentView] setThumbnailData:[source objectForKey:@"thumbnail"]];
+  return tile;
 }
 - (void)applyDockOrder
 {
@@ -906,162 +915,180 @@ static NSString *commandForPID(pid_t pid)
   [self performSelector:hovering ? @selector(raiseDock) : @selector(lowerDock) withObject:nil
     afterDelay:[_dockSettings delayForRaising:hovering] inModes:windowManagerRunLoopModes()];
 }
-- (NSDictionary *)pinForIcon:(NSDictionary *)window height:(NSInteger)height
+- (NSDictionary *)pinForName:(NSString *)name
 {
-  if (!([[window objectForKey:@"style"] unsignedIntValue] & NSIconWindowMask)) return nil;
-  for (NSDictionary *entry in [_dockSettings applicationsForHeight:height]) {
-    if (![entry isKindOfClass:[NSDictionary class]]) continue;
-    NSString *name = [entry objectForKey:@"Name"];
-    BOOL own = [[window objectForKey:@"pid"] intValue] == getpid();
-    if ((own && [[window objectForKey:@"client_id"] integerValue] ==
-        [[_dockIcons objectForKey:name] windowNumber]) ||
-        (!own && [self window:window belongsToDockApplication:name])) return entry;
-  }
+  for (NSDictionary *entry in _dockEntries)
+    if ([name isEqual:[entry objectForKey:@"Name"]]) return entry;
   return nil;
-}
-- (NSString *)yardKeyForIcon:(NSDictionary *)window
-{
-  if ([[window objectForKey:@"pid"] intValue] == getpid())
-    for (NSDictionary *icons in @[_yardIcons, _dockIcons])
-      for (NSString *name in icons)
-        if ([[window objectForKey:@"client_id"] integerValue] == [[icons objectForKey:name] windowNumber]) {
-          NSDictionary *application = [_yardApplications objectForKey:name];
-          if (!application) for (NSDictionary *candidate in [_connection windows])
-            if ([[candidate objectForKey:@"pid"] intValue] != getpid() &&
-                [self window:candidate belongsToDockApplication:name]) { application = candidate; break; }
-          return [[desktopApplicationForWindow(application) identifier] stringByDeletingPathExtension] ?:
-            (application ? windowApplicationName(application) : [name stringByDeletingPathExtension]);
-        }
-  NSString *name = windowApplicationName(window);
-  if ([[window objectForKey:@"style"] unsignedIntValue] & NSMiniWindowMask)
-    return [NSString stringWithFormat:@"%@/Mini/%@", name, [window objectForKey:@"title"]];
-  return name;
 }
 - (void)iconMoved:(NSNotification *)notification
 {
   NSDictionary *event = [notification userInfo];
   NSNumber *identifier = [event objectForKey:@"id"];
   NSDictionary *window = [_connection windowForID:identifier];
-  NSInteger height = [[event objectForKey:@"screen_height"] integerValue];
+  NSString *name = [_dockApplicationNames objectForKey:identifier];
+  NSDictionary *pin = [self pinForName:name];
   NSUInteger phase = [[event objectForKey:@"phase"] unsignedIntegerValue];
-  if (phase == 0) {
+  if (phase == NEXTSPACE_SHELL_V1_MOVE_PHASE_BEGIN) {
     [_movingIcon release]; _movingIcon = [identifier retain];
+    /* A replacement Workspace can receive a surviving app's grab before its first Dock layout. */
     BOOL own = [[window objectForKey:@"pid"] intValue] == getpid();
-    NSInteger clientID = [[window objectForKey:@"client_id"] integerValue];
-    if ((own && (clientID == [[NSApp iconWindow] windowNumber] || clientID == [_recyclerIcon windowNumber])) ||
-        [[[self pinForIcon:window height:height] objectForKey:@"Lock"] boolValue]) [_connection cancelMove:identifier];
+    if ((!name && (own || _dockApplicationNames)) || [[pin objectForKey:@"Lock"] boolValue])
+      [_connection cancelMove:identifier];
     return;
   }
   if ([_movingIcon isEqual:identifier]) { [_movingIcon release]; _movingIcon = nil; }
-  if (phase == 1 && window && [[NSScreen screens] count]) {
-    NSRect screen = NSMakeRect([[event objectForKey:@"screen_x"] doubleValue],
-      [[event objectForKey:@"screen_y"] doubleValue], [[event objectForKey:@"screen_width"] doubleValue], height);
-    NSPoint point = NSMakePoint([[event objectForKey:@"x"] doubleValue], [[event objectForKey:@"y"] doubleValue]);
-    NSPoint center = NSMakePoint(point.x + 32, point.y + 32);
-    NSDictionary *pin = [self pinForIcon:window height:height];
-    BOOL dockColumn = center.x >= NSMaxX(screen) - 64 && center.x < NSMaxX(screen) &&
-      center.y >= NSMinY(screen) && center.y < NSMaxY(screen);
-    if (dockColumn && !([[window objectForKey:@"style"] unsignedIntValue] & NSMiniWindowMask)) {
-      NSInteger slot = (center.y - NSMinY(screen)) / 64;
-      if (slot > 0 && slot < MAX(2, height / 64) - 1) {
-        if (pin) [_dockSettings moveApplication:[pin objectForKey:@"Name"] toSlot:slot height:height];
-        else {
-          NSDictionary *application = window;
-          if ([[window objectForKey:@"pid"] intValue] == getpid())
-            application = [_yardApplications objectForKey:[[self yardKeyForIcon:window] stringByAppendingString:@".GNUstep"]];
-          WSDesktopApplication *desktop = desktopApplicationForWindow(application);
-          NSString *name = [desktop identifier] ?: [windowApplicationName(application) stringByAppendingString:@".GNUstep"];
-          NSString *command = desktop ? @"" : commandForPID([[application objectForKey:@"pid"] intValue]);
-          if (name && command && (desktop || !([[application objectForKey:@"flags"] unsignedIntValue] & 2)))
-            [_dockSettings addApplication:@{@"Name": name, @"Command": command, @"Lock": @"No", @"AutoLaunch": @"No"}
-            atSlot:slot height:height];
-        }
+  NSInteger height = [[event objectForKey:@"screen_height"] integerValue];
+  if (phase != NEXTSPACE_SHELL_V1_MOVE_PHASE_END || !window || !name ||
+      height != _dockHeight || _dockTileSize <= 0) {
+    [self layoutIcons];
+    return;
+  }
+
+  CGFloat size = [[window objectForKey:@"width"] doubleValue];
+  CGFloat right = [[event objectForKey:@"screen_x"] doubleValue] + [[event objectForKey:@"screen_width"] doubleValue];
+  CGFloat x = [[event objectForKey:@"x"] doubleValue] + size / 2;
+  CGFloat y = [[event objectForKey:@"y"] doubleValue] + size / 2 - [[event objectForKey:@"screen_y"] doubleValue];
+  BOOL changed = NO;
+  if (x < right - _dockTileSize || x >= right || y < 0 || y >= height) {
+    if (pin) changed = [_dockSettings removeApplication:name height:[self dockSettingsHeight]];
+  } else {
+    NSInteger row = y / _dockTileSize;
+    NSInteger pinCount = [_dockEntries count];
+    if (row > 0 && row <= pinCount + 1) {
+      NSInteger slot = row <= pinCount ? WSDockSlot([_dockEntries objectAtIndex:row - 1]) :
+        MAX(1, WSDockSlot([_dockEntries lastObject]) + 1);
+      if (pin) {
+        if (slot != WSDockSlot(pin)) changed = [_dockSettings moveApplication:name toSlot:slot height:[self dockSettingsHeight]];
+      } else {
+        NSDictionary *application = [_dockApplications objectForKey:name];
+        NSString *command = desktopApplicationForWindow(application) ? @"" :
+          commandForPID([[application objectForKey:@"pid"] intValue]);
+        if (command && !([[application objectForKey:@"flags"] unsignedIntValue] & NEXTSPACE_SHELL_V1_FLAGS_LEGACY))
+          changed = [_dockSettings addApplication:@{@"Name": name, @"Command": command, @"Lock": @"No", @"AutoLaunch": @"No"}
+            atSlot:slot height:[self dockSettingsHeight]];
       }
-    } else if (!pin || [_dockSettings removeApplication:[pin objectForKey:@"Name"] height:height]) {
-      [_dockSettings setIconYardPosition:NSMakePoint(point.x - NSMinX(screen), point.y - NSMinY(screen))
-        forApplication:[self yardKeyForIcon:window]];
     }
-    [self dockSettingsChanged];
-  } else [self layoutIcons];
+  }
+  if (changed) [self dockSettingsChanged];
+  else [self layoutIcons];
 }
 - (void)layoutIcons
 {
-  if (_stopping) return;
+  if (_stopping || !_startupFinished) return;
   NSRect screen = [self primaryScreenFrame];
   if (NSIsEmptyRect(screen)) return;
+  NSInteger height = (NSInteger)screen.size.height;
+  [self refreshDockForHeight:height];
+
+  NSArray *windows = [_connection windows];
+  NSMutableDictionary *ownIcons = [NSMutableDictionary dictionary];
+  NSMutableDictionary *nativeIcons = [NSMutableDictionary dictionary];
+  NSMutableDictionary *applications = [NSMutableDictionary dictionary];
+  NSMutableArray *minimized = [NSMutableArray array];
+  pid_t menuHost = [_nativeMenus hostPID];
+  for (NSDictionary *window in windows) {
+    NSNumber *identifier = [window objectForKey:@"id"];
+    pid_t pid = [[window objectForKey:@"pid"] intValue];
+    BOOL own = pid == getpid();
+    unsigned style = [[window objectForKey:@"style"] unsignedIntValue];
+    unsigned flags = [[window objectForKey:@"flags"] unsignedIntValue];
+    if (own && [[window objectForKey:@"level"] integerValue] == NSMainMenuWindowLevel &&
+        ![[window objectForKey:@"sticky"] boolValue])
+      [_connection setWindow:identifier desktop:[_connection desktopIndex] sticky:YES];
+    if (style & (NSIconWindowMask | NSMiniWindowMask)) {
+      if (own) [ownIcons setObject:window forKey:[window objectForKey:@"client_id"]];
+      else if (pid != menuHost && (style & NSIconWindowMask) && !(flags & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN)) {
+        NSString *name = [self dockNameForWindow:window amongPins:_dockEntries];
+        if (name && ![nativeIcons objectForKey:name]) [nativeIcons setObject:window forKey:name];
+      }
+      continue;
+    }
+    if (pid == menuHost || !(flags & NEXTSPACE_SHELL_V1_FLAGS_ACCEPTS_FOCUS)) continue;
+    if (flags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED) [minimized addObject:window];
+    /* A parented panel belongs to the application of its parent. */
+    if (own || [[window objectForKey:@"parent_id"] unsignedIntValue]) continue;
+    NSString *name = [self dockNameForWindow:window amongPins:_dockEntries];
+    if (name && ![applications objectForKey:name]) [applications setObject:window forKey:name];
+  }
+  for (NSString *name in nativeIcons)
+    if (![applications objectForKey:name]) [applications setObject:[nativeIcons objectForKey:name] forKey:name];
+
+  NSMutableArray *entries = [NSMutableArray arrayWithArray:_dockEntries];
+  NSSet *pinned = [NSSet setWithArray:[_dockEntries valueForKey:@"Name"]];
+  for (NSString *name in [[applications allKeys] sortedArrayUsingSelector:@selector(compare:)])
+    if (![pinned containsObject:name]) [entries addObject:@{@"Name": name}];
+
+  NSMutableDictionary *slots = [NSMutableDictionary dictionary];
+  NSMutableDictionary *applicationNames = [NSMutableDictionary dictionary];
+  NSMutableSet *applicationTiles = [NSMutableSet set], *previewTiles = [NSMutableSet set];
+  NSNumber *workspace = [[ownIcons objectForKey:@([[NSApp iconWindow] windowNumber])] objectForKey:@"id"];
+  NSNumber *recycler = [[ownIcons objectForKey:@([_recyclerIcon windowNumber])] objectForKey:@"id"];
+  if (workspace) [slots setObject:@0 forKey:workspace];
+  if (recycler) [slots setObject:@(-1) forKey:recycler];
+  NSInteger row = 1;
+  for (NSDictionary *entry in entries) {
+    NSString *name = [entry objectForKey:@"Name"];
+    NSDictionary *icon = [nativeIcons objectForKey:name];
+    if (!icon || [pinned containsObject:name]) {
+      [applicationTiles addObject:name];
+      NSWindow *tile = [self applicationDockTile:entry];
+      if (!icon) icon = [ownIcons objectForKey:@([tile windowNumber])];
+    }
+    NSNumber *identifier = [icon objectForKey:@"id"];
+    if (identifier) {
+      [slots setObject:@(row) forKey:identifier];
+      [applicationNames setObject:name forKey:identifier];
+    }
+    row++;
+  }
+  for (NSDictionary *source in minimized) {
+    [previewTiles addObject:[source objectForKey:@"id"]];
+    NSWindow *tile = [self minimizedDockTile:source];
+    NSNumber *identifier = [[ownIcons objectForKey:@([tile windowNumber])] objectForKey:@"id"];
+    if (identifier) [slots setObject:@(row) forKey:identifier];
+    row++;
+  }
+  [self removeIcons:_dockIcons except:applicationTiles];
+  [self removeIcons:_minimizedDockIcons except:previewTiles];
+  [_dockApplications release]; _dockApplications = [applications copy];
+  [_dockApplicationNames release]; _dockApplicationNames = [applicationNames copy];
+
+  NSInteger count = _dockCollapsed ? 1 : row + 1;
+  NSInteger gap = MIN(16, MAX(1, height - count));
+  _dockTileSize = MAX(1, MIN(64, MIN((NSInteger)screen.size.width, (height - gap) / count)));
   for (NSDictionary *head in [_connection outputs]) {
     BOOL primary = [[head objectForKey:@"enabled"] boolValue] && [[head objectForKey:@"primary"] boolValue];
     [_connection setOutput:[head objectForKey:@"id"]
-      insets:[_dockSettings windowInsetsWithDock:primary && _dockVisible iconYard:_yardVisible]];
+      insets:[_dockSettings windowInsetsForDockWidth:primary && _dockVisible ? _dockTileSize : 0]];
   }
-  [self refreshDockForHeight:(NSInteger)screen.size.height];
-  [self refreshYardApplications];
   CGFloat bottom = MAX(0, NSMaxY([GSCurrentServer() logicalDesktopBounds]));
-  NSArray *windows = [_connection windows];
-  for (NSDictionary *window in windows) {
-    if ([[window objectForKey:@"pid"] intValue] == getpid() &&
-        [[window objectForKey:@"level"] integerValue] == NSMainMenuWindowLevel &&
-        ![[window objectForKey:@"sticky"] boolValue])
-      [_connection setWindow:[window objectForKey:@"id"] desktop:[_connection desktopIndex] sticky:YES];
-  }
-  NSMutableDictionary *runningIcons = [NSMutableDictionary dictionary];
-  for (NSDictionary *window in windows) {
-    if ([[window objectForKey:@"pid"] intValue] == getpid() ||
-        !([[window objectForKey:@"style"] unsignedIntValue] & NSIconWindowMask)) continue;
-    for (NSDictionary *entry in _dockEntries) {
-      NSString *name = [entry objectForKey:@"Name"];
-      if (![runningIcons objectForKey:name] && [self window:window belongsToDockApplication:name])
-        [runningIcons setObject:[window objectForKey:@"id"] forKey:name];
-    }
-  }
-  NSMutableSet *dockIDs = [NSMutableSet set];
-  NSInteger yardSlot = 0, maxSlot = [self dockSlotCount] - 1;
+  CGFloat right = NSMaxX(screen), top = bottom - NSMaxY(screen);
   NSInteger dockLevel = [self dockLevel] == 5 ? NSDockWindowLevel : NSNormalWindowLevel;
+  NSArray *launchIcons = [[_launchIcons allValues] valueForKey:@"windowNumber"];
+  NSMutableSet *dockIDs = [NSMutableSet set];
   for (NSDictionary *window in windows) {
-    unsigned style = [[window objectForKey:@"style"] unsignedIntValue];
-    if (!(style & (NSIconWindowMask | NSMiniWindowMask))) continue;
-    BOOL own = [[window objectForKey:@"pid"] intValue] == getpid();
-    NSInteger clientID = [[window objectForKey:@"client_id"] integerValue];
-    BOOL workspace = own && clientID == [[NSApp iconWindow] windowNumber];
-    BOOL recycler = own && clientID == [_recyclerIcon windowNumber];
-    NSDictionary *pin = nil;
-    BOOL placeholder = NO;
-    for (NSDictionary *entry in _dockEntries) {
-      NSString *name = [entry objectForKey:@"Name"];
-      placeholder = own && clientID == [[_dockIcons objectForKey:name] windowNumber];
-      if (placeholder || [[window objectForKey:@"id"] isEqual:[runningIcons objectForKey:name]]) { pin = entry; break; }
-    }
-    BOOL replaced = placeholder && [runningIcons objectForKey:[pin objectForKey:@"Name"]];
-    NSInteger slot = recycler ? maxSlot : pin ? dockSlot(pin) : 0;
-    BOOL docked = workspace || recycler || (pin && slot < maxSlot);
-    BOOL visible = !replaced && (docked ? _dockVisible && (workspace || !_dockCollapsed) : _yardVisible);
+    if (!([[window objectForKey:@"style"] unsignedIntValue] & (NSIconWindowMask | NSMiniWindowMask))) continue;
+    if ([[window objectForKey:@"pid"] intValue] == getpid() &&
+        [launchIcons containsObject:[window objectForKey:@"client_id"]]) continue;
     NSNumber *identifier = [window objectForKey:@"id"];
-    if (docked && visible) [dockIDs addObject:identifier];
-    BOOL presented = !([[window objectForKey:@"flags"] unsignedIntValue] & 32);
-    if (presented != visible) [_connection setWindow:identifier presented:visible];
-    NSInteger level = docked ? dockLevel : NSNormalWindowLevel;
-    if (level != [[window objectForKey:@"level"] integerValue]) [_connection setWindow:identifier level:level];
-    NSInteger columns = MAX(1, (NSInteger)(screen.size.width / 64) - 1);
-    NSInteger yard = docked || replaced ? 0 : yardSlot++;
-    NSPoint point = docked ? NSMakePoint(NSMaxX(screen) - 64, NSMaxY(screen) - 64 * (slot + 1)) :
-      NSMakePoint(NSMinX(screen) + (yard % columns) * 64, NSMinY(screen) + (yard / columns) * 64);
-    /* Keep Recycler flush with the lower edge when the height is not a multiple of 64. */
-    if (recycler) point.y = NSMinY(screen);
-    point.y = bottom - point.y - 64;
-    if (!docked && !replaced) {
-      NSString *key = [self yardKeyForIcon:window];
-      NSDictionary *saved = [_dockSettings iconYardPositionForApplication:key];
-      NSDictionary *app = [_yardApplications objectForKey:[key stringByAppendingPathExtension:@"GNUstep"]];
-      if (!saved && app && ![key isEqualToString:windowApplicationName(app)])
-        saved = [_dockSettings iconYardPositionForApplication:windowApplicationName(app)];
-      if (saved) {
-        point.x = NSMinX(screen) + MAX(0, MIN(screen.size.width - 128, [[saved objectForKey:@"X"] doubleValue]));
-        point.y = bottom - NSMaxY(screen) + MAX(0, MIN(screen.size.height - 64, [[saved objectForKey:@"Y"] doubleValue]));
-      }
+    NSNumber *slot = [slots objectForKey:identifier];
+    BOOL visible = _dockVisible && slot && (!_dockCollapsed || [identifier isEqual:workspace]);
+    if (visible) {
+      [dockIDs addObject:identifier];
+      if (dockLevel != [[window objectForKey:@"level"] integerValue])
+        [_connection setWindow:identifier level:dockLevel];
+      NSInteger index = [slot integerValue];
+      NSPoint point = NSMakePoint(right - _dockTileSize,
+        top + (index < 0 ? height - _dockTileSize : index * _dockTileSize));
+      if (![identifier isEqual:_movingIcon] && ![identifier isEqual:[_connection movingWindow]] &&
+          (point.x != [[window objectForKey:@"x"] intValue] || point.y != [[window objectForKey:@"y"] intValue] ||
+           _dockTileSize != [[window objectForKey:@"width"] integerValue] ||
+           _dockTileSize != [[window objectForKey:@"height"] integerValue]))
+        [_connection placeDockTile:identifier atPoint:point size:_dockTileSize];
     }
-    if ([identifier isEqual:_movingIcon] || [identifier isEqual:[_connection movingWindow]]) continue;
-    if (point.x != [[window objectForKey:@"x"] intValue] || point.y != [[window objectForKey:@"y"] intValue])
-      [_connection moveWindow:identifier toPoint:point];
+    BOOL presented = !([[window objectForKey:@"flags"] unsignedIntValue] & NEXTSPACE_SHELL_V1_FLAGS_NOT_PRESENTED);
+    if (presented != visible) [_connection setWindow:identifier presented:visible];
   }
   if (![_dockWindowIDs isEqual:dockIDs]) {
     [_dockWindowIDs release]; _dockWindowIDs = [dockIDs copy];
