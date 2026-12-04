@@ -1,4 +1,5 @@
 patches/gui-0_32_0-wayland-backing.patch
+patches/gui-0_32_0-wayland-borders.patch
 patches/gui-0_32_0-session-pasteboard.patch
 patches/gui-0_32_0-wayland-focused-pasteboard.patch
 patches/gui-0_32_0-wayland-images.patch

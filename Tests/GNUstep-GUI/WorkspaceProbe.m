@@ -37,6 +37,10 @@ static NSString *serverName = @"NextSpaceWorkspaceSessionServer";
 @protocol SoundArtwork
 - (void)showMixer:(id)sender;
 @end
+@protocol PreferencesFixture
+- (void)showAll:(id)sender;
+- (void)visit:(bycopy NSString *)title;
+@end
 @protocol MixerArtwork
 - (void)setMode:(id)sender;
 @end
@@ -105,6 +109,13 @@ static NSArray *bitmapSizes(id object, NSString *key)
         [NSNumber numberWithInteger:[[widths objectAtIndex:index] integerValue]],
         [NSNumber numberWithInteger:[[heights objectAtIndex:index] integerValue]], nil]];
   return sizes;
+}
+
+static NSString *preferencesPaneTitle(NSString *module)
+{
+  return @{@"Date": @"Date & Time", @"Display": @"Displays", @"Font": @"Appearance",
+           @"Screen": @"Desktop", @"Localization": @"Language & Text", @"Login": @"Users & Login",
+           @"Services": @"Services Preferences", @"Expert": @"Expert Preferences"}[module] ?: module;
 }
 
 static NSRect focusedImageRect(id view, NSRect frame, NSSize logical, NSImageScaling scaling, NSImageAlignment alignment);
@@ -406,7 +417,6 @@ static BOOL saveWorkspaceDefault(NSString *key, id value)
 @interface NSObject (WorkspaceMenuActions)
 - (void)setDockCollapse:(id)sender;
 - (void)setDockVisibility:(id)sender;
-- (void)setIconYardVisibility:(id)sender;
 - (void)showPrefsPanel:(id)sender;
 - (void)switchModule:(id)sender;
 - (void)setDockLevel:(id)sender;
@@ -414,7 +424,6 @@ static BOOL saveWorkspaceDefault(NSString *key, id value)
 - (void)setAppLocked:(id)sender;
 - (NSArray *)_undockedApplicationsList;
 - (void)showPreferencesWindow;
-- (void)buttonClicked:(id)sender;
 - (void)hideOtherApplications;
 - (void)openArchive:(id)sender;
 - (void)decompressFile:(NSString *)path;
@@ -537,7 +546,7 @@ int main(int argc, char **argv)
       id controller = [(id)[connection rootProxy] delegate];
       [controller showPreferencesWindow];
       id preferences = [controller valueForKey:@"prefsController"];
-      id sound = [[preferences valueForKey:@"prefsViews"] objectForKey:@"Sound Preferences"];
+      id sound = [[preferences valueForKey:@"modules"] objectForKey:@"Sound"];
       if (!sound) { [pool drain]; return 1; }
       [sound view]; [(id<SoundArtwork>)sound showMixer:nil];
       id mixer = [sound valueForKey:@"mixer"];
@@ -631,23 +640,42 @@ int main(int argc, char **argv)
       id controller = [(id)[connection rootProxy] delegate];
       [controller showPreferencesWindow];
       id preferences = [controller valueForKey:@"prefsController"];
-      id icons = [preferences valueForKey:@"iconList"];
-      NSString *caption = [[NSString stringWithUTF8String:argv[2]] stringByAppendingString:@" Preferences"];
-      NSInteger column;
-      for (column = 0; column < [icons numberOfColumns]; column++)
-        if ([[[icons cellAtRow:0 column:column] title] isEqual:caption]) break;
-      if (column == [icons numberOfColumns]) { [pool drain]; return 1; }
-      [icons scrollCellToVisibleAtRow:0 column:column];
-      id cell = [icons cellAtRow:0 column:column];
-      NSSize logical = [[cell valueForKeyPath:@"image.size"] sizeValue];
-      NSRect frame = [cell drawingRectForBounds:[icons cellFrameAtRow:0 column:column]];
-      NSRect rect = focusedImageRect(icons,frame,logical,[cell imageScaling],NSImageAlignCenter);
-      [[icons window] display]; [[icons window] flushWindow];
-      output = [NSDictionary dictionaryWithObjectsAndKeys:caption,@"caption",bitmapSizes(cell,@"image"),@"representations",
-        [NSArray arrayWithObjects:[NSNumber numberWithDouble:logical.width],[NSNumber numberWithDouble:logical.height],nil],@"logical",
-        [NSArray arrayWithObjects:[NSNumber numberWithDouble:rect.origin.x],[NSNumber numberWithDouble:rect.origin.y],
-          [NSNumber numberWithDouble:rect.size.width],[NSNumber numberWithDouble:rect.size.height],nil],@"base",
-        [NSNumber numberWithInteger:[[icons window] windowNumber]],@"window",nil];
+      NSString *caption = preferencesPaneTitle([NSString stringWithUTF8String:argv[2]]);
+      [(id<PreferencesFixture>)preferences showAll:nil];
+      id overview = [preferences valueForKey:@"overview"];
+      id button = nil;
+      NSUInteger column = 0;
+      id rows = [overview subviews];
+      for (NSUInteger i = 0; i < [rows count] && !button; i++) {
+        id children = [[rows objectAtIndex:i] subviews];
+        column = 0;
+        for (NSUInteger j = 0; j < [children count]; j++) {
+          id view = [children objectAtIndex:j];
+          if (![view isKindOfClass:[NSButton class]]) continue;
+          if ([[view title] isEqual:caption]) {
+            button = view;
+            break;
+          }
+          column++;
+        }
+      }
+      if (!button) {
+        id module = [[preferences valueForKey:@"modules"] objectForKey:caption];
+        NSArray *sizes = bitmapSizes(module, @"buttonImage");
+        if (![sizes count]) { [pool drain]; return 1; }
+        output = @{@"caption": caption, @"representations": sizes, @"window": @([[overview window] windowNumber])};
+      } else {
+        id cell = [button cell];
+        NSSize logical = [[cell valueForKeyPath:@"image.size"] sizeValue];
+        NSRect frame = [cell imageRectForBounds:[button bounds]];
+        NSRect rect = focusedImageRect(button, frame, logical, [cell imageScaling], NSImageAlignCenter);
+        [[button window] display]; [[button window] flushWindow];
+        output = @{@"caption": caption, @"representations": bitmapSizes(cell, @"image"),
+          @"logical": @[@(logical.width), @(logical.height)],
+          @"base": @[@(rect.origin.x), @(rect.origin.y), @(rect.size.width), @(rect.size.height)],
+          @"column": @(column),
+          @"window": @([[button window] windowNumber])};
+      }
     } else if ([mode isEqual:@"--preferences-metadata"] || [mode isEqual:@"--preferences-action"]) {
       NSConnection *connection = [NSConnection connectionWithRegisteredName:GSSessionServiceName(@"Preferences") host:@""];
       [connection setRequestTimeout:15]; [connection setReplyTimeout:15];
@@ -655,17 +683,15 @@ int main(int argc, char **argv)
       if (!controller || argc < 3) { [pool drain]; return 1; }
       [controller showPreferencesWindow];
       id preferences = [controller valueForKey:@"prefsController"];
-      id icons = [preferences valueForKey:@"iconList"];
-      NSString *caption = [[NSString stringWithUTF8String:argv[2]] stringByAppendingString:@" Preferences"];
-      NSInteger column;
-      for (column = 0; column < [icons numberOfColumns]; column++)
-        if ([[[icons cellAtRow:0 column:column] title] isEqual:caption]) break;
-      if (column == [icons numberOfColumns]) {
-        fprintf(stderr, "Preferences module missing: %s (%ld columns)\n", [caption UTF8String], (long)[icons numberOfColumns]);
+      NSString *name = [NSString stringWithUTF8String:argv[2]];
+      NSString *title = preferencesPaneTitle(name);
+      NSString *caption = [name stringByAppendingString:@" Preferences"];
+      id module = [[preferences valueForKey:@"modules"] objectForKey:title];
+      if (!module) {
+        fprintf(stderr, "Preferences module missing: %s\n", [name UTF8String]);
         [pool drain]; return 1;
       }
-      [icons selectCellAtRow:0 column:column]; [preferences buttonClicked:icons];
-      id module = [preferences valueForKey:@"currentModule"];
+      [(id<PreferencesFixture>)preferences visit:title];
       if ([mode isEqual:@"--preferences-action"]) {
         if (argc < 5) { [pool drain]; return 1; }
         NSString *key = [NSString stringWithUTF8String:argv[3]];
@@ -800,10 +826,11 @@ int main(int argc, char **argv)
         }
         [controls setObject:boxes forKey:@"displays"];
       }
-      output = [NSDictionary dictionaryWithObjectsAndKeys:caption, @"caption", controls, @"controls",
-        NSStringFromRect([[preferences valueForKey:@"prefsViewBox"] frame]), @"box",
-        NSStringFromRect([[preferences valueForKey:@"iconScrollView"] frame]), @"icons",
-        NSStringFromRect([[preferences valueForKey:@"window"] frame]), @"window", nil];
+      NSRect frame = [[preferences valueForKey:@"window"] frame];
+      NSViewAnimation *resize = [preferences valueForKey:@"pageResize"];
+      NSValue *endFrame = [[[resize viewAnimations] firstObject] objectForKey:NSViewAnimationEndFrameKey];
+      output = @{@"caption": caption, @"controls": controls, @"window": NSStringFromRect(frame),
+        @"target_height": @(endFrame ? NSHeight([endFrame rectValue]) : NSHeight(frame))};
     } else if ([mode isEqual:@"--preferences-clock"]) {
       NSConnection *connection = [NSConnection connectionWithRegisteredName:GSSessionServiceName(@"Preferences") host:@""];
       [connection setRequestTimeout:10]; [connection setReplyTimeout:10];
@@ -1747,7 +1774,6 @@ int main(int argc, char **argv)
     } else if ([mode isEqual:@"--dock-action"] && argc > 2) {
       NSString *action = [NSString stringWithUTF8String:argv[2]];
       BOOL collapse = [action isEqual:@"collapse"] || [action isEqual:@"expand"];
-      BOOL yard = [action hasSuffix:@"-yard"];
       NSString *title = collapse ? ([action isEqual:@"collapse"] ? @"Collapse" : @"Uncollapse") :
         ([action hasPrefix:@"hide"] ? @"Hide" : @"Show");
       DockAction *sender = [[DockAction alloc] initWithTitle:title];
@@ -1756,7 +1782,6 @@ int main(int argc, char **argv)
       id controller = [(id)[connection rootProxy] delegate];
       if (!controller) { [sender release]; [pool drain]; return 1; }
       if (collapse) [controller setDockCollapse:sender];
-      else if (yard) [controller setIconYardVisibility:sender];
       else [controller setDockVisibility:sender];
       output = [NSDictionary dictionaryWithObject:[sender title] forKey:@"title"];
       [sender release];

@@ -149,9 +149,9 @@ def drag_archives(probe, env, command, windows, archive, directory, member, payl
                          w['title'] == 'NativeDragSource'), None)
         window = until(source_window, 'OpenUp file-drag source')
         icon = until(lambda: next((w for w in windows() if w['style'] & 64 and w['visible']), None),
-                     'OpenUp application icon in the IconYard')
-        target = next(o for o in command('outputs') if o['x'] <= icon['x']+32 < o['x']+o['width'] and
-                      o['y'] <= icon['y']+32 < o['y']+o['height'])
+                     'OpenUp application icon in the Dock')
+        target = next(o for o in command('outputs') if o['x'] <= icon['x']+icon['width']//2 < o['x']+o['width'] and
+                      o['y'] <= icon['y']+icon['height']//2 < o['y']+o['height'])
         other = next(o for o in command('outputs') if o['name'] != target['name'])
         assert command(f"test-scale {other['name']} 120 10000")['ok'] and command('confirm')['ok']
         for density in (120, 150, 180, 210, 240):
@@ -164,7 +164,7 @@ def drag_archives(probe, env, command, windows, archive, directory, member, payl
                          'OpenUp application icon accepts file drag')
             icon = until(lambda: next((w for w in windows() if w['id'] == icon['id'] and
                 w['preferred_scale'] == density and (w['buffer_width'], w['buffer_height']) ==
-                tuple((w[k]*density+60)//120 for k in ('width', 'height'))), None), 'OpenUp icon backing density')
+                tuple((w[k]*density+60)//120 for k in ('surface_width', 'surface_height'))), None), 'OpenUp icon backing density')
             assert not icon['legacy']
             for cancel in ((False,) if move else (True, False)):
                 before = set(directory.glob('*/' + member))
@@ -179,13 +179,13 @@ def drag_archives(probe, env, command, windows, archive, directory, member, payl
                       'OpenUp source begins a real file drag')
                 until(lambda: command('drag-state')['active'], 'OpenUp drag transport starts')
                 icon = next(w for w in windows() if w['id'] == icon['id'])
-                assert command(f"pointer {icon['x']+32} {icon['y']+32}")['ok']
+                assert command(f"pointer {icon['x']+icon['width']//2} {icon['y']+icon['height']//2}")['ok']
                 def accepted():
                     nonlocal icon
-                    # Workspace can finish laying out IconYard after the new
+                    # Workspace can finish laying out the Dock after the new
                     # scale's buffer arrives. Follow the live drop target.
                     icon = next(w for w in windows() if w['id'] == icon['id'])
-                    assert command(f"pointer {icon['x']+32} {icon['y']+32}")['ok']
+                    assert command(f"pointer {icon['x']+icon['width']//2} {icon['y']+icon['height']//2}")['ok']
                     drag = command('drag-state')
                     (artifacts / 'openup-hover-state.json').write_text(json.dumps(dict(
                         scale=density, cancelled=cancel, expected_icon=icon, drag=drag,

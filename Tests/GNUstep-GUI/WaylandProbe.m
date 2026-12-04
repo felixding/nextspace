@@ -2,6 +2,7 @@
 #import <AppKit/AppKit.h>
 #import <AppKit/DPSOperators.h>
 #import <objc/runtime.h>
+#include <stdlib.h>
 #include <string.h>
 
 static IMP originalIMETransaction;
@@ -122,6 +123,18 @@ static void pathRasterSample(NSUInteger kind, CGFloat x, CGFloat y, BOOL antiali
     for (NSUInteger kind = 0; kind < 7; kind++) {
       pathRasterSample(kind, 20 + 100 * kind, 60, YES);
       pathRasterSample(kind, 20 + 100 * kind, 160, NO);
+    }
+    NSRectEdge sides[] = {NSMinXEdge, NSMaxXEdge, NSMinYEdge, NSMaxYEdge};
+    CGFloat grays[] = {0., 0., 0., 0.};
+    NSColor *black = [NSColor blackColor];
+    NSColor *colors[] = {black, black, black, black};
+    for (NSInteger phase = 0; phase < 4; phase++) {
+      NSRect border = NSMakeRect(21 + phase, 261 + 53 * phase, 41, 37);
+      [black set];
+      NSFrameRect(border);
+      NSFrameRectWithWidthUsingOperation(NSOffsetRect(border, 100, 0), 1, NSCompositeSourceOver);
+      NSDrawTiledRects(NSOffsetRect(border, 200, 0), NSZeroRect, sides, grays, 4);
+      NSDrawColorTiledRects(NSOffsetRect(border, 300, 0), NSZeroRect, sides, colors, 4);
     }
     [(rasterGeneration % 2 ? [NSColor redColor] : [NSColor greenColor]) set];
     NSRectFill(NSMakeRect(750, 60, 20, 20));
@@ -803,6 +816,12 @@ int main(int argc, char **argv)
   if (argc == 4 && strcmp(argv[1], "--image-reference") == 0) {
     int result = decodeImage(argv[2], YES, [NSString stringWithUTF8String:argv[3]]);
     [pool drain]; return result;
+  }
+  NSString *captureDirectory = [[NSUserDefaults standardUserDefaults] stringForKey:@"WaylandProbeCaptureDirectory"];
+  if ([captureDirectory length] &&
+      setenv("NEXTSPACE_WAYLAND_CAPTURE_DIR", [captureDirectory fileSystemRepresentation], 1) != 0) {
+    perror("Set WaylandProbe capture directory");
+    [pool drain]; return 1;
   }
   [ProbeApplication sharedApplication];
   if ([[NSUserDefaults standardUserDefaults] boolForKey:@"WorkAreaProbe"]) {

@@ -191,8 +191,8 @@ static NSPanel *fontPanel = nil;
 
   [domain release];
   [image release];
-  [defaultValues dealloc];
-  [fontCategories dealloc];
+  [defaultValues release];
+  [fontCategories release];
 
   // if (view) {
   //   [normalExampleString release];
@@ -290,9 +290,7 @@ static NSPanel *fontPanel = nil;
 
 - (NSImage *)buttonImage
 {
-  // NSLog(@"Font preferences image: %@ path: %@", image, imagePath);
-
-  return AUTORELEASE(image);
+  return image;
 }
 
 // --- Action methods

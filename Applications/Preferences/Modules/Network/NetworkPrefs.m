@@ -360,6 +360,8 @@ static NSTextField *FormValue(NSView *view, NSRect frame, NSString *text)
     [self render];
   }
   NSDictionary *job = @{@"request":request, @"generation":@(++generation)};
+  // Initialize GNUstep's file-handle classes on the main thread before creating pipes in the worker.
+  [NSFileHandle class];
   [NSThread detachNewThreadSelector:@selector(runRequest:) toTarget:self withObject:job];
 }
 

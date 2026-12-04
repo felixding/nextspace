@@ -350,6 +350,9 @@ static NSMutableArray *fileList = nil;
   [self updateIconImage];
   [self updatePanel];
 
+  NSScreen *screen = [_appIcon screen] ?: [NSScreen mainScreen];
+  NSRect frame = [panel constrainFrameRect:[panel frame] toScreen:screen];
+  if (!NSEqualRects(frame, [panel frame])) [panel setFrame:frame display:[panel isVisible]];
   [panel makeFirstResponder:filesView];
   [panel makeKeyAndOrderFront:self];
 }

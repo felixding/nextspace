@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #import "WSDockSettings.h"
-#include <math.h>
 
 static id propertyListCopy(id value, NSPropertyListReadOptions options)
 {
@@ -13,6 +12,17 @@ static NSString *applicationName(id entry)
 {
   id name = [entry isKindOfClass:[NSDictionary class]] ? [entry objectForKey:@"Name"] : nil;
   return [name isKindOfClass:[NSString class]] ? name : nil;
+}
+
+NSInteger WSDockSlot(NSDictionary *entry)
+{
+  id position = [entry objectForKey:@"Position"];
+  if (![position isKindOfClass:[NSString class]]) return -1;
+  NSScanner *scanner = [NSScanner scannerWithString:position];
+  int x, y;
+  if (![scanner scanInt:&x] || ![scanner scanString:@"," intoString:NULL] ||
+      ![scanner scanInt:&y] || ![scanner isAtEnd] || x != 0 || y < 0 || y > 1024) return -1;
+  return y;
 }
 
 @implementation WSDockSettings
@@ -68,15 +78,12 @@ static NSString *applicationName(id entry)
   NSInteger delay = [value respondsToSelector:@selector(integerValue)] ? [value integerValue] : (raising ? 600 : 1000);
   return MAX(0, MIN(60000, delay)) / 1000.0;
 }
-- (NSArray *)windowInsetsWithDock:(BOOL)dockVisible iconYard:(BOOL)yardVisible
+- (NSArray *)windowInsetsForDockWidth:(NSInteger)width
 {
-  NSDictionary *preferences = [self legacyPreferences];
-  id dock = [preferences objectForKey:@"NoWindowOverDock"];
-  id yard = [preferences objectForKey:@"NoWindowOverIcons"];
-  /* Match the existing 64-point icons and three-point Dock clearance. */
-  return [NSArray arrayWithObjects:[NSNumber numberWithInt:0], [NSNumber numberWithInt:0],
-    [NSNumber numberWithInt:dockVisible && (![dock respondsToSelector:@selector(boolValue)] || [dock boolValue]) ? 67 : 0],
-    [NSNumber numberWithInt:yardVisible && (![yard respondsToSelector:@selector(boolValue)] || [yard boolValue]) ? 64 : 0], nil];
+  id dock = [[self legacyPreferences] objectForKey:@"NoWindowOverDock"];
+  NSInteger right = width > 0 && (![dock respondsToSelector:@selector(boolValue)] || [dock boolValue])
+    ? width + 3 : 0;
+  return @[@0, @0, @(right), @0];
 }
 - (NSUInteger)maximizedDragMode
 {
@@ -103,17 +110,25 @@ static NSString *applicationName(id entry)
 }
 - (NSArray *)applicationsInDock:(NSDictionary *)dock height:(NSInteger)height
 {
-  id applications = [dock objectForKey:[NSString stringWithFormat:@"Applications%ld", (long)height]];
+  id applications = [dock objectForKey:@"UnifiedApplications"];
+  if (![applications isKindOfClass:[NSArray class]])
+    applications = [dock objectForKey:[NSString stringWithFormat:@"Applications%ld", (long)height]];
   if (![applications isKindOfClass:[NSArray class]]) applications = [dock objectForKey:@"Applications"];
   return [applications isKindOfClass:[NSArray class]] ? applications : [NSArray array];
 }
 - (NSArray *)applicationsForHeight:(NSInteger)height
 { return [self applicationsInDock:[self dock] height:height]; }
-- (BOOL)storeApplications:(NSArray *)applications inDock:(NSMutableDictionary *)dock height:(NSInteger)height
+- (BOOL)storeApplications:(NSArray *)applications inDock:(NSMutableDictionary *)dock
 {
-  [dock setObject:applications forKey:@"Applications"];
-  [dock setObject:applications forKey:[NSString stringWithFormat:@"Applications%ld", (long)height]];
+  [dock setObject:applications forKey:@"UnifiedApplications"];
   return [self store:dock forKey:@"WaylandDock"];
+}
+- (BOOL)migrateApplicationsForHeight:(NSInteger)height
+{
+  NSDictionary *dock = [self dock];
+  if ([[dock objectForKey:@"UnifiedApplications"] isKindOfClass:[NSArray class]]) return YES;
+  return [self storeApplications:[self applicationsInDock:dock height:height]
+    inDock:[[dock mutableCopy] autorelease]];
 }
 - (BOOL)setDockLevel:(NSInteger)level
 {
@@ -140,7 +155,7 @@ static NSString *applicationName(id entry)
   for (NSMutableDictionary *application in applications) {
     if (![name isEqual:applicationName(application)]) continue;
     [application setObject:value forKey:key];
-    return [self storeApplications:applications inDock:dock height:height];
+    return [self storeApplications:applications inDock:dock];
   }
   return NO;
 }
@@ -154,14 +169,28 @@ static NSString *applicationName(id entry)
       [name isEqualToString:@"Workspace.GNUstep"] || [name isEqualToString:@"Recycler.GNUstep"]) return NO;
   NSMutableDictionary *dock = propertyListCopy([self dock], NSPropertyListMutableContainers);
   NSMutableArray *applications = [NSMutableArray arrayWithArray:[self applicationsInDock:dock height:height]];
-  NSString *position = [NSString stringWithFormat:@"0,%ld", (long)slot];
-  for (NSDictionary *entry in applications)
-    if ([name isEqual:applicationName(entry)] || ([entry isKindOfClass:[NSDictionary class]] &&
-        [position isEqual:[entry objectForKey:@"Position"]])) return NO;
+  NSMutableIndexSet *occupied = [NSMutableIndexSet indexSet];
+  for (id entry in applications) {
+    NSString *other = applicationName(entry);
+    if ([name isEqual:other]) return NO;
+    if (![other length] || [other isEqualToString:@"Recycler.GNUstep"]) continue;
+    NSInteger position = WSDockSlot(entry);
+    if (position > 0) [occupied addIndex:position];
+  }
+  NSInteger free = slot;
+  while ([occupied containsIndex:free]) free++;
+  if (free > 1024) return NO;
+  for (id entry in applications) {
+    NSString *other = applicationName(entry);
+    if (![other length] || [other isEqualToString:@"Recycler.GNUstep"]) continue;
+    NSInteger position = WSDockSlot(entry);
+    if (position >= slot && position < free)
+      [entry setObject:[NSString stringWithFormat:@"0,%ld", (long)position + 1] forKey:@"Position"];
+  }
   NSMutableDictionary *entry = [[application mutableCopy] autorelease];
-  [entry setObject:position forKey:@"Position"];
+  [entry setObject:[NSString stringWithFormat:@"0,%ld", (long)slot] forKey:@"Position"];
   [applications addObject:entry];
-  return [self storeApplications:applications inDock:dock height:height];
+  return [self storeApplications:applications inDock:dock];
 }
 - (BOOL)removeApplication:(NSString *)name height:(NSInteger)height
 {
@@ -174,7 +203,7 @@ static NSString *applicationName(id entry)
     if ([name isEqual:applicationName(entry)]) {
       if ([[entry objectForKey:@"Lock"] boolValue]) return NO;
       [applications removeObjectAtIndex:index];
-      return [self storeApplications:applications inDock:dock height:height];
+      return [self storeApplications:applications inDock:dock];
     }
     index++;
   }
@@ -190,8 +219,9 @@ static NSString *applicationName(id entry)
   NSString *position = [NSString stringWithFormat:@"0,%ld", (long)slot];
   for (NSMutableDictionary *entry in applications) {
     if (![entry isKindOfClass:[NSDictionary class]]) continue;
-    if ([name isEqual:applicationName(entry)]) source = entry;
-    if ([position isEqual:[entry objectForKey:@"Position"]]) destination = entry;
+    NSString *other = applicationName(entry);
+    if ([name isEqual:other]) source = entry;
+    if (![other isEqualToString:@"Recycler.GNUstep"] && WSDockSlot(entry) == slot) destination = entry;
   }
   if (!source || ![[source objectForKey:@"Position"] isKindOfClass:[NSString class]] ||
       [[source objectForKey:@"Lock"] boolValue] ||
@@ -200,31 +230,7 @@ static NSString *applicationName(id entry)
   if (destination) [destination setObject:previous forKey:@"Position"];
   [source setObject:position forKey:@"Position"];
   [previous release];
-  return [self storeApplications:applications inDock:dock height:height];
-}
-- (NSDictionary *)iconYardPositionForApplication:(NSString *)name
-{
-  if (![name isKindOfClass:[NSString class]] || ![name length]) return nil;
-  id positions = [self storedValue:@"WaylandIconYardPositions"];
-  id point = [positions isKindOfClass:[NSDictionary class]] ? [positions objectForKey:name] : nil;
-  if (![point isKindOfClass:[NSDictionary class]]) return nil;
-  for (NSString *key in [NSArray arrayWithObjects:@"X", @"Y", nil]) {
-    id value = [point objectForKey:key];
-    if (![value isKindOfClass:[NSNumber class]] || !isfinite([value doubleValue]) ||
-        fabs([value doubleValue]) > 1000000) return nil;
-  }
-  return point;
-}
-- (BOOL)setIconYardPosition:(NSPoint)point forApplication:(NSString *)name
-{
-  if (![name isKindOfClass:[NSString class]] || ![name length] || !isfinite(point.x) ||
-      !isfinite(point.y) || fabs(point.x) > 1000000 || fabs(point.y) > 1000000) return NO;
-  id stored = [self storedValue:@"WaylandIconYardPositions"];
-  NSMutableDictionary *positions = [stored isKindOfClass:[NSDictionary class]] ?
-    [[stored mutableCopy] autorelease] : [NSMutableDictionary dictionary];
-  [positions setObject:[NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithDouble:point.x], @"X",
-    [NSNumber numberWithDouble:point.y], @"Y", nil] forKey:name];
-  return [self store:positions forKey:@"WaylandIconYardPositions"];
+  return [self storeApplications:applications inDock:dock];
 }
 - (NSString *)iconPathForApplication:(NSString *)name
 {

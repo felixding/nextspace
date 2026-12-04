@@ -121,7 +121,7 @@ def run(command, env, artifacts, programs, until):
             identities[name] = w["app_id"]
             initial_size = w["width"], w["height"]
             if name == "TimeMon":
-                # Workspace positions application icons in its IconYard.
+                # Workspace positions application icons in the Dock.
                 target = next(o["name"] for o in command("outputs") if
                     o["x"] <= w["x"] + w["width"] / 2 < o["x"] + o["width"] and
                     o["y"] <= w["y"] + w["height"] / 2 < o["y"] + o["height"])
@@ -161,7 +161,7 @@ def run(command, env, artifacts, programs, until):
                 wid = w["id"]
                 # A standalone app icon can cross an output boundary when a
                 # scale change shrinks that output. Keep it on the tested
-                # output; Workspace's normal IconYard placement stays intact.
+                # output while respecting Workspace's Dock placement.
                 on_output = (output['x'] <= w['x'] + w['width'] / 2 < output['x'] + output['width'] and
                              output['y'] <= w['y'] + w['height'] / 2 < output['y'] + output['height'])
                 if name != "TimeMon" or not on_output:

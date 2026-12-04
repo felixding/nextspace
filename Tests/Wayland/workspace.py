@@ -53,13 +53,13 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
             control.sendall(value.encode())
             return json.loads(control.recv(65536))
 
-        def work_areas(dock=True, yard=True):
+        def work_areas(dock=True):
             def matches():
                 heads = query("--display-state")["heads"]
                 return all((h.get("work_x"), h.get("work_y"), h.get("work_width"), h.get("work_height")) == (
                     h["x"], h["y"], h["logical_width"] - (67 if dock and h["primary"] else 0),
-                    h["logical_height"] - (64 if yard else 0)) for h in heads if h["enabled"])
-            until(matches, "Workspace work areas follow Dock and IconYard visibility")
+                    h["logical_height"]) for h in heads if h["enabled"])
+            until(matches, "Workspace work areas follow Dock visibility")
 
         def query(*arguments):
             started = time.monotonic()
@@ -116,7 +116,12 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
             assert query("--write-desktops", "4")["saved"]
             entries = [dict(Name="Workspace.GNUstep", Command="", Position="0,0", Lock="Yes", AutoLaunch="Yes")]
             if gui_probe:
-                entries.extend([dict(Name="WaylandProbe.GNUstep", Command=f"'{gui_probe}' -GSSuppressAppIcon NO",
+                # A Dock-launched probe inherits the Workspace environment, but owns its own window IDs.
+                probe_captures = artifacts / "dock-probe-captures"
+                probe_captures.mkdir()
+                probe_command = shlex.join([gui_probe, "-GSSuppressAppIcon", "NO",
+                    "-WaylandProbeCaptureDirectory", str(probe_captures.resolve())])
+                entries.extend([dict(Name="WaylandProbe.GNUstep", Command=probe_command,
                                 Position="0,1", AutoLaunch="No"),
                            dict(Name="Overflow.Test", Command="/bin/false", Position="0,31", AutoLaunch="No")])
                 if client:
@@ -245,14 +250,17 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                     names = ("GtkProbe", "gtk-probe") if name == "GtkProbe" else (name,)
                     return next((w for w in command("windows") if w["pid"] == shell.pid and
                                  w["title"] in names and w["style"] & 64), None)
+                from icon_placement import click_tile, dock_tiles, check as check_icon_placement
+                from icon_placement import check_locked, check_mini, check_foreign
+                from icon_placement import check_layout, primary_output
+
                 def click_icon(icon):
-                    assert command(f"pointer {icon['x'] + 32} {icon['y'] + 32}")["ok"]
-                    assert command("button 272")["ok"]
-                    assert command("button 272")["ok"]
+                    click_tile(command, icon, count=2)
                 launcher = until(lambda: pin("WaylandProbe"), "native pinned launcher")
                 assert (launcher["x"], launcher["y"]) == (recycler["x"], 64)
-                overflow = until(lambda: pin("Overflow"), "overflow pin remains accessible in IconYard")
-                assert overflow["presented"] and overflow["x"] != recycler["x"]
+                late_pin = until(lambda: pin("Overflow") and pin("Overflow")["x"] == recycler["x"] and pin("Overflow"),
+                                 "a pin in a distant saved slot joins the Dock")
+                assert late_pin["presented"]
                 click_icon(launcher)
                 native = until(lambda: next((w for w in command("windows") if w["title"] == "WaylandProbe" and
                                               w["pid"] != shell.pid and w["width"] > 100), None), "Dock launches native application")
@@ -261,8 +269,7 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                     windows = command("windows")
                     icon = next((w for w in windows if w["pid"] == native["pid"] and w["style"] & 64), None)
                     placeholder = pin("WaylandProbe")
-                    return icon if icon and placeholder and not placeholder["presented"] and (
-                        icon["x"], icon["y"]) == (launcher["x"], launcher["y"]) else None
+                    return icon if icon and icon["visible"] and placeholder and not placeholder["presented"] else None
                 until(adopted_icon, "running native app icon replaces its launcher")
                 until(lambda: query("--application-state", "WaylandProbe")["active"], "native application activation state")
                 assert command(f"focus {viewer['id']}")["ok"]
@@ -295,7 +302,6 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 assert command(f"shade {native['id']} 0")["ok"]
                 assert all(entry["Name"] != "WaylandProbe.GNUstep" for entry in query("--undocked")), \
                     "Pinned apps retain their Dock autostart policy instead of an undocked-session copy"
-                from icon_placement import check as check_icon_placement, check_locked, check_mini, check_foreign
                 def restart_icons():
                     shell.kill(); shell.wait(timeout=5)
                     start_workspace()
@@ -329,7 +335,7 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 assert query("--dock-preferences", "/bin/false")["locked"]
                 check_locked(command, adopted_icon)
                 assert query("--dock-level", "0")["level"] == 0
-                until(lambda: all(w["level"] == 0 for w in command("windows") if w["style"] & 64),
+                until(lambda: all(w["level"] == 0 for w in dock_tiles(command)),
                       "normal Dock level reaches the native running icon")
                 assert query("--dock-level", "5")["level"] == 5
                 until(lambda: adopted_icon() and adopted_icon()["level"] == 21,
@@ -367,21 +373,11 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 until(adopted_icon, "Workspace restart adopts a running pinned icon")
                 assert query("--dock-action", "hide")["title"] == "Show"
                 work_areas(dock=False)
-                until(lambda: all(not w["presented"] for w in command("windows") if
-                      (w["pid"] == native["pid"] and w["style"] & 64) or
-                      (w["pid"] == shell.pid and w["style"] & 64 and w["title"] != "Overflow")),
-                      "hidden Dock excludes native app icons without closing them")
-                assert pin("Overflow")["presented"]
-                assert query("--dock-action", "hide-yard")["title"] == "Show"
-                work_areas(dock=False, yard=False)
-                until(lambda: not pin("Overflow")["presented"], "IconYard presentation independent of Dock")
+                until(lambda: not dock_tiles(command), "hiding the Dock hides every tile")
                 assert query("--dock-action", "show")["title"] == "Hide"
-                work_areas(yard=False)
-                until(adopted_icon, "Dock presentation restores the running app icon")
-                assert not pin("Overflow")["presented"]
-                assert query("--dock-action", "show-yard")["title"] == "Hide"
                 work_areas()
-                until(lambda: pin("Overflow")["presented"], "IconYard presentation restored")
+                until(adopted_icon, "Dock presentation restores the running app icon")
+                until(lambda: pin("Overflow")["presented"], "Dock presentation restores the late pin")
                 assert command(f"close {native['id']}")["ok"]
                 until(lambda: not any(w["pid"] == native["pid"] for w in command("windows")), "native Dock client closes")
                 dock_pids.remove(native["pid"])
@@ -411,7 +407,22 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                     assert next(w for w in command("windows") if w["id"] == minimized["id"])["minimized"], \
                         "Application unhide must preserve independent miniaturization"
                     assert {w["pid"] for w in command("windows") if w["app_id"] == group[0]["app_id"]} == {app.pid for app in applications}
-                    assert command(f"minimize {minimized['id']} 0")["ok"]
+                    other = group[1]
+                    assert command(f"minimize {other['id']} 1")["ok"]
+
+                    def previews():
+                        return [w for w in dock_tiles(command) if w["style"] & 128]
+
+                    until(lambda: len(previews()) == 2, "the two windows of a foreign app get separate previews")
+                    tiles = [w for w in check_layout(command, primary_output(command, query)) if w["style"] & 128]
+                    first, second = sorted(group[:2], key=lambda w: w["id"])
+                    click_tile(command, tiles[1])
+                    until(lambda: any(w["id"] == second["id"] and w["focused"] for w in command("windows")) and
+                          len(previews()) == 1, "the second preview restores only its window")
+                    assert next(w for w in command("windows") if w["id"] == first["id"])["minimized"]
+                    click_tile(command, previews()[0])
+                    until(lambda: not previews() and any(w["id"] == first["id"] and w["focused"]
+                          for w in command("windows")), "the remaining foreign preview restores its window")
                 retained = {w["id"]: (w["pid"], w["x"], w["y"], w["width"], w["height"])
                             for w in command("windows") if w["pid"] in {a.pid for a in applications}}
                 shell.kill(); shell.wait(timeout=5)
@@ -447,7 +458,8 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 def density_ready():
                     current = command("windows")
                     for window in current:
-                        expected = tuple((window[key] * scale + 60) // 120 for key in ("width", "height"))
+                        dimensions = ("surface_width", "surface_height") if window["style"] & 192 else ("width", "height")
+                        expected = tuple((window[key] * scale + 60) // 120 for key in dimensions)
                         if (window["buffer_width"], window["buffer_height"]) != expected:
                             return False
                         image = artifacts / f"window-{window['client_id']}-{scale}.png"
@@ -491,8 +503,11 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
             assert command(f"pointer {recycler_icon['x'] + 32} {recycler_icon['y'] + 32}")["ok"]
             assert command("button 272")["ok"]
             assert command("button 272")["ok"]
-            until(lambda: any(w["title"] == "Recycler" and w["width"] > 100 and w["focused"]
-                              for w in command("windows")), "Recycler input on a negative-origin display")
+            recycler_panel = until(lambda: next((w for w in command("windows") if
+                w["title"] == "Recycler" and w["width"] > 100 and w["focused"]), None),
+                "Recycler input on a negative-origin display")
+            work = next(o for o in command("outputs") if o["name"] == primary_name)
+            assert work["work_x"] <= recycler_panel["x"] <= work["work_x"] + work["work_width"] - recycler_panel["width"]
             if gui_probe:
                 from workspace_checkmark import run as checkmark
                 checkmark(command, query, artifacts / "checkmark", shell.pid)
@@ -507,13 +522,13 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                         "native maximized title-bar dragging and exact unzoom at five densities plus Escape",
                         "pinned native and GTK launchers", "running native icon adoption", "Dock collapse persistence",
                         "native Dock preferences edit and reload", "normal and keep-on-top Dock levels", "automatic Dock raise and lower with real overlapping windows",
-                        "independent Dock and IconYard visibility and work areas", "Dock icon recovery after Workspace restart",
+                        "Dock visibility and work areas", "Dock icon recovery after Workspace restart",
                         "native application activation, hide and Dock unhide in the same process",
                         "complete foreign group unhide preserves independent minimization",
                         "native icon drag thresholds, Escape, pin/unpin and slot swaps at five densities",
-                        "locked Dock pins, persistent free IconYard placement and live-grab shell recovery",
-                        "miniwindow drag and double-click restoration at three densities",
-                        "foreign IconYard group activation and pinning without a new process"
+                        "locked Dock pins, temporary tiles and live-grab shell recovery",
+                        "scaled native window previews and exact window restoration",
+                        "foreign Dock activation, pinning and per-window restoration"
                     ] if gui_probe else [])), indent=2) + "\n")
             print("Native Workspace startup, file viewer and Recycler: PASS")
             if power_probe:

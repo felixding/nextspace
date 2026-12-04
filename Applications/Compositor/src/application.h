@@ -189,14 +189,18 @@ static void constrain_position(struct nextspace_toplevel *view, int *x, int *y)
       (view->level == 3 || view->level == 20 || view->level == 101)) return;
   struct wlr_box geometry;
   view_geometry(view, &geometry);
-  struct wlr_box title = {*x, *y, geometry.width > 32 ? geometry.width : 32, 22};
+  int icon_size = view->dock_tile_size;
+  int min_width = icon_size > 0 && icon_size < 32 ? icon_size : 32;
+  int min_height = icon_size > 0 && icon_size < 16 ? icon_size : 16;
+  struct wlr_box title = {*x, *y, geometry.width > min_width ? geometry.width : min_width, 22};
   struct nextspace_output *output, *fallback = NULL;
   wl_list_for_each(output, &view->server->outputs, link) {
     if (!output->wlr_output->enabled) continue;
     if (!fallback) fallback = output;
     struct wlr_box box, visible;
     wlr_output_layout_get_box(view->server->output_layout, output->wlr_output, &box);
-    if (wlr_box_intersection(&visible, &title, &box) && visible.width >= 32 && visible.height >= 16)
+    if (wlr_box_intersection(&visible, &title, &box) &&
+        visible.width >= min_width && visible.height >= min_height)
       return;
   }
   if (fallback) {
@@ -216,10 +220,20 @@ static void application_set_position(struct wl_client *client, struct wl_resourc
     application_position(window->view);
     return;
   }
+  struct nextspace_server *server = window->view->server;
+  bool moving = server->grabbed_toplevel == window->view && server->cursor_mode == NEXTSPACE_CURSOR_MOVE;
+  struct wlr_surface_state *surface = &view_surface(window->view)->current;
+  if (moving && window->view->dock_tile_size && surface->width > 0 && surface->height > 0 &&
+      fabs((double)x) <= 1000000 && fabs((double)y) <= 1000000) {
+    /* AppKit reports the first drag displacement in the icon's own units. */
+    struct wlr_box start = server->grab_geobox;
+    double size = window->view->dock_tile_size;
+    x = start.x + lround(((double)x - start.x) * size / surface->width);
+    y = start.y + lround(((double)y - start.y) * size / surface->height);
+  }
   constrain_position(window->view, &x, &y);
   view_move(window->view, x, y);
-  struct nextspace_server *server = window->view->server;
-  if (server->grabbed_toplevel == window->view && server->cursor_mode == NEXTSPACE_CURSOR_MOVE) {
+  if (moving) {
     server->grab_x = server->cursor->x - x;
     server->grab_y = server->cursor->y - y;
   }

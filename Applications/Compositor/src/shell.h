@@ -191,6 +191,17 @@ static void shell_set_minimized(struct wl_client *client, struct wl_resource *re
   if (view) policy_set_minimized(view, minimized != 0);
 }
 
+static void shell_place_dock_tile(struct wl_client *client, struct wl_resource *resource,
+    uint32_t id, int32_t x, int32_t y, uint32_t size)
+{
+  struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
+  if (!view || !(view->style & (64 | 128)) || !size || size > 64 ||
+      view == view->server->grabbed_toplevel) return;
+  view->dock_tile_size = size;
+  apply_dock_tile_size(view);
+  shell_move(client, resource, id, x, y);
+}
+
 static void shell_set_shaded(struct wl_client *client, struct wl_resource *resource,
     uint32_t id, uint32_t shaded)
 {
@@ -348,6 +359,7 @@ static const struct nextspace_shell_v1_interface shell_impl = {
   .set_output_gamma = shell_set_output_gamma, .set_focus_return = shell_set_focus_return,
   .set_detached_menu_owner = shell_set_detached_menu_owner,
   .screenshot_command = shell_screenshot_command, .screenshot_window = shell_screenshot_window,
+  .place_dock_tile = shell_place_dock_tile, .get_window_thumbnail = shell_get_window_thumbnail,
 };
 
 static void shell_resource_destroy(struct wl_resource *resource)

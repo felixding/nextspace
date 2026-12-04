@@ -83,6 +83,8 @@ int WSConsumeShellDescriptor(void);
 - (void)screenshotCommand:(uint32_t)action value:(uint32_t)value serial:(uint32_t)serial;
 - (void)identifyScreenshotWindow:(NSInteger)windowNumber serial:(uint32_t)serial;
 - (void)moveWindow:(NSNumber *)identifier toPoint:(NSPoint)point;
+- (void)placeDockTile:(NSNumber *)identifier atPoint:(NSPoint)point size:(NSUInteger)size;
+- (void)requestThumbnailForWindow:(NSNumber *)identifier;
 - (void)setWindow:(NSNumber *)identifier minimized:(BOOL)minimized;
 - (void)setWindow:(NSNumber *)identifier shaded:(BOOL)shaded;
 - (void)setWindow:(NSNumber *)identifier presented:(BOOL)presented;

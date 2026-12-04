@@ -83,6 +83,7 @@ int WSConsumeShellDescriptor(void)
 - (void)resetWindows;
 - (void)recordPointerWindow:(uint32_t)identifier;
 - (void)recordWindow:(NSDictionary *)window;
+- (void)recordWindowThumbnail:(NSData *)png identifier:(NSNumber *)identifier;
 - (void)recordGammaResult:(NSDictionary *)result;
 - (void)recordWindowInfo:(NSDictionary *)info identifier:(NSNumber *)identifier;
 - (void)removeWindow:(NSNumber *)identifier;
@@ -98,6 +99,11 @@ static NSString *shellString(const char *value)
   return [NSString stringWithUTF8String:value] ?: @"";
 }
 static NSNumber *shellNumber(long long value) { return [NSNumber numberWithLongLong:value]; }
+static BOOL shellPointIsValid(NSPoint point)
+{
+  return isfinite(point.x) && point.x >= INT_MIN && point.x <= INT_MAX &&
+    isfinite(point.y) && point.y >= INT_MIN && point.y <= INT_MAX;
+}
 static NSArray *orderedValues(NSDictionary *entries)
 {
   NSMutableArray *result = [NSMutableArray arrayWithCapacity:[entries count]];
@@ -268,6 +274,13 @@ static void shellScreenshotFeedback(void *data, struct nextspace_shell_v1 *shell
     preview:hasImage ? preview : nil message:shellString(message)];
   [preview release];
 }
+static void shellWindowThumbnail(void *data, struct nextspace_shell_v1 *shell, uint32_t identifier, int32_t fd)
+{
+  NSFileHandle *preview = [[NSFileHandle alloc] initWithFileDescriptor:fd closeOnDealloc:YES];
+  NSData *png = [preview readDataOfLength:256 * 1024];
+  [preview release];
+  if ([png length]) [(WSShellConnection *)data recordWindowThumbnail:png identifier:shellNumber(identifier)];
+}
 static const struct nextspace_shell_v1_listener shellListener = {
   .reset = shellReset, .window = shellWindow, .closed = shellClosed,
   .done = shellDone, .window_info = shellWindowInfo, .pointer_focus = shellPointerFocus,
@@ -279,6 +292,7 @@ static const struct nextspace_shell_v1_listener shellListener = {
   .output_gamma_result = shellGammaResult, .window_appmenu = shellWindowAppmenu,
   .window_parent = shellWindowParent,
   .screenshot_palette = shellScreenshotPalette, .screenshot_feedback = shellScreenshotFeedback,
+  .window_thumbnail = shellWindowThumbnail,
 };
 static void registryGlobal(void *data, struct wl_registry *registry, uint32_t name,
     const char *interface, uint32_t version)
@@ -576,7 +590,21 @@ static BOOL shellRoundtrip(struct wl_display *display)
 - (void)resetWindows
 { [_windows removeAllObjects]; [_movingWindow release]; _movingWindow = nil; [_moveEvents removeAllObjects]; }
 - (void)recordWindow:(NSDictionary *)window
-{ [_windows setObject:window forKey:[window objectForKey:@"id"]]; }
+{
+  NSNumber *identifier = [window objectForKey:@"id"];
+  NSData *thumbnail = [[[_windows objectForKey:identifier] objectForKey:@"thumbnail"] retain];
+  [_windows setObject:window forKey:identifier];
+  if (thumbnail && ([[window objectForKey:@"flags"] unsignedIntValue] & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED))
+    [self recordWindowInfo:@{@"thumbnail": thumbnail} identifier:identifier];
+  [thumbnail release];
+}
+- (void)recordWindowThumbnail:(NSData *)png identifier:(NSNumber *)identifier
+{
+  if (!([[[_windows objectForKey:identifier] objectForKey:@"flags"] unsignedIntValue] &
+        NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)) return;
+  [self recordWindowInfo:@{@"thumbnail": png} identifier:identifier];
+  _changed = YES;
+}
 - (void)recordWindowInfo:(NSDictionary *)info identifier:(NSNumber *)identifier
 { mergeEntry(_windows, info, identifier); }
 - (void)removeWindow:(NSNumber *)identifier
@@ -1020,9 +1048,26 @@ static BOOL shellRoundtrip(struct wl_display *display)
 }
 - (void)moveWindow:(NSNumber *)identifier toPoint:(NSPoint)point
 {
-  if (!isfinite(point.x) || !isfinite(point.y) || point.x < INT_MIN || point.x > INT_MAX ||
-      point.y < INT_MIN || point.y > INT_MAX) return;
-  if (_shell) { nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y); [self flush]; }
+  if (!_shell || !shellPointIsValid(point)) return;
+  nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y);
+  [self flush];
+}
+- (void)placeDockTile:(NSNumber *)identifier atPoint:(NSPoint)point size:(NSUInteger)size
+{
+  if (!_shell) return;
+  if (nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
+    [self moveWindow:identifier toPoint:point];
+  else if (shellPointIsValid(point)) {
+    nextspace_shell_v1_place_dock_tile(_shell, [identifier unsignedIntValue], point.x, point.y, size);
+    [self flush];
+  }
+}
+- (void)requestThumbnailForWindow:(NSNumber *)identifier
+{
+  if (_shell && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_GET_WINDOW_THUMBNAIL_SINCE_VERSION) {
+    nextspace_shell_v1_get_window_thumbnail(_shell, [identifier unsignedIntValue]);
+    [self flush];
+  }
 }
 - (void)setWindow:(NSNumber *)identifier minimized:(BOOL)minimized
 {

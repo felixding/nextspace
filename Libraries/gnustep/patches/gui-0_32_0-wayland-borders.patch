@@ -1,0 +1,137 @@
+diff --git a/Source/Functions.m b/Source/Functions.m
+--- a/Source/Functions.m
++++ b/Source/Functions.m
+@@ -779,6 +779,36 @@
+ 
+ /* Various functions for drawing bordered rectangles.  */
+ 
++@interface NSGraphicsContext (GSBackingBorderAlignment)
++- (BOOL) GSBackingAlignBorder: (NSRect)rect width: (CGFloat)width
++                        bounds: (NSRect *)bounds thickness: (NSSize *)thickness;
++@end
++
++static NSRect
++GSBorderRects(NSRect bounds, NSRect clip, const NSRectEdge *sides,
++              CGFloat width, NSInteger count, NSRect *rects)
++{
++  NSGraphicsContext *context = GSCurrentContext();
++  NSSize thickness = NSMakeSize(width, width);
++  NSRect aligned;
++  if ([context respondsToSelector: @selector(GSBackingAlignBorder:width:bounds:thickness:)]
++      && [context GSBackingAlignBorder: bounds width: width
++                                bounds: &aligned thickness: &thickness])
++    bounds = aligned;
++
++  BOOL clipped = !NSIsEmptyRect(clip);
++  for (NSInteger i = 0; i < count; i++)
++    {
++      NSRectEdge side = sides[i];
++      CGFloat inset = (side == NSMinXEdge || side == NSMaxXEdge)
++        ? thickness.width : thickness.height;
++      NSDivideRect(bounds, &rects[i], &bounds, inset, side);
++      if (clipped)
++        rects[i] = NSIntersectionRect(rects[i], clip);
++    }
++  return bounds;
++}
++
+ void NSDottedFrameRect(const NSRect aRect)
+ {
+   CGFloat dot_dash[] = {1.0, 1.0};
+@@ -801,9 +831,7 @@
+ void NSFrameRectWithWidth(const NSRect aRect, CGFloat frameWidth)
+ {
+   NSRectEdge sides[] = {NSMaxXEdge, NSMinYEdge, NSMinXEdge, NSMaxYEdge};
+-  NSRect remainder = aRect;
+   NSRect rects[4];
+-  int i;
+ 
+   if (frameWidth == 0.0)
+     {
+@@ -813,10 +841,7 @@
+       frameWidth = (aSize.width + aSize.height) / 2.0;
+     }
+ 
+-  for (i = 0; i < 4; i++) 
+-    {
+-      NSDivideRect(remainder, &rects[i], &remainder, frameWidth, sides[i]);
+-    }
++  GSBorderRects(aRect, NSZeroRect, sides, frameWidth, 4, rects);
+   NSRectFillList(rects, 4);
+ }
+ 
+@@ -826,8 +851,6 @@
+ {
+   NSRectEdge sides[] = {NSMaxXEdge, NSMinYEdge, NSMinXEdge, NSMaxYEdge};
+-  NSRect remainder = aRect;
+   NSRect rects[4];
+-  int i;
+ 
+   if (frameWidth == 0.0)
+     {
+@@ -837,10 +860,7 @@
+       frameWidth = (aSize.width + aSize.height) / 2.0;
+     }
+ 
+-  for (i = 0; i < 4; i++) 
+-    {
+-      NSDivideRect(remainder, &rects[i], &remainder, frameWidth, sides[i]);
+-    }
++  GSBorderRects(aRect, NSZeroRect, sides, frameWidth, 4, rects);
+   NSRectFillListUsingOperation(rects, 4, op);
+ }
+ 
+@@ -851,22 +871,9 @@
+ {
+-  NSInteger i;
+-  NSRect slice;
+-  NSRect remainder = aRect;
++  if (count <= 0 || (!NSIsEmptyRect(clipRect) && !NSIntersectsRect(aRect, clipRect)))
++    return aRect;
++
+   NSRect rects[count];
+-  BOOL hasClip = !NSIsEmptyRect(clipRect);
+-
+-  if (hasClip && NSIntersectsRect(aRect, clipRect) == NO)
+-    return remainder;
+-
+-  for (i = 0; i < count; i++)
+-    {
+-      NSDivideRect(remainder, &slice, &remainder, 1.0, sides[i]);
+-      if (hasClip)
+-	rects[i] = NSIntersectionRect(slice, clipRect);
+-      else
+-	rects[i] = slice;
+-    }
+-
++  NSRect remainder = GSBorderRects(aRect, clipRect, sides, 1.0, count, rects);
+   NSRectFillListWithGrays(rects, grays, count);
+ 
+   return remainder;
+@@ -879,22 +886,9 @@
+ {
+-  NSInteger i;
+-  NSRect slice;
+-  NSRect remainder = boundsRect;
++  if (count <= 0 || (!NSIsEmptyRect(clipRect) && !NSIntersectsRect(boundsRect, clipRect)))
++    return boundsRect;
++
+   NSRect rects[count];
+-  BOOL hasClip = !NSIsEmptyRect(clipRect);
+-
+-  if (hasClip && NSIntersectsRect(boundsRect, clipRect) == NO)
+-    return remainder;
+-
+-  for (i = 0; i < count; i++)
+-    {
+-      NSDivideRect(remainder, &slice, &remainder, 1.0, sides[i]);
+-      if (hasClip)
+-	rects[i] = NSIntersectionRect(slice, clipRect);
+-      else
+-	rects[i] = slice;
+-    }
+-
++  NSRect remainder = GSBorderRects(boundsRect, clipRect, sides, 1.0, count, rects);
+   NSRectFillListWithColors(rects, colors, count);
+ 
+   return remainder;

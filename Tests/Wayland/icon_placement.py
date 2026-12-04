@@ -1,126 +1,143 @@
-"""Real AppKit icon tracking and compositor-owned logical placement."""
+"""Exercise the Dock's real click and drag targets across output changes."""
 import json
 import time
 from integration import until
 
 
+def primary_output(command, query):
+    name = next(o["name"] for o in query("--display-state")["heads"] if o["primary"])
+    return next(o for o in command("outputs") if o["name"] == name)
+
+
+def dock_tiles(command):
+    return sorted((w for w in command("windows") if w["visible"] and w["style"] & 192),
+                  key=lambda w: w["y"])
+
+
+def check_layout(command, output, crowded=False):
+    def laid_out():
+        tiles = dock_tiles(command)
+        if len(tiles) < 2 or tiles[-1]["title"] != "Recycler":
+            return None
+        size = tiles[-1]["width"]
+        count = len(tiles)
+        gap = min(16, max(1, output["height"] - count))
+        expected = min(64, (output["height"] - gap) // count)
+        if size != expected or crowded and size >= 64:
+            return None
+        x = output["x"] + output["width"] - size
+        ys = [output["y"] + index * size for index in range(count - 1)]
+        ys.append(output["y"] + output["height"] - size)
+        if all((w["x"], w["y"], w["width"], w["height"]) == (x, y, size, size)
+               for w, y in zip(tiles, ys)):
+            return tiles
+        return None
+
+    tiles = until(laid_out, "the Dock is contiguous with a gap above flush Trash")
+    assert tiles[-1]["y"] > tiles[-2]["y"] + tiles[-2]["height"]
+    styles = [bool(w["style"] & 128) for w in tiles[:-1]]
+    assert styles == sorted(styles), "Pinned and running apps precede all previews"
+    return tiles
+
+
+def click_tile(command, tile, count=1):
+    time.sleep(0.35)
+    assert command(f"pointer {tile['x'] + tile['width'] - 1} {tile['y'] + tile['height'] // 2}")["ok"]
+    for _ in range(count):
+        assert command("button 272")["ok"]
+
+
 def track(command, icon, point, cancel=False, restart=None):
     def at(point):
         current = icon()
-        return current and (current["x"], current["y"]) == point
+        return current and all(abs(current[axis] - coord) <= 1 for axis, coord in zip(("x", "y"), point))
 
     current = until(icon, "application icon ready for tracking")
-    assert command(f"focus {current['id']}")["ok"]
-    start = current["x"] + 32, current["y"] + 32
-    time.sleep(0.35)  # End the preceding double-click interval.
+    half = current["width"] // 2
+    start = current["x"] + half, current["y"] + half
+    time.sleep(0.35)
     assert command(f"pointer {start[0]} {start[1]}")["ok"]
-    def exposed():
-        assert command(f"raise {current['id']}")["ok"]
-        return command(f"hit {start[0]} {start[1]}")["id"] == current["id"]
-    until(exposed, "expose the IconYard tile above ordinary document windows")
+    until(lambda: command(f"hit {start[0]} {start[1]}")["id"] == current["id"], "Dock tile receives pointer input")
     assert command("button 272 1")["ok"]
-    assert command(f"pointer {start[0] + 2} {start[1] + 2}")["ok"]
+    assert command(f"pointer {start[0] + 1} {start[1] + 1}")["ok"]
     time.sleep(0.05)
-    assert command("move-state")["id"] == 0, "A small logical jitter must not start icon movement"
-    assert command(f"pointer {start[0] + 16} {start[1] + 12}")["ok"]
+    assert command("move-state")["id"] == 0, "A small pointer jitter must not start icon movement"
+    assert command(f"pointer {start[0] - 16} {start[1] + 12}")["ok"]
     until(lambda: command("move-state")["id"] == current["id"], "serial-validated icon grab")
     if restart:
         restart()
         assert command("move-state")["id"] == current["id"], "Shell replacement preserves an active icon grab"
-    assert command(f"pointer {point[0] + 32} {point[1] + 32}")["ok"]
+    assert command(f"pointer {point[0] + half} {point[1] + half}")["ok"]
     until(lambda: at(point), "compositor moves the icon with the logical pointer")
     if cancel:
         assert command("key 1 1")["ok"]
         assert command("key 1 0")["ok"]
     assert command("button 272 0")["ok"]
     until(lambda: command("move-state")["id"] == 0, "interactive icon grab finishes")
-    return current
 
 
 def check(command, query, pid, artifacts, restart=None):
     def icon():
-        return next((w for w in command("windows") if w["pid"] == pid and w["style"] & 64), None)
-
-    def primary():
-        name = next(o["name"] for o in query("--display-state")["heads"] if o["primary"])
-        return next(o for o in command("outputs") if o["name"] == name)
+        return next((w for w in dock_tiles(command) if w["pid"] == pid and w["style"] & 64), None)
 
     def at(point):
         current = icon()
         return current if current and (current["x"], current["y"]) == point else None
 
-    def pinned_at(point):
-        # The hidden Workspace placeholder moves only after the shell has saved
-        # the drop, so this also acknowledges the asynchronous end event.
-        return at(point) and any(w["pid"] != pid and w["title"] == "WaylandProbe" and
-            w["style"] & 64 and not w["presented"] and (w["x"], w["y"]) == point
-            for w in command("windows"))
-
-    def drag(point, cancel=False, restart=None):
-        return track(command, icon, point, cancel, restart)
+    def unpinned():
+        return any(a["Name"] == "WaylandProbe.GNUstep" for a in query("--undocked"))
 
     records = []
     original = {o["name"]: o["scale"] for o in command("outputs")}
     for scale in (120, 150, 180, 210, 240):
-        for output in command("outputs"):
-            assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
+        for name in original:
+            assert command(f"test-scale {name} {scale} 10000")["ok"]
             assert command("confirm")["ok"]
-        output = primary()
-        pinned = output["x"] + output["width"] - 64, output["y"] + 64
-        try:
-            until(lambda: pinned_at(pinned), "pinned icon follows density without changing its logical slot")
-        except AssertionError:
-            (artifacts / "icon-placement-failure.json").write_text(json.dumps(dict(
-                scale=scale, expected=pinned, windows=command("windows"), outputs=command("outputs"),
-                undocked=query("--undocked")), indent=2) + "\n")
-            raise
+        output = primary_output(command, query)
+        tiles = check_layout(command, output)
+        size = tiles[0]["width"]
+        pinned = tiles[1]["x"], tiles[1]["y"]
+        until(lambda: at(pinned) and not unpinned(), "pinned icon follows density")
         free = output["x"] + 80, output["y"] + 100
-        drag(free, cancel=True)
-        until(lambda: at(pinned), "Escape restores the Dock icon and its settings")
-        drag(free)
-        until(lambda: at(free), "dragging out of Dock retains the running icon in IconYard")
-        until(lambda: any(a["Name"] == "WaylandProbe.GNUstep" for a in query("--undocked")), "drag removes the pin")
-        moved = free[0] + 40, free[1] + 50
-        drag(moved, restart=restart if scale == 150 else None)
-        until(lambda: at(moved), "free IconYard position survives shell placement notifications")
-        until(lambda: query("--read-dock")["positions"].get("WaylandProbe") == dict(X=120, Y=150),
-              "free logical position is saved before shell replacement")
+        track(command, icon, free, cancel=True)
+        until(lambda: at(pinned) and not unpinned(), "Escape preserves the pin")
+        track(command, icon, free, restart=restart if scale == 150 else None)
+        until(unpinned, "dragging out of the Dock removes the pin")
+        temporary = pinned[0], output["y"] + size * (len(tiles) - 2)
+        until(lambda: at(temporary), "the running app moves below the pins")
         if restart and scale == 120:
             restart()
-            until(lambda: at(moved), "free IconYard placement survives Workspace replacement")
-        second = pinned[0], output["y"] + 192
-        drag(second)
-        until(lambda: pinned_at(second), "drag pins the running application in a new Dock slot")
-        until(lambda: all(a["Name"] != "WaylandProbe.GNUstep" for a in query("--undocked")), "drag adds one pin")
-        drag(pinned)
-        until(lambda: pinned_at(pinned), "drag restores the original Dock slot")
-        swapped = pinned[0], output["y"] + 128
-        drag(swapped)
-        until(lambda: pinned_at(swapped), "drag swaps two unlocked Dock slots")
-        drag(pinned)
-        until(lambda: pinned_at(pinned), "drag restores both swapped slots")
-        records.append(dict(scale=scale, pinned=pinned, free=moved, pid=pid))
+            until(lambda: at(temporary) and unpinned(), "temporary icon returns after Workspace replacement")
+        track(command, icon, pinned)
+        until(lambda: at(pinned) and not unpinned(), "drag inserts the pin at the selected row")
+        second = pinned[0], pinned[1] + size
+        track(command, icon, second)
+        until(lambda: at(second), "drag swaps two unlocked pins")
+        track(command, icon, pinned)
+        until(lambda: at(pinned), "drag restores both swapped pins")
+        records.append(dict(scale=scale, pinned=pinned, temporary=temporary, pid=pid))
+
     for name, scale in original.items():
         assert command(f"test-scale {name} {scale} 10000")["ok"]
         assert command("confirm")["ok"]
-    output = primary()
-    until(lambda: pinned_at((output["x"] + output["width"] - 64, output["y"] + 64)),
-          "Dock placement acknowledges the restored density")
+    check_layout(command, primary_output(command, query))
     (artifacts / "icon-placement.json").write_text(json.dumps(records, indent=2) + "\n")
 
 
 def check_locked(command, icon):
     before = until(icon, "locked Dock icon is mapped")
     time.sleep(0.35)
-    assert command(f"pointer {before['x'] + 32} {before['y'] + 32}")["ok"]
+    assert command(f"pointer {before['x'] + before['width'] // 2} {before['y'] + before['height'] // 2}")["ok"]
     assert command("button 272 1")["ok"]
     assert command(f"pointer {before['x'] - 80} {before['y'] + 80}")["ok"]
     time.sleep(0.1)
     until(lambda: command("move-state")["id"] == 0, "locked Dock icon cancels the interactive grab")
     assert command("button 272 0")["ok"]
+
     def restored():
         current = icon()
         return current and (current["x"], current["y"]) == (before["x"], before["y"])
+
     until(restored, "locked pin keeps its slot")
 
 
@@ -130,39 +147,38 @@ def check_mini(command, query, pid, artifacts):
                      w["title"] == "WaylandProbe"), None)
 
     def mini():
-        return next((w for w in command("windows") if w["pid"] == pid and w["style"] & 128 and w["visible"]), None)
+        return next((w for w in dock_tiles(command) if w["pid"] != pid and w["style"] & 128 and
+                     w["title"] == "WaylandProbe"), None)
 
     original = {o["name"]: o["scale"] for o in command("outputs")}
     records = []
     for scale in (120, 180, 240):
-        for output in command("outputs"):
-            assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
+        for name in original:
+            assert command(f"test-scale {name} {scale} 10000")["ok"]
             assert command("confirm")["ok"]
         main = document()
         assert command(f"minimize {main['id']} 1")["ok"]
-        current = until(mini, "AppKit creates a native miniwindow icon")
-        name = next(o["name"] for o in query("--display-state")["heads"] if o["primary"])
-        output = next(o for o in command("outputs") if o["name"] == name)
-        point = output["x"] + 300, output["y"] + 250
-        track(command, mini, point)
-        key = "WaylandProbe/Mini/" + current["title"]
-        until(lambda: query("--read-dock")["positions"].get(key) == dict(X=300, Y=250),
-              "miniwindow icon uses the same persistent logical tracker")
-        current = mini()
-        assert (current["buffer_width"], current["buffer_height"]) == (64 * scale // 120,) * 2
-        records.append(dict(scale=scale, icon=current))
-        def completed_clicks():
-            return sum(1 for log in artifacts.glob("workspace*.log") for line in log.read_text().splitlines()
-                if line.startswith('{"event":"mouse-handled"') and
-                (event := json.loads(line))["window"] == current["client_id"] and event["clicks"] >= 2)
-        handled = completed_clicks()
-        time.sleep(0.35)
-        assert command(f"pointer {point[0] + 32} {point[1] + 32}")["ok"]
-        assert command("button 272")["ok"]
-        assert command("button 272")["ok"]
-        until(lambda: completed_clicks() > handled, "miniwindow double-click handler finishes")
-        until(lambda: not mini() and document() and not document()["minimized"],
-              "double-clicking the moved miniwindow restores the native document")
+        output = primary_output(command, query)
+        current = until(mini, "the minimized native window has a Workspace preview")
+        if scale == 240:
+            name = output["name"]
+            width, height = (int(output[axis] * scale / 120) for axis in ("width", "height"))
+            assert command(f"resize-output {name} {width} 360")["ok"]
+            output = primary_output(command, query)
+            check_layout(command, output, crowded=True)
+            current = mini()
+        else:
+            check_layout(command, output)
+        assert not any(w["pid"] == pid and w["style"] & 128 for w in dock_tiles(command))
+        assert any(w["pid"] == pid and w["style"] & 64 for w in dock_tiles(command))
+        records.append(dict(scale=scale, tile=current))
+        click_tile(command, current)
+        until(lambda: not mini() and document() and document()["focused"] and
+              not document()["minimized"], "a click on the preview restores and focuses its native document")
+        if scale == 240:
+            assert command(f"resize-output {name} {width} {height}")["ok"]
+            check_layout(command, primary_output(command, query))
+
     for name, scale in original.items():
         assert command(f"test-scale {name} {scale} 10000")["ok"]
         assert command("confirm")["ok"]
@@ -171,25 +187,24 @@ def check_mini(command, query, pid, artifacts):
 
 
 def check_foreign(command, query, icon, pid, artifacts):
-    name = next(o["name"] for o in query("--display-state")["heads"] if o["primary"])
-    output = next(o for o in command("outputs") if o["name"] == name)
-    free = output["x"] + 240, output["y"] + 300
-    track(command, icon, free)
+    output = primary_output(command, query)
+    original = until(icon, "foreign Dock icon")
+    track(command, icon, (output["x"] + 240, output["y"] + 300))
     names = ("GtkProbe.GNUstep", "gtk-probe.GNUstep")
-    until(lambda: any(a["Name"] in names for a in query("--undocked")), "foreign application unpinned")
-    until(lambda: icon() and (icon()["x"], icon()["y"]) == free,
-          "foreign application receives one IconYard tile at its saved drop position")
-    assert len([w for w in command("windows") if w["title"] in ("GtkProbe", "gtk-probe") and w["style"] & 64]) == 1
-    current = icon()
-    time.sleep(0.35)
-    assert command(f"pointer {free[0] + 32} {free[1] + 32}")["ok"]
-    assert command("button 272")["ok"]
-    assert command("button 272")["ok"]
+
+    def unpinned():
+        return any(a["Name"] in names for a in query("--undocked"))
+
+    until(unpinned, "foreign application unpinned")
+    current = check_layout(command, output)[-2]
+    assert current["id"] == icon()["id"], "The unpinned application is the last app tile"
+    click_tile(command, current, count=2)
     until(lambda: any(w["pid"] == pid and w["focused"] for w in command("windows")),
-          "IconYard double-click activates the same foreign application")
-    pinned = output["x"] + output["width"] - 64, output["y"] + 128
+          "the temporary Dock icon activates the same foreign application")
+    pinned = original["x"], original["y"]
     track(command, icon, pinned)
-    until(lambda: all(a["Name"] not in names for a in query("--undocked")), "foreign application pinned from IconYard")
-    until(lambda: icon() and (icon()["x"], icon()["y"]) == pinned, "new launcher occupies the selected logical slot")
-    assert any(w["pid"] == pid for w in command("windows")), "Pinning must preserve the existing process"
-    (artifacts / "foreign-icon-placement.json").write_text(json.dumps(dict(pid=pid, free=current, pinned=icon()), indent=2) + "\n")
+    until(lambda: not unpinned() and icon() and (icon()["x"], icon()["y"]) == pinned,
+          "dragging the temporary icon restores the pin without relaunching")
+    assert any(w["pid"] == pid for w in command("windows"))
+    (artifacts / "foreign-icon-placement.json").write_text(json.dumps(dict(pid=pid, temporary=current,
+                                                                          pinned=icon()), indent=2) + "\n")

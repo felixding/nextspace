@@ -36,6 +36,15 @@ static inline int ns_scale_edge(double logical, uint32_t scale)
   return (int)round(logical * scale / NS_SCALE_DENOMINATOR);
 }
 
+/* Cover the full logical stroke at any pixel phase. Both sides use this
+ * thickness even when layout allocates a different number of pixels. */
+static inline int ns_border_thickness(double logical, double density)
+{
+  double pixels = ceil(logical * density);
+  if (!(pixels > 0)) return 0;
+  return pixels >= INT_MAX ? INT_MAX : (int)pixels;
+}
+
 struct ns_pixel_rect { int x, y, width, height; };
 
 /* Buffer damage encloses all touched pixels, including negative origins. */

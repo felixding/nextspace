@@ -33,6 +33,7 @@ SUBPROJECTS = \
 # Resource files
 #
 $(APP_NAME)_RESOURCE_FILES = \
+	PaneIcons \
 	Modules/Localization/Localization.preferences \
 	Modules/Date/Date.preferences \
 	Modules/Font/Font.preferences \
@@ -54,7 +55,6 @@ $(APP_NAME)_RESOURCE_FILES = \
 $(APP_NAME)_LANGUAGES = English
 $(APP_NAME)_LOCALIZED_RESOURCE_FILES = \
 	Preferences.gorm \
-	PrefsWindow.gorm \
 	InfoPanel.gorm \
 	Preferences.tiff \
 	Preferences.png \

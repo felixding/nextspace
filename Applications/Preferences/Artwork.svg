@@ -1784,6 +1784,34 @@
     <symbol id="lefthand" viewBox="0 0 122 50" data-file="Modules/Mouse/Resources/lefthand.tiff">
       <use href="#mouse-hand-right" transform="translate(122 0) scale(-1 1)" />
     </symbol>
+    <!-- The index uses a 36-point canvas with the artwork baseline at y=33. -->
+    <symbol id="IndexAppearance" viewBox="0 0 36 36" data-file="PaneIcons/Appearance.tiff" data-reconstructed="true">
+      <use href="#FontPreferences" width="48" height="48" transform="translate(2 1.333) scale(.666667)" />
+    </symbol>
+    <symbol id="IndexDesktop" viewBox="0 0 36 36" data-file="PaneIcons/Desktop.tiff" data-reconstructed="true">
+      <use href="#Screen" width="60" height="48" transform="translate(1.439 6.614) scale(.561404)" />
+    </symbol>
+    <symbol id="IndexLanguage" viewBox="0 0 36 36" data-file="PaneIcons/Language &amp; Text.tiff" data-reconstructed="true">
+      <use href="#Localization" width="52" height="49" transform="translate(2 2.255) scale(.627451)" />
+    </symbol>
+    <symbol id="IndexDisplays" viewBox="0 0 36 36" data-file="PaneIcons/Displays.tiff" data-reconstructed="true">
+      <use href="#DisplayMonitor" width="66" height="57" transform="translate(-4.609 -2.130) scale(.695652)" />
+    </symbol>
+    <symbol id="IndexKeyboard" viewBox="0 0 36 36" data-file="PaneIcons/Keyboard.tiff" data-reconstructed="true">
+      <use href="#Keyboard" width="66" height="57" transform="translate(.968 10.806) scale(.516129)" />
+    </symbol>
+    <symbol id="IndexMouse" viewBox="0 0 36 36" data-file="PaneIcons/Mouse.tiff" data-reconstructed="true">
+      <use href="#Mouse" width="44" height="44" transform="translate(-2.879 -2.404) scale(.907801)" />
+    </symbol>
+    <symbol id="IndexSound" viewBox="0 0 36 36" data-file="PaneIcons/Sound.tiff" data-reconstructed="true">
+      <use href="#Sound" width="44" height="46" transform="translate(-.341 -.561) scale(.780488)" />
+    </symbol>
+    <symbol id="IndexLogin" viewBox="0 0 36 36" data-file="PaneIcons/Users &amp; Login.tiff" data-reconstructed="true">
+      <use href="../Artwork/Monitor.svg#login-monitor-original" transform="translate(-4.609 -2.130) scale(.695652)" />
+    </symbol>
+    <symbol id="IndexDate" viewBox="0 0 36 36" data-file="PaneIcons/Date &amp; Time.tiff" data-reconstructed="true">
+      <use href="#Date" width="66" height="57" transform="translate(-4.154 -3.747) scale(.703297)" />
+    </symbol>
     <symbol id="ClockViewTile" viewBox="0 0 64 64" data-file="English.lproj/ClockViewTile.tiff" data-reconstructed="true">
       <use href="../Artwork/ClockTile.svg#clock-tile-original" />
     </symbol>

@@ -75,8 +75,10 @@ def run(command, env, workspace, probe, density_probe, art, owner, artifacts):
                 assert hashlib.sha256(Path(resource).read_bytes()).hexdigest() == resources['Kill.tiff']['sha256']
             # NSButton's in-memory image need not retain fileName. Keep that
             # metadata and compare its representations and submitted pixels.
+            # The aligned bevel can touch the crop corner above the gray button face.
+            backdrop = Image.new('RGBA', pixels.size, (170, 170, 170, 255))
             comparison = compare_icon(art,images[index],name,state['image'],window,pixels,density,
-                directory/'image',scan_aligned=True,resource=workspace.parent/'Resources/Kill.tiff')
+                directory/'image',background=backdrop,scan_aligned=True,resource=workspace.parent/'Resources/Kill.tiff')
             cases.append(dict(density=density,state=state,window=window,comparison=comparison))
     finally:
         app.terminate()

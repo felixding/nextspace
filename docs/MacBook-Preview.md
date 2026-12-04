@@ -111,9 +111,11 @@ this desktop review.
 For keyboard changes, verify Alt input through Lima in Konsole, Firefox and
 Chromium. The Linux desktop suite starts at the guest input layer.
 
-Minimize each browser and restore it through its actual application icon, then
-repeat the control interactions. Also check that activating an application with
-an open window leaves its other minimized windows minimized.
+Minimize two windows from the same app and restore each with its own Dock
+preview. Confirm the app tile remains available and that activating it with an
+open window leaves other windows minimized. Repeat with a native app and a
+browser. Change the display height or density with a crowded Dock and check
+that pins, previews and the flush Trash tile remain reachable.
 
 For the browser platform integration, run `Tests/Lima/check-preview-desktop.py`
 with `--browser-platform`. It starts fresh ordinary desktop sessions at 100%,

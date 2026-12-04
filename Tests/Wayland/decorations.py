@@ -13,21 +13,25 @@ import tempfile
 from PIL import Image
 from integration import read_json_lines, until
 from shell import Shell
+from title_controls import WINDOW_MAKER_COLORS, border_pixels, matches_minimize_button, matches_window_maker_bevel
 from titlebar import run as run_titlebar
 from state_requests import run as run_state_requests
 
 
-def frame_pixels_ready(image, scale):
-    # A valid monochrome NeXT frame has only four colors. Check its actual
-    # title/control ink and bevels instead of requiring antialiasing shades.
+def frame_pixels_ready(image, scale, width, height):
     image = image.convert("RGB")
     def edge(value):
         return (value * scale + 60) // 120
-    for box in ((4, 4, 18, 18), (23, 2, 300, 20), (304, 4, 318, 18)):
-        if image.crop(tuple(edge(value) for value in box)).getextrema() != ((0, 255),) * 3:
+    face, highlight, shadow, ink = WINDOW_MAKER_COLORS[0]
+    if not matches_window_maker_bevel(image, scale, width, height, highlight, shadow):
+        return False
+    # Inspect the ink inside each logical segment, clear of the bevel.
+    for left, right in ((2, height - 2), (height + 1, width - height - 1),
+                        (width - height + 2, width - 2)):
+        area = image.crop((edge(left), edge(3), edge(right), edge(height - 2)))
+        if area.getextrema() != ((face, ink),) * 3:
             return False
-    return (image.getpixel((edge(40), edge(1))) == (170, 170, 170) and
-            image.getpixel((edge(40), edge(20))) == (85, 85, 85))
+    return matches_minimize_button(image, scale, height, ink)
 
 
 def run(compositor, probe, shell_probe, artifacts):
@@ -56,6 +60,26 @@ def run(compositor, probe, shell_probe, artifacts):
         def command(text):
             control.sendall(text.encode())
             return json.loads(control.recv(65536))
+
+        def frame_capture_ready(w):
+            scale = w["decoration_scale"]
+            try:
+                with Image.open(captures / f"frame-{w['id']}-{scale}.png") as image:
+                    return frame_pixels_ready(image, scale, w["frame_width"], w["frame_top"])
+            except OSError:
+                return False
+
+        def check_frame_sides(w, head, scale):
+            left = ((w['x'] - head['x']) * scale + 60) // 120
+            right = ((w['x'] - head['x'] + w['frame_width']) * scale + 60) // 120
+            rim = border_pixels(scale)
+            y = w['y'] + w['frame_height'] // 2
+            samples = ((left + rim - 1, 0), (right - rim, 0),
+                       (left + rim, 0x55aa77), (right - rim - 1, 0x55aa77))
+            for pixel, color in samples:
+                x = head['x'] + (pixel + .5) * 120 / scale
+                result = command(f"sample-color {x} {y}")
+                assert result['ok'] and result['argb'] & 0xffffff == color, (scale, w['x'], x, result)
 
         @contextmanager
         def application(label, *arguments):
@@ -106,19 +130,26 @@ def run(compositor, probe, shell_probe, artifacts):
                     assert command(f"test-scale {target} {scale} 10000")["ok"]
                     assert command("confirm")["ok"]
                     h = output()
+                    for phase in range(4):
+                        assert command(f"move {wid} {h['x'] + 10 + phase} {h['y'] + 10}")["ok"]
+                        phase_window = until(lambda: window() if window().get("decoration_scale") == scale else None,
+                                             "window sides at output density")
+                        check_frame_sides(phase_window, h, scale)
                     assert command(f"move {wid} {h['x'] + 10} {h['y'] + 10}")["ok"]
                     w = until(lambda: window() if window().get("decoration_scale") == scale else None,
                               "server frame backing density")
                     expected = ((323 * scale + 60) // 120, (22 * scale + 60) // 120)
                     assert (w["decoration_buffer_width"], w["decoration_buffer_height"]) == expected, w
                     image_path = captures / f"frame-{wid}-{scale}.png"
-                    def captured():
-                        try:
-                            with Image.open(image_path) as image:
-                                return image.size == expected and frame_pixels_ready(image, scale)
-                        except OSError:
-                            return False
-                    until(captured, "rendered title, bevels and buttons at backing density")
+                    until(lambda: frame_capture_ready(w), "rendered title, bevels and buttons at backing density")
+                    # Sample the on-screen bevel where fractional placement can
+                    # round the title to one fewer row than its backing buffer.
+                    top = ((w["y"] - h["y"]) * scale + 60) // 120
+                    highlight_end = 2 * border_pixels(scale)
+                    sample_y = h["y"] + (top + highlight_end - .5) * 120 / scale
+                    sample = command(f"sample-color {w['x'] + 40} {sample_y}")
+                    highlight = WINDOW_MAKER_COLORS[0][1] * 0x010101
+                    assert sample["ok"] and sample["argb"] & 0xffffff == highlight, (scale, sample)
                     shadow_x = w['x'] + w['frame_width'] + 2
                     shadow_y = w['y'] + w['frame_height'] // 2
                     background = command(f"sample-color {shadow_x + 30} {shadow_y}")
@@ -202,7 +233,7 @@ def run(compositor, probe, shell_probe, artifacts):
                 assert command(f"hit {w['x'] + 50} {w['y'] + 10}")["id"] == wid
                 shell.send(f"shade {wid} 0")
                 until(lambda: not window()["shaded"], "server-frame unshade")
-                command(f"pointer {w['x'] + 10} {w['y'] + 10}"); command("button 272")
+                command(f"pointer {w['x'] + 2} {w['y'] + 2}"); command("button 272")
                 until(lambda: window()["minimized"], "server minimize button")
                 shell.send(f"minimize {wid} 0")
                 until(lambda: not window()["minimized"], "shell restores server-framed window")
@@ -225,8 +256,22 @@ def run(compositor, probe, shell_probe, artifacts):
                     client.send_signal(signal.SIGCONT)
                 synchronized()
                 before = len([e for e in events() if e["event"] == "button"])
-                command(f"pointer {w['x'] + w['frame_width'] - 10} {w['y'] + 10}")
+                close_x = w['x'] + w['frame_width'] - 10
+                close_y = w['y'] + 10
+                def close_face(gray):
+                    try:
+                        with Image.open(title_path) as image:
+                            x = w['frame_width'] - w['frame_top'] + 3
+                            return image.convert('RGB').getpixel((2 * x, 6)) == (gray,) * 3
+                    except OSError:
+                        return False
+                command(f"pointer {close_x} {close_y}")
                 command("button 272 1")
+                until(lambda: close_face(255), "close button highlights on press")
+                command(f"pointer {w['x'] + 50} {w['y'] + 60}")
+                until(lambda: close_face(0), "close button releases visually when the pointer leaves")
+                command(f"pointer {close_x} {close_y}")
+                until(lambda: close_face(255), "close button highlights again on reentry")
                 command(f"pointer {w['x'] + 50} {w['y'] + 60}")
                 command("button 272 0")
                 synchronized()
@@ -260,17 +305,24 @@ def run(compositor, probe, shell_probe, artifacts):
                     count = len(events()); send("sync")
                     until(lambda: any(e["event"] == "sync" for e in events()[count:]), "title hint barrier")
                 def snapshot(label, reported, focused):
+                    expected_state = 0 if focused else 1
+                    face, highlight, shadow, _ = WINDOW_MAKER_COLORS[expected_state]
                     def pixels():
                         w = window()
                         if w["client_title_state"] != reported or w["focused"] != focused: return None
                         try:
                             scale = w["decoration_scale"]
                             with Image.open(captures / f"frame-{w['id']}-{scale}.png") as image:
-                                pixel = image.convert("RGB").getpixel(((40 * scale + 60) // 120, (10 * scale + 60) // 120))
+                                title = image.convert("RGB")
                         except (OSError, KeyError): return None
-                        return w if pixel == ((0 if focused else 170),) * 3 else None
+                        edge = lambda value: (value * scale + 60) // 120
+                        if title.getpixel((edge(40), edge(10))) != (face,) * 3:
+                            return None
+                        if not matches_window_maker_bevel(title, scale, w["frame_width"], w["frame_top"], highlight, shadow):
+                            return None
+                        return w
                     current = until(pixels, label)
-                    assert current["title_state"] == (0 if focused else 1)
+                    assert current["title_state"] == expected_state
                     title_hint_records.append(dict(label=label, window=current))
                 w = until(lambda: window() if window() and window()["server_decorated"] else None, "owned title hint window")
                 command(f"test-scale {target} 150 10000"); command("confirm")
@@ -316,11 +368,11 @@ def run(compositor, probe, shell_probe, artifacts):
                             return image.convert("RGB").getpixel((edge(w["frame_width"] - 13), edge(10))) == (gray,) * 3
                     except OSError:
                         return False
-                until(lambda: close_center(0), "clean owned close indicator")
+                until(lambda: close_center(255), "clean owned close indicator")
                 send("edited 1"); sync()
-                until(lambda: window()["document_edited"] and close_center(170), "edited repaint without commit")
+                until(lambda: window()["document_edited"] and close_center(0), "edited repaint without commit")
                 send("edited 0"); sync()
-                until(lambda: not window()["document_edited"] and close_center(0), "clean repaint without commit")
+                until(lambda: not window()["document_edited"] and close_center(255), "clean repaint without commit")
                 send("pending-metrics 3 30 4 11"); sync()
                 assert extents() == (1, 23, 1, 9), window()
                 send("pending-metrics 129 0 0 0"); sync()
@@ -334,6 +386,7 @@ def run(compositor, probe, shell_probe, artifacts):
                               "native title metric backing density")
                     assert (w["decoration_buffer_width"], w["decoration_buffer_height"]) == (
                         (328 * scale + 60) // 120, (30 * scale + 60) // 120), w
+                    until(lambda: frame_capture_ready(w), "beveled buttons follow the custom logical title height")
                     command(f"pointer {w['x'] + 24} {w['y'] + 61}")
                     count = len(events())
                     command(f"pointer {w['x'] + 23} {w['y'] + 60}")
@@ -403,7 +456,7 @@ def run(compositor, probe, shell_probe, artifacts):
             with application("close", "2") as (client, send, events):
                 w = until(lambda: next((w for w in command("windows") if w["pid"] == client.pid and w["server_decorated"]), None),
                           "explicit server-side preference")
-                command(f"pointer {w['x'] + w['frame_width'] - 10} {w['y'] + 10}")
+                command(f"pointer {w['x'] + w['frame_width'] - 3} {w['y'] + w['frame_top'] - 3}")
                 command("button 272")
                 assert client.wait(timeout=5) == 0
                 assert any(e["event"] == "close" for e in events())

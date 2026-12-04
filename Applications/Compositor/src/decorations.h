@@ -1,4 +1,4 @@
-/* Negotiated NeXT-style server frames in logical coordinates. MIT license. */
+/* Negotiated server frames in logical coordinates. MIT license. */
 #include <cairo.h>
 #include <pango/pangocairo.h>
 #include "title-text.h"
@@ -20,6 +20,11 @@ struct decoration_buffer {
   int shadow_scale;
 };
 
+struct decoration_border {
+  struct wlr_scene_buffer *node;
+  int span, thickness, highlight;
+};
+
 struct nextspace_decoration {
   struct nextspace_toplevel *view;
   struct wlr_xdg_toplevel_decoration_v1 *protocol;
@@ -28,8 +33,9 @@ struct nextspace_decoration {
   struct wlr_scene_buffer *shadow[9];
   int shadow_width, shadow_height, shadow_scale;
   bool shadow_visible;
-  struct wlr_scene_tree *tree;
+  struct wlr_scene_tree *tree, *border_tree;
   struct wlr_scene_rect *left, *right, *bottom, *bottom_edge, *grooves[2], *selection[3];
+  struct decoration_border borders[3];
   struct wl_event_source *idle;
   char *text;
   int width, height, scale;
@@ -85,23 +91,133 @@ static void decoration_fill_scaled(cairo_t *cr, double gray, int x, int y, int w
     ns_scale_edge(y + height, scale) - top);
 }
 
-static void decoration_draw_button(cairo_t *cr, int x, int y, bool close, bool pressed,
-    bool edited, int scale)
+static bool decoration_paint_border(struct decoration_border *border, struct wlr_box box,
+    int origin, float density, int thickness, bool vertical, bool trailing, bool selected)
 {
-  cairo_save(cr);
-  cairo_identity_matrix(cr);
-  /* Match the AppKit 15-unit control, including its 14-unit visible bezel. */
-  decoration_fill_scaled(cr, 2. / 3, x, y, 14, 14, scale);
-  decoration_fill_scaled(cr, 1, x, y, 14, 1, scale);
-  decoration_fill_scaled(cr, 1, x, y, 1, 14, scale);
-  decoration_fill_scaled(cr, 1. / 3, x + 1, y + 13, 13, 1, scale);
-  decoration_fill_scaled(cr, 1. / 3, x + 13, y + 1, 1, 12, scale);
-  const struct decoration_glyph *glyph = close ?
-    (edited ? (pressed ? &common_closebrokenh : &common_closebroken) :
-      (pressed ? &common_closeh : &common_close)) :
-    (pressed ? &common_miniaturizeh : &common_miniaturize);
-  decoration_draw_glyph(cr, glyph, x + 1, y + 1, scale);
-  cairo_restore(cr);
+  if (!border->node) return false;
+  if (box.width <= 0 || box.height <= 0 || thickness <= 0 || density == floorf(density)) {
+    wlr_scene_node_set_enabled(&border->node->node, false);
+    return false;
+  }
+  /* Match the scene's output-relative endpoint rounding. The strip can paint
+     into the inside of the frame while the logical input rectangles stay fixed. */
+  int start = origin + (vertical ? box.x : box.y);
+  int extent = vertical ? box.width : box.height;
+  int span = roundf((start + extent) * density) - roundf(start * density);
+  int pixels = MIN(span, ns_border_thickness(thickness, density));
+  int highlight = selected ? MIN(pixels, ns_border_thickness(NS_FRAME_BORDER_WIDTH, density)) : 0;
+  if (span <= 0) {
+    wlr_scene_node_set_enabled(&border->node->node, false);
+    return false;
+  }
+  if (span != border->span || pixels != border->thickness || highlight != border->highlight) {
+    struct decoration_buffer *buffer = calloc(1, sizeof(*buffer));
+    if (!buffer) {
+      wlr_scene_node_set_enabled(&border->node->node, false);
+      return false;
+    }
+    int width = vertical ? span : 1, height = vertical ? 1 : span;
+    buffer->image = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, width, height);
+    if (cairo_surface_status(buffer->image) != CAIRO_STATUS_SUCCESS) {
+      cairo_surface_destroy(buffer->image);
+      free(buffer);
+      wlr_scene_node_set_enabled(&border->node->node, false);
+      return false;
+    }
+    cairo_t *cr = cairo_create(buffer->image);
+    int offset = trailing ? span - pixels : 0;
+    decoration_fill(cr, 0, vertical ? offset : 0, vertical ? 0 : offset,
+      vertical ? pixels : 1, vertical ? 1 : pixels);
+    if (highlight) {
+      offset = trailing ? span - highlight : 0;
+      decoration_fill(cr, 1, vertical ? offset : 0, vertical ? 0 : offset,
+        vertical ? highlight : 1, vertical ? 1 : highlight);
+    }
+    cairo_destroy(cr);
+    cairo_surface_flush(buffer->image);
+    wlr_buffer_init(&buffer->base, &decoration_buffer_impl, width, height);
+    wlr_scene_buffer_set_buffer(border->node, &buffer->base);
+    wlr_buffer_drop(&buffer->base);
+    border->span = span;
+    border->thickness = pixels;
+    border->highlight = highlight;
+  }
+  wlr_scene_buffer_set_dest_size(border->node, box.width, box.height);
+  wlr_scene_node_set_position(&border->node->node, box.x, box.y);
+  wlr_scene_node_set_enabled(&border->node->node, true);
+  return true;
+}
+
+struct decoration_buttons {
+  int size;
+  bool minimize, close;
+};
+
+static struct decoration_buttons decoration_buttons(int width, int height, unsigned style)
+{
+  if (height < 20 || width <= height) return (struct decoration_buttons){0};
+  /* Window Maker's square buttons span the logical title band inside the frame. */
+  int size = height - NS_FRAME_BORDER_WIDTH;
+  bool close = style & 2;
+  return (struct decoration_buttons){
+    .size = size,
+    .minimize = (style & 4) && (!close || width >= 2 * size + 2),
+    .close = close,
+  };
+}
+
+struct decoration_title_colors {
+  double face, light, dim, ink;
+};
+
+/* Window Maker's default solid textures and raised bevel use these intensities.
+ * https://github.com/window-maker/wmaker/blob/wmaker-0.96.0/src/texture.c */
+static const struct decoration_title_colors window_maker_title_colors[] = {
+  [NEXTSPACE_WINDOW_V1_TITLE_STATE_KEY] = {0, 182. / 255, 97. / 255, 1},
+  [NEXTSPACE_WINDOW_V1_TITLE_STATE_NORMAL] = {170. / 255, 1, 85. / 255, 0},
+  [NEXTSPACE_WINDOW_V1_TITLE_STATE_MAIN] = {102. / 255, 163. / 255, 51. / 255, 1},
+};
+
+static struct wlr_box decoration_title_box(int x, int width, int height, int scale)
+{
+  const int y = NS_FRAME_BORDER_WIDTH;
+  int top = ns_border_thickness(y, scale / (double)NS_SCALE_DENOMINATOR);
+  int left = x == NS_FRAME_BORDER_WIDTH ? top : ns_scale_edge(x, scale);
+  return (struct wlr_box){left, top, ns_scale_edge(x + width, scale) - left,
+    ns_scale_edge(y + height, scale) - top};
+}
+
+static void decoration_draw_title_segment(cairo_t *cr, struct wlr_box box, int edge,
+    const struct decoration_title_colors *colors)
+{
+  /* Both colored rims share one rounded width. The black fill supplies the outer edges. */
+  int x = box.x, y = box.y, width = box.width, height = box.height;
+  if (width < 2 * edge || height < 2 * edge) return;
+  decoration_fill(cr, colors->light, x, y, width - edge, edge);
+  decoration_fill(cr, colors->light, x, y + edge, edge, height - 2 * edge);
+  if (width < 3 * edge || height < 3 * edge) return;
+  decoration_fill(cr, colors->face, x + edge, y + edge, width - 3 * edge, height - 3 * edge);
+  decoration_fill(cr, colors->dim, x + edge, y + height - 2 * edge, width - 2 * edge, edge);
+  decoration_fill(cr, colors->dim, x + width - 2 * edge, y + edge, edge, height - 3 * edge);
+}
+
+static void decoration_draw_button(cairo_t *cr, int x, int size, const struct title_glyph *glyph,
+    bool pressed, const struct decoration_title_colors *colors, int scale)
+{
+  struct wlr_box box = decoration_title_box(x, size, size, scale);
+  int edge = ns_border_thickness(NS_FRAME_BORDER_WIDTH, scale / (double)NS_SCALE_DENOMINATOR);
+  if (pressed) {
+    decoration_fill(cr, 1, box.x + edge, box.y + edge, box.width - 2 * edge, box.height - 2 * edge);
+  } else {
+    decoration_draw_title_segment(cr, box, edge, colors);
+  }
+  double color = pressed ? 0 : colors->ink;
+  cairo_set_source_rgb(cr, color, color, color);
+  int offset = edge * (1 + pressed);
+  struct ns_pixel_rect face = {box.x + offset, box.y + offset,
+    box.width - 3 * edge, box.height - 3 * edge};
+  int inset = (size - TITLE_GLYPH_SIZE) / 2 + pressed;
+  decoration_draw_glyph(cr, glyph, x + inset, NS_FRAME_BORDER_WIDTH + inset, scale, &face);
 }
 
 static unsigned decoration_style(struct nextspace_toplevel *view)
@@ -123,52 +239,49 @@ static struct decoration_buffer *decoration_render(struct nextspace_decoration *
     int width, int logical_height, int scale, const char *text, uint32_t state, unsigned pressed,
     unsigned style, bool edited, bool selected)
 {
+  int pixels = ns_buffer_extent(width, scale);
+  int height = ns_buffer_extent(logical_height, scale);
+  if (!pixels || !height) return NULL;
   struct decoration_buffer *buffer = calloc(1, sizeof(*buffer));
   if (!buffer) return NULL;
-  int pixels = (width * scale + 60) / 120;
-  int height = ns_buffer_extent(logical_height, scale);
   buffer->image = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pixels, height);
   if (cairo_surface_status(buffer->image) != CAIRO_STATUS_SUCCESS) {
     cairo_surface_destroy(buffer->image); free(buffer); return NULL;
   }
   cairo_t *cr = cairo_create(buffer->image);
+  double density = scale / (double)NS_SCALE_DENOMINATOR;
+  int rim = ns_border_thickness(NS_FRAME_BORDER_WIDTH, density);
   decoration_fill_scaled(cr, 0, 0, 0, width, logical_height, scale);
-  if (selected) decoration_fill_scaled(cr, 1, 0, 0, width, 1, scale);
-  if (logical_height > 2) {
-    double gray = state == NEXTSPACE_WINDOW_V1_TITLE_STATE_KEY ? 0 :
-      state == NEXTSPACE_WINDOW_V1_TITLE_STATE_MAIN ? 1. / 3 : 2. / 3;
-    double light = state == NEXTSPACE_WINDOW_V1_TITLE_STATE_NORMAL ? 1 : 2. / 3;
-    double dark = state == NEXTSPACE_WINDOW_V1_TITLE_STATE_MAIN ? 0 : 1. / 3;
-    decoration_fill_scaled(cr, light, 1, 1, 1, logical_height - 2, scale);
-    decoration_fill_scaled(cr, light, 2, 1, width - 3, 1, scale);
-    decoration_fill_scaled(cr, dark, width - 2, 2, 1, logical_height - 3, scale);
-    decoration_fill_scaled(cr, dark, 2, logical_height - 2, width - 4, 1, scale);
-    decoration_fill_scaled(cr, gray, 2, 2, width - 4, logical_height - 4, scale);
-  }
-  cairo_scale(cr, scale / 120.0, scale / 120.0);
-  bool buttons = logical_height >= 20;
-  if (buttons && (style & 4)) decoration_draw_button(cr, 4, 4, false,
-    pressed == DECORATION_MINIMIZE, false, scale);
-  if (buttons && (style & 2)) decoration_draw_button(cr, width - 19, 4, true,
-    pressed == DECORATION_CLOSE, edited, scale);
-  int text_left = buttons && (style & 4) ? 23 : 3;
-  int text_right = buttons && (style & 2) ? 23 : 3;
-  if ((style & 1) && width > text_left + text_right && logical_height > 2) {
-    cairo_rectangle(cr, text_left, 2, width - text_left - text_right, logical_height - 4);
+  if (selected) decoration_fill(cr, 1, 0, 0, pixels, rim);
+  const struct decoration_title_colors *colors = &window_maker_title_colors[state];
+  struct decoration_buttons buttons = decoration_buttons(width, logical_height, style);
+  int title_left = NS_FRAME_BORDER_WIDTH + (buttons.minimize ? buttons.size : 0);
+  int title_right = width - (buttons.close ? buttons.size : 0);
+  int band_height = logical_height - NS_FRAME_BORDER_WIDTH;
+  struct wlr_box title_box = decoration_title_box(title_left, title_right - title_left, band_height, scale);
+  decoration_draw_title_segment(cr, title_box, rim, colors);
+  if (buttons.minimize) decoration_draw_button(cr, NS_FRAME_BORDER_WIDTH, buttons.size, &window_maker_minimize,
+    pressed == DECORATION_MINIMIZE, colors, scale);
+  if (buttons.close) decoration_draw_button(cr, title_right, buttons.size,
+    edited ? &window_maker_close_edited : &window_maker_close, pressed == DECORATION_CLOSE, colors, scale);
+
+  cairo_scale(cr, density, density);
+  int text_left = title_left + 6, text_right = title_right - 6;
+  int available = text_right - text_left;
+  if ((style & 1) && available > 0 && logical_height > 4) {
+    cairo_rectangle(cr, text_left, 2, available, logical_height - 4);
     cairo_clip(cr);
-    double text_gray = state == NEXTSPACE_WINDOW_V1_TITLE_STATE_NORMAL ? 0 : 1;
-    cairo_set_source_rgb(cr, text_gray, text_gray, text_gray);
-    int available = width - text_left - text_right;
+    cairo_set_source_rgb(cr, colors->ink, colors->ink, colors->ink);
     struct nextspace_server *server = frame->view->server;
     PangoLayout *layout = title_text_layout(cr, text, available,
       server->title_font->description, server->title_font->antialiased, server->title_font->map, server->title_font->options);
     int text_width, text_height;
     title_text_size(layout, &text_width, &text_height);
     int x = server->title_justification == NEXTSPACE_SHELL_V1_TITLE_JUSTIFICATION_LEFT ? text_left :
-      server->title_justification == NEXTSPACE_SHELL_V1_TITLE_JUSTIFICATION_RIGHT ? width - text_right - text_width :
+      server->title_justification == NEXTSPACE_SHELL_V1_TITLE_JUSTIFICATION_RIGHT ? text_right - text_width :
       text_left + (available - text_width) / 2;
     /* Match the legacy titlebar's integer baseline inside its one-unit border. */
-    cairo_move_to(cr, x, 1 + (logical_height - 1 - text_height) / 2);
+    cairo_move_to(cr, x, NS_FRAME_BORDER_WIDTH + (band_height - text_height) / 2);
     title_text_draw(cr, layout);
     g_object_unref(layout);
   }
@@ -214,12 +327,29 @@ static void decoration_outputs_update(struct wl_listener *listener, void *data)
     wl_display_get_event_loop(frame->view->server->wl_display), decoration_idle, frame);
 }
 
+static unsigned decoration_part_at(struct nextspace_toplevel *view);
+
+static unsigned decoration_pressed_button(struct nextspace_toplevel *view)
+{
+  struct nextspace_server *server = view->server;
+  unsigned button = server->decoration_button;
+  if (server->decoration_pressed != view ||
+      (button != DECORATION_CLOSE && button != DECORATION_MINIMIZE) ||
+      decoration_part_at(view) != button) return DECORATION_NONE;
+  struct wlr_surface *surface = NULL;
+  double sx, sy;
+  struct nextspace_toplevel *target = desktop_toplevel_at(server,
+    server->cursor->x, server->cursor->y, &surface, &sx, &sy);
+  return target == view && !surface ? button : DECORATION_NONE;
+}
+
 static void decoration_update(struct nextspace_toplevel *view)
 {
   struct nextspace_decoration *frame = view->decoration;
   if (!frame) return;
   bool visible = decoration_visible(view);
   wlr_scene_node_set_enabled(&frame->tree->node, visible);
+  if (frame->border_tree) wlr_scene_node_set_enabled(&frame->border_tree->node, visible);
   wlr_scene_node_set_position(&view->content_tree->node,
     visible ? view->frame.left : 0, visible ? view->frame.top : 0);
   if (!visible) return;
@@ -241,13 +371,13 @@ static void decoration_update(struct nextspace_toplevel *view)
     struct nextspace_output *head = policy_size_output(view, 0, NULL);
     if (head) output = head->wlr_output;
   }
-  int scale = output ? lroundf(output->scale * 120) : 120;
+  int scale = output ? lroundf(output->scale * NS_SCALE_DENOMINATOR) : NS_SCALE_DENOMINATOR;
   uint32_t state = decoration_title_state(view);
-  unsigned pressed = view->server->decoration_pressed == view ? view->server->decoration_button : 0;
   unsigned style = decoration_style(view);
   const char *text = view_title(view);
   if (!text) text = "";
   wlr_scene_node_set_enabled(&frame->title->node, insets.top > 0);
+  unsigned pressed = decoration_pressed_button(view);
   if (insets.top > 0 && (width != frame->width || insets.top != frame->height ||
       style != frame->style || scale != frame->scale || state != frame->title_state ||
       view->server->title_revision != frame->title_revision ||
@@ -279,8 +409,21 @@ static void decoration_update(struct nextspace_toplevel *view)
   wlr_scene_node_set_enabled(&frame->bottom_edge->node, insets.bottom > 0 && !view->shaded);
   int visible_height = view->shaded ? insets.top : height;
   window_shadow_update(frame, width, visible_height, scale);
+  struct wlr_box head = {0};
+  if (output) wlr_output_layout_get_box(view->server->output_layout, output, &head);
+  int origin_x = view->scene_tree->node.x - head.x, origin_y = view->scene_tree->node.y - head.y;
+  float density = output ? output->scale : 1;
+  int left_span = MIN(insets.left + 1, width - insets.right);
+  int right_span = MIN(insets.right + 1, width - insets.left);
+  int bottom_span = MIN(2, height - insets.top);
+  int body = view->shaded ? 0 : height - insets.top;
+  const struct wlr_box border_boxes[] = {{0, insets.top, left_span, body},
+    {width - right_span, insets.top, right_span, body}, {0, height - bottom_span, width, MIN(body, bottom_span)}};
+  const int thicknesses[] = {insets.left, insets.right, insets.bottom > 0 ? NS_FRAME_BORDER_WIDTH : 0};
   for (int n = 0; n < 3; n++) {
-    wlr_scene_node_set_enabled(&frame->selection[n]->node, view->selected);
+    bool painted = decoration_paint_border(&frame->borders[n], border_boxes[n],
+      n == 2 ? origin_y : origin_x, density, thicknesses[n], n != 2, n != 0, view->selected);
+    wlr_scene_node_set_enabled(&frame->selection[n]->node, view->selected && !painted);
     wlr_scene_rect_set_size(frame->selection[n], n == 2 ? width : 1, n == 2 ? 1 : visible_height);
     wlr_scene_node_set_position(&frame->selection[n]->node, n == 1 ? width - 1 : 0,
       n == 2 ? visible_height - 1 : 0);
@@ -334,6 +477,9 @@ static struct nextspace_decoration *decoration_get(struct nextspace_toplevel *vi
     frame->shadow[n]->point_accepts_input = window_shadow_accepts_input;
   }
   frame->title = wlr_scene_buffer_create(frame->tree, NULL);
+  /* The title is rasterized at output density. Preserve its hard edges when
+     fractional placement rounds the scene destination to a different size. */
+  wlr_scene_buffer_set_filter_mode(frame->title, WLR_SCALE_FILTER_NEAREST);
   const float black[] = {0, 0, 0, 1}, gray[] = {.67, .67, .67, 1};
   frame->left = wlr_scene_rect_create(frame->tree, 1, 1, black);
   frame->right = wlr_scene_rect_create(frame->tree, 1, 1, black);
@@ -342,6 +488,18 @@ static struct nextspace_decoration *decoration_get(struct nextspace_toplevel *vi
   for (int n = 0; n < 2; n++) frame->grooves[n] = wlr_scene_rect_create(frame->tree, 1, 9, black);
   const float white[] = {1, 1, 1, 1};
   for (int n = 0; n < 3; n++) frame->selection[n] = wlr_scene_rect_create(frame->tree, 1, 1, white);
+  frame->border_tree = wlr_scene_tree_create(view->scene_tree);
+  if (frame->border_tree) {
+    wlr_scene_node_place_above(&frame->border_tree->node, &view->content_tree->node);
+    for (int n = 0; n < 3; n++) {
+      struct wlr_scene_buffer *node = wlr_scene_buffer_create(frame->border_tree, NULL);
+      if (!node) continue;
+      frame->borders[n].node = node;
+      node->point_accepts_input = window_shadow_accepts_input;
+      wlr_scene_buffer_set_filter_mode(node, WLR_SCALE_FILTER_NEAREST);
+    }
+    wlr_scene_node_set_enabled(&frame->border_tree->node, false);
+  }
   wlr_scene_node_set_enabled(&frame->tree->node, false);
   return frame;
 }
@@ -457,17 +615,18 @@ static void decoration_new(struct wl_listener *listener, void *data)
 static unsigned decoration_part_at(struct nextspace_toplevel *view)
 {
   if (!view || !decoration_visible(view)) return DECORATION_NONE;
-  int x = view->server->cursor->x - view->scene_tree->node.x;
-  int y = view->server->cursor->y - view->scene_tree->node.y;
+  double x = view->server->cursor->x - view->scene_tree->node.x;
+  double y = view->server->cursor->y - view->scene_tree->node.y;
   struct wlr_box box;
   view_geometry(view, &box);
   struct ns_frame_extents insets = view->frame;
   unsigned style = decoration_style(view);
   if (x < 0 || x >= box.width || y < 0 || y >= (view->shaded ? insets.top : box.height)) return DECORATION_NONE;
   if (y < insets.top) {
-    if (insets.top >= 20 && y >= 4 && y < 19) {
-      if ((style & 4) && x >= 4 && x < 19) return DECORATION_MINIMIZE;
-      if ((style & 2) && x >= box.width - 19 && x < box.width - 4) return DECORATION_CLOSE;
+    if (x >= NS_FRAME_BORDER_WIDTH && x < box.width - NS_FRAME_BORDER_WIDTH && y >= NS_FRAME_BORDER_WIDTH) {
+      struct decoration_buttons buttons = decoration_buttons(box.width, insets.top, style);
+      if (buttons.minimize && x < NS_FRAME_BORDER_WIDTH + buttons.size) return DECORATION_MINIMIZE;
+      if (buttons.close && x >= box.width - buttons.size) return DECORATION_CLOSE;
     }
     return y < 2 && !view->shaded && (style & 8) ? DECORATION_TOP : DECORATION_TITLE;
   }
@@ -475,6 +634,13 @@ static unsigned decoration_part_at(struct nextspace_toplevel *view)
   if (y >= box.height - insets.bottom)
     return x < 29 ? DECORATION_BOTTOM_LEFT : x >= box.width - 29 ? DECORATION_BOTTOM_RIGHT : DECORATION_BOTTOM;
   return x < insets.left ? DECORATION_LEFT : x >= box.width - insets.right ? DECORATION_RIGHT : DECORATION_NONE;
+}
+
+static void decoration_pointer_motion(struct nextspace_server *server)
+{
+  struct nextspace_toplevel *view = server->decoration_pressed;
+  if (view && view->decoration && view->decoration->pressed != decoration_pressed_button(view))
+    decoration_update(view);
 }
 
 static const char *decoration_cursor_name(struct nextspace_toplevel *view)

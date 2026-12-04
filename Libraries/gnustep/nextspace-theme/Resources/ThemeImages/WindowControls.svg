@@ -128,6 +128,15 @@
       <path d="M0 0H12V12H0Z" fill="#fff"/>
       <use href="#title-close-broken"/>
     </g>
+    <!-- Window Maker's default title-button silhouettes, based on PRED_*_XPM in
+         https://github.com/window-maker/wmaker/blob/558e67f30331eb03955d7bf3bf4a55c8520c64b6/src/def_pixmaps.h -->
+    <path id="window_maker_close" shape-rendering="crispEdges" fill="#000"
+          d="M1 1H2.5L11 9.5V11H9.5L1 2.5Z M11 1V2.5L2.5 11H1V9.5L9.5 1Z"/>
+    <path id="window_maker_close_edited" shape-rendering="crispEdges" fill="#000"
+          d="M1 1H2.5L4 2.5V4H2.5L1 2.5Z M11 1V2.5L9.5 4H8V2.5L9.5 1Z
+             M11 11H9.5L8 9.5V8H9.5L11 9.5Z M1 11V9.5L2.5 8H4V9.5L2.5 11Z"/>
+    <path id="window_maker_minimize" shape-rendering="crispEdges" fill="#000"
+          d="M1 1H11V11H1Z M2 4V10H10V4Z"/>
   </defs>
   <use id="preview" href="#common_Close"/>
 </svg>

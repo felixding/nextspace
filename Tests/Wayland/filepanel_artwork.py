@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 
 from PIL import Image
-from application_artwork import representations
+from application_artwork import image_view_clip, representations
 from artwork_reference import assert_svg_representations
 from filepanel_fidelity import verify
 from folder_artwork import compare_icon
@@ -17,6 +17,21 @@ from review import panel_action,request
 from vector_art import Artwork
 
 ROLES={'_setHomeDirectory:':'PanelHome','_mountMedia:':'PanelMount','_unmountMedia:':'PanelUnmount'}
+
+
+def button_backdrop(window, visible, density):
+    """Render the classic GNUstep button bevel at fractional backing scales."""
+    left,top,right,bottom=map(round,image_view_clip(visible,window['height'],density))
+    stroke=math.ceil(density/120)
+    background=Image.new('RGBA',(window['buffer_width'],window['buffer_height']),(170,170,170,255))
+    black,white,shadow=(0,0,0,255),(255,255,255,255),(85,85,85,255)
+    background.paste(black,(right-stroke,top,right,bottom))
+    background.paste(black,(left,bottom-stroke,right-stroke,bottom))
+    background.paste(white,(left,top,left+stroke,bottom-stroke))
+    background.paste(white,(left+stroke,top,right-stroke,top+stroke))
+    background.paste(shadow,(right-2*stroke,top+stroke,right-stroke,bottom-stroke))
+    background.paste(shadow,(left+stroke,bottom-2*stroke,right-2*stroke,bottom-stroke))
+    return background
 
 
 def run(compositor,review,probe,density_probe,observer,desktopkit_resources,theme,
@@ -81,8 +96,9 @@ def run(compositor,review,probe,density_probe,observer,desktopkit_resources,them
                         assert row['selected_width']==row['selected_height']==24*density//120
                         view=dict(name=name,resource=row['resource'],logical=[24,24],representations=[[r['width'],r['height']] for r in row['representations'] if r['class']=='NSBitmapImageRep'],base=row['image_base'],visible=row['image_visible'],selected=False,dimmed=False)
                         renderer=home if name=='PanelHome' else media
+                        background=button_backdrop(window,view['visible'],density) if density%120 else None
                         compared=compare_icon(renderer,frames[name][index],name,view,window,actual,density,directory/name,
-                            resource=Path(resources[name]['path']),scan_aligned=True)
+                            background=background,resource=Path(resources[name]['path']),scan_aligned=True)
                         cases.append(dict(panel=action,density=density,symbol=name,view=view,window=window,comparison=compared,panel_action=state))
                     (artifacts/'cases.json').write_text(json.dumps(cases,indent=2)+'\n')
             assert document.read_bytes()==original

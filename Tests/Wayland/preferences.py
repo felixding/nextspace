@@ -23,7 +23,8 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert process.poll() is None, log_path.read_text()[-8000:]
         return next((w for w in command("windows") if w["pid"] == process.pid and w["title"] == title and w["visible"]), None)
 
-    until(lambda: window("Localization Preferences"), "native Preferences starts")
+    pane_titles = {"Screen": "Desktop", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
+    until(lambda: window("System Preferences"), "native Preferences opens the index")
     font = query("--preferences-metadata", "Font")["controls"]
     def module_runtime(name):
         mappings = Path(f"/proc/{process.pid}/maps").read_text().splitlines()
@@ -72,7 +73,10 @@ def run(executable, probe, env, command, query, processes, artifacts):
         request.write_text(json.dumps(dict(action=action, **values)))
         return query("--display-request", str(request))
 
-    mouse = query("--preferences-metadata", "Mouse")["controls"]
+    mouse_metadata = query("--preferences-metadata", "Mouse")
+    mouse = mouse_metadata["controls"]
+    mouse_height = mouse_metadata["target_height"]
+    until(lambda: (w := window("Mouse")) and w["height"] == mouse_height, "Mouse pane opens at its settled size")
     original_interval = mouse["double_click_time"]
     intervals = mouse["double_click_choices"]
     mouse_results = []
@@ -113,7 +117,8 @@ def run(executable, probe, env, command, query, processes, artifacts):
     metadata = query("--preferences-metadata", "Display")
     module_runtime('Display')
     assert "scaleBtn" in metadata["controls"] and "effectiveSize" in metadata["controls"]
-    until(lambda: (w := window("Display Preferences")) and w["height"] == 396, "display controls retain logical layout")
+    display_height = metadata["target_height"]
+    until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane opens at its settled size")
     measurements = []
 
     def choose(control, tag, keep, module="Display"):
@@ -186,7 +191,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         screen = query("--preferences-metadata", "Screen")
         box = screen["controls"]["displays"][secondary]
         x, y, width, height = map(float, re.findall(r"-?\d+(?:\.\d+)?", box["base"]))
-        panel = window("Screen Preferences")
+        panel = window("Desktop")
         x, y = round(panel["x"] + x + width / 2), round(panel["y"] + panel["height"] - y - height / 2)
         assert command(f"focus {panel['id']}")["ok"]
         assert command(f"pointer {x} {y}")["ok"]
@@ -224,19 +229,19 @@ def run(executable, probe, env, command, query, processes, artifacts):
     # Switching modules restores the original panel extent and returns to the
     # added scale row without growing the window on each visit.
     query("--preferences-metadata", "Mouse")
-    until(lambda: (w := window("Mouse Preferences")) and w["height"] == 342, "standard Preferences extent")
+    until(lambda: (w := window("Mouse")) and w["height"] == mouse_height, "Mouse pane restores its extent")
     query("--preferences-metadata", "Display")
-    until(lambda: (w := window("Display Preferences")) and w["height"] == 396, "stable extended Preferences extent")
+    until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane restores its extent")
     densities = []
     for scale in (120, 150, 180, 210, 240):
         for output in command("outputs"):
             assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
             assert command("confirm")["ok"]
-        for module in ("Screen", "Display", "Keyboard", "Mouse"):
+        for module, title in pane_titles.items():
             for capture in captures.glob(f"window-*-{scale}.png"): capture.unlink()
             query("--preferences-metadata", module)
             def rendered():
-                panel = window(module + " Preferences")
+                panel = window(title)
                 if not panel: return None
                 expected = tuple((panel[key] * scale + 60) // 120 for key in ("width", "height"))
                 capture = captures / f"window-{panel['client_id']}-{scale}.png"
@@ -253,20 +258,30 @@ def run(executable, probe, env, command, query, processes, artifacts):
     active = query("--application-state", "Preferences")
     assert active["active"]
     workspace_window = next(w for w in command("windows") if w["app_id"] == "org.nextspace.Workspace" and w["accepts_focus"])
+    panel = window("Mouse")
+    assert panel and panel["frame_top"] > 0
+    x, y = panel["x"] + panel["width"] // 2, panel["y"] + panel["frame_top"] // 2
+    # Raising Workspace must leave the Preferences title bar exposed for the return click.
+    other_output = next(output for output in command("outputs") if not (
+        output["x"] <= x < output["x"] + output["width"] and
+        output["y"] <= y < output["y"] + output["height"]))
+    assert command(f"move {workspace_window['id']} {other_output['x'] + 10} {other_output['y'] + 10}")["ok"]
     assert command(f"focus {workspace_window['id']}")["ok"]
     inactive = until(lambda: (state if not (state := query("--application-state", "Preferences"))["active"] else None),
                      "Preferences resigns application activation")
     assert not inactive["menu_visible"], "Inactive application menu remains visible"
     # Return through the seat. A background metadata call does not carry
     # the user input needed to activate a different Wayland client.
-    panel = window("Mouse Preferences")
+    panel = window("Mouse")
     assert panel
     x, y = panel["x"] + panel["width"] // 2, panel["y"] + panel["frame_top"] // 2
-    assert command(f"hit {x} {y}")["id"] == panel["id"], panel
+    hit = command(f"hit {x} {y}")
+    assert hit["id"] == panel["id"], (panel, hit)
     assert command(f"pointer {x} {y}")["ok"]
     assert command("button 272")["ok"]
     reactivated = until(lambda: (state if (state := query("--application-state", "Preferences"))["active"] else None),
                        "Preferences regains application activation")
+    assert command(f"move {workspace_window['id']} {workspace_window['x']} {workspace_window['y']}")["ok"]
     query("--preferences-metadata", "Display")
     (artifacts / "preferences-results.json").write_text(json.dumps(dict(initial=initial, measurements=measurements,
         metadata=metadata, restored=restored, densities=densities,
