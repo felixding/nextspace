@@ -99,6 +99,11 @@ static NSString *shellString(const char *value)
   return [NSString stringWithUTF8String:value] ?: @"";
 }
 static NSNumber *shellNumber(long long value) { return [NSNumber numberWithLongLong:value]; }
+static BOOL shellPointIsValid(NSPoint point)
+{
+  return isfinite(point.x) && point.x >= INT_MIN && point.x <= INT_MAX &&
+    isfinite(point.y) && point.y >= INT_MIN && point.y <= INT_MAX;
+}
 static NSArray *orderedValues(NSDictionary *entries)
 {
   NSMutableArray *result = [NSMutableArray arrayWithCapacity:[entries count]];
@@ -1041,14 +1046,21 @@ static BOOL shellRoundtrip(struct wl_display *display)
 {
   if (_shell) { nextspace_shell_v1_close(_shell, [identifier unsignedIntValue]); [self flush]; }
 }
+- (void)moveWindow:(NSNumber *)identifier toPoint:(NSPoint)point
+{
+  if (!_shell || !shellPointIsValid(point)) return;
+  nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y);
+  [self flush];
+}
 - (void)placeDockTile:(NSNumber *)identifier atPoint:(NSPoint)point size:(NSUInteger)size
 {
-  if (!_shell || !isfinite(point.x) || !isfinite(point.y) || point.x < INT_MIN || point.x > INT_MAX ||
-      point.y < INT_MIN || point.y > INT_MAX) return;
-  if (nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
+  if (!_shell) return;
+  if (nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
+    [self moveWindow:identifier toPoint:point];
+  else if (shellPointIsValid(point)) {
     nextspace_shell_v1_place_dock_tile(_shell, [identifier unsignedIntValue], point.x, point.y, size);
-  else nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y);
-  [self flush];
+    [self flush];
+  }
 }
 - (void)requestThumbnailForWindow:(NSNumber *)identifier
 {
