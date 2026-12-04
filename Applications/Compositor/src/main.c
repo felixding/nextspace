@@ -2640,6 +2640,7 @@ shutdown:
   wl_list_remove(&server.request_set_selection.link);
   wl_list_remove(&server.request_set_primary_selection.link);
   wl_list_remove(&server.request_activate.link);
+  wl_list_remove(&server.dock_preview_new_surface.link);
   wl_list_remove(&server.new_xdg_toplevel.link);
   wl_list_remove(&server.new_xdg_popup.link);
   wl_list_remove(&server.new_decoration.link);
