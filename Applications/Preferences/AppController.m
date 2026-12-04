@@ -123,10 +123,7 @@
 - (void)showPreferencesWindow
 {
   if (prefsController == nil) {
-    if ([NSBundle loadNibNamed:@"PrefsWindow" owner:self] == NO) {
-      NSLog(@"Error loading NIB PrefsWindow");
-      return;
-    }
+    prefsController = [[PrefsController alloc] init];
   }
 
   [NSApp activateIgnoringOtherApps:YES];

@@ -23,7 +23,8 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert process.poll() is None, log_path.read_text()[-8000:]
         return next((w for w in command("windows") if w["pid"] == process.pid and w["title"] == title and w["visible"]), None)
 
-    until(lambda: window("Localization Preferences"), "native Preferences starts")
+    pane_titles = {"Screen": "Desktop", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
+    until(lambda: window("System Preferences"), "native Preferences opens the index")
     font = query("--preferences-metadata", "Font")["controls"]
     def module_runtime(name):
         mappings = Path(f"/proc/{process.pid}/maps").read_text().splitlines()
@@ -73,6 +74,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         return query("--display-request", str(request))
 
     mouse = query("--preferences-metadata", "Mouse")["controls"]
+    mouse_height = until(lambda: window("Mouse"), "Mouse pane opens")["height"]
     original_interval = mouse["double_click_time"]
     intervals = mouse["double_click_choices"]
     mouse_results = []
@@ -113,7 +115,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
     metadata = query("--preferences-metadata", "Display")
     module_runtime('Display')
     assert "scaleBtn" in metadata["controls"] and "effectiveSize" in metadata["controls"]
-    until(lambda: (w := window("Display Preferences")) and w["height"] == 396, "display controls retain logical layout")
+    display_height = until(lambda: window("Displays"), "Displays pane opens")["height"]
     measurements = []
 
     def choose(control, tag, keep, module="Display"):
@@ -186,7 +188,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         screen = query("--preferences-metadata", "Screen")
         box = screen["controls"]["displays"][secondary]
         x, y, width, height = map(float, re.findall(r"-?\d+(?:\.\d+)?", box["base"]))
-        panel = window("Screen Preferences")
+        panel = window("Desktop")
         x, y = round(panel["x"] + x + width / 2), round(panel["y"] + panel["height"] - y - height / 2)
         assert command(f"focus {panel['id']}")["ok"]
         assert command(f"pointer {x} {y}")["ok"]
@@ -224,19 +226,19 @@ def run(executable, probe, env, command, query, processes, artifacts):
     # Switching modules restores the original panel extent and returns to the
     # added scale row without growing the window on each visit.
     query("--preferences-metadata", "Mouse")
-    until(lambda: (w := window("Mouse Preferences")) and w["height"] == 342, "standard Preferences extent")
+    until(lambda: (w := window("Mouse")) and w["height"] == mouse_height, "Mouse pane restores its extent")
     query("--preferences-metadata", "Display")
-    until(lambda: (w := window("Display Preferences")) and w["height"] == 396, "stable extended Preferences extent")
+    until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane restores its extent")
     densities = []
     for scale in (120, 150, 180, 210, 240):
         for output in command("outputs"):
             assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
             assert command("confirm")["ok"]
-        for module in ("Screen", "Display", "Keyboard", "Mouse"):
+        for module, title in pane_titles.items():
             for capture in captures.glob(f"window-*-{scale}.png"): capture.unlink()
             query("--preferences-metadata", module)
             def rendered():
-                panel = window(module + " Preferences")
+                panel = window(title)
                 if not panel: return None
                 expected = tuple((panel[key] * scale + 60) // 120 for key in ("width", "height"))
                 capture = captures / f"window-{panel['client_id']}-{scale}.png"
@@ -259,7 +261,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
     assert not inactive["menu_visible"], "Inactive application menu remains visible"
     # Return through the seat. A background metadata call does not carry
     # the user input needed to activate a different Wayland client.
-    panel = window("Mouse Preferences")
+    panel = window("Mouse")
     assert panel
     x, y = panel["x"] + panel["width"] // 2, panel["y"] + panel["frame_top"] // 2
     assert command(f"hit {x} {y}")["id"] == panel["id"], panel

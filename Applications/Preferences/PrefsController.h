@@ -19,32 +19,12 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
-#import <AppKit/NSNibDeclarations.h>
-#import <AppKit/NSWindowController.h>
-#import <AppKit/NSBox.h>
-#import <AppKit/NSMatrix.h>
-#import <AppKit/NSScrollView.h>
-#import <AppKit/NSWindow.h>
+#import <Foundation/NSObject.h>
 
-#import "Preferences.h"
+@class NSWindow;
 
-@interface PrefsController: NSObject
-{
-  IBOutlet NSBox	*prefsViewBox;
-  IBOutlet NSScrollView	*iconScrollView;
-  IBOutlet NSWindow	*window;
-
-  NSMatrix		*iconList;
-
-  id			currentModule;
-  NSMutableDictionary	*prefsViews;
-  NSMutableDictionary   *loadedBundles;
-  NSMutableDictionary *moduleSizes;
-  CGFloat moduleHeight;
-}
+@interface PrefsController : NSObject
 
 - (NSWindow *)window;
-
-- (void)loadBundles;
 
 @end

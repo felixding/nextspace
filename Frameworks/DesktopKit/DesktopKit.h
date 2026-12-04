@@ -34,6 +34,7 @@
 #import <DesktopKit/NXTSizer.h>
 #import <DesktopKit/NXTClockView.h>
 #import <DesktopKit/NXTNumericField.h>
+#import <DesktopKit/NXTSearchField.h>
 #import <DesktopKit/NXTBundle.h>
 #import <SystemKit/OSEDefaults.h>
 #import <SystemKit/OSEFileManager.h>

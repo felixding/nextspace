@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check vector module icons through the actual Preferences icon matrix."""
+"""Check vector module artwork and the icons displayed in the Preferences index."""
 import argparse
 import json
 import math
@@ -49,13 +49,13 @@ def run(compositor, application, probe, density_probe, artifacts, modules=None, 
                     and not Path(path).is_relative_to(runtime_root)]
                 assert not misplaced, ('Unexpected toolkit or backend outside the private runtime', misplaced)
             target=command('outputs')[0]; records=[]; state=None
+            index_artwork, column_centers = {}, {}
             for at,density in enumerate((120,150,180,210,240)):
                 assert command(f"test-scale {target['name']} {density} 10000")['ok'] and command('confirm')['ok']
                 for module,(frames,metadata,bundle) in images.items():
                     directory=artifacts/f'{module}-{density}'; directory.mkdir()
                     def query():
-                        caption={'Date':'Date & Time','Login':'Login Window'}.get(module,module)
-                        result=subprocess.run([str(probe),'--preferences-icon',caption],env=env,capture_output=True,text=True,timeout=15)
+                        result=subprocess.run([str(probe),'--preferences-icon',module],env=env,capture_output=True,text=True,timeout=15)
                         (directory/'query.log').write_text(result.stdout+result.stderr)
                         assert result.returncode==0,result.stderr
                         return json.loads(result.stdout)
@@ -68,7 +68,19 @@ def run(compositor, application, probe, density_probe, artifacts, modules=None, 
                     assert command(f"move {window()['id']} {target['x']+10} {target['y']+10}")['ok']
                     path=captures/f"window-{state['window']}-{density}.png"; path.unlink(missing_ok=True)
                     state=query()
+                    index_icon = resources / 'PaneIcons' / (state['caption'] + '.tiff')
+                    if index_icon.is_file():
+                        if module not in index_artwork:
+                            index_artwork[module] = representations(density_probe, index_icon, artifacts, (36, 36))
+                        frames, metadata = index_artwork[module]
                     assert state['representations']==[[r['width'],r['height']] for r in metadata['representations']]
+                    if module in ('Services', 'Expert'):
+                        assert 'base' not in state, state
+                        records.append(dict(module=module, scale=density, state=state))
+                        continue
+                    center = state['base'][0] + state['base'][2] / 2
+                    column = state['column'], density
+                    assert abs(center - column_centers.setdefault(column, center)) <= 1, (module, state)
                     attempts=0
                     def capture():
                         nonlocal attempts
@@ -100,8 +112,10 @@ def run(compositor, application, probe, density_probe, artifacts, modules=None, 
                     w,maximum,inset=until(capture,f'painted Preferences {module} icon at {density}',timeout=20)
                     records.append(dict(module=module,scale=density,window=w,state=state,
                         maximum_channel_difference=maximum,excluded_bounding_pixels=inset,capture_attempts=attempts))
-            (artifacts/'results.json').write_text(json.dumps(dict(cases=records,resources={name:metadata for name,(_,metadata,_) in images.items()},source_fidelity=source_fidelity,complete=True),indent=2)+'\n')
-            print(f'Preferences module artwork: {len(images)*5} selections and {len(records)} native matrix pixel checks PASS')
+            (artifacts/'results.json').write_text(json.dumps(dict(cases=records,resources={name:metadata for name,(_,metadata,_) in images.items()},
+                index_artwork={name: metadata for name, (_, metadata) in index_artwork.items()},source_fidelity=source_fidelity,complete=True),indent=2)+'\n')
+            pixel_checks = sum('maximum_channel_difference' in row for row in records)
+            print(f'Preferences module artwork: {len(records)} resource checks and {pixel_checks} index pixel checks PASS')
         finally:
             if app is not None and app.poll() is None: app.terminate(); app.wait(timeout=5)
 
