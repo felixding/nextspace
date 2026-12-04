@@ -758,8 +758,8 @@ failure without weakening behavior assertions or deadlines.
   four drag modes. Requests must cancel the move, preserve the original floating
   frame and prior fullscreen axis state, and retain the frame button release.
 - `native_frames.py` uses public AppKit APIs through the existing application
-  connection. Independent client-drawn close controls provide the visual oracle
-  for clean/edited and normal/pressed server controls at all five densities.
+  connection. It compares the clean, edited and pressed server controls against
+  the Window Maker glyphs at all five densities.
   It also checks edited state before mapping (including deferred windows) and
   after hide, miniaturize and order-out restoration, retaining actual library
   mappings and PNGs. Whole bezels and artwork use shared physical edge rounding.

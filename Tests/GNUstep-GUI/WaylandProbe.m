@@ -123,6 +123,18 @@ static void pathRasterSample(NSUInteger kind, CGFloat x, CGFloat y, BOOL antiali
       pathRasterSample(kind, 20 + 100 * kind, 60, YES);
       pathRasterSample(kind, 20 + 100 * kind, 160, NO);
     }
+    NSRectEdge sides[] = {NSMinXEdge, NSMaxXEdge, NSMinYEdge, NSMaxYEdge};
+    CGFloat grays[] = {0., 0., 0., 0.};
+    NSColor *black = [NSColor blackColor];
+    NSColor *colors[] = {black, black, black, black};
+    for (NSInteger phase = 0; phase < 4; phase++) {
+      NSRect border = NSMakeRect(21 + phase, 261 + 53 * phase, 41, 37);
+      [black set];
+      NSFrameRect(border);
+      NSFrameRectWithWidthUsingOperation(NSOffsetRect(border, 100, 0), 1, NSCompositeSourceOver);
+      NSDrawTiledRects(NSOffsetRect(border, 200, 0), NSZeroRect, sides, grays, 4);
+      NSDrawColorTiledRects(NSOffsetRect(border, 300, 0), NSZeroRect, sides, colors, 4);
+    }
     [(rasterGeneration % 2 ? [NSColor redColor] : [NSColor greenColor]) set];
     NSRectFill(NSMakeRect(750, 60, 20, 20));
     return;

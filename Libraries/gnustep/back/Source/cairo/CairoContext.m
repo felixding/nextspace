@@ -81,6 +81,12 @@
   return [CGSTATE GSBackingAlignedRect:rect result:result];
 }
 
+- (BOOL) GSBackingAlignBorder: (NSRect)rect width: (CGFloat)width
+                        bounds: (NSRect *)bounds thickness: (NSSize *)thickness
+{
+  return [CGSTATE GSBackingAlignBorder:rect width:width bounds:bounds thickness:thickness];
+}
+
 - (BOOL) GSdrawImageRep: (NSImageRep *)rep fromRect: (NSRect)source
                 toRect: (NSRect)destination operation: (NSCompositingOperation)operation
               fraction: (CGFloat)fraction

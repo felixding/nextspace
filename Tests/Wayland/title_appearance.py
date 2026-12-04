@@ -16,6 +16,7 @@ from PIL import Image
 from integration import until
 from shell import Shell
 from title_reference import Reference, PROFILES, effective_pattern
+from title_controls import border_pixels
 
 JUSTIFICATIONS = ("center", "left", "right")
 
@@ -174,8 +175,13 @@ def run(compositor, shell_probe, workspace_shell_probe, gui_probe, artifacts):
                 def read_title():
                     try:
                         with Image.open(path) as image:
-                            if image.size != (edge(801), edge(23)): return None
-                            return image.convert("RGB").crop((edge(23), edge(2), edge(778), edge(21)))
+                            width, height = 801, 23
+                            if image.size != (edge(width), edge(height)): return None
+                            button_size = height - 1
+                            rim = border_pixels(density)
+                            bounds = (edge(button_size + 1) + rim, 2 * rim,
+                                      edge(width - button_size) - 2 * rim, edge(height) - 2 * rim)
+                            return image.convert("RGB").crop(bounds)
                     except OSError:
                         return None
                 title = until(read_title, "compositor title capture")

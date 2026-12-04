@@ -44,6 +44,8 @@
 
 - (void) showPage;
 - (BOOL) GSBackingAlignedRect: (NSRect)rect result: (NSRect *)result;
+- (BOOL) GSBackingAlignBorder: (NSRect)rect width: (CGFloat)width
+                        bounds: (NSRect *)bounds thickness: (NSSize *)thickness;
 - (BOOL) GSdrawImageRep: (NSImageRep *)rep fromRect: (NSRect)source
                 toRect: (NSRect)destination operation: (NSCompositingOperation)operation
               fraction: (CGFloat)fraction;

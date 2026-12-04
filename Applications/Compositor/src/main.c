@@ -1323,6 +1323,7 @@ static void process_cursor_motion(struct nextspace_server *server, uint32_t time
 
 	/* Otherwise, find the toplevel under the pointer and send the event along. */
   policy_update_menu_clips(server);
+  decoration_pointer_motion(server);
 	double sx, sy;
 	struct wlr_seat *seat = server->seat;
 	struct wlr_surface *surface = NULL;

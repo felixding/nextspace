@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare native title states with independently rendered AppKit frames."""
+"""Verify AppKit title states with client and Window Maker-style server frames."""
 import argparse
 import hashlib
 import json
@@ -14,6 +14,7 @@ import uuid
 
 from PIL import Image
 from integration import read_json_lines, until
+from title_controls import WINDOW_MAKER_COLORS, matches_minimize_button, matches_window_maker_bevel
 
 BEVEL_BOXES = dict(top=(40, 0, 65, 3), bottom=(40, 20, 65, 23),
                    left=(0, 3, 3, 20), right=(798, 3, 801, 20))
@@ -24,26 +25,13 @@ def title_bevel(title, density):
             for name, box in BEVEL_BOXES.items()}
 
 
-def matches_bevel(title, reference, density):
-    # Use the actual 1x AppKit cells, as for frame controls. Fractional CSD
-    # edges accumulate antialiasing across focus repaints and are not stable.
-    edge = lambda value: (value * density + 60) // 120
-    for left, top, right, bottom in BEVEL_BOXES.values():
-        for y in range(top, bottom):
-            for x in range(left, right):
-                expected = reference.getpixel((x, y))
-                pixels = title.crop((edge(x), edge(y), edge(x + 1), edge(y + 1)))
-                if pixels.getextrema() != tuple((c, c) for c in expected): return False
-    return True
-
-
 def run(compositor, gui_probe, registry_probe, artifacts, reference_only=False, transparent=False):
     artifacts.mkdir(parents=True)
     captures = artifacts / "frames"
     captures.mkdir()
-    rows, references, bevel_references = [], {}, {}
+    rows = []
     # The pinned AppKit enum is key=0, normal=1, main=2.
-    colors = {0: 0, 1: 170, 2: 85}
+    appkit_faces = {0: 0, 1: 170, 2: 85}
     with tempfile.TemporaryDirectory(prefix="nextspace-title-states-") as runtime:
         env = dict(os.environ, XDG_RUNTIME_DIR=runtime, WLR_BACKENDS="headless",
                    WLR_HEADLESS_OUTPUTS="2", WLR_RENDERER="pixman",
@@ -113,30 +101,32 @@ def run(compositor, gui_probe, registry_probe, artifacts, reference_only=False, 
                     q = appkit_state(state if observed is None else observed)
                     w = window()
                     edge = lambda value: (value * density + 60) // 120
+                    width, height = 801, 23
                     source = captures / f"frame-{w['id']}-{density}.png" if decorated else (
                         directory / f"window-{w['client_id']}-{density}.png")
-                    expected = references.get((density, state))
+                    face, highlight, shadow, ink = WINDOW_MAKER_COLORS[state]
+                    if not decorated:
+                        face = appkit_faces[state]
                     def matches():
                         try:
                             with Image.open(source) as image:
+                                if decorated and image.size != (edge(width), edge(height)):
+                                    return None
                                 if transparent and not decorated:
                                     assert image.mode == "RGBA" and image.getextrema()[3][0] == 0, "Transparent backing lost alpha"
-                                title = image.convert("RGB").crop((0, 0, edge(801), edge(23)))
+                                title = image.convert("RGB").crop((0, 0, edge(width), edge(height)))
                         except OSError: return None
-                        if title.size != (edge(801), edge(23)): return None
                         body = title.crop((edge(40), edge(5), edge(65), edge(18))).getextrema()
                         text = title.crop((edge(230), edge(4), edge(570), edge(19))).getextrema()
-                        bevel = title_bevel(title, density)
-                        if decorated:
-                            if (body, text) != expected or not matches_bevel(title, bevel_references[state], density): return None
-                        elif body != ((colors[state], colors[state]),) * 3:
+                        if body != ((face, face),) * 3 or text != ((min(face, ink), max(face, ink)),) * 3:
                             return None
-                        return title, body, text, bevel
+                        if decorated:
+                            if not matches_window_maker_bevel(title, density, width, height, highlight, shadow):
+                                return None
+                            if not matches_minimize_button(title, density, height, ink):
+                                return None
+                        return title, body, text, title_bevel(title, density)
                     title, body, text, bevel = until(matches, f"{'server' if decorated else 'AppKit'} {label} title pixels")
-                    assert text == (((0, 255) if state == 0 else (0, 170) if state == 1 else (85, 255)),) * 3, text
-                    if not decorated:
-                        references[density, state] = body, text
-                        if density == 120: bevel_references[state] = title
                     title.save(directory / f"{density}-{label}.png")
                     rows.append(dict(decorated=decorated, density=density, label=label,
                         transparent=transparent, title_state=state, body=body, text=text, bevel=bevel, appkit=q, window=w))
@@ -200,7 +190,7 @@ def run(compositor, gui_probe, registry_probe, artifacts, reference_only=False, 
             server.wait(timeout=5)
             control.close(); server.stdout.close()
     (artifacts / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
-    print(f"AppKit normal/main/key title state and pixel parity: {len(rows)} snapshots PASS")
+    print(f"AppKit and server-frame title states: {len(rows)} snapshots PASS")
 
 
 if __name__ == "__main__":

@@ -14,23 +14,45 @@ import uuid
 from PIL import Image
 from integration import read_json_lines, until
 from gnustep import process_runtime
+from title_controls import Artwork, CONTROLS_ARTWORK, WINDOW_MAKER_COLORS, border_pixels, matches_minimize_button
 
 
-def matches_control(candidate, reference, scale, left=782):
+def matches_control(candidate, artwork, window, scale, control="close", edited=True, pressed=False):
     if candidate is None:
         return False
     edge = lambda value: (value * scale + 60) // 120
-    if candidate.size != (edge(801), edge(23)):
+    width, height = window["frame_width"], window["frame_top"]
+    if candidate.size != (edge(width), edge(height)):
         return False
-    # Compare the real AppKit control rendered at this density, including its
-    # vector diagonals. Enlarging the 1x reference would hide HiDPI regressions.
-    actual = candidate.crop((edge(left), edge(4), edge(left + 14), edge(18)))
-    return actual.size == reference.size and actual.tobytes() == reference.tobytes()
+    size = height - 1
+    left = 1 if control == "miniaturize" else width - size
+    inset = (size - 12) // 2 + pressed
+    x, y = edge(left + inset), edge(1 + inset)
+    glyph_size = edge(12)
+    symbol = "window_maker_close_edited" if edited else "window_maker_close"
+    face, highlight, shadow, ink = WINDOW_MAKER_COLORS[window["title_state"]]
+    if pressed:
+        face, highlight, shadow, ink = 255, 0, 255, 0
+    rim = border_pixels(scale)
+    left_edge = rim if control == "miniaturize" else edge(left)
+    right_edge, bottom = edge(left + size), edge(height)
+    samples = ((left_edge, rim, highlight), (right_edge - 2 * rim, 2 * rim, shadow),
+               (right_edge - rim, 2 * rim, 0), (left_edge + rim, bottom - 2 * rim, shadow),
+               (left_edge + rim, bottom - rim, 0))
+    if any(candidate.getpixel((px, py)) != (gray,) * 3 for px, py, gray in samples):
+        return False
+    if control == "miniaturize":
+        return matches_minimize_button(candidate, scale, height, ink, pressed)
+    mask = artwork.render(symbol, glyph_size).getchannel("A")
+    expected = mask.point([round(face + (ink - face) * value / 255) for value in range(256)])
+    actual = candidate.crop((x, y, x + glyph_size, y + glyph_size))
+    return actual.tobytes() == expected.convert("RGB").tobytes()
 
 
 def run(compositor, gui_probe, application_probe, artifacts):
     artifacts.mkdir(parents=True)
-    references, records = {}, []
+    artwork = Artwork(CONTROLS_ARTWORK)
+    records = []
     with tempfile.TemporaryDirectory(prefix="nextspace-native-frames-") as runtime:
         env = dict(os.environ, XDG_RUNTIME_DIR=runtime, WLR_BACKENDS="headless",
                    WLR_HEADLESS_OUTPUTS="2", WLR_RENDERER="pixman")
@@ -58,7 +80,7 @@ def run(compositor, gui_probe, application_probe, artifacts):
             (artifacts / "compositor-runtime.json").write_text(
                 json.dumps(process_runtime(server.pid), indent=2) + "\n")
             output = command("outputs")[0]["name"]
-            # Retain an independent AppKit-rendered reference before testing SSD.
+            # Exercise client and server frames through the same AppKit entry points.
             for decorated, initial, deferred in ((False, False, False), (True, False, False),
                                                  (True, True, False), (True, True, True)):
                 label = "server" if decorated else "client"
@@ -131,7 +153,7 @@ def run(compositor, gui_probe, application_probe, artifacts):
                         title = captures / f"frame-{w['id']}-{scale}.png" if decorated else surface
                         until(lambda: image(title), "title capture")
                         if initial:
-                            until(lambda: matches_control(image(title), references["edited-normal", scale], scale),
+                            until(lambda: matches_control(image(title), artwork, window(), scale),
                                   "edited indicator before first mapping")
                             records.append(dict(kind=label + "-initial", scale=scale, window=window()))
                         for edited in (False, True):
@@ -139,12 +161,14 @@ def run(compositor, gui_probe, application_probe, artifacts):
                             assert state["document_edited"] == edited, state
                             if decorated:
                                 until(lambda: window().get("document_edited") == edited, "server document-edited metadata")
-                            for control_name, left in (("close", 782), ("miniaturize", 4)):
+                            for control_name in ("close", "miniaturize"):
                                 for pressed in (False, True):
                                     key = ("" if control_name == "close" else "miniaturize-") + f"{'edited' if edited else 'clean'}-{'pressed' if pressed else 'normal'}"
                                     if decorated:
                                         current = window()
-                                        assert command(f"pointer {current['x'] + left + 7} {current['y'] + 11}")["ok"]
+                                        offset = current["frame_top"] // 2
+                                        x = offset if control_name == "miniaturize" else current["frame_width"] - offset
+                                        assert command(f"pointer {current['x'] + x} {current['y'] + offset}")["ok"]
                                         if pressed:
                                             assert command("button 272 1")["ok"]
                                     else:
@@ -153,15 +177,13 @@ def run(compositor, gui_probe, application_probe, artifacts):
                                         candidate = image(title)
                                         if candidate is None:
                                             return None
-                                        if decorated and not matches_control(candidate, references[key, scale], scale, left):
+                                        if decorated and not matches_control(candidate, artwork, window(), scale,
+                                                                             control_name, edited, pressed):
                                             return None
                                         return candidate
                                     try:
                                         result = until(captured, f"{label} {key} at {scale}/120")
                                         result.save(directory / f"{key}-{scale}.png")
-                                        if not decorated:
-                                            edge = lambda value: (value * scale + 60) // 120
-                                            references[key, scale] = result.crop((edge(left), edge(4), edge(left + 14), edge(18)))
                                         records.append(dict(kind=label, scale=scale, control=control_name, edited=edited, pressed=pressed, window=window()))
                                     finally:
                                         if decorated and pressed:
@@ -181,7 +203,7 @@ def run(compositor, gui_probe, application_probe, artifacts):
                             query(restore)
                             until(lambda: window()["visible"] and not window()["minimized"], restore)
                             # Restoration must invalidate the cached title even without a new client title.
-                            until(lambda: matches_control(image(title), references["edited-normal", scale], scale),
+                            until(lambda: matches_control(image(title), artwork, window(), scale),
                                   "restored edited control")
                             records.append(dict(kind=hide + "-restore", window=window()))
                             query("clean")

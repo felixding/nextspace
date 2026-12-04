@@ -39,6 +39,7 @@
 #include "cairo/CairoFontInfo.h"
 #include "cairo/CairoSurface.h"
 #include "cairo/CairoContext.h"
+#include "wayland/nextspace-geometry.h"
 #include <math.h>
 
 
@@ -817,9 +818,10 @@ static inline cairo_filter_t cairoFilterFromNSImageInterpolation(NSImageInterpol
 /* Keep opaque UI fills and centered images on the backing pixel grid.
    Other drawing geometry and print rendering retain their original bounds. */
 - (BOOL) _backingPixelRect: (NSRect)rect image: (BOOL)image result: (NSRect *)result
+                  borderScale: (NSSize *)borderScale
 {
   if (!_ct || ![_surface isKindOfClass:NSClassFromString(@"WaylandCairoShmSurface")]) return NO;
-  if (!image && (rect.origin.x != floor(rect.origin.x) || rect.origin.y != floor(rect.origin.y) ||
+  if (!image && !borderScale && (rect.origin.x != floor(rect.origin.x) || rect.origin.y != floor(rect.origin.y) ||
       rect.size.width != floor(rect.size.width) || rect.size.height != floor(rect.size.height))) return NO;
   double sx, sy, dx, dy;
   cairo_surface_t *target = cairo_get_target(_ct);
@@ -833,7 +835,7 @@ static inline cairo_filter_t cairoFilterFromNSImageInterpolation(NSImageInterpol
   cairo_matrix_multiply(&combined, &view, &device);
   if (!((fabs(combined.xx) == 1 && fabs(combined.yy) == 1 && combined.xy == 0 && combined.yx == 0) ||
         (fabs(combined.xy) == 1 && fabs(combined.yx) == 1 && combined.xx == 0 && combined.yy == 0)) ||
-      (!image && (combined.x0 != floor(combined.x0) || combined.y0 != floor(combined.y0)))) return NO;
+      (!image && !borderScale && (combined.x0 != floor(combined.x0) || combined.y0 != floor(combined.y0)))) return NO;
   inverse = combined;
   if (cairo_matrix_invert(&inverse) != CAIRO_STATUS_SUCCESS) return NO;
   double x1 = rect.origin.x, y1 = rect.origin.y;
@@ -857,18 +859,31 @@ static inline cairo_filter_t cairoFilterFromNSImageInterpolation(NSImageInterpol
   cairo_matrix_transform_point(&inverse, &x2, &y2);
   *result = image ? NSMakeRect(fmin(x1, x2), fmin(y1, y2), fabs(x2 - x1), fabs(y2 - y1)) :
     NSMakeRect(x1, y1, x2 - x1, y2 - y1);
+  if (borderScale) *borderScale = combined.xx == 0 ? NSMakeSize(sy, sx) : NSMakeSize(sx, sy);
   return YES;
 }
 
 - (NSRect) _nativePixelRect: (NSRect)rect
 {
   NSRect aligned;
-  return [self _backingPixelRect:rect image:NO result:&aligned] ? aligned : rect;
+  return [self _backingPixelRect:rect image:NO result:&aligned borderScale:NULL] ? aligned : rect;
 }
 
 - (BOOL) GSBackingAlignedRect: (NSRect)rect result: (NSRect *)result
 {
-  return [self _backingPixelRect:rect image:YES result:result];
+  return [self _backingPixelRect:rect image:YES result:result borderScale:NULL];
+}
+
+- (BOOL) GSBackingAlignBorder: (NSRect)rect width: (CGFloat)width
+                        bounds: (NSRect *)bounds thickness: (NSSize *)thickness
+{
+  NSSize scale;
+  if (!isfinite(width) || width <= 0 || NSIsEmptyRect(rect) ||
+      ![self _backingPixelRect:rect image:NO result:bounds borderScale:&scale]) return NO;
+  int x = ns_border_thickness(width, scale.width), y = ns_border_thickness(width, scale.height);
+  if (x <= 0 || y <= 0) return NO;
+  *thickness = NSMakeSize(x / scale.width, y / scale.height);
+  return YES;
 }
 
 - (void) DPSrectclip: (CGFloat)x : (CGFloat)y : (CGFloat)w : (CGFloat)h

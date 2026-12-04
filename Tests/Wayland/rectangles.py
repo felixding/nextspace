@@ -22,6 +22,7 @@ def run(compositor, probe, artifacts, pasteboard_server, pasteboard_probe,
         backend='libgnustep-wayland', reference=None, baseline=False):
     artifacts.mkdir(parents=True)
     rows = []
+    borders = []
     with tempfile.TemporaryDirectory(prefix='nextspace-rectangles-') as runtime:
         env = dict(os.environ, XDG_RUNTIME_DIR=runtime, WLR_BACKENDS='headless',
             WLR_HEADLESS_OUTPUTS='2', WLR_RENDERER='pixman', NEXTSPACE_SESSION_ID=str(uuid.uuid4()),
@@ -93,6 +94,19 @@ def run(compositor, probe, artifacts, pasteboard_server, pasteboard_probe,
                             result[(name, antialias)] = picture.crop(box)
                     return result
                 original = tiles(picture)
+                if not baseline:
+                    rim = (scale + 119) // 120
+                    for method in range(4):
+                        for phase in range(4):
+                            x = w['frame_left'] + 21 + 100 * method + phase
+                            y = w['height'] - w['frame_bottom'] - (261 + 53 * phase + 37)
+                            box = tuple((value * scale + 60) // 120 for value in (x, y, x + 41, y + 37))
+                            border = picture.crop(box)
+                            expected = Image.new('RGB', border.size)
+                            expected.paste((255, 255, 255), (rim, rim, border.width - rim, border.height - rim))
+                            border.save(artifacts / f'{scale}-border-{method}-{phase}.png')
+                            assert border.tobytes() == expected.tobytes(), (scale, method, phase, box)
+                            borders.append(dict(scale=scale, method=method, phase=phase, pixels=rim))
                 for (name, antialias), tile in original.items():
                     filename = f'{scale}-{name}-{int(antialias)}.png'; tile.save(artifacts / filename)
                     pixels = list(tile.getdata()); gray = sum(0 < r < 255 for r, g, b in pixels)
@@ -111,9 +125,9 @@ def run(compositor, probe, artifacts, pasteboard_server, pasteboard_probe,
                     assert command('key 19 1')['ok']; assert command('key 19 0')['ok']
                     repainted = tiles(until(capture, 'new raster generation after repaint'))
                     assert all(repainted[key].tobytes() == value.tobytes() for key, value in original.items()), scale
-            (artifacts / 'results.json').write_text(json.dumps(dict(cases=rows, repaints=10,
+            (artifacts / 'results.json').write_text(json.dumps(dict(cases=rows, borders=borders, repaints=10,
                 explicit_paths_unchanged=reference is not None, baseline=baseline), indent=2) + '\n')
-            print('Native rectangle pixels, explicit path antialiasing and repeated repaint: PASS')
+            print('Native rectangle pixels, shared border thickness and repeated repaint: PASS')
         except BaseException:
             (artifacts / 'failure.json').write_text(json.dumps(dict(windows=command('windows'),
                 outputs=command('outputs'), rows=rows), indent=2) + '\n')
