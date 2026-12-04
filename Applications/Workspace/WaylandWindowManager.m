@@ -877,7 +877,8 @@ static NSString *commandForPID(pid_t pid)
     tile = [self dockTileWithName:nil preview:identifier];
     [self setUpApplicationIcon:tile entry:@{@"Name": name ?: @"Unknown.GNUstep"}];
     [_minimizedDockIcons setObject:tile forKey:identifier];
-    [_connection requestThumbnailForWindow:identifier];
+    if ([_connection supportsDockPreviews]) [(WSIconTileView *)[tile contentView] setLivePreview:YES];
+    else [_connection requestThumbnailForWindow:identifier];
     [tile orderFrontRegardless];
   }
   if ([title length] && ![title isEqualToString:[[tile contentView] toolTip]]) {
@@ -1046,7 +1047,10 @@ static NSString *commandForPID(pid_t pid)
     [previewTiles addObject:[source objectForKey:@"id"]];
     NSWindow *tile = [self minimizedDockTile:source];
     NSNumber *identifier = [[ownIcons objectForKey:@([tile windowNumber])] objectForKey:@"id"];
-    if (identifier) [slots setObject:@(row) forKey:identifier];
+    if (identifier) {
+      [slots setObject:@(row) forKey:identifier];
+      [_connection setDockPreview:[source objectForKey:@"id"] inTile:identifier];
+    }
     row++;
   }
   [self removeIcons:_dockIcons except:applicationTiles];

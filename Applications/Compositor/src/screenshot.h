@@ -186,10 +186,10 @@ static struct nextspace_toplevel *screenshot_window(struct nextspace_server *ser
   return view && screenshot_accessory(view) < 0 && view->mapped && policy_visible(view) ? view : NULL;
 }
 
-static bool screenshot_window_bounds(struct nextspace_toplevel *view, struct wlr_box *box)
+static bool window_capture_bounds(struct nextspace_toplevel *view, struct wlr_box *box, bool include_hidden)
 {
   int x, y;
-  if (!view || !wlr_scene_node_coords(&view->scene_tree->node, &x, &y)) return false;
+  if (!view || (!wlr_scene_node_coords(&view->scene_tree->node, &x, &y) && !include_hidden)) return false;
   view_geometry(view, box);
   box->x += x; box->y += y;
   if (view->shaded && decoration_visible(view)) box->height = view->frame.top;
@@ -231,7 +231,7 @@ static void screenshot_motion(struct nextspace_server *server)
   struct nextspace_screenshot *shot = &server->screenshot;
   if (shot->mode == SCREENSHOT_TOOLBAR) return;
   struct wlr_box box = {0};
-  if (shot->mode == SCREENSHOT_WINDOW) screenshot_window_bounds(screenshot_window(server), &box);
+  if (shot->mode == SCREENSHOT_WINDOW) window_capture_bounds(screenshot_window(server), &box, false);
   else if (shot->dragging) {
     screenshot_update_drag(server);
     box = screenshot_drag_box(shot);
@@ -342,16 +342,14 @@ static void shell_get_window_thumbnail(struct wl_client *client, struct wl_resou
   if (!view || !view->minimized || server->locked || (view->style & (64 | 128)) ||
       !view_surface(view)->buffer) return;
   struct wlr_box box;
-  view_geometry(view, &box);
-  if (box.width <= 0 || box.height <= 0) return;
-  if (view->shaded && decoration_visible(view)) box.height = view->frame.top;
+  if (!window_capture_bounds(view, &box, true) || wlr_box_empty(&box)) return;
   double scale = fmin(1., 192. / MAX(box.width, box.height));
   struct wlr_scene_node *node = &view->scene_tree->node;
   struct scene_color_render render = {
     .server = server, .scale = scale, .output_x = box.x, .output_y = box.y,
     .include_hidden = node, .omit_shadow = view->decoration,
   };
-  cairo_surface_t *image = scene_capture_image(render, node, -node->x, -node->y,
+  cairo_surface_t *image = scene_capture_image(render, node, 0, 0,
     MAX(1, lround(box.width * scale)), MAX(1, lround(box.height * scale)), true);
   if (!image) return;
   FILE *file = tmpfile();
@@ -632,7 +630,7 @@ static int screenshot_after_delay(void *data)
   if (action >= RECORD_SCREEN) {
     const char *error = screenshot_record(server, output, action == RECORD_AREA ? &area : NULL);
     if (error) screenshot_feedback(server, output, NULL, NULL, error);
-  } else if (action != CAPTURE_WINDOW || (view && view->mapped && policy_visible(view) && screenshot_window_bounds(view, &area))) {
+  } else if (action != CAPTURE_WINDOW || (view && view->mapped && policy_visible(view) && window_capture_bounds(view, &area, false))) {
     if (view) output = policy_size_output(view, 0, NULL);
     screenshot_capture(server, output, area, view, action == CAPTURE_SCREEN);
   }

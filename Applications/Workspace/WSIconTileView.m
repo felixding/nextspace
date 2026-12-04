@@ -36,22 +36,30 @@
   _thumbnail = [[NSImage alloc] initWithData:data];
   [self setNeedsDisplay:YES];
 }
+- (void)setLivePreview:(BOOL)enabled
+{
+  _livePreview = enabled;
+  [self setNeedsDisplay:YES];
+}
 - (void)drawRect:(NSRect)rect
 {
   NSRect bounds = [self bounds];
   [_tileCell drawWithFrame:bounds inView:self];
   NSSize size = [_thumbnail size];
-  if (size.width <= 0 || size.height <= 0) {
+  BOOL hasThumbnail = !_livePreview && size.width > 0 && size.height > 0;
+  if (!_livePreview && !hasThumbnail) {
     [_imageCell drawWithFrame:bounds inView:self];
     return;
   }
-  NSRect area = NSInsetRect(bounds, 6, 6);
-  CGFloat scale = MIN(area.size.width / size.width, area.size.height / size.height);
-  NSRect image = NSMakeRect(round(NSMidX(area) - size.width * scale / 2),
-    round(NSMidY(area) - size.height * scale / 2), round(size.width * scale), round(size.height * scale));
   [NSGraphicsContext saveGraphicsState];
   [[NSGraphicsContext currentContext] setImageInterpolation:NSImageInterpolationHigh];
-  [_thumbnail drawInRect:image fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1.0];
+  if (hasThumbnail) {
+    NSRect area = NSInsetRect(bounds, 6, 6);
+    CGFloat scale = MIN(area.size.width / size.width, area.size.height / size.height);
+    NSRect image = NSMakeRect(round(NSMidX(area) - size.width * scale / 2),
+      round(NSMidY(area) - size.height * scale / 2), round(size.width * scale), round(size.height * scale));
+    [_thumbnail drawInRect:image fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1.0];
+  }
   [[_imageCell image] drawInRect:NSMakeRect(NSMaxX(bounds) - 20, NSMinY(bounds) + 4, 16, 16)
     fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1.0];
   [NSGraphicsContext restoreGraphicsState];

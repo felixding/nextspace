@@ -1062,6 +1062,19 @@ static BOOL shellRoundtrip(struct wl_display *display)
     [self flush];
   }
 }
+- (BOOL)supportsDockPreviews
+{
+  return _shell && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_SET_DOCK_PREVIEW_SINCE_VERSION;
+}
+
+- (void)setDockPreview:(NSNumber *)source inTile:(NSNumber *)tile
+{
+  if ([self supportsDockPreviews]) {
+    nextspace_shell_v1_set_dock_preview(_shell, [tile unsignedIntValue], [source unsignedIntValue]);
+    [self flush];
+  }
+}
+
 - (void)requestThumbnailForWindow:(NSNumber *)identifier
 {
   if (_shell && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_GET_WINDOW_THUMBNAIL_SINCE_VERSION) {
