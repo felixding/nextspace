@@ -73,8 +73,10 @@ def run(executable, probe, env, command, query, processes, artifacts):
         request.write_text(json.dumps(dict(action=action, **values)))
         return query("--display-request", str(request))
 
-    mouse = query("--preferences-metadata", "Mouse")["controls"]
-    mouse_height = until(lambda: window("Mouse"), "Mouse pane opens")["height"]
+    mouse_metadata = query("--preferences-metadata", "Mouse")
+    mouse = mouse_metadata["controls"]
+    mouse_height = mouse_metadata["target_height"]
+    until(lambda: (w := window("Mouse")) and w["height"] == mouse_height, "Mouse pane opens at its settled size")
     original_interval = mouse["double_click_time"]
     intervals = mouse["double_click_choices"]
     mouse_results = []
@@ -115,7 +117,8 @@ def run(executable, probe, env, command, query, processes, artifacts):
     metadata = query("--preferences-metadata", "Display")
     module_runtime('Display')
     assert "scaleBtn" in metadata["controls"] and "effectiveSize" in metadata["controls"]
-    display_height = until(lambda: window("Displays"), "Displays pane opens")["height"]
+    display_height = metadata["target_height"]
+    until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane opens at its settled size")
     measurements = []
 
     def choose(control, tag, keep, module="Display"):
@@ -255,6 +258,14 @@ def run(executable, probe, env, command, query, processes, artifacts):
     active = query("--application-state", "Preferences")
     assert active["active"]
     workspace_window = next(w for w in command("windows") if w["app_id"] == "org.nextspace.Workspace" and w["accepts_focus"])
+    panel = window("Mouse")
+    assert panel and panel["frame_top"] > 0
+    x, y = panel["x"] + panel["width"] // 2, panel["y"] + panel["frame_top"] // 2
+    # Raising Workspace must leave the Preferences title bar exposed for the return click.
+    other_output = next(output for output in command("outputs") if not (
+        output["x"] <= x < output["x"] + output["width"] and
+        output["y"] <= y < output["y"] + output["height"]))
+    assert command(f"move {workspace_window['id']} {other_output['x'] + 10} {other_output['y'] + 10}")["ok"]
     assert command(f"focus {workspace_window['id']}")["ok"]
     inactive = until(lambda: (state if not (state := query("--application-state", "Preferences"))["active"] else None),
                      "Preferences resigns application activation")
@@ -264,11 +275,13 @@ def run(executable, probe, env, command, query, processes, artifacts):
     panel = window("Mouse")
     assert panel
     x, y = panel["x"] + panel["width"] // 2, panel["y"] + panel["frame_top"] // 2
-    assert command(f"hit {x} {y}")["id"] == panel["id"], panel
+    hit = command(f"hit {x} {y}")
+    assert hit["id"] == panel["id"], (panel, hit)
     assert command(f"pointer {x} {y}")["ok"]
     assert command("button 272")["ok"]
     reactivated = until(lambda: (state if (state := query("--application-state", "Preferences"))["active"] else None),
                        "Preferences regains application activation")
+    assert command(f"move {workspace_window['id']} {workspace_window['x']} {workspace_window['y']}")["ok"]
     query("--preferences-metadata", "Display")
     (artifacts / "preferences-results.json").write_text(json.dumps(dict(initial=initial, measurements=measurements,
         metadata=metadata, restored=restored, densities=densities,

@@ -826,8 +826,11 @@ int main(int argc, char **argv)
         }
         [controls setObject:boxes forKey:@"displays"];
       }
-      output = [NSDictionary dictionaryWithObjectsAndKeys:caption, @"caption", controls, @"controls",
-        NSStringFromRect([[preferences valueForKey:@"window"] frame]), @"window", nil];
+      NSRect frame = [[preferences valueForKey:@"window"] frame];
+      NSViewAnimation *resize = [preferences valueForKey:@"pageResize"];
+      NSValue *endFrame = [[[resize viewAnimations] firstObject] objectForKey:NSViewAnimationEndFrameKey];
+      output = @{@"caption": caption, @"controls": controls, @"window": NSStringFromRect(frame),
+        @"target_height": @(endFrame ? NSHeight([endFrame rectValue]) : NSHeight(frame))};
     } else if ([mode isEqual:@"--preferences-clock"]) {
       NSConnection *connection = [NSConnection connectionWithRegisteredName:GSSessionServiceName(@"Preferences") host:@""];
       [connection setRequestTimeout:10]; [connection setReplyTimeout:10];
