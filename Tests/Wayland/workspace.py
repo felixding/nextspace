@@ -116,7 +116,12 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
             assert query("--write-desktops", "4")["saved"]
             entries = [dict(Name="Workspace.GNUstep", Command="", Position="0,0", Lock="Yes", AutoLaunch="Yes")]
             if gui_probe:
-                entries.extend([dict(Name="WaylandProbe.GNUstep", Command=f"'{gui_probe}' -GSSuppressAppIcon NO",
+                # A Dock-launched probe inherits the Workspace environment, but owns its own window IDs.
+                probe_captures = artifacts / "dock-probe-captures"
+                probe_captures.mkdir()
+                probe_command = shlex.join([gui_probe, "-GSSuppressAppIcon", "NO",
+                    "-WaylandProbeCaptureDirectory", str(probe_captures.resolve())])
+                entries.extend([dict(Name="WaylandProbe.GNUstep", Command=probe_command,
                                 Position="0,1", AutoLaunch="No"),
                            dict(Name="Overflow.Test", Command="/bin/false", Position="0,31", AutoLaunch="No")])
                 if client:
