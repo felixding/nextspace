@@ -90,6 +90,8 @@ static void dock_preview_set_source(struct nextspace_toplevel *tile, uint32_t so
   if (tile->dock_preview) {
     wl_list_remove(&tile->dock_preview_frame_done.link);
     wlr_scene_node_destroy(&tile->dock_preview->node);
+    wlr_swapchain_destroy(tile->dock_preview_swapchain);
+    tile->dock_preview_swapchain = NULL;
   }
   tile->dock_preview = source ? wlr_scene_buffer_create(tile->scene_tree, NULL) : NULL;
   tile->dock_preview_source = tile->dock_preview ? source : 0;
@@ -137,8 +139,16 @@ static void dock_preview_draw(struct nextspace_toplevel *tile, struct nextspace_
   int area_width = size - 2 * inset, area_height = size - inset - badge;
   double scale = fmin((double)area_width / box.width, (double)area_height / box.height);
   int width = MAX(1, lround(box.width * scale)), height = MAX(1, lround(box.height * scale));
-  struct wlr_buffer *buffer = scene_capture_buffer(tile->server,
-    MAX(1, lround(width * output_scale)), MAX(1, lround(height * output_scale)));
+  int pixel_width = MAX(1, lround(width * output_scale));
+  int pixel_height = MAX(1, lround(height * output_scale));
+  struct wlr_swapchain *swapchain = tile->dock_preview_swapchain;
+  if (!swapchain || swapchain->width != pixel_width || swapchain->height != pixel_height) {
+    swapchain = wlr_swapchain_create(tile->server->allocator, pixel_width, pixel_height, &scene_capture_format);
+    if (!swapchain) return;
+    wlr_swapchain_destroy(tile->dock_preview_swapchain);
+    tile->dock_preview_swapchain = swapchain;
+  }
+  struct wlr_buffer *buffer = wlr_swapchain_acquire(swapchain);
   if (!buffer) return;
   struct scene_color_render render = {.server = tile->server, .scale = scale * output_scale,
     .output_x = box.x, .output_y = box.y};
@@ -153,7 +163,7 @@ static void dock_preview_draw(struct nextspace_toplevel *tile, struct nextspace_
       wlr_scene_node_set_enabled(&tile->dock_preview->node, true);
     }
   }
-  wlr_buffer_drop(buffer);
+  wlr_buffer_unlock(buffer);
 }
 
 static void dock_previews_update(struct nextspace_server *server, struct wlr_scene_output *output)

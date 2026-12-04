@@ -45,6 +45,7 @@
 #include <wlr/render/gles2.h>
 #include <wlr/render/interface.h>
 #include <wlr/render/pixman.h>
+#include <wlr/render/swapchain.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_compositor.h>
@@ -322,6 +323,7 @@ struct nextspace_toplevel {
   bool dock_preview_dirty;
   float dock_preview_scale;
   struct wlr_scene_buffer *dock_preview;
+  struct wlr_swapchain *dock_preview_swapchain;
   struct wl_listener dock_preview_frame_done;
   bool shell_hidden, client_hidden;
   struct wl_listener request_minimize;
