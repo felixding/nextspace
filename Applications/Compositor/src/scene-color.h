@@ -109,26 +109,37 @@ static struct wlr_buffer *scene_capture_buffer(struct nextspace_server *server, 
   return wlr_allocator_create_buffer(server->allocator, width, height, &format);
 }
 
+static bool scene_color_begin(struct scene_color_render *render, struct wlr_buffer *buffer,
+    bool transparent)
+{
+  if (!buffer || render->server->locked) return false;
+  render->pass = wlr_renderer_begin_buffer_pass(render->server->renderer, buffer, NULL);
+  if (!render->pass) return false;
+  wl_array_init(&render->textures);
+  render->clip = (struct wlr_box){0, 0, buffer->width, buffer->height};
+  wlr_render_pass_add_rect(render->pass, &(struct wlr_render_rect_options){
+    .box = render->clip, .color = {0,0,0,!transparent}, .blend_mode = WLR_RENDER_BLEND_MODE_NONE,
+  });
+  return true;
+}
+
+static bool scene_color_finish(struct scene_color_render *render)
+{
+  bool submitted = wlr_render_pass_submit(render->pass);
+  struct wlr_texture **owned;
+  wl_array_for_each(owned, &render->textures) wlr_texture_destroy(*owned);
+  wl_array_release(&render->textures);
+  return submitted;
+}
+
 static bool scene_read_pixels(struct scene_color_render render, struct wlr_buffer *buffer,
     struct wlr_scene_node *node, int parent_x, int parent_y, bool transparent,
     void *data, uint32_t stride)
 {
-  struct nextspace_server *server = render.server;
-  if (!buffer || server->locked) return false;
-  wl_array_init(&render.textures);
-  render.pass = wlr_renderer_begin_buffer_pass(server->renderer, buffer, NULL);
-  if (!render.pass) return false;
-  render.clip = (struct wlr_box){0, 0, buffer->width, buffer->height};
-  wlr_render_pass_add_rect(render.pass, &(struct wlr_render_rect_options){
-    .box = render.clip, .color = {0,0,0,!transparent}, .blend_mode = WLR_RENDER_BLEND_MODE_NONE,
-  });
+  if (!scene_color_begin(&render, buffer, transparent)) return false;
   bool ok = scene_color_node(&render, node, parent_x, parent_y);
-  bool submitted = wlr_render_pass_submit(render.pass);
-  struct wlr_texture **owned;
-  wl_array_for_each(owned, &render.textures) wlr_texture_destroy(*owned);
-  wl_array_release(&render.textures);
-  if (!ok || !submitted) return false;
-  struct wlr_texture *texture = wlr_texture_from_buffer(server->renderer, buffer);
+  if (!scene_color_finish(&render) || !ok) return false;
+  struct wlr_texture *texture = wlr_texture_from_buffer(render.server->renderer, buffer);
   if (!texture) return false;
   ok = wlr_texture_read_pixels(texture, &(struct wlr_texture_read_pixels_options){
     .data = data, .format = DRM_FORMAT_ARGB8888, .stride = stride,

@@ -19,7 +19,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
   </copyright>
-  <interface name="nextspace_shell_v1" version="25">
+  <interface name="nextspace_shell_v1" version="26">
     <description summary="session-authorized desktop window control">
       Only the Wayland connection supplied by the session supervisor can see or
       bind this global. An application ID, PID or same-user public connection
@@ -473,6 +473,15 @@
       </description>
       <arg name="id" type="uint"/><arg name="png" type="fd"/>
     </event>
+    <request name="set_dock_preview" since="26">
+      <description summary="show a minimized window in its Dock tile">
+        The compositor draws the source window and its frontmost attached dialog
+        into the mapped miniwindow tile. The tile remains the pointer target.
+        The preview updates while the tile is visible and the source is minimized.
+        Requests for stale IDs or other surface roles are ignored.
+      </description>
+      <arg name="tile" type="uint"/><arg name="source" type="uint"/>
+    </request>
   </interface>
   <interface name="nextspace_output_configuration_v1" version="1">
     <description summary="compositor-owned test, apply, confirm and rollback">

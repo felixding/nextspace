@@ -154,6 +154,7 @@ struct nextspace_server {
   struct wlr_keyboard control_keyboard;
   struct wl_listener layout_change;
   struct wlr_compositor *compositor;
+  struct wl_listener dock_preview_new_surface;
   struct wlr_xdg_output_manager_v1 *xdg_output_manager;
 	int control_fd;
 	struct wl_event_source *control_source, *rollback_timer;
@@ -317,6 +318,11 @@ struct nextspace_toplevel {
   bool selected;
   bool minimized;
   uint32_t dock_tile_size;
+  uint32_t dock_preview_source, dock_preview_dialog;
+  bool dock_preview_dirty;
+  float dock_preview_scale;
+  struct wlr_scene_buffer *dock_preview;
+  struct wl_listener dock_preview_frame_done;
   bool shell_hidden, client_hidden;
   struct wl_listener request_minimize;
   struct wl_listener set_title, set_app_id, set_parent;
@@ -448,6 +454,8 @@ static void server_new_keyboard(struct nextspace_server *server, struct wlr_inpu
 static void decoration_update(struct nextspace_toplevel *view);
 static struct nextspace_toplevel *shell_view(struct nextspace_server *server, uint32_t id);
 static void shell_get_window_thumbnail(struct wl_client *, struct wl_resource *, uint32_t);
+static void dock_preview_changed(struct nextspace_toplevel *view);
+static void dock_preview_set_source(struct nextspace_toplevel *tile, uint32_t source);
 static void decoration_set_title_appearance(struct nextspace_server *server,
   const char *font, uint32_t antialiased, uint32_t justification);
 static void decoration_update_all(struct nextspace_server *server);
@@ -590,6 +598,7 @@ static void dock_tile_surface_point(struct nextspace_toplevel *view, struct wlr_
 #include "scene-color.h"
 #include "color-pick.h"
 #include "screenshot.h"
+#include "dock-preview.h"
 
 static void request_activate(struct wl_listener *listener, void *data)
 {
@@ -1579,6 +1588,7 @@ static void output_frame(struct wl_listener *listener, void *data) {
 	struct wlr_scene_output *scene_output = wlr_scene_get_scene_output(
 		scene, output->wlr_output);
 
+	dock_previews_update(output->server, scene_output);
 	/* Render the scene if needed and commit the output */
 	if (wlr_scene_output_commit(scene_output, NULL)) color_pick_frame(output);
 
@@ -1876,6 +1886,7 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
     owner = shell_view(toplevel->server, toplevel->focus_return_id);
   toplevel->focus_return_id = 0;
 	toplevel->mapped = false;
+  dock_preview_set_source(toplevel, 0);
   toplevel->compact_menu = false;
   toplevel->size_hint_serial = 0;
   toplevel->deferred_work_width = toplevel->deferred_work_height = 0;
@@ -2408,6 +2419,9 @@ int main(int argc, char *argv[]) {
 	 * the clients cannot set the selection directly without compositor approval,
 	 * see the handling of the request_set_selection event below.*/
 	server.compositor = wlr_compositor_create(server.wl_display, compositor_version, server.renderer);
+	if (!server.compositor) return 1;
+	server.dock_preview_new_surface.notify = dock_preview_new_surface;
+	wl_signal_add(&server.compositor->events.new_surface, &server.dock_preview_new_surface);
 	wlr_subcompositor_create(server.wl_display);
 	wlr_data_device_manager_create(server.wl_display);
   wlr_primary_selection_v1_device_manager_create(server.wl_display);
