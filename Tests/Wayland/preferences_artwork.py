@@ -98,11 +98,17 @@ def run(compositor, application, probe, density_probe, artifacts, modules=None, 
                             return round(value) if math.isclose(value,round(value),abs_tol=1e-7) else value
                         origin=tuple(map(stable_pixel,(x*factor,(w['height']-y-height)*factor)))
                         left,top=map(math.floor,origin)
+                        offset=(origin[0]-left,origin[1]-top)
+                        draw_size=(width*factor,height*factor)
                         size=tuple(math.ceil(stable_pixel(value)) for value in
-                            (width*factor+origin[0]-left,height*factor+origin[1]-top))
+                            (draw_size[0]+offset[0],draw_size[1]+offset[1]))
                         actual=actual.crop((left,top,left+size[0],top+size[1])); actual.save(directory/'actual.png')
-                        expected=placed_reference(frames[at],(origin[0]-left,origin[1]-top),
-                            Image.new('RGBA',size,actual.getpixel((0,0))),directory,density,size=(width*factor,height*factor),pad=True)
+                        # Preserve Cairo's logical transforms when sampling scaled artwork.
+                        rep=metadata['representations'][at]
+                        native_size=(rep['logical_width'],rep['logical_height']) if density>120 else None
+                        expected=placed_reference(frames[at],offset,
+                            Image.new('RGBA',size,actual.getpixel((0,0))),directory,density,size=draw_size,
+                            clip=(*offset,*draw_size) if native_size else None,pad=True,native_rep_size=native_size)
                         expected.save(directory/'expected.png')
                         inset=0 if density in (120,240) else 1
                         difference=ImageChops.difference(actual,expected).crop((inset,inset,size[0]-inset,size[1]-inset))
