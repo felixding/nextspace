@@ -1,5 +1,13 @@
 # NEXTSPACE working rules
 
+## Project filesystem boundary
+
+Keep all filesystem changes inside `/Users/felixding/projects/nextspace`. Get
+the user's explicit approval before any operation that would write outside
+that folder, including through scripts or symlinks. This applies to preview
+commands, storage cleanup, and moving or archiving build outputs. If a required
+step crosses this boundary, report the blocker and wait for approval.
+
 ## One consistent workflow for user review and testing
 
 Whenever the user is asked to review or test work, reuse the established preview
