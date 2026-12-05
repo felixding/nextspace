@@ -20,7 +20,7 @@ Shortcuts work across GNUstep, GTK, and Qt apps. Command (Super or Windows on ot
 
 GTK and Qt apps use the same menus, window frames, and keyboard shortcuts as GNUstep apps, with native scrollbars and controls where applicable.
 
-![Mousepad and Kate with native window frames, a detached menu, and a native scrollbar](docs/screenshots/native-ui.png)
+![Mousepad and Konsole with native window frames, a detached menu, and native scrollbars](docs/screenshots/native-ui.png)
 
 ### A single Dock
 
@@ -28,9 +28,17 @@ The Dock combines NeXTSTEP’s separate app and minimized-window areas. Like the
 
 ![The Dock showing app icons and a minimized video](docs/screenshots/dock.png)
 
-![Chromium continues playing video after it minimizes to the Dock](docs/screenshots/dock-preview.gif)
+![Chromium plays the keynote in a native window, then keeps playing in the Dock](docs/screenshots/dock-preview.gif)
 
 The demo uses [Steve Jobs introduces iPhone in 2007](https://www.youtube.com/watch?v=MnrJzXM7a6o).
+
+### App switcher
+
+The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forward and Cmd+Shift+Tab moves backward. Keep holding Cmd and press Q to quit the highlighted app, or release Cmd to switch to it.
+
+![The app switcher with one app highlighted](docs/screenshots/app-switcher.png)
+
+![Switching forward and backward and quitting an app with the keyboard](docs/screenshots/app-switcher.gif)
 
 ### System Preferences
 
@@ -69,3 +77,10 @@ Press Ctrl+Cmd+Q or choose Lock Screen from the Workspace menu.
 It’s still early, but it’s progressing almost daily. I use Mac OS Sequoia as my main OS, and I plan to switch to this fork when it feels ready and Asahi Linux fully supports my MacBook.
 
 I’ve done everything with Codex. I have no knowledge or experience developing desktop environments, so I’m sure it’s buggy.
+
+## Credits
+
+- Original desktop environment. [NEXTSPACE](https://github.com/trunkmaster/nextspace)
+- Keyboard shortcut mapping. [Toshy](https://github.com/RedBearAK/toshy)
+- GTK theme by Jean-Pierre Bucciol. [OneStepBack](https://www.gnome-look.org/p/1013663)
+- Retina icons by Gaël Elegoët. [NeXTSpirit](https://github.com/trunkmaster/nextspace/discussions/385)

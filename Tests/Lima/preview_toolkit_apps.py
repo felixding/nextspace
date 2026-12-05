@@ -2,8 +2,39 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sysconfig
+
+
+CHROMIUM_DESKTOP_ENTRY = Path('/usr/share/applications/chromium.desktop')
+
+
+def use_preview_chromium(env):
+    """Give the existing Chromium entry a private profile with system decorations."""
+    if not CHROMIUM_DESKTOP_ENTRY.is_file():
+        return
+
+    profile = Path(env['XDG_CACHE_HOME']) / 'chromium-on-demand'
+    # Debian's first-run preferences would overwrite our seeded profile.
+    entry, count = re.subn(
+        r'^(Exec=(?:/usr/bin/)?chromium)(?=[ \t]|$)',
+        lambda match: f'{match[1]} --ozone-platform=wayland --no-first-run "--user-data-dir={profile}"',
+        CHROMIUM_DESKTOP_ENTRY.read_text(), flags=re.MULTILINE,
+    )
+    if not count:
+        return
+
+    from browser_frames import prepare_native_frame
+
+    prepare_native_frame('chromium', profile, env)
+    data = Path(env['XDG_RUNTIME_DIR']) / 'application-data'
+    applications = data / 'applications'
+    applications.mkdir(parents=True, exist_ok=True)
+    entry = re.sub(r'^DBusActivatable=true$', 'DBusActivatable=false', entry, flags=re.MULTILINE)
+    (applications / CHROMIUM_DESKTOP_ENTRY.name).write_text(entry)
+    data_dirs = env.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share'
+    env['XDG_DATA_DIRS'] = os.pathsep.join((str(data), data_dirs))
 
 
 def use_packaged_gtk_theme(stage, env):
@@ -28,6 +59,9 @@ def remove_legacy_preview_defaults():
 
 
 def toolkit_command(stage, argv, env):
+    if argv[0] == str(stage / 'nextspace-session'):
+        env = dict(env)
+        use_preview_chromium(env)
     recorder_bin = stage / 'recorder/bin'
     if (recorder_bin / 'wf-recorder').is_file():
         env = dict(env, PATH=str(recorder_bin) + os.pathsep + env.get('PATH', os.defpath))
