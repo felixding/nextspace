@@ -38,6 +38,13 @@
 - (NSImage *)buttonImage;
 - (NSView *)view;
 
+@optional
+// Each target has an id, a display title, and an optional array of aliases.
+// The metadata must be available without loading the pane's view.
+- (NSArray *)searchTargets;
+// Called with the pane open. Reveal any containing section and return the control.
+- (NSView *)revealSearchTarget:(NSString *)identifier;
+
 @end
 
 // @interface NSApplication (Preferences)

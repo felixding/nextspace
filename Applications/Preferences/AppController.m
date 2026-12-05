@@ -126,8 +126,13 @@
     prefsController = [[PrefsController alloc] init];
   }
 
-  [NSApp activateIgnoringOtherApps:YES];
-  [[prefsController window] makeKeyAndOrderFront:self];
+  if (![NSApp isActive]) {
+    [NSApp activateIgnoringOtherApps:YES];
+  }
+  NSWindow *window = [prefsController window];
+  if (![window isKeyWindow] || ![window isVisible]) {
+    [window makeKeyAndOrderFront:self];
+  }
 }
 
 - (void)showInfoPanel:(id)sender
