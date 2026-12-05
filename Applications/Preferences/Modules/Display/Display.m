@@ -71,7 +71,9 @@
   NSLog(@"DisplayPrefs -dealloc");
 
   [[NSNotificationCenter defaultCenter] removeObserver:self];
-  [[NSDistributedNotificationCenter notificationCenterForType:GSPublicNotificationCenterType] removeObserver:self];
+  if (systemScreen && ![systemScreen isNativeDisplay]) {
+    [[NSDistributedNotificationCenter notificationCenterForType:GSPublicNotificationCenterType] removeObserver:self];
+  }
 
   [image release];
 
@@ -153,6 +155,27 @@
 - (NSImage *)buttonImage
 {
   return image;
+}
+
+- (NSArray *)searchTargets
+{
+  return @[
+    @{@"id": @"resolution", @"title": @"Resolution",
+      @"aliases": @[@"screen size", @"monitor resolution", @"display mode", @"pixels"]},
+    @{@"id": @"refreshRate", @"title": @"Refresh Rate",
+      @"aliases": @[@"screen refresh", @"frequency", @"hertz", @"hz"]}
+  ];
+}
+
+- (NSView *)revealSearchTarget:(NSString *)identifier
+{
+  if ([identifier isEqualToString:@"resolution"]) {
+    return resolutionBtn;
+  }
+  if ([identifier isEqualToString:@"refreshRate"]) {
+    return rateBtn;
+  }
+  return nil;
 }
 
 //
