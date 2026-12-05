@@ -1785,6 +1785,45 @@
       <use href="#mouse-hand-right" transform="translate(122 0) scale(-1 1)" />
     </symbol>
     <!-- The index uses a 36-point canvas with the artwork baseline at y=33. -->
+    <linearGradient id="index-dock-desktop" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#896caf" />
+      <stop offset=".32" stop-color="#735597" />
+      <stop offset=".7" stop-color="#503a72" />
+      <stop offset="1" stop-color="#322144" />
+    </linearGradient>
+    <linearGradient id="index-dock-lit-edge" gradientUnits="userSpaceOnUse" x1="4.5" y1="9.5" x2="21.5" y2="25.5">
+      <stop stop-color="#dec4f3" stop-opacity=".71" />
+      <stop offset=".45" stop-color="#dec4f3" stop-opacity=".27" />
+      <stop offset="1" stop-color="#dec4f3" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="index-dock-contact-edge" gradientUnits="userSpaceOnUse" x1="7" y1="32.5" x2="25" y2="32.5">
+      <stop stop-color="#1b1026" stop-opacity="0" />
+      <stop offset="1" stop-color="#1b1026" stop-opacity=".73" />
+    </linearGradient>
+    <clipPath id="index-dock-outline">
+      <rect x="4" y="9" width="29" height="24" rx="1.4" />
+    </clipPath>
+    <filter id="index-dock-tile-contrast" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="1.68" />
+      <feComponentTransfer result="contrast">
+        <feFuncR type="linear" slope="1.5" intercept="-0.250" />
+        <feFuncG type="linear" slope="1.5" intercept="-0.250" />
+        <feFuncB type="linear" slope="1.5" intercept="-0.250" />
+      </feComponentTransfer>
+      <feGaussianBlur in="contrast" stdDeviation=".42" result="blurred" />
+      <feComposite in="contrast" in2="blurred" operator="arithmetic" k2="1.88" k3="-0.88" />
+    </filter>
+    <!-- Tile faces cropped from a NeXTSTEP 3.3 screenshot, https://winworldpc.com/product/nextstep/3x -->
+    <symbol id="IndexDock" viewBox="0 0 36 36" data-file="PaneIcons/Dock.tiff">
+      <g clip-path="url(#index-dock-outline)">
+        <rect x="4" y="9" width="29" height="24" fill="url(#index-dock-desktop)" />
+        <path d="M4.55 28.8V10.87Q4.55 9.55 5.87 9.55H25" fill="none" stroke="url(#index-dock-lit-edge)" stroke-width=".95" />
+        <path d="M5.42 32.55H25" fill="none" stroke="url(#index-dock-contact-edge)" stroke-width=".94" />
+        <image x="25" y="9" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Mail.png" />
+        <image x="25" y="17" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Librarian.png" />
+        <image x="25" y="25" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Edit.png" />
+      </g>
+    </symbol>
     <symbol id="IndexAppearance" viewBox="0 0 36 36" data-file="PaneIcons/Appearance.tiff" data-reconstructed="true">
       <use href="#FontPreferences" width="48" height="48" transform="translate(2 1.333) scale(.666667)" />
     </symbol>
