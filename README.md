@@ -1,39 +1,71 @@
 # NEXTSPACE
 
-[Wayland ARM64 CI](https://github.com/felixding/nextspace/actions/workflows/wayland.yml)
+This is a fork of [trunkmaster/nextspace](https://github.com/trunkmaster/nextspace). I want to make a more modern NeXTSTEP-like desktop I can use every day.
 
-NEXTSPACE is a desktop environment that brings a [NeXTSTEP](https://en.wikipedia.org/wiki/NeXTSTEP) look and feel to Linux. I try to keep the user experience as close as possible to the original NeXT OS. It is developed according to the ["OpenStep User Interface Guidelines"](http://www.gnustep.org/resources/documentation/OpenStepUserInterfaceGuidelines.pdf).
+## Features
 
-> An explanation of the NeXTSTEP / NextStep naming convention is discussed in further detail [here](Documentation/OpenStep%20Confusion.md).
+### HiDPI with fractional scaling
 
-![NEXTSPACE example](Documentation/NEXTSPACE_Screenshot.png)
+HiDPI support includes fractional scales like 125% and 150%.
 
-I want to create a fast, elegant, reliable, and easy to use desktop environment with maximum attention to user experience (usability) and visual maturity. I would like it to become a platform where applications will be running with a taste of NeXT's OS. Core applications such as Login, Workspace, and Preferences are the base for future application development and examples of visual style and application integration methods.
+![Display settings with fractional scaling](docs/screenshots/hidpi.png)
 
-NEXTSPACE is not just a set of applications tightly integrated to each other. It is a core OS with frameworks, mouse cursors, fonts, colors, animations, and everything I think will help users to be effective and happy.
+### Consistent keyboard shortcuts
 
-[Brief introduction](Applications.md) to core NEXTSPACE applications contains some details and screenshots.
+Shortcuts work across GNUstep, GTK, and Qt apps. Command (Super or Windows on other keyboards) is the default modifier. Emacs keybindings work too. For example, Ctrl+A moves the cursor to the beginning of the line.
 
-## Why?
-1. I like the look, feel, and design principles of NeXTSTEP.
-2. I believe it will become an interesting environment for developers and comfortable (fast, easy to use, feature-rich) for users.
+![Keyboard shortcuts in NEXTSPACE](docs/screenshots/keyboard-shortcuts.png)
 
-Unlike other 'real' and 'serious' projects, I have not yet defined a target audience for NEXTSPACE. I intentionally left aside modern UI design trends (fancy animations, shadows, gray blurry lines, flat controls, acid colors, transparency). I like the accurate, clear, grayish, and "boring" UI that helps, not hinder, to get my job done.
+### Native GNUstep look and feel
 
-## Not planned
-* Qualifying additional platforms before the native Wayland target is ready. Current development focuses on Debian 13 ARM64; Intel/AMD and other distributions are deferred.
-* GNOME, KDE, macOS rival in terms of visual effects, modern design principles, look and feel.
-* Implementing a macOS-like desktop paradigm. There is another good place for this -- see [Étoilé](http://etoileos.com).
+GTK and Qt apps use the same menus, window frames, and keyboard shortcuts as GNUstep apps, with native scrollbars and controls where applicable.
 
-## Installing
-The current native Wayland preview targets Debian 13 ARM64. Follow the
-[Debian package guide](Packaging/Debian/README.md) to build and validate the
-desktop. The [implementation status](docs/Wayland-Implementation-Status.md)
-records the qualified software and remaining release gates.
+![Mousepad and Kate with native window frames, a detached menu, and a native scrollbar](docs/screenshots/native-ui.png)
 
-[Lima helpers](Tests/Lima/README.txt) support local development and testing on
-Apple Silicon Macs. Lima is an optional developer tool; the Debian desktop
-packages run directly on Linux.
+### A single Dock
 
-## For developers
-For those who are eager to know "How it's done?" can find information on development tasks, goals, solutions, implementation details, and build instructions on the [Wiki](https://github.com/trunkmaster/nextspace/wiki).
+The Dock combines NeXTSTEP’s separate app and minimized-window areas. Like the Mac OS X Dock, it shrinks icons automatically as you add apps and has no fixed app limit. Minimized windows have live previews, so video keeps playing in the Dock.
+
+![The Dock showing app icons and a minimized video](docs/screenshots/dock.png)
+
+![Chromium continues playing video after it minimizes to the Dock](docs/screenshots/dock-preview.gif)
+
+The demo uses [Steve Jobs introduces iPhone in 2007](https://www.youtube.com/watch?v=MnrJzXM7a6o).
+
+### System Preferences
+
+System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling.
+
+![System Preferences showing its grid of settings](docs/screenshots/system-preferences.png)
+
+### Wayland
+
+The desktop runs on Wayland.
+
+![A NEXTSPACE desktop running a Wayland session](docs/screenshots/wayland.png)
+
+### Window Maker title bars
+
+I replaced the NeXTSTEP title bars with Window Maker’s because I like how they look.
+
+![A window with Window Maker title bar controls](docs/screenshots/window-maker-titlebar.png)
+
+### Screenshots and screen recording
+
+The capture shortcuts work like Mac OS. Cmd+Shift+3 captures the full screen, and Cmd+Shift+4 lets you select an area. I simplified the toolbar that Cmd+Shift+5 opens for screenshots and screen recording. Hold Ctrl for a clipboard-only capture, or hold Alt when selecting a window to remove its shadow.
+
+![The screenshot and screen recording toolbar](docs/screenshots/screen-capture.png)
+
+![Opening the capture toolbar and choosing Selected Area](docs/screenshots/screen-capture.gif)
+
+### Lock Screen
+
+Press Ctrl+Cmd+Q or choose Lock Screen from the Workspace menu.
+
+![Lock Screen and its shortcut in the Workspace menu](docs/screenshots/lock-screen.png)
+
+## Current state
+
+It’s still early, but it’s progressing almost daily. I use Mac OS Sequoia as my main OS, and I plan to switch to this fork when it feels ready and Asahi Linux fully supports my MacBook.
+
+I’ve done everything with Codex. I have no knowledge or experience developing desktop environments, so I’m sure it’s buggy.
