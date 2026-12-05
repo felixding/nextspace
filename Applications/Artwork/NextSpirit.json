@@ -555,6 +555,26 @@
       "overlay_artwork": "ReviewScreen.svg",
       "overlay_symbol": "review-screen"
     },
+    "Sharing": {
+      "source": "set2/Folder-Public-RETINA.icns",
+      "pixels": 1024,
+      "logical": [
+        36,
+        36
+      ],
+      "content_bounds": [
+        2,
+        2,
+        34,
+        33
+      ],
+      "targets": {
+        "preferences": [
+          "PaneIcons/Sharing.tiff"
+        ]
+      },
+      "role": "Public-folder artwork for the Sharing pane in the Preferences overview."
+    },
     "Network": {
       "source": "set2/www-RETINA.icns",
       "pixels": 1024,
