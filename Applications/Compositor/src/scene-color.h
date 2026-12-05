@@ -100,13 +100,14 @@ static bool scene_color_node(struct scene_color_render *render,
   return true;
 }
 
+static const struct wlr_drm_format scene_capture_format = {
+  .format = DRM_FORMAT_ARGB8888, .len = 1, .capacity = 1,
+  .modifiers = (uint64_t[]){DRM_FORMAT_MOD_LINEAR},
+};
+
 static struct wlr_buffer *scene_capture_buffer(struct nextspace_server *server, int width, int height)
 {
-  uint64_t modifier = DRM_FORMAT_MOD_LINEAR;
-  const struct wlr_drm_format format = {
-    .format = DRM_FORMAT_ARGB8888, .len = 1, .modifiers = &modifier,
-  };
-  return wlr_allocator_create_buffer(server->allocator, width, height, &format);
+  return wlr_allocator_create_buffer(server->allocator, width, height, &scene_capture_format);
 }
 
 static bool scene_color_begin(struct scene_color_render *render, struct wlr_buffer *buffer,
