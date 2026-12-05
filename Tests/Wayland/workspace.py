@@ -395,8 +395,13 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 if gui_probe:
                     group = [w for w in command("windows") if w["pid"] in {app.pid for app in applications}]
                     minimized = group[0]
-                    assert command(f"minimize {minimized['id']} 1")["ok"]
-                    workspace_window = next(w for w in command("windows") if w["pid"] == shell.pid and w["accepts_focus"])
+                    assert command(f"focus {minimized['id']}")["ok"]
+                    for code, pressed in ((56, 1), (50, 1), (50, 0), (56, 0)):  # Default Main Modifier + M
+                        assert command(f"key {code} {pressed}")["ok"]
+                    current = {w["id"]: w for w in command("windows")}
+                    assert current[minimized["id"]]["minimized"]
+                    assert current[group[1]["id"]]["visible"]
+                    workspace_window = next(w for w in current.values() if w["pid"] == shell.pid and w["accepts_focus"])
                     assert command(f"focus {workspace_window['id']}")["ok"]
                     assert query("--workspace-hide-others")["requested"]
                     until(lambda: all(not w["presented"] for w in command("windows") if
@@ -524,6 +529,7 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                         "native Dock preferences edit and reload", "normal and keep-on-top Dock levels", "automatic Dock raise and lower with real overlapping windows",
                         "Dock visibility and work areas", "Dock icon recovery after Workspace restart",
                         "native application activation, hide and Dock unhide in the same process",
+                        "Main Modifier+M minimizes only the focused foreign window",
                         "complete foreign group unhide preserves independent minimization",
                         "native icon drag thresholds, Escape, pin/unpin and slot swaps at five densities",
                         "locked Dock pins, temporary tiles and live-grab shell recovery",

@@ -837,22 +837,29 @@ static bool request_application_close(struct nextspace_toplevel *target)
 static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t sym, uint32_t modifiers)
 {
   struct nextspace_server *server = keyboard->server;
-  bool default_quit = sym == XKB_KEY_q &&
+  /* The XKB keymap maps the chosen Main Modifier to logical Alt. */
+  bool main_modifier_only =
     (modifiers & ~(WLR_MODIFIER_CAPS | WLR_MODIFIER_MOD2)) == WLR_MODIFIER_ALT;
   modifiers &= WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_SHIFT | WLR_MODIFIER_LOGO;
-  /* The XKB keymap maps the chosen Main Modifier to logical Alt. */
   if (server->lock_shortcut && server->shell_broker_fd >= 0 && sym == XKB_KEY_q &&
       modifiers == (WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT)) {
     session_lock_request(server, true); return true;
   }
   if (switcher_key(server, sym, modifiers)) return true;
   if (sym == XKB_KEY_Escape && !modifiers && policy_cancel_attached_menu(server)) return true;
+  if (sym == XKB_KEY_m && main_modifier_only) {
+    struct nextspace_toplevel *focused = view_for_surface(server, server->seat->keyboard_state.focused_surface);
+    /* Honor the AppKit miniaturizable style bit when the client supplies it. */
+    if (policy_can_focus(focused) && (decoration_style(focused) & 4))
+      policy_set_minimized(focused, true);
+    return true;
+  }
   unsigned action;
   for (action = 0; action < 18; action++)
     if (server->shortcuts[action][0] && server->shortcuts[action][0] == sym &&
         server->shortcuts[action][1] == modifiers) break;
   if (action == 18) {
-    if (!default_quit) return false;
+    if (sym != XKB_KEY_q || !main_modifier_only) return false;
     struct nextspace_toplevel *focused = view_for_surface(server, server->seat->keyboard_state.focused_surface);
     if (!focused || focused->application_window || focused->xdg_toplevel->parent) return false;
     policy_dismiss_popups(focused);
