@@ -98,7 +98,7 @@ def launch(stage, root, runtime, session_env, children):
     )
     tracked = {}
     for name, argv in apps:
-        if selected and name != selected:
+        if selected and selected != 'toolkit' and name != selected:
             continue
         if not (Path('/usr/bin') / name).is_file():
             print(f'Preview app unavailable: {name}', flush=True)

@@ -6,12 +6,14 @@ marker='# Reuse a running preview VM; configuration edits require a stopped VM.'
 capacity_marker='# Apply the approved one-time NEXTSPACE disk expansion.'
 capacity_command='/bin/sh "$vm_support_dir/project/Tests/Lima/preview-capacity.sh" "$vm_lima" "$vm_instance"'
 desktop_command='exec /bin/sh "$vm_support_dir/project/Tests/Lima/preview-launch.sh" "$vm_lima" "$vm_instance"'
+old_message="echo 'Starting the desktop and both browsers. Keep this terminal open.'"
+new_message="echo 'Starting the NEXTSPACE desktop. Keep this terminal open.'"
 if grep -Fqx "$capacity_marker" "$launcher"; then
   if ! grep -Fqx "$marker" "$launcher" || ! grep -Fqx "$capacity_command" "$launcher"; then
     echo 'The preview capacity launch block was modified; it was preserved.' >&2
     exit 1
   fi
-  if grep -Fqx "$desktop_command" "$launcher"; then
+  if grep -Fqx "$desktop_command" "$launcher" && ! grep -Fqx "$old_message" "$launcher"; then
     /bin/sh -n "$launcher"
     exit 0
   fi
@@ -79,6 +81,10 @@ if ! grep -Fqx "$desktop_command" "$pending"; then
     echo 'The existing preview desktop command was modified; it was preserved.' >&2
     exit 1
   }
+  cat "$scratch" > "$pending"
+fi
+if grep -Fqx "$old_message" "$pending"; then
+  awk -v old="$old_message" -v new="$new_message" '$0 == old {$0 = new} {print}' "$pending" > "$scratch"
   cat "$scratch" > "$pending"
 fi
 /bin/sh -n "$pending"

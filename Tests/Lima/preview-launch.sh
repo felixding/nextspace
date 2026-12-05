@@ -34,4 +34,5 @@ fi
 
 exec "$vm_lima" shell --workdir / nextspace-gui \
   sudo -n /usr/bin/setpriv --reuid=501 --regid=44 --init-groups --reset-env -- \
-  env NEXTSPACE_PREVIEW_LOCKER="$preview_locker" python3 /workspace/.build/native-ui/macbook-preview.py
+  env NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
+  XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/.build/native-ui/macbook-preview.py

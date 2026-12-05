@@ -23,7 +23,7 @@ def enable():
         return False
 
     settings = {key: value for key, value in os.environ.items()
-                if key.startswith('NEXTSPACE_PREVIEW_')}
+                if key.startswith('NEXTSPACE_PREVIEW_') or key == 'XKB_DEFAULT_OPTIONS'}
     os.execv('/usr/bin/sudo', [
         'sudo', '-n', '/usr/bin/unshare', '--mount', '--propagation', 'private',
         '--', '/usr/bin/python3', '-I', str(Path(__file__).resolve()),
@@ -59,7 +59,8 @@ def launch(settings, mapper):
         # Load the updated module from the normal Preferences launcher.
         subprocess.run(['/usr/bin/mount', '--bind', KEYBOARD_MODULE, INSTALLED_KEYBOARD_MODULE],
                        check=True)
-    environment = [f'{key}={value}' for key, value in settings.items() if key.startswith('NEXTSPACE_PREVIEW_')]
+    environment = [f'{key}={value}' for key, value in settings.items()
+                   if key.startswith('NEXTSPACE_PREVIEW_') or key == 'XKB_DEFAULT_OPTIONS']
     environment.append(f'{MOUNTS}=1')
     if mapper:
         keyboards = mount_input_devices(uid, gid)
