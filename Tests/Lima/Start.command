@@ -65,6 +65,6 @@ case "$vm_state" in
   *) echo "VM is not ready for the preview: $vm_state" >&2; exit 1 ;;
 esac
 
-echo 'Starting the desktop and both browsers. Keep this terminal open.'
+echo 'Starting the NEXTSPACE desktop. Keep this terminal open.'
 echo 'Press Ctrl+C here when you want to end the preview.'
 exec /bin/sh "$vm_support_dir/project/Tests/Lima/preview-launch.sh" "$vm_lima" "$vm_instance"

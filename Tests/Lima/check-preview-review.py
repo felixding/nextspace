@@ -101,6 +101,7 @@ elif args[0]=='shell':
  else:
   assert args[4:]==['sudo','-n','/usr/bin/setpriv','--reuid=501','--regid=44','--init-groups','--reset-env','--',
                     'env','NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
+                    'NEXTSPACE_PREVIEW_APP=toolkit','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
                     'python3','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
   if int(Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).read_text())<required_disk:
@@ -149,6 +150,7 @@ else:raise AssertionError(args)
         check(initial+'-capacity-growth-restarts-only-the-project-vm',operations.count('start')==1 and operations.count('stop')==int(initial=='Running'))
         check(initial+'-approved-capacity-is-applied-before-launch',Path(env['NXS_REVIEW_ACTUAL_DISK']).read_text()==str(28*1024**3))
         check(initial+'-existing-preview-entry-is-launched',calls[-1]['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py')
+        check(initial+'-launcher-announces-desktop', 'Starting the NEXTSPACE desktop.' in result.stdout)
         check(initial+'-disk-and-identity-are-preserved',all((d/rel).read_bytes()==value for rel,value in saved.items()))
         check(initial+'-unrelated-launcher-and-project-state-preserved','# Preserve this local customization.' in l.read_text() and (s/'project/unrelated.txt').read_text()=='preserve existing state\n' and stat.S_IMODE(l.stat().st_mode)==0o751)
         check(initial+'-verified-project-update-installed',(s/'project/review-payload.txt').read_text()=='qualified fixture payload\n')

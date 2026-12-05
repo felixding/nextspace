@@ -79,14 +79,16 @@ not change these user-facing paths or commands.
 
 Use the [app regression checks](App-Regression-Checks.md) for the installed-app smoke test.
 
-GNUstep uses Alt (Option on a Mac keyboard) as the Command modifier.
+Firefox and Chromium are available in Applications and open on demand.
+The preview defaults to Command (Win/Super) as the Main Modifier and
+Option (Alt) as the Alternate Modifier.
 
 Use the configured Main Modifier with Shift+3 for the screen, Shift+4 for an
 area, and Shift+5 for the capture toolbar. In area mode, press Space before
 dragging to pick a window, or Escape to cancel. While dragging, hold Space to
 move the selection, Shift to resize along one axis, or the Alternate Modifier
 to resize around the center. Hold the Alternate Modifier when clicking a
-window to remove its shadow. In the Mac preview, Alternate is Command.
+window to remove its shadow.
 Add Control to Shift+3 or Shift+4, or hold it when finishing an area or window
 capture, to copy the PNG without saving a file. You can also Control-click or
 right-click the floating thumbnail and choose Save to Clipboard. In the toolbar,
@@ -108,7 +110,7 @@ that reproduced the report; nearby scale values are not equivalent. Record
 visible defects before running scripted checks. Passing fixtures cannot replace
 this desktop review.
 
-For keyboard changes, verify Alt input through Lima in Konsole, Firefox and
+For keyboard changes, verify Command input through Lima in Konsole, Firefox and
 Chromium. The Linux desktop suite starts at the guest input layer.
 
 Minimize two windows from the same app and restore each with its own Dock
