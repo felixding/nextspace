@@ -202,7 +202,8 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
 
   [view retain];
   NSCachedImageRep *from = nil, *to = nil;
-  NSTimeInterval duration = NSEqualSizes(frame.size, current.size) ? 0.14 : [window animationResizeTime:frame];
+  const NSTimeInterval fadeTime = 0.14;
+  NSTimeInterval duration = NSEqualSizes(frame.size, current.size) ? fadeTime : [window animationResizeTime:frame];
   if (animated && duration > 0 && [window isVisible] && _contentView && view) {
     NSSize size = [self bounds].size;
     size.width += MAX(0, NSWidth(frame) - NSWidth(current));
@@ -228,7 +229,8 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
   _completion = [completion copy];
   _startFrame = current;
   _blend = 0;
-  _animation = [[NXTPaneAnimation alloc] initWithDuration:duration animationCurve:NSAnimationLinear];
+  // A few points of travel can take less than one display frame.
+  _animation = [[NXTPaneAnimation alloc] initWithDuration:MAX(fadeTime, duration) animationCurve:NSAnimationLinear];
   [_animation setDelegate:self];
   [_animation setAnimationBlockingMode:NSAnimationNonblocking];
   [_animation setFrameRate:60];
