@@ -669,10 +669,13 @@ int main(int argc, char **argv)
         NSSize logical = [[cell valueForKeyPath:@"image.size"] sizeValue];
         NSRect frame = [cell imageRectForBounds:[button bounds]];
         NSRect rect = focusedImageRect(button, frame, logical, [cell imageScaling], NSImageAlignCenter);
+        NSPoint center = [[[preferences valueForKey:@"paneCenters"] objectForKey:caption] pointValue];
+        center = [overview convertPoint:center toView:nil];
         [[button window] display]; [[button window] flushWindow];
         output = @{@"caption": caption, @"representations": bitmapSizes(cell, @"image"),
           @"logical": @[@(logical.width), @(logical.height)],
           @"base": @[@(rect.origin.x), @(rect.origin.y), @(rect.size.width), @(rect.size.height)],
+          @"slot_center": @[@(center.x), @(center.y)],
           @"column": @(column),
           @"window": @([[button window] windowNumber])};
       }

@@ -78,9 +78,16 @@ def run(compositor, application, probe, density_probe, artifacts, modules=None, 
                         assert 'base' not in state, state
                         records.append(dict(module=module, scale=density, state=state))
                         continue
-                    center = state['base'][0] + state['base'][2] / 2
+                    slot_x, slot_y = state['slot_center']
                     column = state['column'], density
-                    assert abs(center - column_centers.setdefault(column, center)) <= 1, (module, state)
+                    assert abs(slot_x - column_centers.setdefault(column, slot_x)) <= 1, (module, state)
+                    x, y, width, height = state['base']
+                    source = frames[-1]
+                    left, top, right, bottom = source.getchannel('A').point(lambda a: 255 if a >= 128 else 0).getbbox()
+                    artwork_x = x + width * (left + right) / (2 * source.width)
+                    artwork_y = y + height * (1 - (top + bottom) / (2 * source.height))
+                    error = max(abs(artwork_x - slot_x), abs(artwork_y - slot_y)) * density / 120
+                    assert error <= 1.000001, (module, density, error, state)
                     attempts=0
                     def capture():
                         nonlocal attempts
