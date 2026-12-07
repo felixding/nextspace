@@ -28,6 +28,11 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
 
     until(lambda: capture.exists() and read_pixels().size == overview_size, "overview pixels at target scale")
     pixels = read_pixels()
+    # The last category's background spans the window even when height limits the grid.
+    band_y = edge(overview["height"] - bottom - 3)
+    band = pixels.getpixel((edge(width // 2), band_y))
+    assert all(pixels.getpixel((edge(x), band_y)) == band for x in (left + 2, width - right - 2)), (
+        scale, "overview has side gutters")
     for target, button in (("Sharing", "slot_center"), ("System Preferences", "show_all_center")):
         x, y = controls[button]
         x, y = round(overview["x"] + x), round(overview["y"] + overview["height"] - y)

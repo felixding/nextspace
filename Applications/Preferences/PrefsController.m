@@ -521,7 +521,6 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSMutableArray *searchIndex;
   NSString *lastSearchQuery;
   NSArray *searchResults;
-  NSArray *searchSpotCenters;
   NSMutableDictionary *modules;
   NSMutableArray *history;
   NSUInteger historyIndex;
@@ -675,20 +674,33 @@ static NSSize paneArtworkOffset(NSImage *image)
       CGFloat x = gridInset + column * paneColumnWidth;
       NSButton *button = [self button:title frame:NSMakeRect(x, bottomInset, paneColumnWidth, rowHeight - paneTopInset)
                               action:@selector(openPane:) inView:row cell:cell];
+      [button setAutoresizingMask:NSViewMinXMargin | NSViewWidthSizable | NSViewMaxXMargin];
       [cell setAttributedTitle:[[[NSAttributedString alloc] initWithString:title attributes:captionAttributes] autorelease]];
       [button setImage:icon];
       [button setImagePosition:icon ? NSImageAbove : NSNoImage];
       [button setShowsBorderOnlyWhileMouseInside:YES];
-
-      NSRect iconFrame = paneImageRect([button bounds], [button isFlipped]);
-      NSPoint center = [overview convertPoint:NSMakePoint(NSMidX(iconFrame), NSMidY(iconFrame)) fromView:button];
-      [paneCenters setObject:[NSValue valueWithPoint:center] forKey:title];
     }
   }
 
   spotlight = [[[PrefsSpotlight alloc] initWithFrame:[overview bounds]] autorelease];
+  [spotlight setAutoresizingMask:NSViewWidthSizable];
   [spotlight setHidden:YES];
   [overview addSubview:spotlight];
+  [self fitOverviewWidth:overviewWidth];
+}
+
+- (void)fitOverviewWidth:(CGFloat)width
+{
+  [overview setFrameSize:NSMakeSize(width, overviewHeight)];
+  for (NSView *row in [overview subviews]) {
+    for (NSButton *button in [row subviews]) {
+      if (![button isKindOfClass:[NSButton class]]) continue;
+      NSRect icon = paneImageRect([button bounds], [button isFlipped]);
+      NSPoint center = [overview convertPoint:NSMakePoint(NSMidX(icon), NSMidY(icon)) fromView:button];
+      [paneCenters setObject:[NSValue valueWithPoint:center] forKey:[button title]];
+    }
+  }
+  if (searchResults) [self searchSelectionChanged:searchField];
 }
 
 - (void)buildViewMenuWithModules:(NSArray *)installedModules
@@ -793,7 +805,6 @@ static NSSize paneArtworkOffset(NSImage *image)
   [searchIndex release];
   [lastSearchQuery release];
   [searchResults release];
-  [searchSpotCenters release];
   [modules release];
   [history release];
   [super dealloc];
@@ -832,9 +843,14 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 - (void)searchSelectionChanged:(id)sender
 {
+  NSMutableArray *centers = searchResults ? [NSMutableArray array] : nil;
+  for (NSDictionary *result in searchResults) {
+    NSValue *center = [paneCenters objectForKey:[result objectForKey:@"pane"]];
+    if (center && ![centers containsObject:center]) [centers addObject:center];
+  }
   NSString *selectedPane = [[self selectedSearchResult] objectForKey:@"pane"];
   NSValue *selectedCenter = selectedPane ? [paneCenters objectForKey:selectedPane] : nil;
-  [spotlight setSpotCenters:searchSpotCenters selectedCenter:selectedCenter];
+  [spotlight setSpotCenters:centers selectedCenter:selectedCenter];
 }
 
 - (void)showSearchResults:(NSArray *)matches
@@ -843,27 +859,15 @@ static NSSize paneArtworkOffset(NSImage *image)
     return;
   }
   [searchResults release];
-  [searchSpotCenters release];
   searchResults = [matches copy];
-
-  NSMutableArray *titles = matches ? [NSMutableArray arrayWithCapacity:[matches count]] : nil;
-  NSMutableArray *centers = matches ? [NSMutableArray array] : nil;
-  for (NSDictionary *result in matches) {
-    [titles addObject:[result objectForKey:@"label"]];
-    NSValue *center = [paneCenters objectForKey:[result objectForKey:@"pane"]];
-    if (center && ![centers containsObject:center]) {
-      [centers addObject:center];
-    }
-  }
-  searchSpotCenters = [centers copy];
-  [searchField setResultTitles:titles];
+  [searchField setResultTitles:[matches valueForKey:@"label"]];
   [self searchSelectionChanged:searchField];
 }
 
 - (void)fitView:(NSView *)view animated:(BOOL)animated completion:(void (^)(void))completion
 {
-  NSSize size = [view frame].size;
-  NSSize layout = NSMakeSize(MAX(overviewWidth, size.width), size.height);
+  NSSize layout = [view frame].size;
+  layout.width = view == overview ? overviewWidth : MAX(overviewWidth, layout.width);
   NSScreen *screen = [window screen] ?: [NSScreen mainScreen];
   NSRect visible = [screen visibleFrame];
   NSRect menuFrame = [[[[NSApp mainMenu] menuRepresentation] window] frame];
@@ -888,6 +892,12 @@ static NSSize paneArtworkOffset(NSImage *image)
   CGFloat scale = MIN(1, MIN(width / layout.width,
                             MAX(1, available.height - toolbarHeight) / MAX(1, layout.height)));
   NSSize fitted = NSMakeSize(layout.width * scale, layout.height * scale);
+  if (view == overview && scale > 0) {
+    // Fit the icons uniformly and give their columns the full width of the window.
+    fitted.width = width;
+    layout.width = width / scale;
+    if (NSWidth([overview frame]) != layout.width) [self fitOverviewWidth:layout.width];
+  }
   CGFloat height = MIN(available.height, MAX(minimumContentHeight, ceil(fitted.height) + toolbarHeight));
   NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, width, height)];
   frame.origin.x = MAX(NSMinX(visible), MIN(NSMinX(oldFrame), NSMaxX(visible) - NSWidth(frame)));
@@ -903,7 +913,7 @@ static NSSize paneArtworkOffset(NSImage *image)
     page = [[[NSView alloc] initWithFrame:NSZeroRect] autorelease];
     [page setAutoresizesSubviews:NO];
     [[box contentView] addSubview:page];
-    [view setFrameOrigin:NSMakePoint(floor((layout.width - size.width) / 2), 0)];
+    [view setFrameOrigin:NSMakePoint(floor((layout.width - NSWidth([view frame])) / 2), 0)];
     [page addSubview:view];
   } else {
     [box setFrame:paneFrame];
