@@ -70,7 +70,9 @@ Press Ctrl+Cmd+Q or choose **Lock Screen** from the Workspace menu. In the previ
 
 ![The Workspace menu showing Lock Screen and its shortcut](docs/screenshots/lock-screen.png)
 
-![The sign-in panel shown when the desktop is locked](docs/screenshots/lock-screen-login.png)
+The login panel shows an **Unlock** button on a locked desktop.
+
+![The NEXTSPACE login screen with its User menu and Log In button](docs/screenshots/lock-screen-login.png)
 
 ## Current state
 
