@@ -12,7 +12,7 @@ import plistlib
 import shutil
 import tempfile
 from unittest.mock import Mock, patch
-from preview_build import preserve_pane_overrides
+from preview_build import RUNTIME, stage_pane_icons
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installer', required=True, type=Path)
@@ -219,7 +219,8 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
 
     preferences = root/'checkout/Applications/Preferences'
     source_icons = preferences/'PaneIcons'
-    packaged_icons = stage/'Applications/Preferences.app/Resources/PaneIcons'
+    project = root/'project'
+    packaged_icons = project/RUNTIME/'Applications/Preferences.app/Resources/PaneIcons'
     source_icons.mkdir(parents=True)
     packaged_icons.mkdir(parents=True)
     (preferences/'Artwork.svg').write_text(
@@ -228,8 +229,8 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
         (source_icons/(name+'.png')).touch()
         (packaged_icons/(name+'.tiff')).touch()
     (source_icons/'Sound.tiff').touch()
-    preserve_pane_overrides(root/'checkout', stage)
-    check('generated-icons-do-not-shadow-committed-png',
+    stage_pane_icons(root/'checkout', project, root)
+    check('missing-artwork-pack-leaves-committed-png-fallback',
           not (packaged_icons/'Sharing.tiff').exists() and
           (packaged_icons/'Sound.tiff').is_file() and (packaged_icons/'Mouse.tiff').is_file())
 

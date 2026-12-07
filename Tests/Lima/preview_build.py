@@ -210,9 +210,9 @@ def update_sources(source, project, changed):
             target.unlink()
 
 
-def preserve_pane_overrides(source, runtime):
+def stage_pane_icons(source, project, work):
     preferences = source / 'Applications/Preferences'
-    icons = runtime / 'Applications/Preferences.app/Resources/PaneIcons'
+    icons = project / RUNTIME / 'Applications/Preferences.app/Resources/PaneIcons'
     if not icons.is_dir():
         return
     artwork = preferences / 'Artwork.svg'
@@ -224,9 +224,20 @@ def preserve_pane_overrides(source, runtime):
                 reconstructed.update(symbol.get('data-files', '').split())
     for png in (preferences / 'PaneIcons').glob('*.png'):
         tiff = png.with_suffix('.tiff')
-        # A derived theme asset must not shadow an explicit PNG pane icon.
+        # Remove stale TIFFs so they cannot shadow the tracked PNGs.
         if not tiff.exists() and f'PaneIcons/{tiff.name}' not in reconstructed:
             (icons / tiff.name).unlink(missing_ok=True)
+
+    pack_path = 'Applications/Artwork/NeXTSpirit'
+    pack = source / pack_path
+    if pack.is_dir():
+        # Regenerate the mapped pane artwork even when reusing a desktop build.
+        generated = work / 'preferences-artwork'
+        subprocess.run([sys.executable, '-B', str(source / 'Packaging/Sources/build-nextspirit-images.py'),
+                        '--pack', str(pack), '--component', 'preferences', '--output', str(generated),
+                        '--source-copy', str(project / pack_path)], check=True)
+        for icon in (generated / 'PaneIcons').glob('*.tiff'):
+            replace(icon, icons / icon.name)
 
 
 def manifest_entries(directory):
@@ -264,7 +275,7 @@ def stage_archive(revision):
             loader = 'Tests/Lima/preview_runtime.py'
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
-        preserve_pane_overrides(source, runtime)
+        stage_pane_icons(source, project, work)
         runtime_files, runtime_links = manifest_entries(runtime)
         runtime_files.pop('manifest.json')
         records = [{'path': path, 'sha256': checksum} for path, checksum in runtime_files.items()]
