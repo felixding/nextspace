@@ -52,12 +52,15 @@ static void desktop_icons(void)
   write_icon("breeze", "nextspace-test-stock-icon.svg");
   write_icon("mate", "nextspace-test-stock-icon.svg");
   write_icon("hicolor", "org.nextspace.BundledIcon.svg");
+  write_icon("hicolor", "texdoctk.svg");
   write_icon("breeze", "nextspace-test-bundled-name.svg");
   write_icon("hicolor", "nextspace-test-bundled-name.svg");
   write_launcher("org.nextspace.QtIcon.desktop", "Qt;", generic);
   write_launcher("org.nextspace.KDEIcon.desktop", "Qt;KDE;", generic);
   write_launcher("org.nextspace.BundledIcon.desktop", "Qt;KDE;", generic);
   write_launcher("org.nextspace.NamedIcon.desktop", "Qt;KDE;", "nextspace-test-bundled-name");
+  write_fixture(g_get_user_data_dir(), "applications/texdoctk.desktop",
+                "[Desktop Entry]\nType=Application\nName=TeXdoctk\nExec=/bin/sh\n");
   write_fixture(g_get_user_data_dir(), "applications/org.nextspace.MateIcon.desktop",
                 "[Desktop Entry]\nType=Application\nName=Icon lookup test\nExec=/bin/sh\n"
                 "Categories=GTK;System;TerminalEmulator;\nX-MATE-DocPath=test/index.html\n"
@@ -67,6 +70,7 @@ static void desktop_icons(void)
   expect_icon(&themes, "org.nextspace.QtIcon.desktop", "/Adwaita/48/apps/nextspace-test-stock-icon.svg");
   expect_icon(&themes, "org.nextspace.KDEIcon.desktop", "/breeze/48/apps/nextspace-test-stock-icon.svg");
   expect_icon(&themes, "org.nextspace.BundledIcon.desktop", "/hicolor/48/apps/org.nextspace.BundledIcon.svg");
+  expect_icon(&themes, "texdoctk.desktop", "/hicolor/48/apps/texdoctk.svg");
   expect_icon(&themes, "org.nextspace.NamedIcon.desktop", "/hicolor/48/apps/nextspace-test-bundled-name.svg");
   expect_icon(&themes, "org.nextspace.MateIcon.desktop", "/mate/48/apps/nextspace-test-stock-icon.svg");
   OSEClearDesktopIconThemes(&themes);

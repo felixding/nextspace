@@ -277,6 +277,8 @@ def stage_archive(revision):
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
         stage_pane_icons(source, project, work)
+        icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
+        replace(source / 'OS/Linux/usr/share' / icon, runtime / 'toolkit-ui/share' / icon)
         for name in ICON_THEME_PACKAGES:
             deb = Path(f'/{name}.deb')
             replace(deb, runtime / 'toolkit-ui' / deb.name)

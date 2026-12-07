@@ -38,6 +38,8 @@ cursor_stage=${NEXTSPACE_WAYLAND_STAGE_ROOT:-${NEXTSPACE_STAGE_ROOT:-}}
 if [ -n "$cursor_stage" ]; then
   stage cursors-stage sh -c 'mkdir -p "$1/usr/share/icons"; cp -a /usr/share/icons/NextSpace "$1/usr/share/icons/"' sh "$cursor_stage"
 fi
+runtime_install texdoctk-icon sh -c 'install -Dm644 "$1/OS/Linux/$2" "${DESTDIR:-}/$2"' \
+  sh "$repo" usr/share/icons/hicolor/scalable/apps/texdoctk.svg
 copy_sources "$repo/Libraries/gnustep/nextspace-theme" "$build/theme"
 stage theme-folders python3 "$repo/Packaging/Sources/build-folder-images.py" \
   --component theme --output "$build/theme/Resources/ThemeImages"

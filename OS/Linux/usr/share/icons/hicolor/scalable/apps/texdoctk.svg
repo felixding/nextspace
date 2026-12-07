@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>TeX documentation</title>
+  <defs>
+    <linearGradient id="cover" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#477b79"/>
+      <stop offset="1" stop-color="#234948"/>
+    </linearGradient>
+  </defs>
+  <!-- Bound cover, page edges and ribbon. -->
+  <path d="M13 5h39v49l-3 3H14c-4 0-7-3-7-7V12c0-4 2-7 6-7Z"
+        fill="#203b39" stroke="#182627" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M15 46h35v8H15c-6 0-6-8 0-8Z" fill="#e9dec6"/>
+  <path d="M16 49h32m-32 3h32" fill="none" stroke="#b8aa91" stroke-width="1"/>
+  <path d="M37 47h7v13l-3.5-3-3.5 3Z" fill="#a14a3e" stroke="#72392f" stroke-width=".8"/>
+  <path d="M14 5h38v40H14c-3 0-5 1-7 4V12c0-4 3-7 7-7Z"
+        fill="url(#cover)" stroke="#203b39" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M14 7v36M17 7h33" fill="none" stroke="#71938a"/>
+  <path d="M12 8v36" stroke="#2b4d49"/>
+  <!-- TeX's lowered E is outlined so the title also works without fonts. -->
+  <g fill="#fff1cb">
+    <path d="M17 18h13v5h-1l-1-3h-3v13l2 1v1h-7v-1l2-1V20h-3l-1 3h-1Z"/>
+    <path d="M26 26h10v4h-1l-1-2h-4v4h3l1-1h1v4h-1l-1-1h-3v4h4l2-3h1l-1 5H26v-1l1.5-.8V28l-1.5-.8Z"/>
+    <path d="M34 18h6v1l-1.5.6 3 4.8 3-4.8L43 19v-1h5v1l-1.5.8-4 6 4.5 7.5 1.5.7v1h-6v-1l1.4-.6-3.2-5.4-3.3 5.3 1.6.7v1H35v-1l1.4-.7 4-6.8-4.7-7L34 19Z"/>
+  </g>
+</svg>
