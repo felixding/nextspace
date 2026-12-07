@@ -66,13 +66,13 @@ The capture shortcuts work like Mac OS. Cmd+Shift+3 captures the full screen, an
 
 ### Lock Screen
 
-Press Ctrl+Cmd+Q or choose **Lock Screen** from the Workspace menu. In the preview VM, set a guest password to enable locking.
+Press Ctrl+Cmd+Q or choose **Lock Screen** from the Workspace menu.
 
 ![The Workspace menu showing Lock Screen and its shortcut](docs/screenshots/lock-screen.png)
 
-The login panel shows an **Unlock** button on a locked desktop.
+Enter your password and click **Unlock** to return to the desktop.
 
-![The NEXTSPACE login screen with its User menu and Log In button](docs/screenshots/lock-screen-login.png)
+![The locked desktop's password panel with its Unlock button](docs/screenshots/lock-screen-login.png)
 
 ## Current state
 
