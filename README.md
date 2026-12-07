@@ -6,15 +6,15 @@ This is a fork of [trunkmaster/nextspace](https://github.com/trunkmaster/nextspa
 
 ### HiDPI with fractional scaling
 
-HiDPI support includes fractional scales like 125% and 150%.
+The desktop supports 100%, 125%, 150%, 175%, and 200% display scaling.
 
-![Display settings with fractional scaling](docs/screenshots/hidpi.png)
+![Displays settings at 150% scale](docs/screenshots/hidpi.png)
 
 ### Consistent keyboard shortcuts
 
 Shortcuts work across GNUstep, GTK, and Qt apps. Command (Super or Windows on other keyboards) is the default modifier. Emacs keybindings work too. For example, Ctrl+A moves the cursor to the beginning of the line.
 
-![Keyboard shortcuts in NEXTSPACE](docs/screenshots/keyboard-shortcuts.png)
+![Keyboard settings with Cmd / Win / Super selected as the main modifier](docs/screenshots/keyboard-shortcuts.png)
 
 ### Native GNUstep look and feel
 
@@ -36,15 +36,15 @@ The demo uses [Steve Jobs introduces iPhone in 2007](https://www.youtube.com/wat
 
 The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forward and Cmd+Shift+Tab moves backward. Keep holding Cmd and press Q to quit the highlighted app, or release Cmd to switch to it.
 
-![The app switcher with one app highlighted](docs/screenshots/app-switcher.png)
-
 ![Switching forward and backward and quitting an app with the keyboard](docs/screenshots/app-switcher.gif)
 
 ### System Preferences
 
-System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling.
+System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling. The overview groups settings into Personal, Hardware, Connectivity, and System.
 
-![System Preferences showing its grid of settings](docs/screenshots/system-preferences.png)
+I created many of the System Preferences icons. [Icon design guide](docs/Icon-Design-Guide.md)
+
+![System Preferences overview with the refreshed icons](docs/screenshots/system-preferences.png)
 
 ### Wayland
 
@@ -62,15 +62,17 @@ I replaced the NeXTSTEP title bars with Window Maker’s because I like how they
 
 The capture shortcuts work like Mac OS. Cmd+Shift+3 captures the full screen, and Cmd+Shift+4 lets you select an area. I simplified the toolbar that Cmd+Shift+5 opens for screenshots and screen recording. Hold Ctrl for a clipboard-only capture, or hold Alt when selecting a window to remove its shadow.
 
-![The screenshot and screen recording toolbar](docs/screenshots/screen-capture.png)
-
 ![Opening the capture toolbar and choosing Selected Area](docs/screenshots/screen-capture.gif)
 
 ### Lock Screen
 
-Press Ctrl+Cmd+Q or choose Lock Screen from the Workspace menu.
+Press Ctrl+Cmd+Q or choose **Lock Screen** from the Workspace menu.
 
-![Lock Screen and its shortcut in the Workspace menu](docs/screenshots/lock-screen.png)
+![The Workspace menu showing Lock Screen and its shortcut](docs/screenshots/lock-screen.png)
+
+Enter your password and click **Unlock** to return to the desktop.
+
+![The locked desktop's password panel with its Unlock button](docs/screenshots/lock-screen-login.png)
 
 ## Current state
 
