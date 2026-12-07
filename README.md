@@ -6,7 +6,7 @@ This is a fork of [trunkmaster/nextspace](https://github.com/trunkmaster/nextspa
 
 ### HiDPI with fractional scaling
 
-HiDPI support includes fractional scales like 125% and 150%.
+The desktop supports 100%, 125%, 150%, 175%, and 200% display scaling.
 
 ![Displays settings at 150% scale](docs/screenshots/hidpi.png)
 
@@ -42,6 +42,8 @@ The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forwa
 
 System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling. The overview groups settings into Personal, Hardware, Connectivity, and System.
 
+Many of the icons are drawn by hand. [Icon design guide](docs/Icon-Design-Guide.md)
+
 ![System Preferences overview with the refreshed icons](docs/screenshots/system-preferences.png)
 
 ### Wayland
@@ -60,15 +62,15 @@ I replaced the NeXTSTEP title bars with Window Maker’s because I like how they
 
 The capture shortcuts work like Mac OS. Cmd+Shift+3 captures the full screen, and Cmd+Shift+4 lets you select an area. I simplified the toolbar that Cmd+Shift+5 opens for screenshots and screen recording. Hold Ctrl for a clipboard-only capture, or hold Alt when selecting a window to remove its shadow.
 
-![The screenshot and screen recording toolbar](docs/screenshots/screen-capture.png)
-
 ![Opening the capture toolbar and choosing Selected Area](docs/screenshots/screen-capture.gif)
 
 ### Lock Screen
 
-Press Ctrl+Cmd+Q or choose Lock Screen from the Workspace menu.
+Press Ctrl+Cmd+Q or choose **Lock Screen** from the Workspace menu. In the preview VM, set a guest password to enable locking.
 
-![Lock Screen and its shortcut in the Workspace menu](docs/screenshots/lock-screen.png)
+![The Workspace menu showing Lock Screen and its shortcut](docs/screenshots/lock-screen.png)
+
+![The sign-in panel shown when the desktop is locked](docs/screenshots/lock-screen-login.png)
 
 ## Current state
 
