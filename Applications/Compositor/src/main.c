@@ -294,6 +294,14 @@ struct nextspace_output {
 	struct wl_listener destroy;
 };
 
+struct minimize_animation {
+  struct wlr_scene_buffer *snapshot;
+  struct wl_event_source *timer;
+  struct wlr_box frame;
+  int64_t requested_at, started_at;
+  unsigned desktop;
+};
+
 struct nextspace_toplevel {
   struct nextspace_decoration *decoration;
   struct wlr_scene_tree *content_tree;
@@ -318,6 +326,7 @@ struct nextspace_toplevel {
   bool shaded;
   bool selected;
   bool minimized;
+  struct minimize_animation minimize_animation;
   uint32_t dock_tile_size;
   uint32_t dock_preview_source, dock_preview_dialog;
   bool dock_preview_dirty;
@@ -458,6 +467,8 @@ static struct nextspace_toplevel *shell_view(struct nextspace_server *server, ui
 static void shell_get_window_thumbnail(struct wl_client *, struct wl_resource *, uint32_t);
 static void dock_preview_changed(struct nextspace_toplevel *view);
 static void dock_preview_set_source(struct nextspace_toplevel *tile, uint32_t source);
+static void minimize_animation_start(struct nextspace_toplevel *view);
+static void minimize_animation_finish(struct nextspace_toplevel *view);
 static void decoration_set_title_appearance(struct nextspace_server *server,
   const char *font, uint32_t antialiased, uint32_t justification);
 static void decoration_update_all(struct nextspace_server *server);
@@ -1895,6 +1906,7 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
     owner = shell_view(toplevel->server, toplevel->focus_return_id);
   toplevel->focus_return_id = 0;
 	toplevel->mapped = false;
+  minimize_animation_finish(toplevel);
   dock_preview_set_source(toplevel, 0);
   toplevel->compact_menu = false;
   toplevel->size_hint_serial = 0;

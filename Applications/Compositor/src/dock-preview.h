@@ -160,6 +160,7 @@ static void dock_preview_draw(struct nextspace_toplevel *tile, struct nextspace_
       wlr_scene_node_set_position(&tile->dock_preview->node,
         (size - width) / 2, inset + (area_height - height) / 2);
       wlr_scene_buffer_set_buffer(tile->dock_preview, buffer);
+      wlr_scene_buffer_set_opacity(tile->dock_preview, source->minimize_animation.snapshot ? 0.f : 1.f);
       wlr_scene_node_set_enabled(&tile->dock_preview->node, true);
     }
   }
@@ -187,4 +188,112 @@ static void dock_previews_update(struct nextspace_server *server, struct wlr_sce
       wlr_scene_buffer_set_buffer(tile->dock_preview, NULL);
     }
   }
+}
+
+enum { MINIMIZE_DURATION_MS = 200, MINIMIZE_TILE_WAIT_MS = 120 };
+
+static void minimize_animation_finish(struct nextspace_toplevel *view)
+{
+  struct minimize_animation *animation = &view->minimize_animation;
+  if (!animation->snapshot) return;
+  g_clear_pointer(&animation->timer, wl_event_source_remove);
+  wlr_scene_node_destroy(&animation->snapshot->node);
+  animation->snapshot = NULL;
+
+  struct nextspace_toplevel *tile;
+  wl_list_for_each(tile, &view->server->toplevels, link)
+    if (tile->dock_preview && tile->dock_preview_source == view->id)
+      wlr_scene_buffer_set_opacity(tile->dock_preview, 1.f);
+}
+
+static bool minimize_animation_target(struct nextspace_toplevel *view, struct wlr_box *target)
+{
+  struct nextspace_toplevel *tile;
+  wl_list_for_each(tile, &view->server->toplevels, link) {
+    struct wlr_scene_buffer *preview = tile->dock_preview;
+    if (!preview || tile->dock_preview_source != view->id ||
+        !wlr_scene_node_coords(&preview->node, &target->x, &target->y)) continue;
+    target->width = preview->dst_width;
+    target->height = preview->dst_height;
+    return true;
+  }
+  return false;
+}
+
+static int minimize_animation_tick(void *data)
+{
+  struct nextspace_toplevel *view = data;
+  struct minimize_animation *animation = &view->minimize_animation;
+  if (view->server->locked || !view->server->shell_resource) {
+    minimize_animation_finish(view);
+    return 0;
+  }
+
+  gint64 now = g_get_monotonic_time();
+  struct wlr_box target;
+  if (minimize_animation_target(view, &target)) {
+    if (!animation->started_at) animation->started_at = now;
+    double t = (now - animation->started_at) / (double)(MINIMIZE_DURATION_MS * G_TIME_SPAN_MILLISECOND);
+    if (t >= 1) {
+      minimize_animation_finish(view);
+      return 0;
+    }
+    double progress = t * t * (3 - 2 * t);
+    const struct wlr_box *frame = &animation->frame;
+    /* An attached dialog can make the live thumbnail wider than this window. */
+    double scale = fmin((double)target.width / frame->width, (double)target.height / frame->height);
+    double width = frame->width * scale, height = frame->height * scale;
+    double x = target.x + (target.width - width) / 2;
+    double y = target.y + (target.height - height) / 2;
+    wlr_scene_node_set_position(&animation->snapshot->node,
+      lround(frame->x * (1 - progress) + x * progress), lround(frame->y * (1 - progress) + y * progress));
+    wlr_scene_buffer_set_dest_size(animation->snapshot,
+      MAX(1, lround(frame->width * (1 - progress) + width * progress)),
+      MAX(1, lround(frame->height * (1 - progress) + height * progress)));
+  } else if (animation->started_at || now - animation->requested_at >= MINIMIZE_TILE_WAIT_MS * G_TIME_SPAN_MILLISECOND) {
+    /* The Dock may be hidden or the tile may have disappeared mid-animation. */
+    minimize_animation_finish(view);
+    return 0;
+  }
+
+  if (wl_event_source_timer_update(animation->timer, 16) < 0) minimize_animation_finish(view);
+  return 0;
+}
+
+static void minimize_animation_start(struct nextspace_toplevel *view)
+{
+  struct nextspace_server *server = view->server;
+  if (server->locked || !server->shell_resource || (view->style & (64 | 128)) ||
+      !policy_can_focus(view) || wl_resource_get_version(server->shell_resource) <
+      NEXTSPACE_SHELL_V1_SET_DOCK_PREVIEW_SINCE_VERSION) return;
+
+  struct wlr_box frame;
+  if (!window_capture_bounds(view, &frame, false) || wlr_box_empty(&frame)) return;
+  struct nextspace_output *output = policy_size_output(view, 0, NULL);
+  if (!output) return;
+  float scale = fminf(output->wlr_output->scale, 4096.f / MAX(frame.width, frame.height));
+  struct wlr_buffer *buffer = scene_capture_buffer(server,
+    MAX(1, lround(frame.width * scale)), MAX(1, lround(frame.height * scale)));
+  if (!buffer) return;
+
+  /* Keep only the pixels in flight. The real window can release focus immediately. */
+  struct wlr_scene_buffer *snapshot = NULL;
+  struct scene_color_render render = {.server = server, .scale = scale, .output_x = frame.x, .output_y = frame.y};
+  if (scene_color_begin(&render, buffer, true)) {
+    bool drawn = dock_preview_draw_view(&render, view);
+    if (scene_color_finish(&render) && drawn)
+      snapshot = wlr_scene_buffer_create(server->desktop_tree, buffer);
+  }
+  wlr_buffer_drop(buffer);
+  if (!snapshot) return;
+
+  snapshot->point_accepts_input = dock_preview_accepts_input;
+  wlr_scene_node_set_position(&snapshot->node, frame.x, frame.y);
+  wlr_scene_buffer_set_dest_size(snapshot, frame.width, frame.height);
+  struct wl_event_loop *loop = wl_display_get_event_loop(server->wl_display);
+  view->minimize_animation = (struct minimize_animation){.snapshot = snapshot, .frame = frame,
+    .timer = wl_event_loop_add_timer(loop, minimize_animation_tick, view),
+    .requested_at = g_get_monotonic_time(), .desktop = server->desktop};
+  if (!view->minimize_animation.timer || wl_event_source_timer_update(view->minimize_animation.timer, 16) < 0)
+    minimize_animation_finish(view);
 }
