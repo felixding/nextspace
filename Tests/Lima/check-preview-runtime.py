@@ -12,6 +12,7 @@ import plistlib
 import shutil
 import tempfile
 from unittest.mock import Mock, patch
+from preview_build import preserve_pane_overrides
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installer', required=True, type=Path)
@@ -165,6 +166,15 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     check('legacy-picker-launcher-keeps-installed-key-bindings',
           (legacy/'local-library/ColorPickers'/shipped.name).samefile(shipped) and
           (legacy/'local-library/KeyBindings').samefile(installed/'KeyBindings'))
+    theme = stage/'native-ui/NextSpace.theme'
+    theme.mkdir()
+    (installed/'Themes/Other.theme').mkdir()
+    with patch.object(module.subprocess, 'check_output', return_value=str(installed)):
+        module.use_packaged_library_resources(stage, root, env)
+    check('rebuilt-preview-selects-packaged-theme',
+          (root/'local-library/Themes'/theme.name).samefile(theme))
+    check('rebuilt-preview-keeps-other-themes',
+          (root/'local-library/Themes/Other.theme').samefile(installed/'Themes/Other.theme'))
 
     installed_apps = root/'Applications'
     pane = Path('Preferences.app/Resources/Display.preferences/Resources/bundle.registry')
@@ -198,6 +208,30 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     dock_state = plistlib.loads((session/'defaults/.NextSpace/WMState.plist').read_bytes())
     check('preview-dock-uses-packaged-terminal', (overlay/terminal).samefile(stage/'Applications'/terminal) and
           dock_state['Dock']['Applications'][0]['Command'] == str(overlay/terminal))
+    (stage/'complete-applications').touch()
+    complete = root/'complete-build'
+    complete.mkdir()
+    with patch.object(module.subprocess, 'check_output', return_value=str(installed_apps)):
+        module.use_packaged_applications(stage, complete, env)
+    check('complete-apps-omit-resources-removed-from-source',
+          not (complete/'local-apps'/terminal_icon).exists() and
+          (complete/'local-apps'/pane).samefile(installed_apps/pane))
+
+    preferences = root/'checkout/Applications/Preferences'
+    source_icons = preferences/'PaneIcons'
+    packaged_icons = stage/'Applications/Preferences.app/Resources/PaneIcons'
+    source_icons.mkdir(parents=True)
+    packaged_icons.mkdir(parents=True)
+    (preferences/'Artwork.svg').write_text(
+        '<svg><symbol data-reconstructed="true" data-file="PaneIcons/Mouse.tiff"/></svg>')
+    for name in ('Sharing', 'Sound', 'Mouse'):
+        (source_icons/(name+'.png')).touch()
+        (packaged_icons/(name+'.tiff')).touch()
+    (source_icons/'Sound.tiff').touch()
+    preserve_pane_overrides(root/'checkout', stage)
+    check('generated-icons-do-not-shadow-committed-png',
+          not (packaged_icons/'Sharing.tiff').exists() and
+          (packaged_icons/'Sound.tiff').is_file() and (packaged_icons/'Mouse.tiff').is_file())
 
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(checks, indent=2)+'\n')

@@ -1,9 +1,8 @@
 # NEXTSPACE review and testing
 
 Use this same workflow whenever the user reviews or tests any NEXTSPACE change.
-The paths and commands stay the same across features and revisions. Replace the
-archive at the source path with each qualified update. The historical browser
-wording in its filename does not limit the preview to browser work.
+The paths and commands stay the same across features and revisions. The
+historical browser wording in the archive filename covers all preview updates.
 
 The agent tests each update on the Mac mini (`home.local`) in its existing
 `nextspace-gui` VM using `bash ~/Downloads/Review.command`. For optional user
@@ -19,9 +18,11 @@ For every subsequent review or test, run:
 bash ~/Downloads/Review.command
 ```
 
-It downloads and verifies the update, gracefully closes the current preview,
-applies the existing installer, and runs the existing Start.command in the same
-Terminal. It leaves the VM disk in place. Keep this script path unchanged.
+It verifies and installs the package for the commit checked out on the Mac
+mini. On a cache miss, it builds that commit on the Mac mini and then launches
+the desktop in the same Terminal. Later launches reuse the verified package for
+that commit. The first build can take several minutes while Docker prepares the
+Linux toolchain.
 
 The updater also repairs the existing `Start.command` launch block. A running
 `nextspace-gui` instance is reused directly; configuration edits and VM startup
@@ -78,6 +79,11 @@ not change these user-facing paths or commands.
 ## Before offering a review
 
 Use the [app regression checks](App-Regression-Checks.md) for the installed-app smoke test.
+
+Publish the qualified archive with its build commit using
+`python3 Tests/Lima/publish-preview.py <archive> --revision <full-commit>` on the
+Mac mini. This registers the package for the active checkout lookup and
+refreshes the established archive and checksum for that checkout.
 
 Firefox and Chromium are available in Applications and open on demand.
 The preview defaults to Command (Win/Super) as the Main Modifier and
