@@ -106,7 +106,7 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
     for name, tree in trees.items():
         depends = dependencies(tree, trees, name, version, maintainer)
         extra = ('fonts-dejavu-core, fonts-noto-cjk, xcursor-themes, unzip, arj, lhasa, macutils, iproute2, python3-dbus' if name == CORE else
-            f'{CORE} (= {version}), nextspace-wayland-compositor (= {version}), adwaita-icon-theme, '
+            f'{CORE} (= {version}), nextspace-wayland-compositor (= {version}), adwaita-icon-theme, kf6-breeze-icon-theme, '
             'xdg-desktop-portal (>= 1.20), pipewire (>= 1.4), wireplumber (>= 0.5)')
         depends = ', '.join(dict.fromkeys(part.strip() for value in (depends, extra) for part in value.split(',') if part.strip()))
         description = {CORE: 'NEXTSPACE shared toolkit, frameworks and applications',

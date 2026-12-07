@@ -30,6 +30,7 @@ SOURCE_DIRS = ('Applications/Compositor', 'Applications/Session', 'Protocols',
 def source_files(repo):
     return collect_sources(repo, SOURCE_DIRS,
         ['LICENSE', 'Libraries/NativeUI/Host/Activation.h',
+         'Frameworks/SystemKit/Linux/OSEDesktopIcon.h',
          'Libraries/gnustep/back/Source/cairo/WaylandCapture.h',
          'Libraries/gnustep/gnustep-gui-images.tar.gz',
          'Applications/Artwork/CheckGlyphs.svg',

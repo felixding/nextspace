@@ -1,17 +1,10 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #import "WSDesktopApplications.h"
-#include <gtk/gtk.h>
-#include <librsvg/rsvg.h>
+#include <SystemKit/Linux/OSEDesktopIcon.h>
 
 NSString *const WSDesktopApplicationsDidChange = @"WSDesktopApplicationsDidChange";
 
-static GtkIconTheme *preferredTheme, *breezeTheme;
-static BOOL iconThemeChanged;
-
-static void markIconThemeChanged(GtkIconTheme *theme, gpointer data)
-{
-  iconThemeChanged = YES;
-}
+static OSEDesktopIconThemes iconThemes;
 
 static NSString *desktopString(const char *string)
 {
@@ -39,61 +32,6 @@ static void desktopApplicationActivated(GObject *source, GAsyncResult *result, g
       selector:@selector(showActivationFailure:) userInfo:detail repeats:NO];
   }
   g_clear_error(&failure);
-}
-
-static GtkIconTheme *desktopIconTheme(void)
-{
-  if (preferredTheme) return preferredTheme;
-
-  preferredTheme = gtk_icon_theme_new();
-  gchar *settingsPath = g_build_filename(g_get_user_config_dir(), "gtk-3.0", "settings.ini", NULL);
-  GKeyFile *settings = g_key_file_new();
-  gchar *themeName = NULL;
-  if (g_key_file_load_from_file(settings, settingsPath, G_KEY_FILE_NONE, NULL))
-    themeName = g_key_file_get_string(settings, "Settings", "gtk-icon-theme-name", NULL);
-  gtk_icon_theme_set_custom_theme(preferredTheme, themeName && *themeName ? themeName : "Adwaita");
-  // Keep the standard unthemed fallback even when GTK was built with another prefix.
-  gtk_icon_theme_append_search_path(preferredTheme, "/usr/share/pixmaps");
-  g_signal_connect(preferredTheme, "changed", G_CALLBACK(markIconThemeChanged), NULL);
-  g_free(themeName);
-  g_key_file_unref(settings);
-  g_free(settingsPath);
-  return preferredTheme;
-}
-
-static GtkIconInfo *lookupApplicationIcon(GIcon *icon)
-{
-  GtkIconLookupFlags flags = GTK_ICON_LOOKUP_FORCE_SIZE | GTK_ICON_LOOKUP_FORCE_SVG;
-  GtkIconInfo *match = gtk_icon_theme_lookup_by_gicon_for_scale(
-    desktopIconTheme(), icon, 48, 2, flags);
-  if (match || !G_IS_THEMED_ICON(icon)) return match;
-
-  // Some KDE entries name icons installed only by the Breeze theme.
-  if (!breezeTheme) {
-    breezeTheme = gtk_icon_theme_new();
-    gtk_icon_theme_set_custom_theme(breezeTheme, "breeze");
-    g_signal_connect(breezeTheme, "changed", G_CALLBACK(markIconThemeChanged), NULL);
-  }
-  return gtk_icon_theme_lookup_by_gicon_for_scale(breezeTheme, icon, 48, 2, flags);
-}
-
-static GdkPixbuf *loadApplicationIcon(GtkIconInfo *icon)
-{
-  const char *path = gtk_icon_info_get_filename(icon);
-  if (!path || !g_str_has_suffix(path, ".svg")) return gtk_icon_info_load_icon(icon, NULL);
-
-  // SVG icons also work on systems without the optional GdkPixbuf SVG loader.
-  RsvgHandle *svg = rsvg_handle_new_from_file(path, NULL);
-  if (!svg) return NULL;
-  cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, 96, 96);
-  cairo_t *drawing = cairo_create(surface);
-  RsvgRectangle viewport = {0, 0, 96, 96};
-  GdkPixbuf *pixels = rsvg_handle_render_document(svg, drawing, &viewport, NULL) ?
-    gdk_pixbuf_get_from_surface(surface, 0, 0, 96, 96) : NULL;
-  cairo_destroy(drawing);
-  cairo_surface_destroy(surface);
-  g_object_unref(svg);
-  return pixels;
 }
 
 @interface WSDesktopApplication ()
@@ -144,12 +82,9 @@ static GdkPixbuf *loadApplicationIcon(GtkIconInfo *icon)
 {
   if (_image) return _image;
 
-  GIcon *icon = g_app_info_get_icon(G_APP_INFO(_info));
-  if (!icon) return nil;
-  GtkIconInfo *match = lookupApplicationIcon(icon);
+  g_autoptr(GtkIconInfo) match = OSELookupDesktopIcon(&iconThemes, _info, 48, 2, GTK_ICON_LOOKUP_FORCE_SIZE);
   if (!match) return nil;
-  GdkPixbuf *pixels = loadApplicationIcon(match);
-  g_object_unref(match);
+  GdkPixbuf *pixels = OSELoadDesktopIcon(match, 96);
   if (!pixels) return nil;
 
   gchar *buffer = NULL;
@@ -238,11 +173,12 @@ static void desktopApplicationsChanged(GAppInfoMonitor *monitor, gpointer data)
 - (void)dispatchChanges:(NSTimer *)timer
 {
   // A package can publish its desktop entry before updating the icon theme.
-  if (preferredTheme && gtk_icon_theme_rescan_if_needed(preferredTheme)) iconThemeChanged = YES;
-  if (breezeTheme && gtk_icon_theme_rescan_if_needed(breezeTheme)) iconThemeChanged = YES;
+  GtkIconTheme *themes[] = {iconThemes.desktop, iconThemes.packaged, iconThemes.breeze};
+  for (size_t i = 0; i < G_N_ELEMENTS(themes); ++i)
+    if (themes[i] && gtk_icon_theme_rescan_if_needed(themes[i])) iconThemes.changed = TRUE;
   dispatchDesktopEvents();
-  if (iconThemeChanged) {
-    iconThemeChanged = NO;
+  if (iconThemes.changed) {
+    iconThemes.changed = FALSE;
     @synchronized (self) {
       for (WSDesktopApplication *app in [entries objectEnumerator]) [app invalidateImage];
     }

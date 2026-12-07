@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sysconfig
+import tempfile
 
 
 CHROMIUM_DESKTOP_ENTRY = Path('/usr/share/applications/chromium.desktop')
@@ -38,14 +39,25 @@ def use_preview_chromium(env):
 
 
 def use_packaged_gtk_theme(stage, env):
-    """Also give independently launched preview browsers the session's GTK theme."""
-    data = stage / 'toolkit-ui/share'
-    if not (data / 'themes/OneStepBack/gtk-3.0/gtk.css').is_file():
-        return
-    directories = (env.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(os.pathsep)
-    if str(data) not in directories:
-        env['XDG_DATA_DIRS'] = os.pathsep.join([str(data), *directories])
-    env.setdefault('GTK_THEME', 'OneStepBack')
+    """Expose the preview's icon and GTK themes to its session and apps."""
+    data = []
+    toolkit = stage / 'toolkit-ui'
+    package = toolkit / 'kf6-breeze-icon-theme.deb'
+    if package.is_file():
+        # Keep Debian's icon aliases and license files intact in the private cache.
+        cache = Path(env['XDG_CACHE_HOME']) / 'breeze'
+        if not cache.is_dir():
+            with tempfile.TemporaryDirectory(prefix='breeze-', dir=cache.parent) as directory:
+                subprocess.run(['dpkg-deb', '--extract', str(package), directory], check=True)
+                (Path(directory) / 'usr/share').rename(cache)
+        data.append(str(cache))
+    share = toolkit / 'share'
+    if (share / 'themes/OneStepBack/gtk-3.0/gtk.css').is_file():
+        data.append(str(share))
+        env.setdefault('GTK_THEME', 'OneStepBack')
+    if data:
+        directories = (env.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(os.pathsep)
+        env['XDG_DATA_DIRS'] = os.pathsep.join(data + [directory for directory in directories if directory not in data])
 
 
 def remove_legacy_preview_defaults():

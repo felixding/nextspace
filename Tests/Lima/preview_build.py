@@ -42,10 +42,12 @@ def linux_image(repo, revision, context, docker):
     parent, body = native.split('\n', 1)
     if parent != 'FROM nextspace-wayland-test':
         raise ValueError('The desktop builder changed its Linux base image.')
-    # The private preview uses the existing GTK adapters as well as the
-    # normal desktop packages.
+    # The private preview uses the GTK adapters and ships the distribution's icon package.
     adapters = ('RUN apt-get -qq update && apt-get install -y --no-install-recommends '
-                'libdbusmenu-glib-dev libdbusmenu-gtk3-dev && rm -rf /var/lib/apt/lists/*\n')
+                'libdbusmenu-glib-dev libdbusmenu-gtk3-dev '
+                '&& (cd /tmp && apt-get -qq download kf6-breeze-icon-theme) '
+                '&& mv /tmp/kf6-breeze-icon-theme_*_all.deb /kf6-breeze-icon-theme.deb '
+                '&& rm -rf /var/lib/apt/lists/*\n')
     recipe = (base + '\n' + body + '\n' + adapters).encode()
     image = 'nextspace-review:' + hashlib.sha256(recipe).hexdigest()[:16]
     if subprocess.run([docker, 'image', 'inspect', image], stdout=subprocess.DEVNULL,
@@ -88,7 +90,8 @@ def build_components(changed):
     compositor_only = ('Applications/Compositor/', 'Applications/Session/')
     compositor = any(path.startswith(compositor_only + ('Protocols/', 'Libraries/gnustep/',
                      'Applications/Artwork/', 'Libraries/NativeUI/Host/Activation.h'))
-                     or path == 'Tests/Wayland/capture-probe.c' for path in changed)
+                     or path in ('Frameworks/SystemKit/Linux/OSEDesktopIcon.h',
+                                 'Tests/Wayland/capture-probe.c') for path in changed)
     desktop = any(path.startswith(('Applications/', 'Frameworks/', 'Libraries/', 'OS/Linux/',
                                    'Packaging/Sources/', 'Protocols/'))
                   and not path.startswith(compositor_only)
@@ -170,6 +173,7 @@ def desktop_build(source, work, runtime, logs):
             replace(resource, native / name, copy_links=False)
     (runtime / 'complete-applications').touch()
     build_adapters(source, work, runtime, logs)
+    replace(Path('/kf6-breeze-icon-theme.deb'), runtime / 'toolkit-ui/kf6-breeze-icon-theme.deb')
 
 
 def build_adapters(source, work, runtime, logs):
