@@ -13,6 +13,7 @@ import shutil
 import tempfile
 from unittest.mock import Mock, patch
 from preview_build import RUNTIME, stage_icons
+from preview_toolkit_apps import use_packaged_gtk_theme
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installer', required=True, type=Path)
@@ -237,6 +238,11 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     installed_icon = project/RUNTIME/'toolkit-ui/share'/icon
     stage_icons(checkout, project, root)
     check('checkout-application-icon-is-packaged', installed_icon.read_bytes() == source_icon.read_bytes())
+    icon_env = {}
+    use_packaged_gtk_theme(project/RUNTIME, icon_env)
+    check('preview-finds-icons-without-a-gtk-theme',
+          icon_env['XDG_DATA_DIRS'].split(os.pathsep)[0] == str(project/RUNTIME/'toolkit-ui/share') and
+          'GTK_THEME' not in icon_env)
     check('missing-artwork-pack-leaves-committed-png-fallback',
           not (packaged_icons/'Sharing.tiff').exists() and
           (packaged_icons/'Sound.tiff').is_file() and (packaged_icons/'Mouse.tiff').is_file())

@@ -51,8 +51,9 @@ def use_packaged_gtk_theme(stage, env):
                 (Path(directory) / 'usr/share').rename(cache)
         data.append(str(cache))
     share = toolkit / 'share'
-    if (share / 'themes/OneStepBack/gtk-3.0/gtk.css').is_file():
+    if share.is_dir():
         data.append(str(share))
+    if (share / 'themes/OneStepBack/gtk-3.0/gtk.css').is_file():
         env.setdefault('GTK_THEME', 'OneStepBack')
     if data:
         directories = (env.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(os.pathsep)
