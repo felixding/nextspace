@@ -50,6 +50,7 @@ static void desktop_icons(void)
   write_icon("Adwaita", "nextspace-test-stock-icon.svg");
   write_icon("Adwaita", "org.nextspace.NamedIcon.svg");
   write_icon("breeze", "nextspace-test-stock-icon.svg");
+  write_icon("mate", "nextspace-test-stock-icon.svg");
   write_icon("hicolor", "org.nextspace.BundledIcon.svg");
   write_icon("breeze", "nextspace-test-bundled-name.svg");
   write_icon("hicolor", "nextspace-test-bundled-name.svg");
@@ -57,16 +58,22 @@ static void desktop_icons(void)
   write_launcher("org.nextspace.KDEIcon.desktop", "Qt;KDE;", generic);
   write_launcher("org.nextspace.BundledIcon.desktop", "Qt;KDE;", generic);
   write_launcher("org.nextspace.NamedIcon.desktop", "Qt;KDE;", "nextspace-test-bundled-name");
+  write_fixture(g_get_user_data_dir(), "applications/org.nextspace.MateIcon.desktop",
+                "[Desktop Entry]\nType=Application\nName=Icon lookup test\nExec=/bin/sh\n"
+                "Categories=GTK;System;TerminalEmulator;\nX-MATE-DocPath=test/index.html\n"
+                "Icon=nextspace-test-stock-icon\n");
 
   OSEDesktopIconThemes themes = {0};
   expect_icon(&themes, "org.nextspace.QtIcon.desktop", "/Adwaita/48/apps/nextspace-test-stock-icon.svg");
   expect_icon(&themes, "org.nextspace.KDEIcon.desktop", "/breeze/48/apps/nextspace-test-stock-icon.svg");
   expect_icon(&themes, "org.nextspace.BundledIcon.desktop", "/hicolor/48/apps/org.nextspace.BundledIcon.svg");
   expect_icon(&themes, "org.nextspace.NamedIcon.desktop", "/hicolor/48/apps/nextspace-test-bundled-name.svg");
+  expect_icon(&themes, "org.nextspace.MateIcon.desktop", "/mate/48/apps/nextspace-test-stock-icon.svg");
   OSEClearDesktopIconThemes(&themes);
 
   write_fixture(g_get_user_config_dir(), "gtk-3.0/settings.ini", "[Settings]\ngtk-icon-theme-name=Adwaita\n");
   expect_icon(&themes, "org.nextspace.KDEIcon.desktop", "/Adwaita/48/apps/nextspace-test-stock-icon.svg");
+  expect_icon(&themes, "org.nextspace.MateIcon.desktop", "/Adwaita/48/apps/nextspace-test-stock-icon.svg");
   OSEClearDesktopIconThemes(&themes);
 }
 

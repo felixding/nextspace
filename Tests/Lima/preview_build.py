@@ -14,6 +14,7 @@ from xml.etree import ElementTree
 
 ARCHIVE_ROOT = 'nextspace-browser-controls-update'
 RUNTIME = '.build/native-ui/runtime-update'
+ICON_THEME_PACKAGES = ('kf6-breeze-icon-theme', 'mate-icon-theme')
 
 
 def git(repo, *arguments):
@@ -42,11 +43,12 @@ def linux_image(repo, revision, context, docker):
     parent, body = native.split('\n', 1)
     if parent != 'FROM nextspace-wayland-test':
         raise ValueError('The desktop builder changed its Linux base image.')
-    # The private preview uses the GTK adapters and ships the distribution's icon package.
+    # The private preview uses the GTK adapters and ships the distribution's icon packages.
+    themes = ' '.join(ICON_THEME_PACKAGES)
     adapters = ('RUN apt-get -qq update && apt-get install -y --no-install-recommends '
                 'libdbusmenu-glib-dev libdbusmenu-gtk3-dev '
-                '&& (cd /tmp && apt-get -qq download kf6-breeze-icon-theme) '
-                '&& mv /tmp/kf6-breeze-icon-theme_*_all.deb /kf6-breeze-icon-theme.deb '
+                f'&& (cd /tmp && apt-get -qq download {themes}) '
+                f'&& for theme in {themes}; do mv /tmp/"$theme"_*_all.deb "/$theme.deb" || exit; done '
                 '&& rm -rf /var/lib/apt/lists/*\n')
     recipe = (base + '\n' + body + '\n' + adapters).encode()
     image = 'nextspace-review:' + hashlib.sha256(recipe).hexdigest()[:16]
@@ -173,7 +175,6 @@ def desktop_build(source, work, runtime, logs):
             replace(resource, native / name, copy_links=False)
     (runtime / 'complete-applications').touch()
     build_adapters(source, work, runtime, logs)
-    replace(Path('/kf6-breeze-icon-theme.deb'), runtime / 'toolkit-ui/kf6-breeze-icon-theme.deb')
 
 
 def build_adapters(source, work, runtime, logs):
@@ -276,6 +277,9 @@ def stage_archive(revision):
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
         stage_pane_icons(source, project, work)
+        for name in ICON_THEME_PACKAGES:
+            deb = Path(f'/{name}.deb')
+            replace(deb, runtime / 'toolkit-ui' / deb.name)
         runtime_files, runtime_links = manifest_entries(runtime)
         runtime_files.pop('manifest.json')
         records = [{'path': path, 'sha256': checksum} for path, checksum in runtime_files.items()]

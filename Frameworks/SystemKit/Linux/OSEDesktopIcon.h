@@ -8,7 +8,7 @@
 #include <string.h>
 
 typedef struct {
-  GtkIconTheme *desktop, *packaged, *breeze;
+  GtkIconTheme *desktop, *packaged, *breeze, *mate;
   gboolean explicit_choice, changed;
 } OSEDesktopIconThemes;
 
@@ -32,6 +32,7 @@ static inline void OSEClearDesktopIconThemes(OSEDesktopIconThemes *themes)
   g_clear_object(&themes->desktop);
   g_clear_object(&themes->packaged);
   g_clear_object(&themes->breeze);
+  g_clear_object(&themes->mate);
 }
 
 static inline gboolean OSEIsPackagedDesktopIcon(GtkIconInfo *icon)
@@ -74,12 +75,20 @@ static inline GtkIconInfo *OSELookupDesktopIcon(OSEDesktopIconThemes *themes, GD
   g_auto(GStrv) categories = g_desktop_app_info_get_string_list(info, "Categories", NULL);
   gboolean prefers_breeze = !themes->explicit_choice && categories &&
     g_strv_contains((const char *const *)categories, "KDE");
-  if (prefers_breeze) {
+  gboolean prefers_mate = !themes->explicit_choice && !prefers_breeze &&
+    g_desktop_app_info_has_key(info, "X-MATE-DocPath");
+  if (prefers_breeze || prefers_mate) {
     // Preserve bundled artwork declared under a name other than the desktop ID.
     g_autoptr(GtkIconInfo) match = gtk_icon_theme_lookup_by_gicon_for_scale(themes->packaged, icon, size, scale, flags);
     if (OSEIsPackagedDesktopIcon(match)) return g_steal_pointer(&match);
-  } else if (!themes->explicit_choice) {
-    GtkIconInfo *match = gtk_icon_theme_lookup_by_gicon_for_scale(themes->desktop, icon, size, scale, flags);
+  }
+  if (!themes->explicit_choice && !prefers_breeze) {
+    GtkIconTheme *theme = themes->desktop;
+    if (prefers_mate) {
+      if (!themes->mate) themes->mate = OSECreateDesktopIconTheme(themes, "mate");
+      theme = themes->mate;
+    }
+    GtkIconInfo *match = gtk_icon_theme_lookup_by_gicon_for_scale(theme, icon, size, scale, flags);
     if (match) return match;
   }
 

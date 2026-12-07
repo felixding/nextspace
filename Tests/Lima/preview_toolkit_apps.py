@@ -42,12 +42,11 @@ def use_packaged_gtk_theme(stage, env):
     """Expose the preview's icon and GTK themes to its session and apps."""
     data = []
     toolkit = stage / 'toolkit-ui'
-    package = toolkit / 'kf6-breeze-icon-theme.deb'
-    if package.is_file():
+    for package in sorted(toolkit.glob('*-icon-theme.deb')):
         # Keep Debian's icon aliases and license files intact in the private cache.
-        cache = Path(env['XDG_CACHE_HOME']) / 'breeze'
+        cache = Path(env['XDG_CACHE_HOME']) / package.stem
         if not cache.is_dir():
-            with tempfile.TemporaryDirectory(prefix='breeze-', dir=cache.parent) as directory:
+            with tempfile.TemporaryDirectory(prefix=f'{package.stem}-', dir=cache.parent) as directory:
                 subprocess.run(['dpkg-deb', '--extract', str(package), directory], check=True)
                 (Path(directory) / 'usr/share').rename(cache)
         data.append(str(cache))
