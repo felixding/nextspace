@@ -36,8 +36,6 @@ The demo uses [Steve Jobs introduces iPhone in 2007](https://www.youtube.com/wat
 
 The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forward and Cmd+Shift+Tab moves backward. Keep holding Cmd and press Q to quit the highlighted app, or release Cmd to switch to it.
 
-![The app switcher with one app highlighted](docs/screenshots/app-switcher.png)
-
 ![Switching forward and backward and quitting an app with the keyboard](docs/screenshots/app-switcher.gif)
 
 ### System Preferences
