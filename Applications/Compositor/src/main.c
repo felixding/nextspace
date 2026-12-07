@@ -552,15 +552,14 @@ static void view_fit_to_work_area(struct nextspace_toplevel *view, int width, in
 }
 static void view_activate(struct nextspace_toplevel *view, bool active) {
   struct wlr_xdg_toplevel *xdg = view->xdg_toplevel;
-  if (view->mapped && !view->maximized && !view->fullscreen &&
+  if (view->mapped && !view->application_window && !view->maximized && !view->fullscreen &&
       !view->size_hint_serial &&
       !xdg->scheduled.width && !xdg->scheduled.height && !xdg->current.resizing &&
       !(view->server->grabbed_toplevel == view &&
         view->server->cursor_mode == NEXTSPACE_CURSOR_RESIZE)) {
-    /* A zero hint allows GTK to choose its saved default size. Activation is
-       not a resize: preserve the client's actual committed window geometry. */
-    struct wlr_box geometry;
-    geometry = xdg->base->geometry;
+    /* GTK may restore its default size on a zero hint. Native windows choose
+       their own size and may already be drawing a newer one. */
+    struct wlr_box geometry = xdg->base->geometry;
     if (geometry.width > 0 && geometry.height > 0)
       wlr_xdg_toplevel_set_size(xdg, geometry.width, geometry.height);
   }

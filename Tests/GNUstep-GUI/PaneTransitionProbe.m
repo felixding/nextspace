@@ -94,9 +94,17 @@ int main(void)
     [host setContentView:small animated:YES];
     require([field currentEditor] && [host contentView] == peer, "An active editor could not veto navigation");
     [field setDelegate:nil];
+    CGFloat beforeClose = NSHeight([window frame]);
     [host setContentView:small animated:YES];
+    waitFor(^BOOL{ return NSHeight([window frame]) < beforeClose; }, "Pane did not begin shrinking");
+    require(![small window], "Expected to close the window during its transition");
     [window close];
     require([small superview] == host, "Closing mid-transition lost the selected pane");
+    [window makeKeyAndOrderFront:nil];
+    // Allow the compositor's activation configure to reach the reopened window.
+    NSDate *settled = [NSDate dateWithTimeIntervalSinceNow:.25];
+    waitFor(^BOOL{ return [settled timeIntervalSinceNow] <= 0; }, "Reopen did not settle");
+    require(NSHeight([window frame]) == NSHeight(initial), "Reopening restored an intermediate pane height");
   }
   return 0;
 }
