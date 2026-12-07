@@ -42,7 +42,7 @@ The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forwa
 
 System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling. The overview groups settings into Personal, Hardware, Connectivity, and System.
 
-Many of the icons are drawn by hand. [Icon design guide](docs/Icon-Design-Guide.md)
+I created many of the System Preferences icons. [Icon design guide](docs/Icon-Design-Guide.md)
 
 ![System Preferences overview with the refreshed icons](docs/screenshots/system-preferences.png)
 

@@ -1,6 +1,6 @@
 # NEXTSPACE icon design guide
 
-Many NEXTSPACE icons are drawn by hand as editable SVGs. The Dock, Workspaces, and Trackpad pane icons are examples.
+I created many of the System Preferences icons as editable SVGs, including Dock, Workspaces, and Trackpad.
 
 ## References and style
 
