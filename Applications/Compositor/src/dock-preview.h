@@ -190,7 +190,7 @@ static void dock_previews_update(struct nextspace_server *server, struct wlr_sce
   }
 }
 
-enum { MINIMIZE_DURATION_MS = 200, MINIMIZE_TILE_WAIT_MS = 120 };
+enum { MINIMIZE_DURATION_MS = 200, MINIMIZE_TILE_WAIT_MS = 300 };
 
 static void minimize_animation_finish(struct nextspace_toplevel *view)
 {

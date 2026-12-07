@@ -183,6 +183,10 @@ static bool policy_visible(struct nextspace_toplevel *view)
 {
   if (view->lock_panel)
     return view->server->locked && view->server->session_lock && !view->client_hidden;
+  /* Workspace maps each miniwindow before it can assign the Dock slot. */
+  if ((view->style & 128) && !view->dock_tile_size && view->server->shell_resource &&
+      wl_resource_get_version(view->server->shell_resource) >= NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
+    return false;
   return !view->minimized && !view->shell_hidden && !view->client_hidden &&
     (view->sticky || view->desktop == view->server->desktop);
 }
