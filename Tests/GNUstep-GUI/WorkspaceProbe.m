@@ -244,6 +244,14 @@ static void timeMonControls(id view, NSMutableDictionary *controls, NSString *wh
   for (NSUInteger index=0; index<[children count]; index++) timeMonControls([children objectAtIndex:index],controls,wheelOutput);
 }
 
+static NSRect focusedBackingRect(id view, NSRect rect)
+{
+  [view lockFocus];
+  @try { rect = [view centerScanRect:rect]; }
+  @finally { [view unlockFocus]; }
+  return [view convertRect:rect toView:nil];
+}
+
 static NSRect focusedImageRect(id view, NSRect frame, NSSize logical, NSImageScaling scaling, NSImageAlignment alignment)
 {
   NSSize size = logical;
@@ -262,11 +270,7 @@ static NSRect focusedImageRect(id view, NSRect frame, NSSize logical, NSImageSca
     position.y = [view isFlipped] ? NSMinY(frame) : MAX(NSMaxY(frame)-size.height,0);
   else if (alignment==NSImageAlignBottom || alignment==NSImageAlignBottomLeft || alignment==NSImageAlignBottomRight)
     position.y = [view isFlipped] ? MAX(NSMaxY(frame)-size.height,0) : NSMinY(frame);
-  NSRect rect;
-  [view lockFocus];
-  @try { rect = [view centerScanRect:NSMakeRect(position.x,position.y,size.width,size.height)]; }
-  @finally { [view unlockFocus]; }
-  return [view convertRect:rect toView:nil];
+  return focusedBackingRect(view, NSMakeRect(position.x, position.y, size.width, size.height));
 }
 
 static void reviewArtwork(id view, BOOL highlighted, NSMutableArray *images)
@@ -668,7 +672,10 @@ int main(int argc, char **argv)
         id cell = [button cell];
         NSSize logical = [[cell valueForKeyPath:@"image.size"] sizeValue];
         NSRect frame = [cell imageRectForBounds:[button bounds]];
-        NSRect rect = focusedImageRect(button, frame, logical, [cell imageScaling], NSImageAlignCenter);
+        // NSButtonCell centers the padded image without clamping it to the button's origin.
+        NSRect imageFrame = NSMakeRect(NSMidX(frame) - logical.width / 2, NSMidY(frame) - logical.height / 2,
+                                      logical.width, logical.height);
+        NSRect rect = focusedBackingRect(button, imageFrame);
         NSPoint center = [[[preferences valueForKey:@"paneCenters"] objectForKey:caption] pointValue];
         center = [overview convertPoint:center toView:nil];
         [[button window] display]; [[button window] flushWindow];
