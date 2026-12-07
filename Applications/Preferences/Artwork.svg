@@ -334,6 +334,20 @@
       <stop offset="0.6" stop-color="#45405e" />
       <stop offset="1" stop-color="#111122" />
     </linearGradient>
+    <linearGradient id="index-mouse-side" href="#mouse-original-side">
+      <stop stop-color="#9396a4" />
+      <stop offset="1" stop-color="#858996" />
+    </linearGradient>
+    <linearGradient id="index-mouse-lower" href="#mouse-original-lower">
+      <stop stop-color="#c3cad1" />
+      <stop offset=".2" stop-color="#a1a2b1" />
+      <stop offset=".6" stop-color="#8b8e9d" />
+      <stop offset="1" stop-color="#777c8e" />
+    </linearGradient>
+    <pattern id="index-mouse-case-shade" patternUnits="userSpaceOnUse" width="44" height="44">
+      <rect width="44" height="44" fill="#000" />
+      <path d="M29 12H32V39H14.5V36H26Q29 36 29 33Z" fill="#515563" />
+    </pattern>
     <linearGradient id="mouse-original-cable-color" gradientUnits="userSpaceOnUse" x1="21" x2="33.5" y1="0" y2="0">
       <stop stop-color="#332255" />
       <stop offset=".25" stop-color="#48415c" />
@@ -348,29 +362,39 @@
     <clipPath id="mouse-original-exterior">
       <path d="M0 0H44V44H0ZM12 11H31V33C31 38.1875 29.125 37.375 26.5625 37.9375H15.0C14.25 37.625 12 36.125 12 34.5Z" fill-rule="evenodd" clip-rule="evenodd" />
     </clipPath>
+    <path id="mouse-original-cast-shadow" d="M31.5 13.8V33C31.5 37 29.4 38.5 25.5 38.5H18C15.5 38.5 14.5 37.5 14.5 36"
+          fill="none" stroke="#000" />
+    <path id="mouse-original-side-bevel" d="M29 12H30V33Q30 37 26 37H17Q13 37 13 34C13 36 15 36 17 36H26Q29 36 29 33Z" />
+    <path id="mouse-original-bottom-bevel" d="M13 34Q13 36 16 36H26Q29 36 29 33L30 34Q30 37 26 37H17Q14 37 13 35Z" />
     <symbol id="Mouse" viewBox="0 0 44 44" data-file="Modules/Mouse/Resources/Mouse.tiff" data-reconstructed="true">
       <g clip-path="url(#mouse-original-exterior)">
-        <path d="M31.5 13.8V33C31.5 37 29.4 38.5 25.5 38.5H18C15.5 38.5 14.5 37.5 14.5 36" fill="none" stroke="#000" stroke-opacity=".31372549" stroke-width="1" />
+        <use href="#mouse-original-cast-shadow" stroke-opacity=".31372549" stroke-width="1" />
       </g>
       <g opacity=".94117647">
-        <path d="M21.5 10V7.5C21.46875 5.5 24.95 4.5 26.325 6.3S28.575 8.1125 30.0 6.55S31.84375 3.79375 33.5 4.5" fill="none" stroke="url(#mouse-original-cable-color)" stroke-width="1.15" stroke-linecap="round" />
+        <path id="mouse-original-cable" d="M21.5 10V7.5C21.46875 5.5 24.95 4.5 26.325 6.3S28.575 8.1125 30.0 6.55S31.84375 3.79375 33.5 4.5" fill="none" stroke="url(#mouse-original-cable-color)" stroke-width="1.15" stroke-linecap="round" />
         <g clip-path="url(#mouse-original-chassis-clip)">
-          <rect x="11" y="10" width="22" height="30" fill="#000" />
-          <path d="M12 11H31V12H13V35.5Q13 37 16 37V38Q12 38 12 35Z" fill="#aaa" />
-          <path d="M13 12H29V33Q29 37 25 37H16Q13 37 13 34Z" fill="#fff" />
-          <path d="M15 14H21V19H15ZM23 14H29V19H23Z" fill="url(#mouse-original-face)" />
-          <path d="M15 21H29V33Q29 36 25 36H17Q15 36 15 34Z" fill="url(#mouse-original-face)" />
-          <path d="M29 12H30V33Q30 37 26 37H17Q13 37 13 34C13 36 15 36 17 36H26Q29 36 29 33Z" fill="url(#mouse-original-side)" />
-          <path d="M13 34Q13 36 16 36H26Q29 36 29 33L30 34Q30 37 26 37H17Q14 37 13 35Z" fill="url(#mouse-original-lower)" />
-          <path d="M13 19H14V20H13Z" fill="#aaa" />
-          <path d="M14 19H30V20H14Z" fill="url(#mouse-original-joint)" />
-          <path d="M21 12H22V19H21Z" fill="url(#mouse-original-divider)" />
+          <rect id="mouse-original-case-backing" x="11" y="10" width="22" height="30" />
+          <g id="mouse-original-face-panels">
+            <path d="M12 11H31V12H13V35.5Q13 37 16 37V38Q12 38 12 35Z" fill="#aaa" />
+            <path d="M13 12H29V33Q29 37 25 37H16Q13 37 13 34Z" fill="#fff" />
+            <path d="M15 14H21V19H15ZM23 14H29V19H23Z" fill="url(#mouse-original-face)" />
+            <path d="M15 21H29V33Q29 36 25 36H17Q15 36 15 34Z" fill="url(#mouse-original-face)" />
+          </g>
+          <use href="#mouse-original-side-bevel" fill="url(#mouse-original-side)" />
+          <use href="#mouse-original-bottom-bevel" fill="url(#mouse-original-lower)" />
+          <g id="mouse-original-button-seams">
+            <path d="M13 19H14V20H13Z" fill="#aaa" />
+            <path d="M14 19H30V20H14Z" fill="url(#mouse-original-joint)" />
+            <path d="M21 12H22V19H21Z" fill="url(#mouse-original-divider)" />
+          </g>
         </g>
-        <path d="M20 9H23V12H20Z" fill="#000" />
-        <path d="M20 9H21V12H20Z" fill="url(#mouse-original-plug-left)" />
-        <path d="M21 9H22V12H21Z" fill="url(#mouse-original-plug-center)" />
-        <path d="M22 9H23V10H22Z" fill="#776688" />
-        <path d="M30 12H31V13H30Z" fill="#667788" />
+        <g id="mouse-original-trim">
+          <path d="M20 9H23V12H20Z" fill="#000" />
+          <path d="M20 9H21V12H20Z" fill="url(#mouse-original-plug-left)" />
+          <path d="M21 9H22V12H21Z" fill="url(#mouse-original-plug-center)" />
+          <path d="M22 9H23V10H22Z" fill="#776688" />
+          <path d="M30 12H31V13H30Z" fill="#667788" />
+        </g>
       </g>
     </symbol>
     <radialGradient id="screen-glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="matrix(0.091992 -19.499584 -26.999843 -0.127375 19.875 16.25)">
@@ -1784,47 +1808,59 @@
     <symbol id="lefthand" viewBox="0 0 122 50" data-file="Modules/Mouse/Resources/lefthand.tiff">
       <use href="#mouse-hand-right" transform="translate(122 0) scale(-1 1)" />
     </symbol>
-    <linearGradient id="trackpad-glass" x1=".13" y1="0" x2=".7" y2="1">
-      <stop stop-color="#f3f4f2"/>
-      <stop offset=".45" stop-color="#dfe1e1"/>
-      <stop offset="1" stop-color="#b2b5bd"/>
+    <radialGradient id="trackpad-glass" cx=".28" cy=".21" r=".94">
+      <stop stop-color="#e7e8e7"/>
+      <stop offset=".45" stop-color="#cfd2d6"/>
+      <stop offset="1" stop-color="#a6aab5"/>
+    </radialGradient>
+    <linearGradient id="trackpad-rim" x1="0" y1="0" x2=".81" y2=".78">
+      <stop stop-color="#bfc2ca"/>
+      <stop offset=".34" stop-color="#9da1ad"/>
+      <stop offset=".67" stop-color="#696d7d"/>
+      <stop offset="1" stop-color="#474b5b"/>
     </linearGradient>
-    <linearGradient id="trackpad-front" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#c2c1c9"/>
-      <stop offset="1" stop-color="#797687"/>
+    <linearGradient id="trackpad-front" x1="0" y1="0" x2="1" y2=".35">
+      <stop stop-color="#a1a5b0"/>
+      <stop offset=".48" stop-color="#7c8190"/>
+      <stop offset="1" stop-color="#53586a"/>
     </linearGradient>
-    <linearGradient id="trackpad-side" x1="0" y1=".2" x2="1" y2=".65">
-      <stop stop-color="#9997a2"/>
-      <stop offset=".53" stop-color="#817f8e"/>
-      <stop offset="1" stop-color="#5b5869"/>
+    <linearGradient id="trackpad-glass-bevel" x1="0" y1="0" x2=".81" y2=".87">
+      <stop stop-color="#fbfcf9" stop-opacity=".97"/>
+      <stop offset=".58" stop-color="#fbfcf9" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#fbfcf9" stop-opacity=".21"/>
     </linearGradient>
-    <linearGradient id="index-plastic" x1="0" y1="0" x2=".7" y2="1">
-      <stop stop-color="#f1f3ed"/>
-      <stop offset=".48" stop-color="#c1c7c5"/>
-      <stop offset="1" stop-color="#93999f"/>
+    <radialGradient id="index-dock-desktop" cx=".35" cy=".33" r=".88">
+      <stop stop-color="#a595c4" />
+      <stop offset=".37" stop-color="#8172a0" />
+      <stop offset=".69" stop-color="#5b4b77" />
+      <stop offset="1" stop-color="#433758" />
+    </radialGradient>
+    <linearGradient id="index-dock-case" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#52586a" />
+      <stop offset=".36" stop-color="#393e4e" />
+      <stop offset="1" stop-color="#252632" />
     </linearGradient>
-    <linearGradient id="index-side" x1="0" y1="0" x2=".75" y2="1">
-      <stop stop-color="#7d7b89"/>
-      <stop offset=".5" stop-color="#535360"/>
-      <stop offset="1" stop-color="#2d2d38"/>
+    <linearGradient id="index-dock-bevel" x1="0" y1="0" x2=".82" y2="1">
+      <stop stop-color="#d9dbe1" />
+      <stop offset=".45" stop-color="#7c8293" />
+      <stop offset=".68" stop-color="#646a80" />
+      <stop offset="1" stop-color="#b1b4c3" />
     </linearGradient>
-    <linearGradient id="index-dock-desktop" x1="0" y1="0" x2=".9" y2="1">
-      <stop stop-color="#896caf" />
-      <stop offset=".32" stop-color="#735597" />
-      <stop offset=".7" stop-color="#503a72" />
-      <stop offset="1" stop-color="#322144" />
-    </linearGradient>
-    <linearGradient id="index-dock-lit-edge" gradientUnits="userSpaceOnUse" x1="4.5" y1="9.5" x2="21.5" y2="25.5">
-      <stop stop-color="#dec4f3" stop-opacity=".71" />
-      <stop offset=".45" stop-color="#dec4f3" stop-opacity=".27" />
-      <stop offset="1" stop-color="#dec4f3" stop-opacity="0" />
-    </linearGradient>
-    <linearGradient id="index-dock-contact-edge" gradientUnits="userSpaceOnUse" x1="7" y1="32.5" x2="25" y2="32.5">
-      <stop stop-color="#1b1026" stop-opacity="0" />
-      <stop offset="1" stop-color="#1b1026" stop-opacity=".73" />
-    </linearGradient>
-    <clipPath id="index-dock-outline">
-      <rect x="4" y="9" width="29" height="24" rx="1.4" />
+    <filter id="index-pane-shadow">
+      <feGaussianBlur stdDeviation=".45" />
+    </filter>
+    <filter id="index-pane-cast-shadow" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".45" />
+      <feOffset dx=".8" dy=".82" result="offset" />
+      <feFlood flood-color="#292638" flood-opacity=".34" />
+      <feComposite in2="offset" operator="in" result="shadow" />
+      <feMerge>
+        <feMergeNode in="shadow" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <clipPath id="index-dock-screen">
+      <rect x="5" y="9" width="27" height="23" rx=".75" />
     </clipPath>
     <filter id="index-dock-tile-contrast" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
       <feColorMatrix type="saturate" values="1.68" />
@@ -1841,51 +1877,205 @@
       <stop offset=".48" stop-color="#4d4668"/>
       <stop offset="1" stop-color="#29243e"/>
     </linearGradient>
-    <linearGradient id="index-radio-glass" x1="0" y1="0" x2=".7" y2="1">
-      <stop stop-color="#6b7f9b"/>
-      <stop offset=".42" stop-color="#485f7b"/>
-      <stop offset="1" stop-color="#293c55"/>
+    <linearGradient id="index-bluetooth-rim" x1="0" y1="0" x2=".76" y2="1">
+      <stop stop-color="#d0e9ff"/>
+      <stop offset=".28" stop-color="#6bb8ee"/>
+      <stop offset=".58" stop-color="#3478b4"/>
+      <stop offset="1" stop-color="#173e75"/>
     </linearGradient>
-    <linearGradient id="index-battery-body" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#30313b"/>
-      <stop offset=".23" stop-color="#595a67"/>
-      <stop offset=".46" stop-color="#3c3e50"/>
-      <stop offset=".82" stop-color="#232530"/>
-      <stop offset="1" stop-color="#181925"/>
+    <radialGradient id="index-bluetooth-enamel" cx=".33" cy=".26" r=".85">
+      <stop stop-color="#60b5f4"/>
+      <stop offset=".45" stop-color="#318fe2"/>
+      <stop offset=".76" stop-color="#2373c8"/>
+      <stop offset="1" stop-color="#19529f"/>
+    </radialGradient>
+    <path id="index-bluetooth-shell" d="M17.75 31.94C24.01 31.94 28.325 28.96 28.325 17.6
+          S24.01 3.26 17.75 3.26 7.175 6.24 7.175 17.6 11.49 31.94 17.75 31.94Z"/>
+    <path id="index-bulb-envelope" d="M18 2.87C24.05 2.87 28.22 7.23 28.22 12.79
+               C28.22 16.84 25.78 19.25 23.88 21.93Q22.79 23.5 22.63 25.4H13.37
+               Q13.21 23.5 12.12 21.93C10.22 19.25 7.78 16.84 7.78 12.79C7.78 7.23 11.95 2.87 18 2.87Z"/>
+    <linearGradient id="index-bulb-edge" x1=".08" y1=".02" x2=".86" y2=".91">
+      <stop stop-color="#fff3cd"/>
+      <stop offset=".34" stop-color="#ead0a0"/>
+      <stop offset=".69" stop-color="#c58f4f"/>
+      <stop offset="1" stop-color="#92613a"/>
     </linearGradient>
-    <linearGradient id="index-battery-label" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#55566c"/>
-      <stop offset=".29" stop-color="#929dbd"/>
-      <stop offset=".53" stop-color="#767da0"/>
-      <stop offset=".84" stop-color="#505671"/>
-      <stop offset="1" stop-color="#363849"/>
+    <radialGradient id="index-bulb-glass" cx=".43" cy=".3" r=".74">
+      <stop stop-color="#fffefa"/>
+      <stop offset=".5" stop-color="#fffbe0"/>
+      <stop offset=".76" stop-color="#f9dfa3"/>
+      <stop offset="1" stop-color="#d1a061"/>
+    </radialGradient>
+    <radialGradient id="index-bulb-filament-glow" cx=".5" cy=".48" r=".5">
+      <stop stop-color="#fffce0" stop-opacity=".88"/>
+      <stop offset=".5" stop-color="#fff3bd" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#ffd478" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="index-bulb-glint" x1=".48" y1="0" x2=".2" y2="1">
+      <stop stop-color="#fffefa" stop-opacity=".99"/>
+      <stop offset=".7" stop-color="#fffefa" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#fffefa" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="index-battery-cap" x1=".16" y1="0" x2=".81" y2="1">
-      <stop stop-color="#c5c9cd"/>
-      <stop offset=".4" stop-color="#f8f9f7"/>
-      <stop offset=".53" stop-color="#86868d"/>
-      <stop offset=".79" stop-color="#d5d7d8"/>
-      <stop offset="1" stop-color="#f1f2f0"/>
+    <linearGradient id="index-bulb-base" x1="0" y1="0" x2="1" y2=".3">
+      <stop stop-color="#9a9da9"/>
+      <stop offset=".22" stop-color="#d7d8d9"/>
+      <stop offset=".54" stop-color="#a0a3af"/>
+      <stop offset=".85" stop-color="#656a7b"/>
+      <stop offset="1" stop-color="#515565"/>
     </linearGradient>
-    <linearGradient id="index-printer-tray" x1=".23" y1="0" x2=".53" y2="1">
-      <stop stop-color="#474a58"/>
-      <stop offset=".27" stop-color="#7f8790"/>
-      <stop offset=".6" stop-color="#aeb8ba"/>
-      <stop offset="1" stop-color="#c7ceca"/>
+    <linearGradient id="index-bulb-thread-metal" gradientUnits="userSpaceOnUse" x1="13.2" y1="0" x2="22.8" y2="0">
+      <stop stop-color="#a6a9b4"/>
+      <stop offset=".25" stop-color="#f6f2e9"/>
+      <stop offset=".56" stop-color="#c9cbd0"/>
+      <stop offset="1" stop-color="#717686"/>
     </linearGradient>
-    <linearGradient id="index-floppy-label" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#dae5ec"/>
-      <stop offset=".46" stop-color="#c0d0dd"/>
-      <stop offset="1" stop-color="#a7bbcb"/>
+    <path id="index-bulb-base-shell" d="M13.21 24.85H22.79V29.44Q22.79 30.74 21.56 31.46
+               Q18 32.22 14.44 31.46Q13.21 30.74 13.21 29.44Z"/>
+    <clipPath id="index-bulb-base-clip">
+      <use href="#index-bulb-base-shell"/>
+    </clipPath>
+    <g id="index-bulb-thread" fill="none">
+      <path d="M13 26.45C15.9 27.02 19.53 26.8 23 25.87" stroke="#4e5261" stroke-width=".64"/>
+      <path d="M13 26.05C15.9 26.62 19.53 26.4 23 25.47"
+            stroke="url(#index-bulb-thread-metal)" stroke-width=".68"/>
+    </g>
+    <path id="index-printer-case" d="M6.7 12.7H29.3Q30.5 12.7 31 13.8L32.8 17.5Q33.15 18.25 33.15 19.2
+               V24.55Q33.15 27 30.7 27H5.3Q2.85 27 2.85 24.55V19.2Q2.85 18.25 3.2 17.5L5 13.8Q5.5 12.7 6.7 12.7Z"/>
+    <path id="index-printer-tray" d="M10.2 23.7H25.8L28.15 32.05Q28.4 33 27.4 33H8.6Q7.6 33 7.85 32.05Z"/>
+    <linearGradient id="index-printer-lid" x1="0" y1="0" x2=".76" y2="1">
+      <stop stop-color="#b4b8c4"/>
+      <stop offset=".37" stop-color="#717686"/>
+      <stop offset="1" stop-color="#434755"/>
+    </linearGradient>
+    <linearGradient id="index-printer-front" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#7f8393"/>
+      <stop offset=".56" stop-color="#474b5b"/>
+      <stop offset="1" stop-color="#292c38"/>
+    </linearGradient>
+    <linearGradient id="index-printer-bevel" x1="0" y1="0" x2="1" y2=".65">
+      <stop stop-color="#edf0f2" stop-opacity=".91"/>
+      <stop offset=".65" stop-color="#c9cdd8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#9da1b0" stop-opacity=".21"/>
+    </linearGradient>
+    <linearGradient id="index-printer-slot" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#232531"/>
+      <stop offset="1" stop-color="#3a3d49"/>
+    </linearGradient>
+    <linearGradient id="index-printer-feed-paper" x1=".15" y1="0" x2=".35" y2="1">
+      <stop stop-color="#fffffc"/>
+      <stop offset=".7" stop-color="#eeefed"/>
+      <stop offset="1" stop-color="#b7b8c1"/>
+    </linearGradient>
+    <linearGradient id="index-printer-output-paper" x1=".27" y1="1" x2=".49" y2="0">
+      <stop stop-color="#fffefa"/>
+      <stop offset=".65" stop-color="#edf0ee"/>
+      <stop offset="1" stop-color="#a3a6b1"/>
+    </linearGradient>
+    <linearGradient id="index-sound-motor" x1="0" y1="0" x2=".18" y2="1">
+      <stop stop-color="#bdc0c8"/>
+      <stop offset=".33" stop-color="#a2a6b2"/>
+      <stop offset=".66" stop-color="#777b8b"/>
+      <stop offset="1" stop-color="#545866"/>
+    </linearGradient>
+    <linearGradient id="index-sound-ferrite" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#555964"/>
+      <stop offset=".48" stop-color="#3e404c"/>
+      <stop offset="1" stop-color="#2d303a"/>
+    </linearGradient>
+    <linearGradient id="index-sound-basket" x1="0" y1="0" x2=".7" y2="1">
+      <stop stop-color="#c1c2c8"/>
+      <stop offset=".39" stop-color="#9094a1"/>
+      <stop offset="1" stop-color="#535665"/>
+    </linearGradient>
+    <linearGradient id="index-sound-rim-side" x1=".05" y1="0" x2=".65" y2="1">
+      <stop stop-color="#a6a9b4"/>
+      <stop offset=".45" stop-color="#676b7d"/>
+      <stop offset="1" stop-color="#414657"/>
+    </linearGradient>
+    <linearGradient id="index-sound-rim" x1=".05" y1="0" x2=".87" y2="1">
+      <stop stop-color="#fafaf7"/>
+      <stop offset=".31" stop-color="#dadddf"/>
+      <stop offset=".64" stop-color="#979baa"/>
+      <stop offset="1" stop-color="#6d7284"/>
+    </linearGradient>
+    <ellipse id="index-sound-rim-outline" rx="9.38" ry="15.11"/>
+    <linearGradient id="index-sound-surround" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#666977"/>
+      <stop offset=".48" stop-color="#474a57"/>
+      <stop offset="1" stop-color="#292c36"/>
+    </linearGradient>
+    <radialGradient id="index-sound-cone" cx=".32" cy=".56" r=".75">
+      <stop stop-color="#9699a6"/>
+      <stop offset=".43" stop-color="#757a89"/>
+      <stop offset=".76" stop-color="#525666"/>
+      <stop offset="1" stop-color="#303340"/>
+    </radialGradient>
+    <radialGradient id="index-sound-dust-cap" cx=".26" cy=".23" r=".84">
+      <stop stop-color="#c4c6cf"/>
+      <stop offset=".4" stop-color="#a4a7b4"/>
+      <stop offset="1" stop-color="#55596c"/>
+    </radialGradient>
+    <path id="index-update-arrow" d="M16.07 32.37C8.33 31.37 3.7 25.62 3.7 18.39
+               C3.7 14.96 4.94 11.95 6.88 9.48L5.24 8.21 12.95 4.71 10.81 12.75 9.54 11.76
+               C8.06 13.68 7.31 15.97 7.31 18.43C7.31 24.63 10.85 29.31 16.17 31.56
+               Q16.83 31.98 16.07 32.37Z"/>
+    <linearGradient id="index-update-arrow-blue" gradientUnits="userSpaceOnUse" x1="10" y1="5" x2="14" y2="32.4">
+      <stop stop-color="#405797"/>
+      <stop offset=".29" stop-color="#3b65a9"/>
+      <stop offset=".65" stop-color="#6398d0"/>
+      <stop offset="1" stop-color="#abbed7" stop-opacity=".79"/>
+    </linearGradient>
+    <linearGradient id="index-update-arrow-edge" gradientUnits="userSpaceOnUse" x1="10" y1="5" x2="13" y2="32.4">
+      <stop stop-color="#27396f"/>
+      <stop offset=".65" stop-color="#416ba5"/>
+      <stop offset="1" stop-color="#7894b9" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="index-update-arrow-glint" gradientUnits="userSpaceOnUse" x1="15" y1="7" x2="15" y2="21">
+      <stop stop-color="#eaf5ff" stop-opacity=".91"/>
+      <stop offset=".57" stop-color="#e5f2ff" stop-opacity=".56"/>
+      <stop offset="1" stop-color="#e5f2ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="index-update-globe" cx=".34" cy=".27" r=".75">
+      <stop stop-color="#9edaf0"/>
+      <stop offset=".39" stop-color="#5597d0"/>
+      <stop offset=".72" stop-color="#3567ab"/>
+      <stop offset="1" stop-color="#263f79"/>
+    </radialGradient>
+    <clipPath id="index-update-globe-clip">
+      <circle cx="18" cy="18.55" r="8.23"/>
+    </clipPath>
+    <radialGradient id="index-group-rear" cx=".31" cy=".25" r=".89">
+      <stop stop-color="#7d808b"/>
+      <stop offset=".46" stop-color="#5f626e"/>
+      <stop offset="1" stop-color="#3c3f4b"/>
+    </radialGradient>
+    <radialGradient id="index-group-front" cx=".35" cy=".24" r=".9">
+      <stop stop-color="#6d717c"/>
+      <stop offset=".45" stop-color="#4b4e5b"/>
+      <stop offset="1" stop-color="#282a35"/>
+    </radialGradient>
+    <linearGradient id="index-group-bevel" x1=".38" y1="0" x2=".29" y2="1">
+      <stop stop-color="#dce0e8" stop-opacity=".84"/>
+      <stop offset=".51" stop-color="#b9bdc8" stop-opacity=".47"/>
+      <stop offset="1" stop-color="#9c9fac" stop-opacity=".10"/>
     </linearGradient>
 
-    <g id="index-pager-well">
-      <path d="M0 0H10.3V8.35H0Z" fill="#3b3a47"/>
-      <path d="M.6 .63H9.67V7.83H.6Z" fill="currentColor"/>
-      <path d="M.6 7.83H9.67" fill="none" stroke="#d6d6db" stroke-opacity=".54" stroke-width=".63"/>
+    <radialGradient id="index-workspaces-glass" href="#display-original-glass">
+      <stop stop-color="#76649a"/>
+      <stop offset=".4" stop-color="#635281"/>
+      <stop offset=".8" stop-color="#423650"/>
+      <stop offset="1" stop-color="#33283f"/>
+    </radialGradient>
+    <!-- Match the 34:25 glass proportions of Desktop's monitor. -->
+    <g id="index-workspace-crt" transform="scale(1.2 .88)">
+      <rect width="10" height="10" rx=".6" fill="#211c2a"/>
+      <path d="M1.9 1.12Q5 .75 8.1 1.12Q8.76 1.23 8.9 1.95Q9.31 5 8.9 8.04
+               Q8.8 8.74 8.08 8.9Q5 9.26 1.91 8.9Q1.2 8.76 1.09 8.05
+               Q.7 5 1.09 1.96Q1.22 1.23 1.9 1.12Z" fill="url(#index-workspaces-glass)"/>
+      <path d="M.9 9.7H9.17Q9.7 9.7 9.7 9.17V.9" fill="none" stroke="#fff" stroke-width=".6"/>
     </g>
 
-    <!-- The index uses a 36-point canvas with the artwork baseline at y=33. -->
+    <!-- The index uses a 36-point canvas. The overview centers the artwork. -->
     <symbol id="IndexAppearance" viewBox="0 0 36 36" data-file="PaneIcons/Appearance.tiff" data-reconstructed="true">
       <use href="#FontPreferences" width="48" height="48" transform="translate(2 1.333) scale(.666667)" />
     </symbol>
@@ -1902,173 +2092,262 @@
       <use href="#Keyboard" width="66" height="57" transform="translate(.968 10.806) scale(.516129)" />
     </symbol>
     <symbol id="IndexMouse" viewBox="0 0 36 36" data-file="PaneIcons/Mouse.tiff" data-reconstructed="true">
-      <use href="#Mouse" width="44" height="44" transform="translate(-2.879 -2.404) scale(.907801)" />
-    </symbol>
-    <symbol id="IndexTrackpad" viewBox="0 0 36 36" data-file="PaneIcons/Trackpad.tiff">
-      <g transform="translate(0 1)">
-        <!-- Short contact shadow below the tapered housing. -->
-        <path d="M2.41 27.46 26.52 31.49Q28.03 31.51 28.77 30.43
-                 L34.05 19.12 34.07 17.72 27.97 29.58 2.52 26.92Z"
-              fill="#272430" opacity=".18"/>
-        <path d="M10.54 9.76 32.82 12.66Q34.46 12.86 34.19 14.38L33.81 17.79
-                 Q33.76 18.29 33.46 18.96L28.03 29.65Q27.56 30.57 26.27 30.4
-                 L3.18 27.15Q1.65 26.93 2.03 25.3L8.72 10.77Q9.28 9.61 10.54 9.76Z"
-              fill="#383545"/>
-        <path d="M32.97 13.45Q33.68 13.54 33.62 14.33L33.25 17.73
-                 Q33.18 18.34 32.9 18.82L27.56 29.43Q27.26 29.9 26.51 29.81
-                 L26.52 27.73 32.46 14.01Z" fill="url(#trackpad-side)"/>
-        <path d="M2.61 25.17 26.67 27.76 27.11 29.29Q26.95 29.88 26.24 29.82
-                 L3.29 26.61Q2.42 26.49 2.64 25.58Z" fill="url(#trackpad-front)"/>
-        <path d="M3.39 26.25 26.42 29.47Q27.16 29.58 27.57 28.91L32.94 17.99"
-              fill="none" stroke="#4b4859" stroke-width=".42" stroke-linecap="round"/>
-
-        <!-- The touch surface reaches the edge of the top plane. -->
-        <path d="M10.48 10.33 32.67 13.24Q33.72 13.38 33.25 14.47L27.55 27.6
-                 Q27.12 28.64 26.15 28.5L3.29 25.74Q2.46 25.63 2.82 24.82
-                 L9.28 11.15Q9.69 10.22 10.48 10.33Z" fill="url(#trackpad-glass)"/>
-        <path d="M3.39 24.72 9.81 11.23Q9.98 10.88 10.47 10.92L32.35 13.82"
-              fill="none" stroke="#fafbf7" stroke-width=".69" stroke-linecap="round"/>
-        <path d="M3.67 25.35 26.31 28.08Q26.85 28.16 27.15 27.55L32.75 14.82"
-              fill="none" stroke="#f3f3f1" stroke-width=".47" stroke-linecap="round"/>
+      <g transform="translate(-2.879 -2.404) scale(.907801)">
+        <g clip-path="url(#mouse-original-exterior)">
+          <use href="#mouse-original-cast-shadow" x="-.215" y="-.215" stroke-width=".57" stroke-opacity=".28" />
+        </g>
+        <g opacity=".94117647">
+          <use href="#mouse-original-cable" />
+          <g clip-path="url(#mouse-original-chassis-clip)">
+            <use href="#mouse-original-case-backing" fill="url(#index-mouse-case-shade)" />
+            <use href="#mouse-original-face-panels" />
+            <use href="#mouse-original-side-bevel" fill="url(#index-mouse-side)" />
+            <use href="#mouse-original-bottom-bevel" fill="url(#index-mouse-lower)" />
+            <use href="#mouse-original-button-seams" />
+          </g>
+          <use href="#mouse-original-trim" />
+        </g>
       </g>
+    </symbol>
+    <!-- Snow Leopard Trackpad pane proportions and the glass and aluminum of the Magic Trackpad. -->
+    <symbol id="IndexTrackpad" viewBox="0 0 36 36" data-file="PaneIcons/Trackpad.tiff">
+      <rect x="4.30" y="9.82" width="29" height="23.45" rx="3.25" fill="#292638" opacity=".42"
+            filter="url(#index-pane-shadow)"/>
+      <rect x="3.5" y="9" width="29" height="23.45" rx="3.25" fill="url(#trackpad-rim)"/>
+      <path d="M4.08 27.93Q4.08 31.25 7.18 31.25H28.82Q31.92 31.25 31.92 27.93V29.03
+               Q31.92 31.95 28.82 31.95H7.18Q4.08 31.95 4.08 29.03Z" fill="url(#trackpad-front)"/>
+      <rect x="4.12" y="9.65" width="27.76" height="21.51" rx="2.62" fill="url(#trackpad-glass)"/>
+      <path d="M4.41 28V12.38Q4.41 9.94 6.85 9.94H29.1" fill="none"
+            stroke="url(#trackpad-glass-bevel)" stroke-width=".67" stroke-linecap="round"/>
     </symbol>
     <!-- Tile faces cropped from a NeXTSTEP 3.3 screenshot, https://winworldpc.com/product/nextstep/3x -->
+    <!-- Dark case material reference: NeXTSpirit Desktop-RETINA. -->
     <symbol id="IndexDock" viewBox="0 0 36 36" data-file="PaneIcons/Dock.tiff">
-      <g clip-path="url(#index-dock-outline)">
-        <rect x="4" y="9" width="29" height="24" fill="url(#index-dock-desktop)" />
-        <path d="M4.55 28.8V10.87Q4.55 9.55 5.87 9.55H25" fill="none" stroke="url(#index-dock-lit-edge)" stroke-width=".95" />
-        <path d="M5.42 32.55H25" fill="none" stroke="url(#index-dock-contact-edge)" stroke-width=".94" />
-        <image x="25" y="9" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Mail.png" />
-        <image x="25" y="17" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Librarian.png" />
-        <image x="25" y="25" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Edit.png" />
+      <rect x="3.5" y="8.55" width="31" height="25" rx="1.4" fill="#292638" opacity=".28"
+            filter="url(#index-pane-shadow)" />
+      <rect x="3" y="8" width="31" height="25" rx="1.4" fill="url(#index-dock-case)" />
+      <path d="M3.45 30.9V9.65Q3.45 8.45 4.65 8.45H32.5" fill="none"
+            stroke="#acb1c2" stroke-opacity=".58" stroke-width=".55" />
+      <rect x="4.15" y="8.55" width="28.7" height="23.95" rx=".95" fill="url(#index-dock-bevel)" />
+      <g clip-path="url(#index-dock-screen)">
+        <rect x="5" y="9" width="27" height="23" fill="url(#index-dock-desktop)" />
+        <svg x="24.333" y="9" width="7.667" height="23" viewBox="0 0 8 24">
+          <image y="0" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Mail.png" />
+          <image y="8" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Librarian.png" />
+          <image y="16" width="8" height="8" image-rendering="optimizeQuality" filter="url(#index-dock-tile-contrast)" href="Artwork/Dock/Edit.png" />
+        </svg>
       </g>
     </symbol>
 
+    <!-- Four panes from Snow Leopard: https://512pixels.net/projects/aqua-screenshot-library/mac-os-x-10-6-snow-leopard/ -->
+    <!-- The silver case and purple CRT glass share the Displays icon's materials. -->
     <symbol id="IndexWorkspaces" viewBox="0 0 36 36" data-file="PaneIcons/Workspaces.tiff">
-      <path d="M3.44 29 28.95 32.8 34.09 9.21 30.65 8.72 27.32 30.23 3.5 27.68Z"
-            fill="#272831" opacity=".16"/>
-      <path d="M7.32 4.35 33.53 6.22 33.22 9.68 29.82 29.28 27.92 31.2 2.95 29.19 2.95 26.53Z"
-            fill="#363640"/>
-      <path d="M32.94 6.86 33.14 9.81 29.26 29.4 27.86 30.68 28.34 28.67Z"
-            fill="url(#index-side)"/>
-      <path d="M3.29 27.06 28.34 28.67 27.86 30.68 3.29 28.67Z" fill="#777781"/>
-      <g transform="matrix(1 .071 -.184 1 7.85 4.8)">
-        <path d="M0 0H24.98V22.03H0Z" fill="url(#index-plastic)"/>
-        <path d="M.45 21.54V.45H24.51" fill="none" stroke="#eef0e9" stroke-width=".64"/>
-        <path d="M1.62 2.12H23.51V19.65H1.62Z" fill="#4b4a56"/>
-        <use href="#index-pager-well" x="2.2" y="2.63" color="#6a6889"/>
-        <use href="#index-pager-well" x="13.02" y="2.63" color="#596b70"/>
-        <use href="#index-pager-well" x="2.2" y="11.42" color="#6c625f"/>
-        <use href="#index-pager-well" x="13.02" y="11.42" color="#565470"/>
-        <path d="M4.1 4.5H10.62V9.21H4.1ZM15.7 5.4H21.7V8.85H15.7Z"
-              fill="#e0e0de" stroke="#494756" stroke-width=".42"/>
-        <path d="M4.1 4.5H10.62V5.28H4.1ZM15.7 5.4H21.7V6.1H15.7Z" fill="#393946"/>
-        <path d="M3.65 13.03H8.98V16.87H3.65ZM16.45 13.83H21.46V17.98H16.45Z"
-              fill="#c4c2c8" stroke="#454450" stroke-width=".44"/>
-        <path d="M5.84 14.27H10.59V17.9H5.84ZM14.67 15.02H19.15V18.15H14.67Z"
-              fill="#e1e2e0" stroke="#4c4a59" stroke-width=".46"/>
-        <path d="M5.9 14.27H10.54M14.67 15.02H19.15" stroke="#363744" stroke-width=".62"/>
-      </g>
+      <rect x="3.55" y="8.6" width="29.5" height="23.5" fill="#292638" opacity=".33"
+            filter="url(#index-pane-shadow)"/>
+      <rect x="3" y="8" width="29.5" height="23.5" fill="url(#display-original-case)"/>
+      <path d="M3 8H32.5V9H4V31.5H3Z" fill="#aaa"/>
+      <path d="M4.5 31V9.5H32" fill="none" stroke="#fff" stroke-width=".7"/>
+      <path d="M32.5 9.5V31.5H4.5" fill="none" stroke="#76717f" stroke-width=".7"/>
+      <use href="#index-workspace-crt" x="5" y="10"/>
+      <use href="#index-workspace-crt" x="19" y="10"/>
+      <use href="#index-workspace-crt" x="5" y="20.5"/>
+      <use href="#index-workspace-crt" x="19" y="20.5"/>
+      <rect x="27.75" y="29.75" width="2.5" height="1.5" fill="#767592"/>
+      <rect x="28" y="30" width="2" height="1" fill="#00ff22"/>
     </symbol>
 
+    <!-- Panther's Energy Saver pane and a clear A19 incandescent bulb. -->
     <symbol id="IndexPower" viewBox="0 0 36 36" data-file="PaneIcons/Power.tiff">
-      <ellipse cx="19.16" cy="30.32" rx="10.87" ry="3.18" fill="#303039" opacity=".12"/>
-      <ellipse cx="18.56" cy="30.21" rx="9.13" ry="2.51" fill="#26262f" opacity=".22"/>
-      <path d="M8.73 6.01H26.62V28.39C26.62 30.52 22.76 31.92 17.69 31.92
-               S8.73 30.52 8.73 28.39Z" fill="#171922"/>
-      <path d="M9.34 6.28H26.03V28.11C26.03 30.02 22.25 31.23 17.69 31.23
-               S9.34 29.89 9.34 28.11Z" fill="url(#index-battery-body)"/>
-      <path d="M9.34 17.19C10.42 18.69 14.15 19.32 17.69 19.32S25.01 18.67 26.03 17.19V27.03
-               C26.03 29.04 22.17 30.07 17.69 30.07S9.34 28.87 9.34 27.03Z"
-            fill="url(#index-battery-label)"/>
-      <path d="M10.05 8.33V28.08" fill="none" stroke="#c2c0ce" stroke-width=".53" stroke-opacity=".28"/>
-      <ellipse cx="17.69" cy="6.01" rx="8.96" ry="3.85" fill="#242630"/>
-      <ellipse cx="17.69" cy="5.61" rx="8.1" ry="3.2" fill="url(#index-battery-cap)"/>
-      <ellipse cx="17.69" cy="5.62" rx="5.64" ry="2.04" fill="#77777e"/>
-      <path d="M12.66 5.87C14.52 3.67 20.77 3.79 22.57 5.87C20.31 5.24 14.87 5.15 12.66 5.87Z"
-            fill="#454652"/>
-      <ellipse cx="17.69" cy="5.25" rx="2.91" ry="1.18" fill="#33343c"/>
-      <ellipse cx="17.44" cy="4.75" rx="2.66" ry="1.04" fill="url(#index-battery-cap)"/>
-      <path d="M10.23 5.98C12.43 8.33 22.11 9.09 25.44 6.15" fill="none"
-            stroke="#f4f6f0" stroke-width=".57" stroke-linecap="round"/>
-      <path d="M17.69 11.12V14.04M16.23 12.58H19.15" fill="none"
-            stroke="#c3cbe0" stroke-width=".83" stroke-linecap="square"/>
-      <path d="M16.27 26.02H19.1" fill="none" stroke="#252734" stroke-width=".91"/>
+      <ellipse cx="18.59" cy="32.56" rx="6.28" ry="1.04" fill="#292638" opacity=".22"
+               filter="url(#index-pane-shadow)"/>
+      <g transform="translate(.76 .82)" fill="#292638" opacity=".34" filter="url(#index-pane-shadow)">
+        <use href="#index-bulb-envelope"/>
+        <use href="#index-bulb-base-shell"/>
+      </g>
+      <use href="#index-bulb-envelope" fill="none" stroke="#f6c254" stroke-width=".76" opacity=".18"
+           filter="url(#index-pane-shadow)"/>
+      <use href="#index-bulb-envelope" fill="url(#index-bulb-edge)" stroke="#ae7f48"
+           stroke-width=".33" stroke-opacity=".45"/>
+      <use href="#index-bulb-envelope" transform="translate(.67 .43) scale(.963 .956)"
+           fill="url(#index-bulb-glass)"/>
+      <ellipse cx="18" cy="13.72" rx="6.8" ry="4.7" fill="url(#index-bulb-filament-glow)"/>
+      <path d="M15.28 25.17 16.25 21.36Q16.45 20.72 17.16 20.51H18.84Q19.55 20.72 19.75 21.36
+               L20.72 25.17Z" fill="#fffae1" fill-opacity=".54"
+            stroke="#b99256" stroke-width=".38" stroke-opacity=".48"/>
+      <path d="M16.27 24.56V20.83Q16.27 19.81 14.62 13.91M19.73 24.56V20.83Q19.73 19.81 21.38 13.91"
+            fill="none" stroke="#a57943" stroke-opacity=".84" stroke-width=".44" stroke-linecap="round"/>
+      <path d="M14.62 13.91 15.3 13.71q.27 -.78 .54 0t.54 0 .54 0 .54 0 .54 0 .54 0 .54 0 .54 0 .54 0 .54 0
+               L21.38 13.91" fill="none" stroke="#9b5d2c" stroke-width=".55" stroke-linecap="round"/>
+      <path d="M8.98 12.52C9.12 7.73 12.7 4.37 17.35 3.86Q18.99 3.69 20.46 4.12
+               C15.19 4.25 10.78 7.57 9.64 12.71Z"
+            fill="url(#index-bulb-glint)"/>
+      <path d="M26.77 13.22C26.62 15.92 25.09 18.57 23.54 20.6" fill="none"
+            stroke="#fff2c5" stroke-opacity=".27" stroke-width=".46" stroke-linecap="round"/>
+
+      <!-- The spiral ridges catch light above their recessed turns. -->
+      <path d="M14.76 30.96H21.24L20.61 32.41Q20.44 32.83 19.94 32.83H16.06Q15.56 32.83 15.39 32.41Z"
+            fill="#4c505f"/>
+      <path d="M16.12 32.65Q18 32.84 19.88 32.65" fill="none" stroke="#a69b83" stroke-width=".34"/>
+      <use href="#index-bulb-base-shell" fill="url(#index-bulb-base)"/>
+      <g clip-path="url(#index-bulb-base-clip)">
+        <path d="M13.22 25.14H22.75" stroke="url(#index-bulb-thread-metal)" stroke-width=".62"/>
+        <use href="#index-bulb-thread"/>
+        <use href="#index-bulb-thread" y="1.7"/>
+        <use href="#index-bulb-thread" y="3.4"/>
+      </g>
+      <use href="#index-bulb-base-shell" fill="none" stroke="#5e6271" stroke-width=".36"/>
     </symbol>
 
+    <!-- Paper path based on Mountain Lion's Print & Scan pane and the PIXMA iP2700 rear feed. -->
     <symbol id="IndexPrinters" viewBox="0 0 36 36" data-file="PaneIcons/Printers.tiff">
-      <!-- Raised output tray and stacked drawers from the project's Printer artwork. -->
-      <g transform="translate(.25 4.4) scale(.623)">
-        <path d="M5.02 32.92 33.16 44.35 53.42 27.61 52.75 25.21 31.05 41.38 5.02 31.6Z"
-              fill="#282b30" opacity=".2"/>
-        <path d="M4.11 13.55 22.73 2.4 51.76 9.82V26.89L31.94 43.04 4.54 32.89Z" fill="#303038"/>
-        <path d="M31.7 23.65 51.06 10.65V26.43L31.7 42.1Z" fill="url(#index-side)"/>
-        <path d="M31.7 26.75 51.06 13.49" fill="none" stroke="#30303a" stroke-width="1.1"/>
-        <path d="M4.88 14.9 31.7 23.65V42.1L5.08 32.32Z" fill="url(#index-plastic)"/>
-        <path d="M4.35 13.77 22.89 2.71 51.48 10.03 31.7 24.21Z" fill="url(#index-plastic)"/>
-        <path d="M5.16 13.64 22.98 3.27 50.45 10.19" fill="none" stroke="#f5f5f0" stroke-width="1.43"/>
-        <path d="M7.28 13.83 22.85 4.87 39.5 9.35 28.55 18.77Z" fill="#3a3d4b"/>
-        <path d="M8.65 13.86 21.79 9.96 27.09 5.98 39.01 9.52 28.43 17.94Z"
-              fill="url(#index-printer-tray)"/>
-        <path d="M16.23 10.25 23 5.94 35.94 9.14 33.52 11.2 24.45 8.94 21.28 11.15Z"
-              fill="#242632"/>
-        <path d="M38.3 11.12 42.22 8.76 47.12 10.34 43.07 13.08Z" fill="#383a45"/>
-        <path d="M42.29 10.29 44.18 9.16 46.02 9.85 44.15 11.02Z" fill="#94bc60"/>
-        <path d="M5.2 14.54 31.51 23.54 50.45 10.62" fill="none" stroke="#f1f3ec" stroke-width="1.39"/>
-        <path d="M5.35 17.34 31.58 26.4V41.68L29.17 40.8V26.97L6.72 19.28V32.66L5.35 32.13Z"
-              fill="#e9ede7"/>
-        <path d="M7.42 20.52 28.04 27.75V33.23L7.42 25.98Z" fill="#81868e"/>
-        <path d="M8.18 21.42 27.36 28.2V32.14L8.18 25.37Z" fill="#c0c8c7"/>
-        <path d="M7.42 28.03 28.04 35.36V39.57L7.42 32.14Z" fill="#808591"/>
-        <path d="M8.18 28.76 27.36 35.73V38.81L8.18 31.78Z" fill="#c9cdcc"/>
-        <path d="M8.18 28.77 27.36 35.76" fill="none" stroke="#e2e7e2" stroke-width=".68"/>
+      <g transform="translate(.8 .82)" fill="#292638" opacity=".42" filter="url(#index-pane-shadow)">
+        <use href="#index-printer-case"/>
+        <use href="#index-printer-tray"/>
       </g>
+      <use href="#index-printer-case" fill="#353744"/>
+      <path d="M3.55 18L5.48 14.02Q5.79 13.26 6.8 13.26H29.2Q30.21 13.26 30.52 14.02L32.45 18Z"
+            fill="url(#index-printer-lid)"/>
+      <path d="M4.02 17.29 5.69 14.05Q6.02 13.48 6.9 13.48H28.91" fill="none"
+            stroke="url(#index-printer-bevel)" stroke-width=".57" stroke-linecap="round"/>
+
+      <!-- The upright sheet sits between the rear paper guides. -->
+      <path d="M9.6 12.9V10.45Q9.6 9.85 10.2 9.85H25.8Q26.4 9.85 26.4 10.45V12.9L27.1 15.55H8.9Z"
+            fill="#333744"/>
+      <path d="M10.6 15.06 11.1 4.07H24.9L25.4 15.06Z" fill="url(#index-printer-feed-paper)"
+            stroke="#979aa6" stroke-width=".32" stroke-linejoin="round"/>
+      <path d="M11 12.16 11.36 4.34H24.33" fill="none" stroke="#fffffc" stroke-width=".29"
+            stroke-linecap="round"/>
+      <rect x="9.2" y="15.35" width="17.6" height=".53" rx=".26" fill="#9b9eac" opacity=".56"/>
+
+      <path d="M3.4 18.45H32.6V24.5Q32.6 26.45 30.65 26.45H5.35Q3.4 26.45 3.4 24.5Z"
+            fill="url(#index-printer-front)"/>
+      <path d="M3.92 23.36V19.27Q3.92 18.72 4.47 18.72H32" fill="none"
+            stroke="url(#index-printer-bevel)" stroke-width=".61" stroke-linecap="round"/>
+      <rect x="27.6" y="15.64" width="3.1" height="1.77" rx=".65" fill="#383d48"/>
+      <rect x="28" y="16" width="2" height="1" rx=".28" fill="#add877"/>
+
+      <!-- The output sheet emerges into a shallow molded tray. -->
+      <path d="M8.6 26.2V22.52Q8.6 20.94 10.18 20.94H25.82Q27.4 20.94 27.4 22.52V26.2Z"
+            fill="url(#index-printer-slot)" stroke="#969aa9" stroke-opacity=".42" stroke-width=".44"/>
+      <use href="#index-printer-tray" fill="#414555"/>
+      <path d="M9.13 31.92 10.71 23.68Q14 24.08 18 24.08T25.29 23.68L26.87 31.92
+               Q26.97 32.34 26.53 32.34H9.47Q9.03 32.34 9.13 31.92Z"
+            fill="url(#index-printer-output-paper)" stroke="#9a9da8" stroke-width=".31" stroke-linejoin="round"/>
+      <path d="M12.22 26.5H22.94M11.98 28H23.7M11.73 29.5H19.35" fill="none"
+            stroke="#686e82" stroke-opacity=".48" stroke-width=".56" stroke-linecap="round"/>
+      <path d="M8.55 32.66H27.45" fill="none" stroke="#292d3b" stroke-opacity=".66"
+            stroke-width=".37" stroke-linecap="round"/>
     </symbol>
 
+    <!-- Runic B outline from the Bluetooth SIG figure mark, https://commons.wikimedia.org/wiki/File:Bluetooth_Figure_Mark_Logo.svg -->
     <symbol id="IndexBluetooth" viewBox="0 0 36 36" data-file="PaneIcons/Bluetooth.tiff">
-      <path d="M5.04 29.51 24.92 33.11 33.08 26.18V24.19L24.36 31.02 5.04 27.79Z"
-            fill="#20212b" opacity=".19"/>
-      <path d="M24.82 14.06 27.37 3.08" fill="none" stroke="#292b37"
-            stroke-width="1.88" stroke-linecap="round"/>
-      <path d="M24.75 12.65 27.17 3.44" fill="none" stroke="#79798a"
-            stroke-width=".55" stroke-linecap="round"/>
-      <path d="M4.45 16.74 12.83 10.43 32.7 13.37V24.76L25.22 31.54 4.45 28.04Z" fill="#30313a"/>
-      <path d="M25.12 19.72 32.1 14.22V24.53L25.12 30.77Z" fill="url(#index-side)"/>
-      <path d="M5.04 17.26 25.12 19.72V30.77L5.04 27.52Z" fill="url(#index-plastic)"/>
-      <path d="M4.97 16.85 12.98 11.02 32.08 13.85 25.11 19.97Z" fill="url(#index-plastic)"/>
-      <path d="M5.39 16.79 13.12 11.55 31.25 14.22M5.48 17.36 24.66 19.84"
-            fill="none" stroke="#f0f2ed" stroke-width=".67" stroke-linecap="round"/>
-      <path d="M23.51 12.84 25.12 11.62 27.48 12.01 25.99 13.3Z" fill="#3d3d4a"/>
-      <path d="M14.03 12.84 21.61 13.96M13 13.83 20.6 14.96M12 14.83 19.59 15.91"
-            fill="none" stroke="#777984" stroke-width=".55" stroke-linecap="round"/>
-      <g transform="matrix(1 .149 0 1 6.3 18.15)">
-        <path d="M.34 .65H13.21V8.63H.34Z" fill="#edeee9"/>
-        <path d="M.34 .35H13.01V8.15H.34Z" fill="#414552"/>
-        <path d="M1.19 1.14H12.16V7.35H1.19Z" fill="url(#index-radio-glass)"/>
-        <path d="M5 2.37 8.59 5.86 6.74 7.44V1.35L8.6 2.9 5.02 6.39"
-              fill="none" stroke="#dce8ee" stroke-width=".68" stroke-linejoin="round"/>
-        <circle cx="15.98" cy="2.77" r=".84" fill="#465443"/>
-        <circle cx="15.85" cy="2.62" r=".42" fill="#adc27d"/>
-        <path d="M14.65 6.13H17.45" fill="none" stroke="#696975" stroke-width=".63"/>
-      </g>
-      <path d="M25.55 27.95 31.71 22.71" fill="none" stroke="#30313b" stroke-width=".52"/>
+      <use href="#index-bluetooth-shell" x=".6" y=".85" fill="#292638" opacity=".3" filter="url(#index-pane-shadow)"/>
+      <use href="#index-bluetooth-shell" x=".55" y=".6" fill="#1b427e"/>
+      <use href="#index-bluetooth-shell" fill="url(#index-bluetooth-rim)"/>
+      <use href="#index-bluetooth-shell" transform="translate(.9 .9) scale(.95)" fill="url(#index-bluetooth-enamel)"/>
+      <path d="M66.51 72 46 51.45l5.94-6 16.35 16.39V22.69L98 52.39 78.38 72 98 91.61
+               l-29.7 29.7V82.16L52 98.5l-5.94-6Z
+               M76.64 101l9.48-9.49-9.48-9.47Z M76.64 42.94l9.48 9.49-9.48 9.47Z"
+            transform="translate(-.25 -.4) scale(.25)" fill="#fff" fill-rule="evenodd"/>
     </symbol>
 
+    <!-- Globe and circular arrows based on Mountain Lion's Software Update pane. -->
     <symbol id="IndexUpdates" viewBox="0 0 36 36" data-file="PaneIcons/Updates.tiff">
-      <g transform="translate(1.5 1.65) scale(.685)">
-        <use href="../Artwork/Floppy.svg#Floppy" width="48" height="48"/>
-        <path d="M11 22H35Q37 22 37 24V44H10V24Q10 22 11 22Z" fill="url(#index-floppy-label)"/>
-        <path d="M11 23H35Q36 23 36 24.12" fill="none" stroke="#f7f9f9" stroke-width=".73"/>
-        <path d="M23.42 25.51 16.89 32.05H20.72V37.96H26.12V32.05H29.96Z" fill="#435a75"/>
-        <path d="M20.72 32.05H16.89L23.42 25.51" fill="none" stroke="#e2edf5" stroke-width=".75"/>
-        <path d="M14.72 40.53H32.14" fill="none" stroke="#8197ac" stroke-width=".75"/>
+      <ellipse cx="18.6" cy="32.64" rx="10.25" ry=".97" fill="#292638" opacity=".18"
+               filter="url(#index-pane-shadow)"/>
+      <g filter="url(#index-pane-cast-shadow)">
+        <g fill="url(#index-update-arrow-blue)" stroke="url(#index-update-arrow-edge)"
+           stroke-width=".37" stroke-linejoin="round">
+          <use href="#index-update-arrow"/>
+          <use href="#index-update-arrow" transform="rotate(180 18 18.55)"/>
+        </g>
+        <path d="M4.4 18.54C4.39 15.28 5.6 12.61 7.53 10.17M8.29 7.31 12.25 5.51
+                 M24.72 8.28C27.31 10.27 28.89 13.34 29.11 16.18"
+              fill="none" stroke="url(#index-update-arrow-glint)" stroke-width=".57" stroke-linecap="round"/>
+
+        <circle cx="18" cy="18.55" r="8.23" fill="url(#index-update-globe)" stroke="#2d467a" stroke-width=".47"/>
+        <g clip-path="url(#index-update-globe-clip)">
+          <g transform="rotate(-19 18 18.55)">
+            <g fill="none" stroke="#d8f0fb" stroke-opacity=".66" stroke-width=".46">
+              <ellipse cx="18" cy="18.55" rx="3.74" ry="8.24"/>
+              <path d="M9.77 18.52Q18 22.83 26.23 18.52M11.17 13.96Q18 17.49 24.83 13.96"/>
+            </g>
+            <circle cx="14.36" cy="20.15" r=".62" fill="#e8f7fc"/>
+            <circle cx="21.4" cy="15.28" r=".53" fill="#d4edfd"/>
+          </g>
+          <path d="M10.96 16.26C11.74 13.86 13.85 11.78 16.23 11.31" fill="none"
+                stroke="#f3fbff" stroke-opacity=".82" stroke-width=".55" stroke-linecap="round"/>
+        </g>
       </g>
     </symbol>
-    <symbol id="IndexSound" viewBox="0 0 36 36" data-file="PaneIcons/Sound.tiff" data-reconstructed="true">
-      <use href="#Sound" width="44" height="46" transform="translate(-.341 -.561) scale(.780488)" />
+    <!-- Mountain Lion's Sound pane supplies the angle. The RS100P-4 supplies the driver construction. -->
+    <symbol id="IndexSound" viewBox="0 0 36 36" data-file="PaneIcons/Sound.tiff">
+      <ellipse cx="19.2" cy="32.38" rx="10.7" ry=".86" fill="#292638" opacity=".18"
+               filter="url(#index-pane-shadow)"/>
+      <use href="#index-sound-rim-outline" transform="translate(22.1 18.62) rotate(-29)"
+           fill="#292638" opacity=".41" filter="url(#index-pane-shadow)"/>
+      <g transform="translate(21.3 17.8) rotate(-29)">
+        <!-- The magnet assembly and cast frame sit behind the front rim. -->
+        <path d="M-13.2 -7.22H-9.8C-7.48 -7.22 -5.6 -3.99 -5.6 0S-7.48 7.22 -9.8 7.22H-13.2
+                 C-15.52 7.22 -17.4 3.99 -17.4 0S-15.52 -7.22 -13.2 -7.22Z"
+              fill="url(#index-sound-motor)" stroke="#575b6b" stroke-width=".45"/>
+        <path d="M-12.72 -7H-10.71C-13.03 -7 -14.9 -3.86 -14.9 0S-13.03 7 -10.71 7H-12.72
+                 C-15.04 7 -16.91 3.86 -16.91 0S-15.04 -7 -12.72 -7Z" fill="url(#index-sound-ferrite)"/>
+        <path d="M-10.23 -7.16C-7.52 -7.75 -6.53 -11.42 -3.79 -13.99Q-1.96 -15.13 0 -15.13
+                 V15.13Q-1.96 15.13 -3.79 13.99C-6.53 11.42 -7.52 7.75 -10.23 7.16
+                 C-12.02 6.77 -13.15 3.75 -13.15 0S-12.02 -6.77 -10.23 -7.16Z"
+              fill="url(#index-sound-basket)" stroke="#515565" stroke-width=".42"/>
+        <path d="M-11.63 -4.27Q-9.2 -5.22 -6.95 -9.05L-6.43 -6.4Q-8.65 -3.03 -11.94 -2.25
+                 Q-12.29 -2.13 -12.21 -2.53Z
+                 M-12.28 .17Q-9.34 .3 -6.94 -2.06L-6.9 .85Q-9.38 3.25 -12.08 2.7
+                 Q-12.39 2.65 -12.42 2.33L-12.54 .44Q-12.55 .18 -12.28 .17Z"
+              fill="#373a47" stroke="#282b36" stroke-width=".22"/>
+        <path d="M-12.03 -1.98Q-9.48 -2.72 -7.28 -5.13M-11.94 2.94Q-9.53 3.37 -7.41 1.66"
+              fill="none" stroke="#d3d4db" stroke-opacity=".54" stroke-width=".36" stroke-linecap="round"/>
+
+        <ellipse cx="-.48" rx="9.26" ry="15.31" fill="url(#index-sound-rim-side)"
+                 stroke="#505363" stroke-width=".32"/>
+        <use href="#index-sound-rim-outline" fill="url(#index-sound-rim)" stroke="#666978" stroke-width=".31"/>
+        <ellipse rx="8.39" ry="13.87" fill="url(#index-sound-surround)" stroke="#333642" stroke-width=".36"/>
+        <ellipse cx=".06" rx="7.39" ry="12.49" fill="url(#index-sound-cone)" stroke="#363946" stroke-width=".38"/>
+        <ellipse cx="-2.22" cy=".22" rx="2.62" ry="4.19" fill="url(#index-sound-dust-cap)"
+                 stroke="#505362" stroke-opacity=".58" stroke-width=".37"/>
+        <path d="M1.25 -14.61A9.13 14.75 0 0 0 -8.72 -4.42" fill="none"
+              stroke="#fbfcf9" stroke-opacity=".95" stroke-width=".64" stroke-linecap="round"/>
+      </g>
     </symbol>
-    <symbol id="IndexLogin" viewBox="0 0 36 36" data-file="PaneIcons/Users &amp; Login.tiff" data-reconstructed="true">
-      <use href="../Artwork/Monitor.svg#login-monitor-original" transform="translate(-4.609 -2.130) scale(.695652)" />
+    <!-- Three graphite silhouettes based on the Group icon from NeXTSpirit Set 2. -->
+    <symbol id="IndexLogin" viewBox="0 0 36 36" data-file="PaneIcons/Users &amp; Login.tiff">
+      <ellipse cx="18.6" cy="32.37" rx="12.35" ry="1.04" fill="#292638" opacity=".22"
+               filter="url(#index-pane-shadow)"/>
+      <g filter="url(#index-pane-cast-shadow)">
+        <g fill="url(#index-group-rear)" stroke="#41444f" stroke-width=".38" stroke-linejoin="round">
+          <path d="M11.22 12.37C8.73 12.16 7.16 14.06 7.17 16.51Q7.17 17.18 7.32 17.76
+                 Q6.79 17.54 6.86 18.32Q6.96 19.51 7.67 20.13Q8.05 21.19 8.78 22.14
+                 Q9.12 22.92 8.91 23.58Q8.84 24.06 7.81 24.72L3.55 27.07Q2.82 27.53 2.42 30.34
+                 Q7.22 30.69 13.42 30.43L16.04 26.02 15.08 24.65Q14.55 23.87 14.58 22.81
+                 Q14.58 22.03 14.96 21.04Q15.15 19.89 15.05 18.31C15.19 15.18 14.28 12.58 11.22 12.37Z"/>
+          <path d="M26.02 13.15C23.68 13.1 22.24 14.83 22.14 17.15Q21.73 19.11 22.31 21.28
+                 Q22.96 23 21.99 23.75L21.31 24.4 22.49 28.67Q29.21 29.14 33.58 28.82
+                 Q33.29 26.50 32.99 25.79Q32.77 25.40 31.52 24.79L28.54 23.11Q27.88 22.65 27.93 21.88
+                 Q28.31 21.2 28.66 20.04Q29.39 19.45 29.49 18.49Q29.54 17.79 29.11 17.95
+                 C29.53 15.39 28.50 13.36 26.02 13.15Z"/>
+        </g>
+        <path d="M7.55 17.24C7.30 14.82 8.73 12.76 11.18 12.77M2.96 29.83Q3.32 28.13 3.78 27.55
+                 L8.04 25.18Q8.78 24.65 9.12 24.07M22.58 16.48C22.89 14.79 24.32 13.52 25.98 13.56"
+              fill="none" stroke="url(#index-group-bevel)" stroke-width=".52" stroke-linecap="round"/>
+        <path d="M18.28 10.10C15.27 10.03 13.64 12.22 13.65 15.37Q13.66 16.36 13.79 17.07
+                 Q13.18 16.80 13.22 17.60Q13.28 19.08 14.08 19.68Q14.42 20.96 15.35 22.21
+                 Q15.63 22.90 15.56 23.76Q15.55 24.61 14.53 25.25L9.03 28.07
+                 Q8.17 28.52 7.96 29.57L7.57 32.43Q17.90 33.22 29.13 32.43L28.75 29.81
+                 Q28.58 28.81 27.83 28.29L22.51 25.33Q21.33 24.64 21.28 23.65Q21.21 22.90 21.52 22.19
+                 Q22.46 20.93 22.65 19.73Q23.28 19.22 23.39 18.02Q23.51 16.93 22.98 17.23
+                 Q23.14 16.60 23.18 15.69C23.26 12.42 21.46 10.13 18.28 10.10Z"
+              fill="url(#index-group-front)" stroke="#282a34" stroke-width=".4" stroke-linejoin="round"/>
+        <path d="M14.07 16.45C13.84 13.12 15.20 10.61 18.34 10.53M8.11 31.82L8.43 29.82
+                 Q8.60 28.95 9.45 28.44L14.59 25.74Q15.54 25.20 15.91 24.61"
+              fill="none" stroke="url(#index-group-bevel)" stroke-width=".57" stroke-linecap="round"/>
+      </g>
     </symbol>
     <symbol id="IndexDate" viewBox="0 0 36 36" data-file="PaneIcons/Date &amp; Time.tiff" data-reconstructed="true">
       <use href="#Date" width="66" height="57" transform="translate(-4.154 -3.747) scale(.703297)" />

@@ -256,14 +256,62 @@ static void invalidateSpot(NSView *view, NSValue *center)
 
 @end
 
+static NSSize paneArtworkOffset(NSImage *image)
+{
+  // Use the densest bitmap so placement stays stable across display scales.
+  NSBitmapImageRep *bitmap = nil;
+  for (NSImageRep *rep in [image representations]) {
+    if ([rep isKindOfClass:[NSBitmapImageRep class]] && [rep pixelsWide] > [bitmap pixelsWide]) {
+      bitmap = (NSBitmapImageRep *)rep;
+    }
+  }
+  if (![bitmap hasAlpha]) {
+    return NSZeroSize;
+  }
+
+  NSInteger width = [bitmap pixelsWide], height = [bitmap pixelsHigh];
+  NSInteger left = width, right = 0, top = height, bottom = 0;
+  NSAutoreleasePool *pool = [NSAutoreleasePool new];
+  for (NSInteger y = 0; y < height; y++) {
+    for (NSInteger x = 0; x < width; x++) {
+      if ([[bitmap colorAtX:x y:y] alphaComponent] >= 0.5) {
+        left = MIN(left, x);
+        right = MAX(right, x + 1);
+        top = MIN(top, y);
+        bottom = MAX(bottom, y + 1);
+      }
+    }
+  }
+  [pool drain];
+  if (left >= right || top >= bottom) {
+    return NSZeroSize;
+  }
+
+  NSSize size = [image size];
+  CGFloat x = (left + right) / (2.0 * width);
+  CGFloat y = (top + bottom) / (2.0 * height);
+  return NSMakeSize((0.5 - x) * size.width, (0.5 - y) * size.height);
+}
+
 @interface PrefsPaneCell : NSButtonCell
+{
+  NSSize artworkOffset;
+}
 @end
 
 @implementation PrefsPaneCell
 
+- (void)setImage:(NSImage *)image
+{
+  artworkOffset = paneArtworkOffset(image);
+  [super setImage:image];
+}
+
 - (NSRect)imageRectForBounds:(NSRect)bounds
 {
-  return paneImageRect(bounds, [[self controlView] isFlipped]);
+  BOOL flipped = [[self controlView] isFlipped];
+  NSRect slot = paneImageRect(bounds, flipped);
+  return NSOffsetRect(slot, artworkOffset.width, flipped ? artworkOffset.height : -artworkOffset.height);
 }
 
 - (void)drawInteriorWithFrame:(NSRect)frame inView:(NSView *)view
