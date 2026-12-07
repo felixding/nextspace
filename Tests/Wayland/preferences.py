@@ -5,9 +5,85 @@ import re
 import time
 import shutil
 import hashlib
+from io import BytesIO
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 from integration import until
+
+
+def check_pane_transitions(scale, command, query, window, captures, artifacts):
+    controls = query("--preferences-icon", "Sharing")
+    overview = until(lambda: panel if (panel := window("System Preferences")) and
+                     panel["height"] == controls["target_height"] and panel["preferred_scale"] == scale else None,
+                     "Preferences overview at its fitted size")
+    capture = captures / f"window-{controls['window']}-{scale}.png"
+    edge = lambda points: (points * scale + 60) // 120
+    width = overview["width"]
+    left, top, right, bottom = (overview["frame_" + side] for side in ("left", "top", "right", "bottom"))
+    overview_size = (edge(width), edge(overview["height"]))
+
+    def read_pixels():
+        with Image.open(capture) as image:
+            return image.convert("RGB")
+
+    until(lambda: capture.exists() and read_pixels().size == overview_size, "overview pixels at target scale")
+    pixels = read_pixels()
+    for target, button in (("Sharing", "slot_center"), ("System Preferences", "show_all_center")):
+        x, y = controls[button]
+        x, y = round(overview["x"] + x), round(overview["y"] + overview["height"] - y)
+        assert command(f"hit {x} {y}")["id"] == overview["id"]
+        assert command(f"pointer {x} {y}")["ok"] and command("button 272")["ok"]
+        heights, samples = [], {}
+        last_change = time.monotonic()
+        deadline = last_change + 5
+        while time.monotonic() < deadline:
+            panel = next(w for w in command("windows") if w["id"] == overview["id"])
+            height = panel["height"]
+            assert (panel["x"], panel["y"], panel["width"]) == (overview["x"], overview["y"], width), panel
+            assert (panel["buffer_width"], panel["buffer_height"]) == (edge(width), edge(height)), panel
+            assert panel["viewport_source"] == [edge(left), edge(top), edge(width - right) - edge(left),
+                                                edge(height - bottom) - edge(top)], panel
+            if not heights or height != heights[-1]:
+                heights.append(height)
+                last_change = time.monotonic()
+            if height not in samples:
+                data = capture.read_bytes()
+                with Image.open(BytesIO(data)) as image:
+                    if image.size == (edge(width), edge(height)):
+                        samples[height] = data
+            if panel["title"] == target and len(heights) > 1 and time.monotonic() - last_change > .4:
+                break
+            time.sleep(.004)
+        else:
+            raise AssertionError((target, scale, heights))
+
+        final = read_pixels()
+        label = f"preferences-{target.replace(' ', '-')}-{scale}"
+        final.save(artifacts / f"{label}-final.png")
+        assert heights == sorted(heights, reverse=target == "Sharing"), (target, heights)
+        assert final.height == edge(heights[-1]) and (final.height < pixels.height) == (target == "Sharing")
+        # Compare the live search field and separator, then the shared upper pane
+        # at fixed pixel coordinates. A stretched snapshot fails the latter comparison.
+        toolbar = (edge(width // 2), edge(top), edge(width - right - 4), edge(top + 36))
+        pane = (edge(left + 4), edge(top + 37), edge(width - right - 4),
+                min(pixels.height, final.height) - edge(bottom + 4))
+        start, end = pixels.crop(pane), final.crop(pane)
+        def difference(a, b):
+            return max(ImageStat.Stat(ImageChops.difference(a, b)).mean)
+        assert difference(start, end) > 8
+        intermediate = 0
+        for height, data in samples.items():
+            p = (edge(height) - pixels.height) / (final.height - pixels.height)
+            if not .1 < p < .9:
+                continue
+            with Image.open(BytesIO(data)) as image:
+                image = image.convert("RGB")
+            (artifacts / f"{label}-{height}.png").write_bytes(data)
+            assert difference(image.crop(toolbar), pixels.crop(toolbar)) < 2, (target, scale, height, "toolbar")
+            assert difference(image.crop(pane), Image.blend(start, end, p)) < 5, (target, scale, height, "pane")
+            intermediate += 1
+        assert intermediate, (target, scale, "no intermediate frame", heights)
+        pixels = final
 
 
 def run(executable, probe, env, command, query, processes, artifacts):
@@ -237,6 +313,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         for output in command("outputs"):
             assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
             assert command("confirm")["ok"]
+        check_pane_transitions(scale, command, query, window, captures, artifacts)
         for module, title in pane_titles.items():
             for capture in captures.glob(f"window-*-{scale}.png"): capture.unlink()
             query("--preferences-metadata", module)

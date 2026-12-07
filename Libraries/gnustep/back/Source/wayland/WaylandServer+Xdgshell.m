@@ -108,8 +108,9 @@ xdg_surface_on_configure(void *data, struct xdg_surface *xdg_surface,
     }
     window->was_bounded = NO;
   }
-  if (width > 0 && height > 0 && (fullscreenChanged || window->width != width || window->height != height)) {
-    window->width = width; window->height = height;
+  if (fullscreenChanged || (width > 0 && window->width != width) || (height > 0 && window->height != height)) {
+    if (width > 0) window->width = width;
+    if (height > 0) window->height = height;
     ev = [NSEvent otherEventWithType:NSAppKitDefined
       location:[nswindow frame].origin modifierFlags:0 timestamp:0
       windowNumber:window->window_id context:GSCurrentContext()
@@ -129,15 +130,7 @@ xdg_surface_on_configure(void *data, struct xdg_surface *xdg_surface,
     if (!window) return;
   }
 
-  if (window->buffer_needs_attach)
-    {
-      [window->instance flushwindowrect:NSMakeRect(0, 0, window->width, window->height)
-                                      :window->window_id];
-      window = get_window_with_id(config, windowID);
-      if (!window) return;
-    }
-
-
+  [window->wcs present];
 }
 
 static void

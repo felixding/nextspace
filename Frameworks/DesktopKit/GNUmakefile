@@ -29,6 +29,7 @@ $(FRAMEWORK_NAME)_OBJC_FILES = \
 	NXTSizer.m \
 	NXTSplitView.m \
 	NXTNumericField.m \
+	NXTPaneView.m \
 	NXTSearchField.m \
 	NXTPanelLoader.m \
 	NXTSavePanel.m \
@@ -60,6 +61,7 @@ $(FRAMEWORK_NAME)_HEADER_FILES = \
 	NXTSizer.h \
 	NXTSplitView.h \
 	NXTNumericField.h \
+	NXTPaneView.h \
 	NXTSearchField.h \
 	NXTSavePanel.h \
 	NXTOpenPanel.h \

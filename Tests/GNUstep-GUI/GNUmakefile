@@ -66,6 +66,9 @@ PowerProbe_TOOL_LIBS = -lSystemKit -lgnustep-gui
 TOOL_NAME += AlertProbe
 AlertProbe_OBJC_FILES = AlertProbe.m
 AlertProbe_TOOL_LIBS = -lDesktopKit -lSystemKit -lgnustep-gui
+TOOL_NAME += PaneTransitionProbe
+PaneTransitionProbe_OBJC_FILES = PaneTransitionProbe.m
+PaneTransitionProbe_TOOL_LIBS = -lDesktopKit -lSystemKit -lgnustep-gui
 endif
 ifeq ($(WORKSPACE_SHELL_TESTS),yes)
 TOOL_NAME += ShellConnectionProbe

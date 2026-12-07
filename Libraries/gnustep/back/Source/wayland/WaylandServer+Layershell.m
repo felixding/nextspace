@@ -38,11 +38,7 @@ layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface,
   NSDebugLog(@"[%d] layer_surface_configure", window->window_id);
   zwlr_layer_surface_v1_ack_configure(surface, serial);
   window->configured = YES;
-  if (window->buffer_needs_attach)
-    {
-      [window->instance flushwindowrect:NSMakeRect(0, 0, window->width, window->height)
-                                      :window->window_id];
-    }
+  [window->wcs present];
 }
 
 static void

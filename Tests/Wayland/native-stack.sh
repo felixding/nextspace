@@ -26,7 +26,8 @@ install -m644 "$repo/OS/Linux/etc/fonts/conf.d/25-nextspace-fonts.conf" /etc/fon
 fc-cache /Library/Fonts
 (cd "$build/fixture"; stage DisplayModelProbe-build make WAYLAND_TESTS=yes SYSTEMKIT_TESTS=yes \
   NEXTSPACE_FRAMEWORKS_DIR="$repo/Frameworks" \
-  DisplayModelProbe.all.tool.variables GammaModelProbe.all.tool.variables PowerProbe.all.tool.variables AlertProbe.all.tool.variables)
+  DisplayModelProbe.all.tool.variables GammaModelProbe.all.tool.variables PowerProbe.all.tool.variables AlertProbe.all.tool.variables \
+  PaneTransitionProbe.all.tool.variables)
 "$build/fixture/obj/GammaModelProbe" > "$build/results/gamma-model.log" 2>&1
 python3 "$repo/Tests/Wayland/power.py" --probe "$build/fixture/obj/PowerProbe" \
   --artifacts "$build/results/power-api"
@@ -98,6 +99,7 @@ python3 "$repo/Tests/Wayland/workspace.py" --compositor "$build/compositor/nexts
   --workspace "$build/apps/Workspace/Workspace.app/Workspace" --probe "$build/fixture/obj/WorkspaceProbe" \
   --display-probe "$build/fixture/obj/DisplayModelProbe" \
   --alert-probe "$build/fixture/obj/AlertProbe" \
+  --pane-probe "$build/fixture/obj/PaneTransitionProbe" \
   --preferences "$build/apps/Preferences/Preferences.app/Preferences" \
   --openup "$build/apps/OpenUp/OpenUp.app/OpenUp" \
   --client "$build/compositor/gtk-probe" --gui-probe "$build/fixture/obj/WaylandProbe" \

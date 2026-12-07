@@ -56,6 +56,7 @@ createShmBuffer(int width, int height, struct wl_shm *shm);
   NSPoint transparentPixel;
   NSSize opaqueSize;
   NSSize logicalSize;
+  BOOL hasContents;
   BOOL pending;
   BOOL fullscreen;
 }

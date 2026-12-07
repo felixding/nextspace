@@ -95,7 +95,7 @@ static void frame_done(void *data, struct wl_callback *callback, uint32_t time)
   struct window *w = data;
   wl_callback_destroy(callback);
   w->frame_callback = NULL;
-  [(WaylandCairoShmSurface *)w->wcs present];
+  [w->wcs present];
 }
 static const struct wl_callback_listener frame_listener = {.done = frame_done};
 
@@ -198,28 +198,30 @@ static bool damaged_pixels_are_opaque(const struct pool_buffer *buffer,
 }
 
 @implementation WaylandCairoShmSurface
+- (BOOL)matchesWindow:(struct window *)w
+{
+  uint32_t scale = w->scale120 ?: 120;
+  double sx, sy;
+  cairo_surface_get_device_scale(_surface, &sx, &sy);
+  return NSEqualSizes(logicalSize, NSMakeSize(w->width, w->height)) &&
+    fullscreen == w->fullscreen && sx == scale / 120.0 && sy == sx &&
+    cairo_image_surface_get_width(_surface) == ns_buffer_extent(w->width, scale) &&
+    cairo_image_surface_get_height(_surface) == ns_buffer_extent(w->height, scale);
+}
+
 - (id)initWithDevice:(void *)device
 {
   self = [super init];
   if (!self) return nil;
   struct window *w = device;
-  uint32_t scale = w->scale120 ? w->scale120 : 120;
-  int width = ns_buffer_extent((int)w->width, scale);
-  int height = ns_buffer_extent((int)w->height, scale);
-  WaylandCairoShmSurface *existing = (WaylandCairoShmSurface *)w->wcs;
-  if (existing) {
-    double sx, sy;
-    cairo_surface_get_device_scale(existing->_surface, &sx, &sy);
-    if (NSEqualSizes(existing->logicalSize, NSMakeSize(w->width, w->height)) &&
-        existing->fullscreen == w->fullscreen &&
-        cairo_image_surface_get_width(existing->_surface) == width &&
-        cairo_image_surface_get_height(existing->_surface) == height &&
-        sx == scale / 120.0 && sy == sx) {
-      /* Rebinding a context must preserve retained and NSImage cache pixels. */
-      [self release];
-      return [existing retain];
-    }
+  if ([w->wcs matchesWindow:w]) {
+    /* Rebinding a context must preserve retained and NSImage cache pixels. */
+    [self release];
+    return [w->wcs retain];
   }
+  uint32_t scale = w->scale120 ?: 120;
+  int width = ns_buffer_extent(w->width, scale);
+  int height = ns_buffer_extent(w->height, scale);
   gsDevice = device;
   w->surface_refs++;
   logicalSize = NSMakeSize(w->width, w->height);
@@ -253,7 +255,6 @@ static bool damaged_pixels_are_opaque(const struct pool_buffer *buffer,
     wl_callback_destroy(w->frame_callback);
     w->frame_callback = NULL;
   }
-  pending = YES;
   /* A recreated surface needs the retained image after its first configure,
      even when no AppKit drawing changed while the window was ordered out. */
   w->buffer_needs_attach = YES;
@@ -321,7 +322,8 @@ static bool damaged_pixels_are_opaque(const struct pool_buffer *buffer,
 - (void)present
 {
   struct window *w = gsDevice;
-  if (!pending || w->wcs != self || !w->configured || !w->surface || w->frame_callback || w->terminated)
+  if (!hasContents || (!pending && !w->buffer_needs_attach) || w->wcs != self ||
+      !w->configured || !w->surface || w->frame_callback || w->terminated || ![self matchesWindow:w])
     return;
   int width = cairo_image_surface_get_width(_surface);
   int height = cairo_image_surface_get_height(_surface);
@@ -411,6 +413,7 @@ static bool damaged_pixels_are_opaque(const struct pool_buffer *buffer,
   add_damage(&damage, &dirty);
   for (unsigned i = 0; i < 3; i++)
     if (buffers[i]) add_damage(&buffers[i]->stale, &dirty);
+  hasContents = YES;
   pending = YES;
   [self present];
 }
