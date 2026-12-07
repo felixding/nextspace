@@ -69,7 +69,9 @@ def run(compositor,probe,artifacts):
                         until(lambda:len([e for e in events() if e['event']=='sync'])>=2,'focus configure barrier')
                         check(label+'-client-size-survives-focus-return',(window()['surface_width'],window()['surface_height'])==(341,259))
                         hint=next(e for e in reversed(events()) if e['event']=='size-hint')
-                        check(label+'-focus-configure-keeps-committed-size',(hint['width'],hint['height'])==(341,259))
+                        # A native client may already have a newer resize in flight.
+                        expected_hint=(0,0) if label=='owned' else (341,259)
+                        check(label+'-focus-configure-size-hint',(hint['width'],hint['height'])==expected_hint,hint=hint)
                     verified('client-size-origin-after-focus')
                     send('unwatch 0');send('sync');until(lambda:any(e['event']=='sync' for e in events()),'observer deletion barrier')
                     count=sum(e['event']=='surface-geometry' and e['observer']==0 for e in events())
