@@ -8,13 +8,13 @@ This is a fork of [trunkmaster/nextspace](https://github.com/trunkmaster/nextspa
 
 HiDPI support includes fractional scales like 125% and 150%.
 
-![Display settings with fractional scaling](docs/screenshots/hidpi.png)
+![Displays settings at 150% scale](docs/screenshots/hidpi.png)
 
 ### Consistent keyboard shortcuts
 
 Shortcuts work across GNUstep, GTK, and Qt apps. Command (Super or Windows on other keyboards) is the default modifier. Emacs keybindings work too. For example, Ctrl+A moves the cursor to the beginning of the line.
 
-![Keyboard shortcuts in NEXTSPACE](docs/screenshots/keyboard-shortcuts.png)
+![Keyboard settings with Cmd / Win / Super selected as the main modifier](docs/screenshots/keyboard-shortcuts.png)
 
 ### Native GNUstep look and feel
 
@@ -42,9 +42,9 @@ The animated app switcher uses the same shortcuts as Mac OS. Cmd+Tab moves forwa
 
 ### System Preferences
 
-System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling.
+System Preferences looks and works like Snow Leopard’s, with NeXTSTEP styling. The overview groups settings into Personal, Hardware, Connectivity, and System.
 
-![System Preferences showing its grid of settings](docs/screenshots/system-preferences.png)
+![System Preferences overview with the refreshed icons](docs/screenshots/system-preferences.png)
 
 ### Wayland
 
