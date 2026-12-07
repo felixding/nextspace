@@ -3,14 +3,17 @@
 ## References and style
 
 - Work one icon at a time. Identify what it represents, where it appears and which existing icons sit beside it. For a settings pane, look up artwork for that pane itself. Use a real device as the reference when the icon depicts hardware. For example, depict the Trackpad as a wireless Magic Trackpad.
+- Preserve original icon artwork. Use its materials, lighting and edge treatment as the reference for new icons.
 - Start with authentic NeXTSTEP screenshots or resources. For large icons, check for a suitable NeXTSpirit original before drawing a replacement. Record the source and follow the existing artwork guidance. [NeXTSTEP 3.3 screenshot](https://winworldpc.com/res/img/screenshots/0f995b8db581059c2659bfa5eb633201f13ce0104436977b99980dcf4df62514.png) · [NeXTSpirit originals and artist notes](https://blenderartists.org/t/nextspirit-osx-icons/614511) · [Artwork sources](Artwork-Sources.md)
-- Simplify the composition to a recognizable silhouette and a few meaningful objects. Keep the objects’ physical form, material detail and depth. The NeXTSpirit reference uses modeled objects with highlights, shaded surfaces and contact shadows. Preserve the approved view angle during refinement.
-- Use vivid color accents, clean edges and distinct light and dark values. Light the objects from one direction, and align their edge highlights and shadows with the surrounding artwork. Snow Leopard is a useful color reference. NeXTSTEP and NeXTSpirit guide the object rendering. The Dock study also compared the original Apple pane icons in Panther, Mountain Lion and Yosemite. [Mac OS X icon archives](https://github.com/ryokun6/ryos/tree/main/public/resources/macos-icon-catalogs) · [Mac OS X screenshots](https://www.versionmuseum.com/history-of/mac-os-x)
+- Simplify the composition to a recognizable silhouette and a few meaningful objects. Preserve the approved view angle. Build depth with distinct faces, sidewalls and bevels. Give an exposed edge a narrow highlight and shade recessed edges and joins where one part blocks light from another.
+- Match the proportions, materials and lighting of related objects to the closest shipped icons. Give the feature’s defining detail enough space and contrast to read at its smallest size.
+- Use one light direction and match the surrounding artwork. Give polished metal narrow highlights, matte surfaces a broader range of midtones, and glass a bright edge and a localized reflection. Tune the shadow beneath the object independently of the shadows inside it. Keep color accents vivid where they identify the object or a control. Snow Leopard is a useful color reference. NeXTSTEP and NeXTSpirit guide the object rendering. The Dock study also compared the original Apple pane icons in Panther, Mountain Lion and Yosemite. [Mac OS X icon archives](https://github.com/ryokun6/ryos/tree/main/public/resources/macos-icon-catalogs) · [Mac OS X screenshots](https://www.versionmuseum.com/history-of/mac-os-x)
 
 ## Optical size and review
 
-- Keep the logical size for the icon’s role. Compare its visible footprint, baseline and visual weight against neighboring icons. A solid rectangle can look larger than a detailed silhouette in an identical slot. Refit the artwork inside its slot when the visual weights differ.
-- Review the enlarged artwork for construction, corner rounding and lighting. Review it again at 100% and 200% beside its actual neighbors. Check that the important details and colors survive reduction. Align small rectangular features to whole pixels at 100% where the design allows it.
+- Keep the logical size for the icon’s role. Compare visible area, tonal weight and vertical center against neighboring icons. A solid rectangle can look larger than an open silhouette in the same slot. A short silhouette can sit visibly lower when it shares a baseline with a tall icon. Use the row at 100% to judge placement within the slot.
+- Review the enlarged artwork for construction, corner rounding and lighting. At 100% and 200%, check that the silhouette, main faces and bevels still read beside their neighbors. Keep surface details that support those features. Align small rectangular features to whole pixels at 100% where the design allows it.
+- Number review screenshots in order and keep each number attached to the same revision.
 - Verify the generated representations and inspect them through the actual app or desktop surface. Review the exact package at the supported scales through the existing Mac mini preview before handing it off. Keep mockup checks, file verification and live preview results distinct. [Project rules](../AGENTS.md) · [Mac mini preview workflow](MacBook-Preview.md)
 
 ## Masters and HiDPI
@@ -21,7 +24,7 @@ Generate the app resource at the backing sizes its consumer uses. The backing si
 
 ## System Preferences
 
-The overview uses **36×36-point slots** with an artwork baseline at `y=33`. For a pane icon, use its named symbol in `Artwork.svg` and produce the matching multi-frame `PaneIcons/<Pane name>.tiff`. Keep the icon’s canvas and density metadata consistent across all five frames. [Overview sizing](../Applications/Preferences/PrefsController.m#L45) · [Preferences artwork](../Applications/Preferences/Artwork.svg)
+The overview centers the visible artwork on both axes in **36×36-point slots**. Placement uses the midpoint of the bounds where the highest-resolution bitmap reaches 50% opacity. For a pane icon, use its named symbol in `Artwork.svg` and produce the matching multi-frame `PaneIcons/<Pane name>.tiff`. Keep the icon’s canvas and density metadata consistent across all five frames. [Overview sizing](../Applications/Preferences/PrefsController.m#L45) · [Preferences artwork](../Applications/Preferences/Artwork.svg)
 
 | Display scale | Square frame | TIFF resolution metadata |
 | --- | ---: | ---: |
@@ -39,12 +42,19 @@ python3 -B Packaging/Sources/build-images.py \
   --output .build/preferences-artwork
 ```
 
-The Dock TIFF is **61 KiB on disk** for all five sizes. Its largest frame takes **20 KiB of decoded RGBA**. Eighteen such TIFFs would total about **1.1 MiB on disk**. The earlier **2 MiB** figure described decoding a 720×720 preview. The separate 1024 px Dock PNG is about **287 KiB on disk**.
+The Dock TIFF is **61 KiB on disk** for all five sizes. Its largest frame takes **20 KiB of decoded RGBA**. Eighteen such TIFFs would total about **1.1 MiB on disk**. The earlier **2 MiB** figure described decoding a 720×720 preview. The separate 1024 px Dock PNG is about **345 KiB on disk**.
 
 ### Dock example
 
-- Use the face-on arrangement from NeXTSTEP 3.3. A borderless violet desktop cutout has gently rounded outer corners. The original Mail, Librarian and Edit tiles sit flush with its right edge and fill its height. The upper-left highlight and lower-right shadow follow the direction on the original tiles. The shading stays inside the silhouette. [Original desktop screenshot](https://winworldpc.com/res/img/screenshots/0f995b8db581059c2659bfa5eb633201f13ce0104436977b99980dcf4df62514.png) · [Original tile crops](../Applications/Preferences/Artwork/Dock/)
-- Desktop and Displays provided the lighting reference. Appearance and Language & Text showed how clean the edges should read at pane size. The simplified drawings and photo-textured redraws lost definition when reduced. The full original tile crops kept their detail. The silver display bezel and broad drop shadow added visual weight. Stronger local contrast and direct density-specific renders made the approved artwork crisper.
-- The final cutout is **29×24 points** at `(4, 9)` in the 36-point slot. Each original tile is **8×8 points**. In the 100% row mockup the Dock covers **53.3%** of its slot and Desktop covers **54.2%**. The earlier Dock covered about **64%**. Coverage was estimated from pixels whose largest 8-bit RGB channel difference from the row background was at least 12. [Dock artwork source](../Applications/Preferences/Artwork.svg)
+- Use the face-on arrangement from NeXTSTEP 3.3. NeXTSpirit's Desktop-RETINA provides the reference for the charcoal case and silver inner bevel. The original Mail, Librarian and Edit tiles fill the height of the violet screen along its right edge. [Original desktop screenshot](https://winworldpc.com/res/img/screenshots/0f995b8db581059c2659bfa5eb633201f13ce0104436977b99980dcf4df62514.png) · [Original tile crops](../Applications/Preferences/Artwork/Dock/)
+- The wide violet field needs a clear light and dark range at pane size. The silver bevel and violet glow add contrast across the icon, and the full-height tile stack keeps the Dock recognizable. A wide bevel and broad shadow add visual weight, so keep both narrow.
+- The case is **31×25 points** at `(3, 8)` in the 36-point slot. Each tile is about **7.7 points square**. In the 100% row mockup the Dock covers **63.7%** of its slot and Desktop covers **54.2%**. Coverage was estimated from pixels whose largest 8-bit RGB channel difference from the row background was at least 12. [Dock artwork source](../Applications/Preferences/Artwork.svg)
 
-The five Dock frames passed local pixel and metadata checks. Mac mini preview validation remains pending.
+### Workspaces example
+
+- Use Snow Leopard’s Exposé & Spaces for the four-pane layout. Desktop supplies the landscape proportions, grey top edge and green indicator. Displays supplies the silver case finish. The green indicator occupies **2×1 pixels** at 100%. [Snow Leopard System Preferences](https://512pixels.net/projects/aqua-screenshot-library/mac-os-x-10-6-snow-leopard/) · [Workspaces artwork](../Applications/Preferences/Artwork.svg#L2144)
+- Give the four violet screens a soft glow and thin dark rims. Judge the shadow beneath the case separately from the inset shading around each pane. Make small contrast adjustments beside Desktop at 100% and 200%.
+
+All five Dock and Workspaces frames passed local pixel and metadata checks. The overview was checked at 100% and 150% in the Mac mini preview.
+
+Sharing uses the Public folder from the included NeXTSpirit set. The artwork builder generates its five TIFF representations. [Artwork sources](Artwork-Sources.md) · [Preferences artwork mapping](../Applications/Artwork/NextSpirit.json#L558)
