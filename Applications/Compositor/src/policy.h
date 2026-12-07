@@ -216,14 +216,14 @@ static void policy_menu_geometry_changed(struct nextspace_toplevel *menu);
 static void policy_apply_visibility(struct nextspace_toplevel *view)
 {
   bool visible = policy_visible(view);
-  if (view->minimize_animation.snapshot && (view->shell_hidden || view->client_hidden ||
-      view->minimize_animation.desktop != view->server->desktop ||
+  if (view->dock_animation.snapshot && (view->shell_hidden || view->client_hidden ||
+      view->dock_animation.desktop != view->server->desktop ||
       (!view->sticky && view->desktop != view->server->desktop)))
-    minimize_animation_finish(view);
+    dock_animation_finish(view);
   if (!visible && view->server->color_pick_window == view->application_window && view->application_window)
     color_pick_finish(view->server, NEXTSPACE_WINDOW_V1_COLOR_PICK_PHASE_CANCELLED, 0);
   if (!visible) { policy_dismiss_popups(view); drag_cancel_origin(view); }
-  wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
+  wlr_scene_node_set_enabled(&view->scene_tree->node, visible && !view->dock_animation.restoring);
   if (visible) apply_dock_tile_size(view);
   policy_update_popups(view->server);
   if (!visible && view->server->grabbed_toplevel == view) reset_cursor_mode(view->server);
@@ -273,8 +273,8 @@ static void policy_set_client_presented(struct nextspace_toplevel *view, bool pr
 static void policy_set_minimized(struct nextspace_toplevel *view, bool minimized)
 {
   if (view->minimized == minimized) return;
-  if (minimized) minimize_animation_start(view);
-  else minimize_animation_finish(view);
+  if (dock_animation_finish(view)) policy_apply_visibility(view);
+  if (minimized) dock_animation_start(view, NULL);
   view->minimized = minimized;
   policy_apply_visibility(view);
   if (view->application_window && wl_resource_get_version(view->application_window->resource) >= 3)

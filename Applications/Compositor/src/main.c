@@ -294,12 +294,13 @@ struct nextspace_output {
 	struct wl_listener destroy;
 };
 
-struct minimize_animation {
+struct dock_animation {
   struct wlr_scene_buffer *snapshot;
   struct wl_event_source *timer;
-  struct wlr_box frame;
-  int64_t requested_at, started_at;
+  struct wlr_box frame, dock;
+  int64_t started_at;
   unsigned desktop;
+  bool restoring;
 };
 
 struct nextspace_toplevel {
@@ -326,7 +327,7 @@ struct nextspace_toplevel {
   bool shaded;
   bool selected;
   bool minimized;
-  struct minimize_animation minimize_animation;
+  struct dock_animation dock_animation;
   uint32_t dock_tile_size;
   uint32_t dock_preview_source, dock_preview_dialog;
   bool dock_preview_dirty;
@@ -467,8 +468,9 @@ static struct nextspace_toplevel *shell_view(struct nextspace_server *server, ui
 static void shell_get_window_thumbnail(struct wl_client *, struct wl_resource *, uint32_t);
 static void dock_preview_changed(struct nextspace_toplevel *view);
 static void dock_preview_set_source(struct nextspace_toplevel *tile, uint32_t source);
-static void minimize_animation_start(struct nextspace_toplevel *view);
-static void minimize_animation_finish(struct nextspace_toplevel *view);
+static bool dock_animation_restore_origin(struct nextspace_toplevel *view, struct wlr_box *origin);
+static void dock_animation_start(struct nextspace_toplevel *view, const struct wlr_box *restore_from);
+static bool dock_animation_finish(struct nextspace_toplevel *view);
 static void decoration_set_title_appearance(struct nextspace_server *server,
   const char *font, uint32_t antialiased, uint32_t justification);
 static void decoration_update_all(struct nextspace_server *server);
@@ -1496,6 +1498,8 @@ static void server_cursor_button(struct wl_listener *listener, void *data) {
       return;
     }
   }
+  if (event->state == WL_POINTER_BUTTON_STATE_PRESSED && !server->seat->pointer_state.button_count)
+    dock_restore_pointer_input(server);
 	double sx, sy;
 	struct wlr_surface *surface = NULL;
 	struct nextspace_toplevel *toplevel = desktop_toplevel_at(server,
@@ -1566,6 +1570,7 @@ static void server_cursor_axis(struct wl_listener *listener, void *data) {
   }
   if (server->seat->pointer_state.button_count && server->decoration_buttons) return;
   if (!server->seat->pointer_state.button_count) {
+    dock_restore_pointer_input(server);
     double sx, sy;
     struct wlr_surface *surface = NULL;
     struct nextspace_toplevel *view = desktop_toplevel_at(server,
@@ -1906,7 +1911,7 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
     owner = shell_view(toplevel->server, toplevel->focus_return_id);
   toplevel->focus_return_id = 0;
 	toplevel->mapped = false;
-  minimize_animation_finish(toplevel);
+  dock_animation_finish(toplevel);
   dock_preview_set_source(toplevel, 0);
   toplevel->compact_menu = false;
   toplevel->size_hint_serial = 0;
