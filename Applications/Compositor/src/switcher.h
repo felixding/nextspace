@@ -32,7 +32,6 @@ struct nextspace_switcher {
   struct nextspace_keyboard *keyboard;
   struct wl_event_source *reveal, *quit_timer;
   struct wlr_scene_tree *tree;
-  OSEDesktopIconThemes icon_themes;
   GArray *apps, *windows, *departures;
   unsigned app, window;
   uint32_t command, output;
@@ -145,8 +144,7 @@ static cairo_surface_t *switcher_load_icon(const char *path, int pixels)
   return switcher_pixbuf_image(pixbuf);
 }
 
-static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app,
-    struct nextspace_switcher *sw, int pixels, int scale)
+static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app, int pixels, int scale)
 {
   GDesktopAppInfo *info = app->desktop;
   if (!info) return NULL;
@@ -173,7 +171,8 @@ static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app,
      pixel request even when the output's scale is fractional. */
   int theme_scale = (scale + 119) / 120;
   int theme_size = (pixels + theme_scale - 1) / theme_scale;
-  g_autoptr(GtkIconInfo) match = OSELookupDesktopIcon(&sw->icon_themes, info, theme_size, theme_scale, 0);
+  static OSEDesktopIconThemes icon_themes;
+  g_autoptr(GtkIconInfo) match = OSELookupDesktopIcon(&icon_themes, info, theme_size, theme_scale, 0);
   if (!match) return NULL;
   g_autoptr(GdkPixbuf) pixbuf = OSELoadDesktopIcon(match, pixels);
   return switcher_pixbuf_image(pixbuf);
@@ -187,7 +186,6 @@ static void switcher_cancel(struct nextspace_server *server)
   g_clear_pointer(&sw->reveal, wl_event_source_remove);
   g_clear_pointer(&sw->quit_timer, wl_event_source_remove);
   if (sw->tree) wlr_scene_node_destroy(&sw->tree->node);
-  OSEClearDesktopIconThemes(&sw->icon_themes);
   g_array_unref(sw->apps);
   g_clear_pointer(&sw->windows, g_array_unref);
   g_clear_pointer(&sw->departures, g_array_unref);
@@ -451,7 +449,7 @@ static void switcher_render(struct nextspace_server *server)
       if (app->icon_pixels != icon_pixels) {
         g_clear_pointer(&app->icon, cairo_surface_destroy);
         app->icon_pixels = icon_pixels;
-        app->icon = switcher_fit_icon(switcher_load_app_icon(app, sw, icon_pixels, scale), icon_pixels);
+        app->icon = switcher_fit_icon(switcher_load_app_icon(app, icon_pixels, scale), icon_pixels);
         if (!app->icon) app->icon = switcher_fallback_icon(label, icon_pixels);
       }
       if (app->icon)

@@ -48,6 +48,7 @@ static void desktop_icons(void)
 {
   const char *generic = "nextspace-test-stock-icon";
   write_icon("Adwaita", "nextspace-test-stock-icon.svg");
+  write_icon("Adwaita", "org.nextspace.NamedIcon.svg");
   write_icon("breeze", "nextspace-test-stock-icon.svg");
   write_icon("hicolor", "org.nextspace.BundledIcon.svg");
   write_icon("breeze", "nextspace-test-bundled-name.svg");

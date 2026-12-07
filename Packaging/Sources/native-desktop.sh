@@ -82,11 +82,10 @@ build_runtime_applications()
   render_nextspirit_artwork inspectors "$build/apps/Workspace/Inspectors/English.lproj"
   (
     cd "$build/apps/Workspace"
-    stage Workspace-build make -j"${JOBS:-4}" NEXTSPACE_PROTOCOLS_DIR="$repo/Protocols" \
-      NEXTSPACE_FRAMEWORKS_DIR="$repo/Frameworks"
+    export NEXTSPACE_PROTOCOLS_DIR="$repo/Protocols" NEXTSPACE_FRAMEWORKS_DIR="$repo/Frameworks"
+    stage Workspace-build make -j"${JOBS:-4}"
     if [ -n "${NEXTSPACE_STAGE_ROOT:-}" ]; then
-      runtime_install Workspace make install NEXTSPACE_PROTOCOLS_DIR="$repo/Protocols" \
-        NEXTSPACE_FRAMEWORKS_DIR="$repo/Frameworks"
+      runtime_install Workspace make install
     fi
   )
   for app in Terminal TextEdit Review TimeMon Preferences OpenUp Login; do
