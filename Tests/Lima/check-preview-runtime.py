@@ -12,7 +12,7 @@ import plistlib
 import shutil
 import tempfile
 from unittest.mock import Mock, patch
-from preview_build import RUNTIME, stage_pane_icons
+from preview_build import RUNTIME, stage_icons
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installer', required=True, type=Path)
@@ -229,10 +229,20 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
         (source_icons/(name+'.png')).touch()
         (packaged_icons/(name+'.tiff')).touch()
     (source_icons/'Sound.tiff').touch()
-    stage_pane_icons(root/'checkout', project, root)
+    checkout = root/'checkout'
+    icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
+    source_icon = checkout/'OS/Linux/usr/share'/icon
+    source_icon.parent.mkdir(parents=True)
+    shutil.copyfile(Path(__file__).resolve().parents[2]/'OS/Linux/usr/share'/icon, source_icon)
+    installed_icon = project/RUNTIME/'toolkit-ui/share'/icon
+    stage_icons(checkout, project, root)
+    check('checkout-application-icon-is-packaged', installed_icon.read_bytes() == source_icon.read_bytes())
     check('missing-artwork-pack-leaves-committed-png-fallback',
           not (packaged_icons/'Sharing.tiff').exists() and
           (packaged_icons/'Sound.tiff').is_file() and (packaged_icons/'Mouse.tiff').is_file())
+    source_icon.unlink()
+    stage_icons(checkout, project, root)
+    check('older-checkout-omits-application-icon', not installed_icon.exists())
 
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(checks, indent=2)+'\n')

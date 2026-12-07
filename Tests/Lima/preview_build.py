@@ -211,9 +211,18 @@ def update_sources(source, project, changed):
             target.unlink()
 
 
-def stage_pane_icons(source, project, work):
+def stage_icons(source, project, work):
+    runtime = project / RUNTIME
+    icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
+    artwork = source / 'OS/Linux/usr/share' / icon
+    installed = runtime / 'toolkit-ui/share' / icon
+    if artwork.is_file():
+        replace(artwork, installed)
+    else:
+        installed.unlink(missing_ok=True)
+
     preferences = source / 'Applications/Preferences'
-    icons = project / RUNTIME / 'Applications/Preferences.app/Resources/PaneIcons'
+    icons = runtime / 'Applications/Preferences.app/Resources/PaneIcons'
     if not icons.is_dir():
         return
     artwork = preferences / 'Artwork.svg'
@@ -276,9 +285,7 @@ def stage_archive(revision):
             loader = 'Tests/Lima/preview_runtime.py'
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
-        stage_pane_icons(source, project, work)
-        icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
-        replace(source / 'OS/Linux/usr/share' / icon, runtime / 'toolkit-ui/share' / icon)
+        stage_icons(source, project, work)
         for name in ICON_THEME_PACKAGES:
             deb = Path(f'/{name}.deb')
             replace(deb, runtime / 'toolkit-ui' / deb.name)
