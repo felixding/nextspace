@@ -80,6 +80,13 @@ int main(void)
     [window setContentSize:NSMakeSize(300, 240)];
     require(NSHeight([host frame]) == 210 && NSEqualSizes([peer frame].size, NSMakeSize(200, 180)) &&
             NSMaxY([peer frame]) == NSHeight([host bounds]), "Ordinary resize stretched or displaced the pane");
+    NSRect work = [[window screen] visibleFrame];
+    CGFloat top = NSMaxY([window frame]);
+    [large setFrameSize:NSMakeSize(200, NSHeight(work) + 1)];
+    [host setContentView:large animated:NO];
+    require(NSMaxY([window frame]) == top && NSMinY([window frame]) == NSMinY(work),
+            "Fitting an oversized pane moved the toolbar");
+    [host setContentView:peer animated:NO];
     NSTextField *field = [[[NSTextField alloc] initWithFrame:NSMakeRect(4, 4, 100, 24)] autorelease];
     [peer addSubview:field];
     [field setDelegate:[[[VetoEditing alloc] init] autorelease]];

@@ -34,6 +34,7 @@
 static NSString * const overviewTitle = @"System Preferences";
 enum {
   toolbarHeight = 36,
+  minimumContentHeight = 190,
   toolbarInset = 12,
   panesPerRow = 7,
   paneColumnWidth = 78,
@@ -876,17 +877,21 @@ static NSSize paneArtworkOffset(NSImage *image)
       visible = besideMenu;
     }
   }
+  NSRect oldFrame = [window frame];
+  CGFloat top = MIN(NSMaxY(oldFrame), NSMaxY(visible));
   NSSize available = [window contentRectForFrameRect:visible].size;
+  // Fit below the toolbar even when a short pane was moved near the bottom.
+  available.height = MIN(available.height, MAX(minimumContentHeight,
+                         available.height - (NSMaxY(visible) - top)));
   // Fit the pane without narrowing the toolbar when height is the limiting dimension.
   CGFloat width = MIN(available.width, overviewWidth);
   CGFloat scale = MIN(1, MIN(width / layout.width,
                             MAX(1, available.height - toolbarHeight) / MAX(1, layout.height)));
   NSSize fitted = NSMakeSize(layout.width * scale, layout.height * scale);
-  CGFloat height = MIN(available.height, MAX(190, ceil(fitted.height) + toolbarHeight));
+  CGFloat height = MIN(available.height, MAX(minimumContentHeight, ceil(fitted.height) + toolbarHeight));
   NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, width, height)];
-  NSRect oldFrame = [window frame];
   frame.origin.x = MAX(NSMinX(visible), MIN(NSMinX(oldFrame), NSMaxX(visible) - NSWidth(frame)));
-  frame.origin.y = MAX(NSMinY(visible), MIN(NSMaxY(oldFrame), NSMaxY(visible)) - NSHeight(frame));
+  frame.origin.y = MAX(NSMinY(visible), top - NSHeight(frame));
   if (NSIntersectsRect(frame, menuFrame) && nextToMenu + NSWidth(frame) <= NSMaxX(visible)) {
     frame.origin.x = nextToMenu;
   }

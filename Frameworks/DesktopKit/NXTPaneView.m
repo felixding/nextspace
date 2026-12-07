@@ -163,14 +163,14 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
 {
   NSWindow *window = [self window];
   NSRect frame = [window frame];
-  CGFloat top = NSMaxY(frame);
   NSScreen *screen = [window screen] ?: [NSScreen mainScreen];
   NSRect work = [screen visibleFrame];
+  CGFloat top = MIN(NSMaxY(frame), NSMaxY(work));
   CGFloat height = NSHeight(frame) - NSHeight([self frame]) + NSHeight([view frame]);
-  CGFloat limit = [window maxSize].height;
-  if (limit <= 0 || limit > NSHeight(work)) limit = NSHeight(work);
+  CGFloat limit = MAX(0, top - NSMinY(work));
+  if ([window maxSize].height > 0) limit = MIN(limit, [window maxSize].height);
   frame.size.height = MAX([window minSize].height, MIN(ceil(height), limit));
-  frame.origin.y = MAX(NSMinY(work), MIN(top, NSMaxY(work)) - NSHeight(frame));
+  frame.origin.y = MAX(NSMinY(work), top - NSHeight(frame));
   [self setContentView:view windowFrame:frame animated:animated completion:nil];
 }
 
