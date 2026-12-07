@@ -21,7 +21,7 @@ from PIL import Image
 
 
 def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, display_probe=None, preferences=None, openup=None,
-        application_directory=None, alert_probe=None, power_probe=None, checkmark_only=False):
+        application_directory=None, alert_probe=None, power_probe=None, checkmark_only=False, pane_probe=None):
     artifacts.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="nextspace-workspace-") as runtime:
         env = dict(os.environ, XDG_RUNTIME_DIR=runtime, WLR_BACKENDS="headless",
@@ -170,6 +170,11 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
             if alert_probe:
                 from alerts import run as run_alerts
                 run_alerts(alert_probe, env, command, artifacts / 'alerts')
+            if pane_probe:
+                result = subprocess.run([pane_probe, "-GSBackend", "libgnustep-wayland"], env=env,
+                                        capture_output=True, text=True, timeout=20)
+                (artifacts / "pane-transitions.log").write_text(result.stdout + result.stderr)
+                assert result.returncode == 0, result.stderr
             if display_probe:
                 display_captures = artifacts / "display-model-captures"; display_captures.mkdir(exist_ok=True)
                 result = subprocess.run([display_probe, "-GSBackend", "libgnustep-wayland", "-GSTheme", "NextSpace",
@@ -584,9 +589,11 @@ if __name__ == "__main__":
     parser.add_argument("--application-directory", type=Path, help="Isolated directory containing staged app bundles")
     parser.add_argument("--display-probe", help="Public SystemKit display model fixture")
     parser.add_argument("--alert-probe", help="DesktopKit modal default-action fixture")
+    parser.add_argument("--pane-probe", help="Independent DesktopKit pane host")
     parser.add_argument("--gui-probe", help="Native application for pinned Dock lifecycle tests")
     parser.add_argument("--client", help="Optional GTK comparison application")
     parser.add_argument("--power-probe", help="Owned fake logind fixture; requires an explicitly isolated power-test bus")
     arguments = parser.parse_args()
     run(arguments.compositor, arguments.workspace, arguments.probe, arguments.artifacts, arguments.client, arguments.gui_probe,
-        arguments.display_probe, arguments.preferences, arguments.openup, arguments.application_directory, arguments.alert_probe,arguments.power_probe)
+        arguments.display_probe, arguments.preferences, arguments.openup, arguments.application_directory, arguments.alert_probe,
+        arguments.power_probe, pane_probe=arguments.pane_probe)

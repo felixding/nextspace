@@ -1075,8 +1075,7 @@ WaylandServer (WindowOps)
         nextspace_window_v1_order(window->application_window, op,
           other ? other->application_window : NULL);
       }
-      NSRect rect = NSMakeRect(0, 0, window->width, window->height);
-      [window->instance flushwindowrect:rect:window->window_id];
+      [window->wcs present];
     }
   wl_display_flush(window->wlconfig->display);
 }
@@ -1099,73 +1098,29 @@ WaylandServer (WindowOps)
   if (window == NULL)
     return;
 
-  NSRect frame;
-  BOOL	 resize = NO;
-  BOOL	 move = NO;
-
-  frame = [(GSWindowWithNumber(window->window_id)) frame];
-  if (NSEqualRects(rect, frame) == YES)
+  NSWindow *native = GSWindowWithNumber(win);
+  NSRect frame = [native frame];
+  if (NSEqualRects(rect, frame))
     return;
-  if (NSEqualSizes(rect.size, frame.size) == NO)
-    {
-      resize = YES;
-      move = YES;
-    }
-  if (NSEqualPoints(rect.origin, frame.origin) == NO)
-    {
-      move = YES;
-    }
-
-
-
-	NSDebugLog(@"[%d] placewindow: oldpos=%fx%f", win, window->pos_x,
-		   window->pos_y);
-	window->width = rect.size.width;
-	window->height = rect.size.height;
-	window->pos_x = rect.origin.x;
-	window->pos_y = NSToWayland(window, rect.origin.y);
+  window->width = NSWidth(rect);
+  window->height = NSHeight(rect);
+  window->pos_x = NSMinX(rect);
+  window->pos_y = NSToWayland(window, NSMinY(rect));
   if (window->application_window)
     nextspace_window_v1_set_position(window->application_window, window->pos_x, window->pos_y);
 
-	[window->instance flushwindowrect:NSMakeRect(0, 0, window->width, window->height)
-                                        :window->window_id];
-	if (window->xdg_surface)
-	  {
-      NSSize content = WaylandSurfaceSize(window);
-	    xdg_surface_set_window_geometry(window->xdg_surface, 0, 0,
-					    content.width, content.height);
-	    wl_surface_commit(window->surface);
-	  }
-
-	if (resize == YES)
-	  {
-	    NSDebugLog(@"[%d] placewindow: newsize=%fx%f", win, window->width,
-		       window->height);
-	    NSEvent *ev = [NSEvent otherEventWithType:NSAppKitDefined
-					     location:rect.origin
-					modifierFlags:0
-					    timestamp:0
-					 windowNumber:win
-					      context:GSCurrentContext()
-					      subtype:GSAppKitWindowResized
-						data1:rect.size.width
-						data2:rect.size.height];
-	    NSDebugLog(@"notify resize=%fx%f", rect.size.width,
-		       rect.size.height);
-	    [(GSWindowWithNumber(window->window_id)) sendEvent:ev];
-	    NSDebugLog(@"notified resize=%fx%f", rect.size.width, rect.size.height);
-	    // we have a new buffer
-	  }
-	else if (move == YES)
-	  {
-	    NSDebugLog(@"[%d] placewindow: newpos=%fx%f", win, window->pos_x,
-		       window->pos_y);
+  if (!NSEqualSizes(rect.size, frame.size)) {
+    /* AppKit rebinds its backing and invalidates the frame in sendEvent:.
+       Its next drawing flush commits the pixels, viewport and geometry together. */
+    [native sendEvent:[NSEvent otherEventWithType:NSAppKitDefined
+      location:rect.origin modifierFlags:0 timestamp:0 windowNumber:win context:GSCurrentContext()
+      subtype:GSAppKitWindowResized data1:window->width data2:window->height]];
+  } else if (!window->application_window && !window->popup) {
     /* An unrealized shell has no compositor position event. Its stored
      * geometry is already authoritative, including private view backings. */
-    if (!window->application_window && !window->popup)
-      WaylandReportPosition(window);
-	  }
-	wl_display_flush(wlconfig->display);
+    WaylandReportPosition(window);
+  }
+  wl_display_flush(wlconfig->display);
 }
 
 - (NSRect)windowbounds:(int)win

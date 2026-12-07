@@ -22,7 +22,6 @@ p.add_argument('--previous-launcher',type=Path)
 p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
 repo=Path(__file__).resolve().parents[2]
-update=repo/'.build/native-ui/browser-density-update'
 legacy=a.original_launcher.read_text()
 rows=[]
 def check(case,passed):
@@ -36,20 +35,33 @@ def executable(path,source):
 with tempfile.TemporaryDirectory(prefix='nextspace-review-regression-') as temporary:
     root=Path(temporary);package=root/'package/nextspace-browser-controls-update'
     package.mkdir(parents=True)
-    shutil.copy2(update/'Update.command',package/'Update.command')
+    shutil.copy2(repo/'Tests/Lima/Update.command',package/'Update.command')
     shutil.copy2(repo/'Tests/Lima/repair-preview-launcher.sh',package/'repair-preview-launcher.sh')
     (package/'project').mkdir()
-    (package/'project/review-payload.txt').write_text('qualified fixture payload\n')
+    runtime_path=Path('.build/native-ui/runtime-update')
+    runtime=package/'project'/runtime_path
+    runtime.mkdir(parents=True)
+    (runtime/'manifest.json').write_text('[]\n')
     capacity=package/'project/Tests/Lima/preview-capacity.sh';capacity.parent.mkdir(parents=True)
     for name in ('preview-capacity.sh','preview-launch.sh'):
         shutil.copy2(repo/'Tests/Lima'/name,capacity.parent/name)
-    records=[]
-    for path in sorted(package.rglob('*')):
-        if path.is_file():records.append(hashlib.sha256(path.read_bytes()).hexdigest()+'  '+str(path.relative_to(package))+'\n')
-    (package/'MANIFEST.sha256').write_text(''.join(records))
     remote=root/'remote';remote.mkdir();archive=remote/'nextspace-browser-controls-update.tar.gz'
-    with tarfile.open(archive,'w:gz') as t:t.add(package,arcname=package.name)
-    (remote/(archive.name+'.sha256')).write_text(hashlib.sha256(archive.read_bytes()).hexdigest()+'  '+archive.name+'\n')
+    primary_revision='1'*40
+    feature_revision='2'*40
+
+    def pack(target, revision, content):
+        (package/'REVIEW-COMMIT').write_text(revision+'\n')
+        (package/'project/review-payload.txt').write_text(content+'\n')
+        (package/'MANIFEST.sha256').write_text(''.join(
+            hashlib.sha256(path.read_bytes()).hexdigest()+'  '+str(path.relative_to(package))+'\n'
+            for path in sorted(package.rglob('*')) if path.is_file() and path.name!='MANIFEST.sha256'))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(target,'w:gz') as t:t.add(package,arcname=package.name)
+        target.with_suffix('.gz.sha256').write_text(hashlib.sha256(target.read_bytes()).hexdigest()+'  '+target.name+'\n')
+
+    pack(archive,primary_revision,'qualified fixture payload')
+    pending=root/'built-fixtures'
+    pack(pending/feature_revision/archive.name,feature_revision,'qualified feature payload')
     fake=root/'bin';fake.mkdir()
     executable(fake/'uname','#!/bin/sh\nif [ "$1" = -m ]; then echo arm64; else exec /usr/bin/uname "$@"; fi\n')
     executable(fake/'stat','#!'+sys.executable+'''\nimport os,sys
@@ -59,12 +71,35 @@ if sys.argv[1:3]==['-f','%z'] and Path(sys.argv[3]).name=='disk':
 else:os.execv('/usr/bin/stat',['stat',*sys.argv[1:]])
 ''')
     executable(fake/'df','#!/bin/sh\nprintf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/fixture 16777216 0 8388608 0%% /fixture\\n"\n')
+    executable(fake/'ssh','#!'+sys.executable+'''\nimport os,shutil,sys
+from pathlib import Path
+assert sys.argv[1]=='home',sys.argv
+revision=os.environ['NXS_REVIEW_REVISION']
+command=sys.argv[2]
+changed=Path(os.environ['NXS_REVIEW_STATE']).with_name('checkout-changed')
+if 'rev-parse' in command:
+    print(os.environ['NXS_REVIEW_NEXT_REVISION'] if changed.exists() else revision)
+    print(os.environ['NXS_REVIEW_BRANCH'])
+else:
+    assert command.endswith('--build --revision '+revision),command
+    cache=Path(os.environ['NXS_REVIEW_REMOTE'])/'review-packages'/revision
+    if not cache.exists():
+        fixture=Path(os.environ['NXS_REVIEW_BUILD_FIXTURE'])/revision
+        if not fixture.is_dir():
+            sys.exit('Preview build failed')
+        shutil.copytree(fixture,cache)
+        with Path(os.environ['NXS_REVIEW_BUILD_LOG']).open('a') as log:
+            log.write(revision+'\\n')
+    if 'NXS_REVIEW_NEXT_REVISION' in os.environ:
+        changed.touch()
+''')
     executable(fake/'scp','#!'+sys.executable+'''\nimport os,sys,shutil
 from pathlib import Path
 assert len(sys.argv)==4,sys.argv
 for source in sys.argv[1:3]:
- assert source.startswith('home:/Users/felixding/projects/nextspace/.build/native-ui/'),source
- shutil.copy2(Path(os.environ['NXS_REVIEW_REMOTE'])/Path(source).name,sys.argv[3])
+ prefix='home:/Users/felixding/projects/nextspace/.build/native-ui/'
+ assert source.startswith(prefix),source
+ shutil.copy2(Path(os.environ['NXS_REVIEW_REMOTE'])/source[len(prefix):],sys.argv[3])
 ''')
     lima='#!'+sys.executable+'''\nimport json,os,sys
 from pathlib import Path
@@ -132,7 +167,9 @@ else:raise AssertionError(args)
         configured=folder/'configured-disk';configured.write_text(str(24*1024**3))
         env=dict(os.environ,PATH=str(fake)+':'+os.environ['PATH'],NXS_REVIEW_STATE=str(status),
                  NXS_REVIEW_LOG=str(log),NXS_REVIEW_REMOTE=str(remote),
-                 NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured))
+                 NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured),
+                 NXS_REVIEW_REVISION=primary_revision,NXS_REVIEW_BRANCH='master',
+                 NXS_REVIEW_BUILD_FIXTURE=str(pending),NXS_REVIEW_BUILD_LOG=str(folder/'builds.log'))
         saved={str(path.relative_to(downloads)):path.read_bytes() for path in [instance/'disk',keys/'user',keys/'user.pub',instance/'vz-identifier']}
         return downloads,support,launcher,review,status,log,env,saved
     d,s,l,r,status,log,env,saved=fixture('old-running','Running')
@@ -158,6 +195,35 @@ else:raise AssertionError(args)
         check(initial+'-repeat-review-is-idempotent',repeat.returncode==0 and l.read_bytes()==prior)
         repeated=[json.loads(line) for line in log.read_text().splitlines()][len(calls):]
         check(initial+'-repeat-review-does-not-resize-or-restart-again',all(c['arguments'][0] not in ('edit','stop','start') for c in repeated))
+    d,s,l,r,status,log,env,saved=fixture('active-branch','Running')
+    stale_download=d/package.name/'project'/runtime_path/'removed-resource'
+    stale_install=s/'project'/runtime_path/'removed-resource'
+    for stale in (stale_download,stale_install):
+        stale.parent.mkdir(parents=True)
+        stale.write_text('resource from another revision\n')
+    env.update(NXS_REVIEW_REVISION=feature_revision,NXS_REVIEW_BRANCH='feature/preferences')
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    builds=Path(env['NXS_REVIEW_BUILD_LOG'])
+    check('cache-miss-builds-and-installs-active-feature',result.returncode==0 and
+          (s/'project/review-payload.txt').read_text()=='qualified feature payload\n' and
+          builds.read_text().splitlines()==[feature_revision])
+    check('obsolete-runtime-assets-removed',(s/'project'/runtime_path/'manifest.json').is_file() and not stale_install.exists())
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    check('cache-hit-reuses-active-feature',result.returncode==0 and builds.read_text().splitlines()==[feature_revision])
+    calls_before=len(log.read_text().splitlines())
+    env['NXS_REVIEW_REVISION']='3'*40
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    check('failed-build-does-not-launch-a-stale-package',result.returncode!=0 and
+          'Preview build failed' in result.stderr and
+          (s/'project/review-payload.txt').read_text()=='qualified feature payload\n' and
+          all(json.loads(line)['arguments'][-1]!='/workspace/.build/native-ui/macbook-preview.py'
+              for line in log.read_text().splitlines()[calls_before:]))
+    d,s,l,r,status,log,env,saved=fixture('moving-checkout','Running')
+    env.update(NXS_REVIEW_REVISION=feature_revision,NXS_REVIEW_NEXT_REVISION=primary_revision)
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    check('checkout-change-during-build-selects-new-head',result.returncode==0 and
+          'The active checkout changed.' in result.stdout and
+          (s/'project/review-payload.txt').read_text()=='qualified fixture payload\n')
     if a.previous_launcher:
         d,s,l,r,status,log,env,saved=fixture('previous-launcher','Running',a.previous_launcher.read_text())
         result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)

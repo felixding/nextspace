@@ -86,6 +86,7 @@ def use_packaged_applications(stage, runtime, env):
     applications = Path(runtime) / 'local-apps'
     applications.mkdir()
     bundles = {bundle.name: bundle for bundle in packaged.glob('*.app') if bundle.is_dir()}
+    complete = (Path(stage) / 'complete-applications').is_file()
     for entry in installed.iterdir():
         if entry.name not in bundles:
             destination = applications / entry.name
@@ -96,8 +97,8 @@ def use_packaged_applications(stage, runtime, env):
                 destination.symlink_to(entry)
     replacements = {}
     for name, bundle in bundles.items():
-        # A preview may ship only the executable. Keep the rest of the installed bundle.
-        _link_application_tree(applications / name, installed / name, bundle)
+        sources = (bundle,) if complete else (installed / name, bundle)
+        _link_application_tree(applications / name, *sources)
         replacements[str(installed / name / bundle.stem)] = str(applications / name / bundle.stem)
     with Path(env['GNUSTEP_CONFIG_FILE']).open('a') as config:
         config.write(f'\nGNUSTEP_LOCAL_APPS={applications}\n')
@@ -123,10 +124,13 @@ def use_packaged_library_resources(stage, runtime, env):
     native = Path(stage) / 'native-ui'
     bundle = native / 'StandardPicker.bundle'
     bindings = native / 'DefaultKeyBindings.dict'
+    theme = native / 'NextSpace.theme'
     if bundle.is_dir():
         replacements['ColorPickers'] = bundle
     if bindings.is_file():
         replacements['KeyBindings'] = bindings
+    if theme.is_dir():
+        replacements['Themes'] = theme
     if not replacements:
         return
     library = Path(subprocess.check_output(

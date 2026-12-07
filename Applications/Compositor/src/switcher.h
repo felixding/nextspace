@@ -1,6 +1,5 @@
 /* Desktop app switching and its compositor-owned overlay. SPDX-License-Identifier: MIT */
-#include <gio/gdesktopappinfo.h>
-#include <gtk/gtk.h>
+#include <SystemKit/Linux/OSEDesktopIcon.h>
 #include "switcher-icon.h"
 
 struct switcher_app {
@@ -33,7 +32,6 @@ struct nextspace_switcher {
   struct nextspace_keyboard *keyboard;
   struct wl_event_source *reveal, *quit_timer;
   struct wlr_scene_tree *tree;
-  GtkIconTheme *theme;
   GArray *apps, *windows, *departures;
   unsigned app, window;
   uint32_t command, output;
@@ -146,8 +144,7 @@ static cairo_surface_t *switcher_load_icon(const char *path, int pixels)
   return switcher_pixbuf_image(pixbuf);
 }
 
-static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app,
-    struct nextspace_switcher *sw, int pixels, int scale)
+static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app, int pixels, int scale)
 {
   GDesktopAppInfo *info = app->desktop;
   if (!info) return NULL;
@@ -166,8 +163,7 @@ static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app,
     }
   }
   GIcon *icon = g_app_info_get_icon(G_APP_INFO(info));
-  if (!icon) return NULL;
-  if (G_IS_FILE_ICON(icon)) {
+  if (icon && G_IS_FILE_ICON(icon)) {
     g_autofree char *path = g_file_get_path(g_file_icon_get_file(G_FILE_ICON(icon)));
     return path ? switcher_load_icon(path, pixels) : NULL;
   }
@@ -175,13 +171,10 @@ static cairo_surface_t *switcher_load_app_icon(const struct switcher_app *app,
      pixel request even when the output's scale is fractional. */
   int theme_scale = (scale + 119) / 120;
   int theme_size = (pixels + theme_scale - 1) / theme_scale;
-  if (!sw->theme) {
-    sw->theme = gtk_icon_theme_new();
-    gtk_icon_theme_set_custom_theme(sw->theme, "hicolor");
-  }
-  g_autoptr(GtkIconInfo) match = gtk_icon_theme_lookup_by_gicon_for_scale(sw->theme, icon, theme_size, theme_scale, 0);
+  static OSEDesktopIconThemes icon_themes;
+  g_autoptr(GtkIconInfo) match = OSELookupDesktopIcon(&icon_themes, info, theme_size, theme_scale, 0);
   if (!match) return NULL;
-  g_autoptr(GdkPixbuf) pixbuf = gtk_icon_info_load_icon(match, NULL);
+  g_autoptr(GdkPixbuf) pixbuf = OSELoadDesktopIcon(match, pixels);
   return switcher_pixbuf_image(pixbuf);
 }
 
@@ -193,7 +186,6 @@ static void switcher_cancel(struct nextspace_server *server)
   g_clear_pointer(&sw->reveal, wl_event_source_remove);
   g_clear_pointer(&sw->quit_timer, wl_event_source_remove);
   if (sw->tree) wlr_scene_node_destroy(&sw->tree->node);
-  g_clear_object(&sw->theme);
   g_array_unref(sw->apps);
   g_clear_pointer(&sw->windows, g_array_unref);
   g_clear_pointer(&sw->departures, g_array_unref);
@@ -457,7 +449,7 @@ static void switcher_render(struct nextspace_server *server)
       if (app->icon_pixels != icon_pixels) {
         g_clear_pointer(&app->icon, cairo_surface_destroy);
         app->icon_pixels = icon_pixels;
-        app->icon = switcher_fit_icon(switcher_load_app_icon(app, sw, icon_pixels, scale), icon_pixels);
+        app->icon = switcher_fit_icon(switcher_load_app_icon(app, icon_pixels, scale), icon_pixels);
         if (!app->icon) app->icon = switcher_fallback_icon(label, icon_pixels);
       }
       if (app->icon)

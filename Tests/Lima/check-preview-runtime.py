@@ -12,6 +12,8 @@ import plistlib
 import shutil
 import tempfile
 from unittest.mock import Mock, patch
+from preview_build import RUNTIME, stage_icons
+from preview_toolkit_apps import use_packaged_gtk_theme
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--installer', required=True, type=Path)
@@ -165,6 +167,15 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     check('legacy-picker-launcher-keeps-installed-key-bindings',
           (legacy/'local-library/ColorPickers'/shipped.name).samefile(shipped) and
           (legacy/'local-library/KeyBindings').samefile(installed/'KeyBindings'))
+    theme = stage/'native-ui/NextSpace.theme'
+    theme.mkdir()
+    (installed/'Themes/Other.theme').mkdir()
+    with patch.object(module.subprocess, 'check_output', return_value=str(installed)):
+        module.use_packaged_library_resources(stage, root, env)
+    check('rebuilt-preview-selects-packaged-theme',
+          (root/'local-library/Themes'/theme.name).samefile(theme))
+    check('rebuilt-preview-keeps-other-themes',
+          (root/'local-library/Themes/Other.theme').samefile(installed/'Themes/Other.theme'))
 
     installed_apps = root/'Applications'
     pane = Path('Preferences.app/Resources/Display.preferences/Resources/bundle.registry')
@@ -198,6 +209,46 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     dock_state = plistlib.loads((session/'defaults/.NextSpace/WMState.plist').read_bytes())
     check('preview-dock-uses-packaged-terminal', (overlay/terminal).samefile(stage/'Applications'/terminal) and
           dock_state['Dock']['Applications'][0]['Command'] == str(overlay/terminal))
+    (stage/'complete-applications').touch()
+    complete = root/'complete-build'
+    complete.mkdir()
+    with patch.object(module.subprocess, 'check_output', return_value=str(installed_apps)):
+        module.use_packaged_applications(stage, complete, env)
+    check('complete-apps-omit-resources-removed-from-source',
+          not (complete/'local-apps'/terminal_icon).exists() and
+          (complete/'local-apps'/pane).samefile(installed_apps/pane))
+
+    preferences = root/'checkout/Applications/Preferences'
+    source_icons = preferences/'PaneIcons'
+    project = root/'project'
+    packaged_icons = project/RUNTIME/'Applications/Preferences.app/Resources/PaneIcons'
+    source_icons.mkdir(parents=True)
+    packaged_icons.mkdir(parents=True)
+    (preferences/'Artwork.svg').write_text(
+        '<svg><symbol data-reconstructed="true" data-file="PaneIcons/Mouse.tiff"/></svg>')
+    for name in ('Sharing', 'Sound', 'Mouse'):
+        (source_icons/(name+'.png')).touch()
+        (packaged_icons/(name+'.tiff')).touch()
+    (source_icons/'Sound.tiff').touch()
+    checkout = root/'checkout'
+    icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
+    source_icon = checkout/'OS/Linux/usr/share'/icon
+    source_icon.parent.mkdir(parents=True)
+    shutil.copyfile(Path(__file__).resolve().parents[2]/'OS/Linux/usr/share'/icon, source_icon)
+    installed_icon = project/RUNTIME/'toolkit-ui/share'/icon
+    stage_icons(checkout, project, root)
+    check('checkout-application-icon-is-packaged', installed_icon.read_bytes() == source_icon.read_bytes())
+    icon_env = {}
+    use_packaged_gtk_theme(project/RUNTIME, icon_env)
+    check('preview-finds-icons-without-a-gtk-theme',
+          icon_env['XDG_DATA_DIRS'].split(os.pathsep)[0] == str(project/RUNTIME/'toolkit-ui/share') and
+          'GTK_THEME' not in icon_env)
+    check('missing-artwork-pack-leaves-committed-png-fallback',
+          not (packaged_icons/'Sharing.tiff').exists() and
+          (packaged_icons/'Sound.tiff').is_file() and (packaged_icons/'Mouse.tiff').is_file())
+    source_icon.unlink()
+    stage_icons(checkout, project, root)
+    check('older-checkout-omits-application-icon', not installed_icon.exists())
 
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(checks, indent=2)+'\n')

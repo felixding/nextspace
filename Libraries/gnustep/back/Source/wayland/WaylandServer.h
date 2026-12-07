@@ -39,7 +39,7 @@
 #include <xkbcommon/xkbcommon.h>
 #include <xkbcommon/xkbcommon-compose.h>
 
-#include "cairo/CairoSurface.h"
+#include "cairo/WaylandCairoShmSurface.h"
 #include "wayland/generated/fractional-scale-v1-client-protocol.h"
 #include "wayland/generated/viewporter-client-protocol.h"
 #include "wayland/generated/nextspace-application-v1-client-protocol.h"
@@ -248,7 +248,7 @@ struct window
   struct xdg_positioner	*positioner;
   struct zwlr_layer_surface_v1 *layer_surface;
   struct output		*output;
-  CairoSurface		       *wcs;
+  WaylandCairoShmSurface *wcs;
   int parent_id;
   BOOL screen_reported;
   int reported_screen;

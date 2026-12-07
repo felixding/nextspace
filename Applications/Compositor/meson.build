@@ -5,7 +5,8 @@ cc = meson.get_compiler('c')
 wlroots = dependency('wlroots-0.20', version: '=0.20.2')
 wayland = dependency('wayland-server', version: '>=1.24')
 title_dependencies = [dependency('pangocairo'), dependency('pangofc', version: '>=1.48'), dependency('fontconfig')]
-switcher_icon_dependencies = [dependency('cairo'), dependency('gtk+-3.0'), dependency('libtiff-4')]
+switcher_icon_dependencies = [dependency('cairo'), dependency('gio-unix-2.0'), dependency('gtk+-3.0'),
+  dependency('librsvg-2.0'), dependency('libtiff-4')]
 scanner = find_program(dependency('wayland-scanner', native: true).get_variable('wayland_scanner'))
 python = find_program('python3')
 test('artwork-fidelity', python, args: [files('../../Tests/Wayland/artwork_fidelity.py'),
@@ -92,15 +93,17 @@ appmenu_code = custom_target('appmenu-code', input: appmenu_xml,
   output: 'appmenu-protocol.c', command: [scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
 compositor = executable('nextspace-compositor', ['src/main.c', frame_controls, color_cursor, xdg_shell, xdg_code, decoration_server_header, application_header, application_code,
   shell_header, shell_code, appmenu_header, appmenu_code, dialog_header, dialog_code],
-  include_directories: geometry, c_args: ['-DWLR_USE_UNSTABLE'],
+  include_directories: [geometry, include_directories('../../Frameworks')], c_args: ['-DWLR_USE_UNSTABLE'],
   dependencies: [wlroots, wayland, dependency('xkbcommon'), dependency('threads'), dependency('libinput'),
     dependency('egl'), dependency('glesv2')] +
     title_dependencies + switcher_icon_dependencies +
-    [dependency('gio-unix-2.0'), dependency('pixman-1', version: '=0.46.4'), cc.find_library('dl'), cc.find_library('m')],
+    [dependency('pixman-1', version: '=0.46.4'), cc.find_library('dl'), cc.find_library('m')],
   link_args: ['-Wl,--export-dynamic-symbol=wlr_seat_request_set_selection', '-Wl,--disable-new-dtags'],
   install: true, install_rpath: get_option('wlroots_rpath'))
 test('switcher-icon', executable('test-switcher-icon', '../../Tests/Wayland/switcher-icon.c',
   include_directories: include_directories('src'), dependencies: switcher_icon_dependencies))
+test('desktop-icon', executable('test-desktop-icon', '../../Tests/Wayland/desktop-icon.c',
+  include_directories: include_directories('../../Frameworks'), dependencies: switcher_icon_dependencies))
 executable('nextspace-session', '../Session/main.c', dependencies: dependency('libsystemd'), install: true)
 install_data('../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-session',
   '../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-greeter',

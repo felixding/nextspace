@@ -41,6 +41,7 @@ static NSString *serverName = @"NextSpaceWorkspaceSessionServer";
 - (void)showAll:(id)sender;
 - (void)visit:(bycopy NSString *)title;
 @end
+
 @protocol MixerArtwork
 - (void)setMode:(id)sender;
 @end
@@ -116,6 +117,18 @@ static NSString *preferencesPaneTitle(NSString *module)
   return @{@"Date": @"Date & Time", @"Display": @"Displays", @"Font": @"Appearance",
            @"Screen": @"Desktop", @"Localization": @"Language & Text", @"Login": @"Users & Login",
            @"Services": @"Services Preferences", @"Expert": @"Expert Preferences"}[module] ?: module;
+}
+
+static BOOL paneIsInstalled(id view, id preferences)
+{
+  NSInteger number = [[preferences window] windowNumber];
+  NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+  while (number > 0 && [deadline timeIntervalSinceNow] > 0) {
+    if ([[view window] windowNumber] == number) return YES;
+    usleep(10000);
+  }
+  fprintf(stderr, "Preferences pane was not installed in its window.\n");
+  return NO;
 }
 
 static NSRect focusedImageRect(id view, NSRect frame, NSSize logical, NSImageScaling scaling, NSImageAlignment alignment);
@@ -647,6 +660,7 @@ int main(int argc, char **argv)
       NSString *caption = preferencesPaneTitle([NSString stringWithUTF8String:argv[2]]);
       [(id<PreferencesFixture>)preferences showAll:nil];
       id overview = [preferences valueForKey:@"overview"];
+      if (!paneIsInstalled(overview, preferences)) { [pool drain]; return 1; }
       id button = nil;
       NSUInteger column = 0;
       id rows = [overview subviews];
@@ -678,11 +692,15 @@ int main(int argc, char **argv)
         NSRect rect = focusedBackingRect(button, imageFrame);
         NSPoint center = [[[preferences valueForKey:@"paneCenters"] objectForKey:caption] pointValue];
         center = [overview convertPoint:center toView:nil];
+        id showAll = [preferences valueForKey:@"showAllButton"];
+        NSRect allRect = [showAll convertRect:[showAll bounds] toView:nil];
         [[button window] display]; [[button window] flushWindow];
         output = @{@"caption": caption, @"representations": bitmapSizes(cell, @"image"),
           @"logical": @[@(logical.width), @(logical.height)],
           @"base": @[@(rect.origin.x), @(rect.origin.y), @(rect.size.width), @(rect.size.height)],
           @"slot_center": @[@(center.x), @(center.y)],
+          @"show_all_center": @[@(NSMidX(allRect)), @(NSMidY(allRect))],
+          @"target_height": @(NSHeight([[button window] frame])),
           @"column": @(column),
           @"window": @([[button window] windowNumber])};
       }
@@ -702,6 +720,7 @@ int main(int argc, char **argv)
         [pool drain]; return 1;
       }
       [(id<PreferencesFixture>)preferences visit:title];
+      if (!paneIsInstalled([module view], preferences)) { [pool drain]; return 1; }
       if ([mode isEqual:@"--preferences-action"]) {
         if (argc < 5) { [pool drain]; return 1; }
         NSString *key = [NSString stringWithUTF8String:argv[3]];

@@ -164,8 +164,13 @@ static void shell_activate(struct wl_client *client, struct wl_resource *resourc
   if (view) {
     if (!view->sticky) desktop_switch(view->server, view->desktop);
     policy_set_presented(view, true);
-    policy_set_shaded(view, false); policy_set_minimized(view, false);
+    policy_set_shaded(view, false);
+    /* Workspace removes the tile in response to the restored window state. */
+    struct wlr_box origin;
+    bool animate = dock_animation_restore_origin(view, &origin);
+    policy_set_minimized(view, false);
     activate_toplevel(view);
+    if (animate) dock_animation_start(view, &origin);
   }
 }
 
@@ -201,9 +206,11 @@ static void shell_place_dock_tile(struct wl_client *client, struct wl_resource *
   struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
   if (!view || !(view->style & (64 | 128)) || !size || size > 64 ||
       view == view->server->grabbed_toplevel) return;
+  bool first_preview_placement = (view->style & 128) && !view->dock_tile_size;
   view->dock_tile_size = size;
   apply_dock_tile_size(view);
   shell_move(client, resource, id, x, y);
+  if (first_preview_placement) policy_apply_visibility(view);
 }
 
 static void shell_set_dock_preview(struct wl_client *client, struct wl_resource *resource,

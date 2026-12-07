@@ -160,6 +160,7 @@ static void dock_preview_draw(struct nextspace_toplevel *tile, struct nextspace_
       wlr_scene_node_set_position(&tile->dock_preview->node,
         (size - width) / 2, inset + (area_height - height) / 2);
       wlr_scene_buffer_set_buffer(tile->dock_preview, buffer);
+      wlr_scene_buffer_set_opacity(tile->dock_preview, source->dock_animation.snapshot ? 0.f : 1.f);
       wlr_scene_node_set_enabled(&tile->dock_preview->node, true);
     }
   }
@@ -185,6 +186,161 @@ static void dock_previews_update(struct nextspace_server *server, struct wlr_sce
       tile->dock_preview_dialog = 0;
       wlr_scene_node_set_enabled(&tile->dock_preview->node, false);
       wlr_scene_buffer_set_buffer(tile->dock_preview, NULL);
+    }
+  }
+}
+
+enum { DOCK_ANIMATION_DURATION_MS = 200, MINIMIZE_TILE_WAIT_MS = 300 };
+
+/* Return true if the snapshot was replacing the real window. */
+static bool dock_animation_finish(struct nextspace_toplevel *view)
+{
+  struct dock_animation *animation = &view->dock_animation;
+  if (!animation->snapshot) return false;
+  bool restoring = animation->restoring;
+  g_clear_pointer(&animation->timer, wl_event_source_remove);
+  wlr_scene_node_destroy(&animation->snapshot->node);
+  *animation = (struct dock_animation){0};
+  if (restoring) return true;
+
+  struct nextspace_toplevel *tile;
+  wl_list_for_each(tile, &view->server->toplevels, link)
+    if (tile->dock_preview && tile->dock_preview_source == view->id)
+      wlr_scene_buffer_set_opacity(tile->dock_preview, 1.f);
+  return false;
+}
+
+static bool dock_animation_buffer_bounds(struct wlr_scene_buffer *buffer, struct wlr_box *box)
+{
+  if (!buffer || !wlr_scene_node_coords(&buffer->node, &box->x, &box->y)) return false;
+  box->width = buffer->dst_width;
+  box->height = buffer->dst_height;
+  return !wlr_box_empty(box);
+}
+
+static bool dock_animation_tile_bounds(struct nextspace_toplevel *view, struct wlr_box *box)
+{
+  struct nextspace_toplevel *tile;
+  wl_list_for_each(tile, &view->server->toplevels, link)
+    if (tile->dock_preview_source == view->id && dock_animation_buffer_bounds(tile->dock_preview, box))
+      return true;
+  return false;
+}
+
+static bool dock_animation_restore_origin(struct nextspace_toplevel *view, struct wlr_box *origin)
+{
+  if (!view->minimized) return false;
+  const struct dock_animation *animation = &view->dock_animation;
+  if (!animation->snapshot) return dock_animation_tile_bounds(view, origin);
+
+  /* Reverse from the current bounds if the window is already moving. */
+  return dock_animation_buffer_bounds(animation->snapshot, origin) &&
+    !wlr_box_equal(origin, &animation->frame);
+}
+
+static void dock_animation_place(const struct dock_animation *animation, const struct wlr_box *tile,
+    double progress)
+{
+  const struct wlr_box *frame = &animation->frame;
+  /* An attached dialog can give the live thumbnail a different aspect ratio. */
+  double scale = fmin((double)tile->width / frame->width, (double)tile->height / frame->height);
+  double width = frame->width * scale, height = frame->height * scale;
+  double x = tile->x + (tile->width - width) / 2;
+  double y = tile->y + (tile->height - height) / 2;
+  wlr_scene_node_set_position(&animation->snapshot->node,
+    lround(frame->x * (1 - progress) + x * progress), lround(frame->y * (1 - progress) + y * progress));
+  wlr_scene_buffer_set_dest_size(animation->snapshot,
+    MAX(1, lround(frame->width * (1 - progress) + width * progress)),
+    MAX(1, lround(frame->height * (1 - progress) + height * progress)));
+}
+
+static int dock_animation_tick(void *data)
+{
+  struct nextspace_toplevel *view = data;
+  struct dock_animation *animation = &view->dock_animation;
+  if (view->server->locked || !view->server->shell_resource) goto finish;
+
+  gint64 now = g_get_monotonic_time();
+  if (animation->restoring) {
+    struct wlr_box frame;
+    if (!window_capture_bounds(view, &frame, true) || !wlr_box_equal(&frame, &animation->frame))
+      goto finish;
+  } else {
+    struct wlr_box dock;
+    bool waiting = wlr_box_empty(&animation->dock);
+    if (dock_animation_tile_bounds(view, &dock)) {
+      /* Start the movement once Workspace has placed the thumbnail. */
+      if (waiting) animation->started_at = now;
+      animation->dock = dock;
+    } else if (!waiting || now - animation->started_at >= MINIMIZE_TILE_WAIT_MS * G_TIME_SPAN_MILLISECOND) {
+      goto finish;
+    }
+  }
+
+  if (!wlr_box_empty(&animation->dock)) {
+    double t = (now - animation->started_at) / (double)(DOCK_ANIMATION_DURATION_MS * G_TIME_SPAN_MILLISECOND);
+    if (t >= 1) goto finish;
+    double progress = t * t * (3 - 2 * t);
+    dock_animation_place(animation, &animation->dock, animation->restoring ? 1 - progress : progress);
+  }
+
+  if (wl_event_source_timer_update(animation->timer, 16) == 0) return 0;
+
+finish:
+  if (dock_animation_finish(view)) policy_apply_visibility(view);
+  return 0;
+}
+
+static void dock_animation_start(struct nextspace_toplevel *view, const struct wlr_box *restore_from)
+{
+  struct nextspace_server *server = view->server;
+  if (server->locked || !server->shell_resource || (view->style & (64 | 128)) ||
+      !policy_can_focus(view) || wl_resource_get_version(server->shell_resource) <
+      NEXTSPACE_SHELL_V1_SET_DOCK_PREVIEW_SINCE_VERSION) return;
+
+  struct wlr_box frame;
+  if (!window_capture_bounds(view, &frame, false) || wlr_box_empty(&frame)) return;
+  struct nextspace_output *output = policy_size_output(view, 0, NULL);
+  if (!output) return;
+  float scale = fminf(output->wlr_output->scale, 4096.f / MAX(frame.width, frame.height));
+  struct wlr_buffer *buffer = scene_capture_buffer(server,
+    MAX(1, lround(frame.width * scale)), MAX(1, lround(frame.height * scale)));
+  if (!buffer) return;
+
+  /* Animate a snapshot while focus and minimized state follow the real window. */
+  struct wlr_scene_buffer *snapshot = NULL;
+  struct scene_color_render render = {.server = server, .scale = scale, .output_x = frame.x, .output_y = frame.y};
+  if (scene_color_begin(&render, buffer, true)) {
+    bool drawn = dock_preview_draw_view(&render, view);
+    if (scene_color_finish(&render) && drawn)
+      snapshot = wlr_scene_buffer_create(server->desktop_tree, buffer);
+  }
+  wlr_buffer_drop(buffer);
+  if (!snapshot) return;
+
+  snapshot->point_accepts_input = dock_preview_accepts_input;
+  struct wl_event_loop *loop = wl_display_get_event_loop(server->wl_display);
+  struct dock_animation *animation = &view->dock_animation;
+  *animation = (struct dock_animation){.snapshot = snapshot, .frame = frame,
+    .timer = wl_event_loop_add_timer(loop, dock_animation_tick, view),
+    .started_at = g_get_monotonic_time(), .desktop = server->desktop, .restoring = restore_from != NULL};
+  if (!animation->timer || wl_event_source_timer_update(animation->timer, 16) < 0) {
+    dock_animation_finish(view);
+    return;
+  }
+  if (restore_from) animation->dock = *restore_from;
+  dock_animation_place(animation, restore_from ? restore_from : &frame, restore_from ? 1 : 0);
+  if (restore_from) policy_apply_visibility(view);
+}
+
+static void dock_restore_pointer_input(struct nextspace_server *server)
+{
+  struct nextspace_toplevel *view;
+  wl_list_for_each(view, &server->toplevels, link) {
+    if (view->dock_animation.restoring && wlr_box_contains_point(&view->dock_animation.frame,
+        server->cursor->x, server->cursor->y)) {
+      dock_animation_finish(view);
+      policy_apply_visibility(view);
     }
   }
 }

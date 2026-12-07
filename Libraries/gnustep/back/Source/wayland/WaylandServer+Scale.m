@@ -1,6 +1,5 @@
 /* Fractional backing density and logical output geometry. LGPL-2.0-or-later. */
 #include "wayland/WaylandServer.h"
-#include "cairo/WaylandCairoShmSurface.h"
 #include <AppKit/AppKit.h>
 
 @interface NSWindow (WaylandBacking)
@@ -65,7 +64,7 @@ void WaylandDestroySurface(struct window *w)
     WaylandResetKeyboardState(w->wlconfig);
     w->wlconfig->keyboard_focus = NULL;
   }
-  [(WaylandCairoShmSurface *)w->wcs detach];
+  [w->wcs detach];
   if (w->application_window) nextspace_window_v1_destroy(w->application_window);
   w->application_window = NULL;
   free(w->preferred_output_name); w->preferred_output_name = NULL;
