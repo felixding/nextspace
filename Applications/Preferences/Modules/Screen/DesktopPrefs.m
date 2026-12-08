@@ -8,6 +8,7 @@
 {
   NSView *view;
   NSImageView *preview;
+  NSRect previewSlot;
   NSTextField *pictureName, *empty;
   NSPopUpButton *outputs, *placement, *interval;
   NSButton *remove, *rotate, *random, *allDisplays;
@@ -189,17 +190,18 @@ static NSString *picturesFolder(void)
   if (view) { [self reloadOutputs]; return view; }
   CGFloat margin = 18, sidebarWidth = 152, gutter = 12;
   CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
-  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 422)];
-  preview = [[[DesktopPicturePreview alloc] initWithFrame:NSMakeRect(margin, 320, sidebarWidth, 84)] autorelease];
+  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 434)];
+  previewSlot = NSMakeRect(margin, 320, sidebarWidth, 96);
+  preview = [[[DesktopPicturePreview alloc] initWithFrame:previewSlot] autorelease];
   [(DesktopPicturePreview *)preview setOwner:self];
-  [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleProportionallyUpOrDown];
+  [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleAxesIndependently];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(galleryX, 366, 210, 20));
+  pictureName = label(view, NSMakeRect(galleryX, 372, 210, 20));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
-  placement = popup(view, NSMakeRect(galleryX, 332, 178, 25), NXTDesktopPlacements(), self, @selector(changePlacement:));
-  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, 332, 48, 25)] autorelease];
+  placement = popup(view, NSMakeRect(galleryX, 338, 178, 25), NXTDesktopPlacements(), self, @selector(changePlacement:));
+  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, 338, 48, 25)] autorelease];
   [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
-  outputs = popup(view, NSMakeRect(406, 365, 142, 25), @[], self, @selector(changeOutput:));
+  outputs = popup(view, NSMakeRect(406, 371, 142, 25), @[], self, @selector(changeOutput:));
 
   NSScrollView *side = scroll(view, NSMakeRect(margin, 108, sidebarWidth, 198));
   sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
@@ -224,16 +226,17 @@ static NSString *picturesFolder(void)
   [sheet addSubview:grid];
   empty = label(view, NSMakeRect(galleryX + 8, 193, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
-  CGFloat folderButtonY = NSMinY([side frame]) - 4 - 24;
-  button(view, NSMakeRect(margin, folderButtonY, 27, 24), @"+", self, @selector(addFolder:), NO);
-  remove = button(view, NSMakeRect(margin + 30, folderButtonY, 27, 24), @"−", self, @selector(removeFolder:), NO);
-  rotate = button(view, NSMakeRect(galleryX, 70, 111, 24), @"Change picture", self, @selector(changeRotation:), YES);
+  CGFloat rowHeight = 24, rowStep = 26;
+  CGFloat firstRowY = NSMinY([side frame]) - 4 - rowHeight;
+  button(view, NSMakeRect(margin, firstRowY, 27, rowHeight), @"+", self, @selector(addFolder:), NO);
+  remove = button(view, NSMakeRect(margin + 30, firstRowY, 27, rowHeight), @"−", self, @selector(removeFolder:), NO);
+  rotate = button(view, NSMakeRect(galleryX, firstRowY, 111, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
   NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
                      @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
-  interval = popup(view, NSMakeRect(galleryX + 119, 70, 193, 24), times, self, @selector(changeRotation:));
-  random = button(view, NSMakeRect(galleryX, 44, 147, 24), @"Random order", self, @selector(changeRotation:), YES);
+  interval = popup(view, NSMakeRect(galleryX + 119, firstRowY, 193, rowHeight), times, self, @selector(changeRotation:));
+  random = button(view, NSMakeRect(galleryX, firstRowY - rowStep, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
 
-  allDisplays = button(view, NSMakeRect(galleryX, 18, galleryWidth, 24), @"Show this wallpaper on all displays",
+  allDisplays = button(view, NSMakeRect(galleryX, firstRowY - 2 * rowStep, galleryWidth, rowHeight), @"Show this wallpaper on all displays",
                       self, @selector(changeAllDisplays:), YES);
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
@@ -363,7 +366,6 @@ static NSString *picturesFolder(void)
 - (void)refreshControls
 {
   BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
-  [preview setImageScaling:solid ? NSImageScaleAxesIndependently : NSImageScaleProportionallyUpOrDown];
   NSString *file = config[@"file"], *mode = config[@"placement"];
   [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
@@ -378,8 +380,13 @@ static NSString *picturesFolder(void)
   int w = [head[@"width"] intValue], h = [head[@"height"] intValue];
   NSSize screen = [head[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
   if (screen.width > 0 && screen.height > 0) {
-    double scale = MIN(260 / screen.width, 152 / screen.height);
-    NSSize size = NSMakeSize(MAX(1, round(screen.width * scale)), MAX(1, round(screen.height * scale)));
+    NSRect inside = [[preview cell] drawingRectForBounds:previewSlot];
+    CGFloat scale = MIN(NSWidth(inside) / screen.width, NSHeight(inside) / screen.height);
+    NSSize content = NSMakeSize(screen.width * scale, screen.height * scale);
+    CGFloat width = round(content.width + NSWidth(previewSlot) - NSWidth(inside));
+    CGFloat height = round(content.height + NSHeight(previewSlot) - NSHeight(inside));
+    [preview setFrame:NSMakeRect(NSMinX(previewSlot), round(NSMidY(previewSlot) - height / 2), width, height)];
+    NSSize size = NSMakeSize(MAX(1, round(content.width * 2)), MAX(1, round(content.height * 2)));
     NSString *path = solid ? nil : [NXTDesktopPictureDirectory(config[@"source"]) stringByAppendingPathComponent:file ?: @""];
     [preview setImage:config ? NXTDesktopPicturePreview(path, mode, config[@"color"], size, screen) : nil];
   } else [preview setImage:nil];

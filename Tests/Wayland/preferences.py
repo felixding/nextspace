@@ -11,6 +11,22 @@ from PIL import Image, ImageChops, ImageStat
 from integration import until
 
 
+def check_wallpaper_layout(controls, head):
+    def frame(name):
+        return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name]["frame"])))
+
+    remove, rotate, interval = (frame(name) for name in ("remove", "rotate", "interval"))
+    assert remove[1] + remove[3] / 2 == rotate[1] + rotate[3] / 2 == interval[1] + interval[3] / 2
+    assert frame("gallery")[1] - (remove[1] + remove[3]) == 4
+    assert rotate[0] == frame("random")[0] == frame("allDisplays")[0]
+    width, height = head["width"], head["height"]
+    if head["transform"] & 1:
+        width, height = height, width
+    _, _, w, h = frame("preview")
+    # The native bezel and point rounding add a few points to the image's size.
+    assert abs(w - h * width / height) < 5
+
+
 def check_pane_transitions(scale, command, query, window, captures, artifacts):
     controls = query("--preferences-icon", "Sharing")
     overview = until(lambda: panel if (panel := window("System Preferences")) and
@@ -245,6 +261,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
     assert restored["heads"] == initial["heads"]
     wallpaper = query("--preferences-metadata", "Screen")["controls"]
     assert {"preview", "sources", "grid", "rotate", "random", "interval", "allDisplays"} <= wallpaper.keys()
+    check_wallpaper_layout(wallpaper, next(h for h in restored["heads"] if h["primary"]))
     assert "canvas" not in wallpaper
     module_runtime("Screen")
     screen = query("--preferences-metadata", "Arrangement")

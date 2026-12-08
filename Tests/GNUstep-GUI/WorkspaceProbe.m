@@ -777,7 +777,7 @@ int main(int argc, char **argv)
       if (![caption isEqual:@"Display Preferences"]) keys = [NSArray arrayWithObject:@"view"];
       if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
-      if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"grid", @"placement", @"colorWell",
+      if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"gallery", @"grid", @"remove", @"placement", @"colorWell",
                                                  @"rotate", @"random", @"interval", @"outputs", @"allDisplays"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
