@@ -44,10 +44,27 @@ NSArray *NXTDesktopPlacements(void)
 NSArray *NXTDesktopIntervals(void)
 { return @[@(-1), @(-2), @5, @60, @300, @900, @1800, @3600, @86400]; }
 
+static NSArray *desktopSwatches(void)
+{
+  return @[@[@"535374", @"Slate"],       @[@"336699", @"Aqua Blue"], @[@"517888", @"Steel Blue"],
+           @[@"819c92", @"Sea Green"],   @[@"90a98b", @"Mint"],      @[@"69846c", @"Sage"],
+           @[@"b8ac96", @"Sand"],        @[@"cca76d", @"Ochre"],     @[@"ac715a", @"Terra Cotta"],
+           @[@"915e66", @"Rose"],        @[@"886c8c", @"Mauve"],     @[@"6a648d", @"Lavender"],
+           @[@"ffffff", @"White"],       @[@"c3c3c3", @"Light Gray"], @[@"898989", @"Gray"],
+           @[@"555555", @"Graphite"],    @[@"303030", @"Charcoal"],   @[@"000000", @"Black"]];
+}
+
 NSArray *NXTDesktopPalette(void)
 {
-  return @[@"535374", @"336699", @"517888", @"819c92", @"90a98b", @"69846c", @"b8ac96", @"cca76d",
-           @"ac715a", @"915e66", @"886c8c", @"6a648d", @"ffffff", @"c3c3c3", @"898989", @"555555", @"303030", @"000000"];
+  return [desktopSwatches() valueForKey:@"firstObject"];
+}
+
+NSString *NXTDesktopColorName(NSString *hex)
+{
+  NSString *value = [hex lowercaseString];
+  for (NSArray *swatch in desktopSwatches())
+    if ([value isEqual:swatch[0]]) return [@"Solid " stringByAppendingString:swatch[1]];
+  return [NSString stringWithFormat:@"Custom Color (#%@)", [hex uppercaseString]];
 }
 
 NSColor *NXTDesktopColor(NSString *hex)

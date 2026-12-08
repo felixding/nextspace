@@ -8,6 +8,7 @@ NSArray *NXTDesktopPictureFiles(NSString *source);
 NSArray *NXTDesktopPlacements(void);
 NSArray *NXTDesktopIntervals(void);
 NSArray *NXTDesktopPalette(void);
+NSString *NXTDesktopColorName(NSString *hex);
 NSColor *NXTDesktopColor(NSString *hex);
 NSString *NXTDesktopHex(NSColor *color);
 

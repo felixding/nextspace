@@ -13,25 +13,29 @@ from integration import until
 
 def check_wallpaper_layout(controls, head):
     def frame(name):
-        return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name]["frame"])))
+        def rect(key):
+            return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name][key])))
+        x, y, w, h = rect("frame")
+        if name in ("rotate", "interval", "random"):
+            group_x, group_y, _, _ = rect("parent")
+            x, y = x + group_x, y + group_y
+        return x, y, w, h
 
-    remove, rotate, interval = (frame(name) for name in ("remove", "rotate", "interval"))
-    assert remove[1] + remove[3] / 2 == rotate[1] + rotate[3] / 2 == interval[1] + interval[3] / 2
-    assert frame("gallery")[1] - (remove[1] + remove[3]) == 4
-    assert rotate[0] == frame("random")[0]
-    assert controls["placement"]["hidden"] != controls["colorWell"]["hidden"]
-    leading = frame("colorWell") if controls["placement"]["hidden"] else frame("placement")
-    apply = frame("applyAll")
-    gallery = frame("gallery")
-    title = frame("pictureName")
-    assert leading[0] == gallery[0] == title[0]
-    assert apply[0] + apply[2] == gallery[0] + gallery[2]
-    assert apply[1] + apply[3] / 2 == title[1] + title[3] / 2
-    if controls["applyAll"]["hidden"]:
-        assert title[2] == gallery[2]
+    title, placement, rotate, interval, random = (frame(name) for name in ("pictureName", "placement", "rotate", "interval", "random"))
+    gallery, apply, remove = (frame(name) for name in ("gallery", "applyAll", "remove"))
+    assert title[0] == placement[0] == rotate[0] == random[0] == gallery[0] == apply[0]
+    assert title[2] == gallery[2] and "colorWell" not in controls
+    assert title[1] - (placement[1] + placement[3]) == 5
+    if controls["placement"]["hidden"]:
+        assert rotate[1] == placement[1]
     else:
-        assert title[0] + title[2] + 12 <= apply[0]
-        assert apply[1] > leading[1] + leading[3]
+        assert placement[1] - (rotate[1] + rotate[3]) == 2
+    assert rotate[1] == interval[1] and rotate[3] == interval[3]
+    assert rotate[0] + rotate[2] < interval[0]
+    assert rotate[1] - (random[1] + random[3]) == 2
+    assert random[1] >= gallery[1] + gallery[3] + 10
+    assert remove[1] == apply[1] and remove[3] == apply[3]
+    assert gallery[1] - (apply[1] + apply[3]) == 4
     width, height = head["width"], head["height"]
     if head["transform"] & 1:
         width, height = height, width
@@ -296,10 +300,12 @@ def run(executable, probe, env, command, query, processes, artifacts):
         for name, color in zip(names, ("1e4061", "659576")):
             wallpaper_settings(name, source="Solid Colors", file="", color=color, rotate=False)
         windows = []
-        for name in names:
+        for name, color in zip(names, ("1E4061", "659576")):
             panel = desktop(name)
             windows.append(panel["windowNumber"])
-            assert panel["pictureName"]["text"] == "Solid Color"
+            assert panel["pictureName"]["text"] == f"Custom Color (#{color})"
+            assert panel["placement"]["hidden"] and panel["rotate"]["enabled"]
+            assert not panel["interval"]["enabled"] and not panel["random"]["enabled"]
             check_wallpaper_layout(panel, next(h for h in restored["heads"] if h["name"] == name))
             rendered = next(w for w in command("windows") if w["pid"] == process.pid and
                             w["client_id"] == panel["windowNumber"] and w["visible"])
@@ -307,12 +313,21 @@ def run(executable, probe, env, command, query, processes, artifacts):
             assert output["x"] <= rendered["x"] + rendered["width"] / 2 < output["x"] + output["width"]
             assert output["y"] <= rendered["y"] + rendered["height"] / 2 < output["y"] + output["height"]
         assert len(set(windows)) == 2
+        name = names[secondary]
+        wallpaper_settings(name, color="000000", rotate=True, random=False, interval=5)
+        until(lambda: wallpaper_settings(name)["color"] == "535374", "ordered swatches wrap from black to slate")
+        panel = desktop(name)
+        assert panel["pictureName"]["text"] == "Solid Slate" and panel["interval"]["enabled"] and panel["random"]["enabled"]
+        wallpaper_settings(name, random=True)
+        until(lambda: wallpaper_settings(name)["color"] != "535374", "random swatches advance")
+        wallpaper_settings(name, color="336699", interval=3600)
         query("--preferences-action", "Screen", "applyAll", names[secondary])
         assert all(wallpaper_settings(name) == wallpaper_settings(names[secondary]) for name in names)
         wallpaper_settings(names[primary], source="Desktop Pictures", file="Earthrise.jpg",
                            placement="Fit to Screen", rotate=True, random=True, interval=3600)
-        assert desktop(names[primary])["colorWell"]["hidden"]
-        assert desktop(names[secondary])["pictureName"]["text"] == "Solid Color"
+        assert not desktop(names[primary])["placement"]["hidden"]
+        assert desktop(names[secondary])["pictureName"]["text"] == "Solid Aqua Blue"
+        check_wallpaper_layout(desktop(names[primary]), next(h for h in restored["heads"] if h["name"] == names[primary]))
         query("--preferences-action", "Screen", "applyAll", names[primary])
         copied = wallpaper_settings(names[secondary])
         assert copied == wallpaper_settings(names[primary])
@@ -322,7 +337,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert wallpaper_settings(names[secondary]) == copied
         folder = artifacts / "wallpaper-names"
         folder.mkdir()
-        picture = folder / "A wallpaper with a long filename beside the display action.png"
+        picture = folder / "A wallpaper with a filename that extends beyond the full width of the picture gallery.png"
         Image.new("RGB", (8, 8)).save(picture)
         wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False)
         label = desktop(names[primary])["pictureName"]["text"]

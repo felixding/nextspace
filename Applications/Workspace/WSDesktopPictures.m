@@ -35,7 +35,7 @@ static BOOL validSettings(NSDictionary *value)
       ![NXTDesktopPlacements() containsObject:value[@"placement"]] ||
       ![NXTDesktopIntervals() containsObject:value[@"interval"]] ||
       ![value[@"rotate"] isKindOfClass:[NSNumber class]] || ![value[@"random"] isKindOfClass:[NSNumber class]]) return NO;
-  if ([source isEqual:NXTDesktopColors]) return ![file length] && ![value[@"rotate"] boolValue];
+  if ([source isEqual:NXTDesktopColors]) return ![file length];
   return NXTDesktopPictureDirectory(source) && [file length] && [file isEqual:[file lastPathComponent]] &&
          ![file hasPrefix:@"."];
 }
@@ -131,17 +131,17 @@ static BOOL validSettings(NSDictionary *value)
 {
   NSDictionary *config = settings[key];
   if (![config[@"rotate"] boolValue]) return;
-  NSArray *files = NXTDesktopPictureFiles(config[@"source"]);
-  NSUInteger count = [files count];
-  if (!count) return;
-  NSUInteger current = [files indexOfObject:config[@"file"]];
-  NSMutableArray *candidates = [files mutableCopy];
+  BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
+  NSString *field = solid ? @"color" : @"file";
+  NSArray *items = solid ? NXTDesktopPalette() : NXTDesktopPictureFiles(config[@"source"]);
+  NSUInteger current = [items indexOfObject:solid ? [config[field] lowercaseString] : config[field]];
+  NSMutableArray *candidates = [items mutableCopy];
   if (current != NSNotFound) [candidates removeObjectAtIndex:current];
   NSUInteger index = current == NSNotFound || current >= [candidates count] ? 0 : current;
   while ([candidates count]) {
     if ([config[@"random"] boolValue]) index = arc4random_uniform((uint32_t)[candidates count]);
     NSMutableDictionary *next = [[config mutableCopy] autorelease];
-    next[@"file"] = candidates[index];
+    next[field] = candidates[index];
     if ([self render:next head:head]) {
       settings[key] = next;
       [self save];

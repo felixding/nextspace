@@ -8,6 +8,7 @@
 @interface DesktopPrefs : NSObject <PrefsModule>
 {
   NSView *view;
+  NSView *rotationControls;
   NSImageView *preview;
   NSRect previewSlot, hostOutputFrame, displayFrame;
   NSWindow *hostWindow, *displayWindow;
@@ -15,7 +16,6 @@
   NSTextField *pictureName, *empty;
   NSPopUpButton *placement, *interval;
   NSButton *remove, *rotate, *random, *applyAll;
-  NSColorWell *colorWell;
   NSOutlineView *sources;
   NSMatrix *grid;
   NSScrollView *gallery;
@@ -201,7 +201,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (NSView *)view
 {
   if (view) return view;
-  CGFloat margin = 18, sidebarWidth = 152, gutter = 12;
+  CGFloat margin = 18, sidebarWidth = 152, gutter = 12, rowHeight = 24, rowGap = 2;
   CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
   view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 408)];
   previewSlot = NSMakeRect(margin, 294, sidebarWidth, 96);
@@ -209,19 +209,23 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleAxesIndependently];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(galleryX, 346, galleryWidth, 20));
+  pictureName = label(view, NSMakeRect(galleryX, NSMaxY(previewSlot) - 20, galleryWidth, 20));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
-  CGFloat applyWidth = 143, applyHeight = 24;
-  NSRect applyFrame = NSMakeRect(NSMaxX([pictureName frame]) - applyWidth,
-                                 NSMidY([pictureName frame]) - applyHeight / 2, applyWidth, applyHeight);
-  applyAll = button(view, applyFrame, @"Apply to All Displays", self, @selector(copyToAll:), NO);
-  [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
-  NSRect placementFrame = NSMakeRect(galleryX, 312, 152, 25);
+  NSRect placementFrame = NSMakeRect(galleryX, NSMinY([pictureName frame]) - 5 - rowHeight, 152, rowHeight);
   placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
-  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, NSMinY(placementFrame), 48, NSHeight(placementFrame))] autorelease];
-  [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
+  CGFloat optionsHeight = 2 * rowHeight + rowGap;
+  CGFloat optionsY = NSMinY(placementFrame) - rowGap - optionsHeight;
+  rotationControls = [[[NSView alloc] initWithFrame:NSMakeRect(galleryX, optionsY, galleryWidth, optionsHeight)] autorelease];
+  [view addSubview:rotationControls];
+  CGFloat firstRow = rowHeight + rowGap;
+  rotate = button(rotationControls, NSMakeRect(0, firstRow, 111, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
+  NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
+                     @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
+  interval = popup(rotationControls, NSMakeRect(119, firstRow, 193, rowHeight), times, self, @selector(changeRotation:));
+  random = button(rotationControls, NSMakeRect(0, 0, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
 
-  NSScrollView *side = scroll(view, NSMakeRect(margin, 82, sidebarWidth, 198));
+  CGFloat galleryY = margin + rowHeight + 4;
+  NSScrollView *side = scroll(view, NSMakeRect(margin, galleryY, sidebarWidth, optionsY - 10 - galleryY));
   sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
   NSColor *sidebarColor = [[NSColor windowBackgroundColor] blendedColorWithFraction:0.55 ofColor:[NSColor textBackgroundColor]];
   [side setBackgroundColor:sidebarColor]; [sources setBackgroundColor:sidebarColor];
@@ -244,15 +248,10 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [sheet addSubview:grid];
   empty = label(view, NSMakeRect(galleryX + 8, NSMidY([gallery frame]) - 12, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
-  CGFloat rowHeight = 24, rowStep = 26;
-  CGFloat firstRowY = NSMinY([side frame]) - 4 - rowHeight;
-  button(view, NSMakeRect(margin, firstRowY, 27, rowHeight), @"+", self, @selector(addFolder:), NO);
-  remove = button(view, NSMakeRect(margin + 30, firstRowY, 27, rowHeight), @"−", self, @selector(removeFolder:), NO);
-  rotate = button(view, NSMakeRect(galleryX, firstRowY, 111, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
-  NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
-                     @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
-  interval = popup(view, NSMakeRect(galleryX + 119, firstRowY, 193, rowHeight), times, self, @selector(changeRotation:));
-  random = button(view, NSMakeRect(galleryX, firstRowY - rowStep, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
+  button(view, NSMakeRect(margin, margin, 27, rowHeight), @"+", self, @selector(addFolder:), NO);
+  remove = button(view, NSMakeRect(margin + 30, margin, 27, rowHeight), @"−", self, @selector(removeFolder:), NO);
+  applyAll = button(view, NSMakeRect(galleryX, margin, 143, rowHeight), @"Apply to All Displays", self, @selector(copyToAll:), NO);
+  [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
   [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
@@ -356,9 +355,6 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (void)useHead:(NSDictionary *)head multiple:(BOOL)multiple
 {
   [applyAll setHidden:!multiple];
-  NSRect title = [pictureName frame];
-  CGFloat right = multiple ? NSMinX([applyAll frame]) - 12 : NSMaxX([gallery frame]);
-  [pictureName setFrameSize:NSMakeSize(right - NSMinX(title), NSHeight(title))];
   [head retain]; [targetHead release]; targetHead = head;
   [self readSettings];
 }
@@ -483,16 +479,15 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
   NSString *file = config[@"file"], *mode = config[@"placement"];
-  NSString *title = !config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension];
+  NSString *title = !config ? @"Desktop picture unavailable" : solid ? NXTDesktopColorName(config[@"color"]) : [file stringByDeletingPathExtension];
   CGFloat width = NSWidth([[pictureName cell] titleRectForBounds:[pictureName bounds]]);
   BOOL fits = [[pictureName font] widthOfString:title] <= width;
   [pictureName setStringValue:fits ? title : NXTShortenString(title, width, [pictureName font], NXSymbolElement, NXTDotsAtRight)];
   [pictureName setToolTip:fits ? nil : title];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
-  BOOL palette = [source isEqual:NXTDesktopColors];
-  if (!solid && [colorWell isActive]) [colorWell deactivate];
-  [colorWell setHidden:!solid];
-  if (solid) [colorWell setColor:NXTDesktopColor(config[@"color"])];
+  NSRect slot = [placement frame];
+  CGFloat step = NSMinY([rotate frame]) - NSMinY([random frame]);
+  [rotationControls setFrameOrigin:NSMakePoint(NSMinX(slot), NSMinY(slot) - (solid ? step : 2 * step))];
   [applyAll setEnabled:config != nil];
   int w = [targetHead[@"width"] intValue], h = [targetHead[@"height"] intValue];
   NSSize screen = [targetHead[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
@@ -509,13 +504,13 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   } else [preview setImage:nil];
   [grid deselectAllCells];
   if ([source isEqual:config[@"source"]]) {
-    NSUInteger position = [items indexOfObject:solid ? config[@"color"] : file];
+    NSUInteger position = [items indexOfObject:solid ? [config[@"color"] lowercaseString] : file];
     NSInteger columns = [grid numberOfColumns];
     if (position != NSNotFound && position < [items count]) [grid selectCellAtRow:position / columns column:position % columns];
   }
   [grid setNeedsDisplay:YES];
   BOOL changing = [config[@"rotate"] boolValue] && [source isEqual:config[@"source"]];
-  [rotate setEnabled:config && !palette && [items count] > 0]; [rotate setState:changing];
+  [rotate setEnabled:config && [items count] > 0]; [rotate setState:changing];
   [random setEnabled:changing]; [random setState:[config[@"random"] boolValue]];
   [interval setEnabled:changing];
   NSUInteger time = [NXTDesktopIntervals() indexOfObject:config[@"interval"] ?: @1800];
@@ -533,26 +528,25 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
     NSRunAlertPanel(@"Desktop", @"The desktop picture could not be applied.", @"OK", nil, nil);
   }
 }
+- (NSDictionary *)settingsForItem:(NSString *)item
+{
+  if ([source isEqual:NXTDesktopColors])
+    return @{@"source":source, @"color":item, @"file":@""};
+  return @{@"source":source, @"file":item};
+}
 - (void)selectPicture:(id)sender
 {
-  NSString *item = [[grid selectedCell] representedObject];
-  if (!item) return;
-  if ([source isEqual:NXTDesktopColors])
-    [self apply:@{@"source":source, @"color":[item substringFromIndex:1], @"file":@"", @"rotate":@NO}];
-  else [self apply:@{@"source":source, @"file":[item lastPathComponent]}];
+  NSInteger index = [grid selectedRow] * [grid numberOfColumns] + [grid selectedColumn];
+  if (index >= 0 && index < (NSInteger)[items count]) [self apply:[self settingsForItem:items[index]]];
 }
 - (void)copyToAll:(id)sender { [self apply:@{@"applyToAll":@YES}]; }
 - (void)changePlacement:(id)sender { [self apply:@{@"placement":[placement titleOfSelectedItem]}]; }
-- (void)changeColor:(id)sender
-{
-  if ([config[@"source"] isEqual:NXTDesktopColors]) [self apply:@{@"color":NXTDesktopHex([colorWell color])}];
-}
 - (void)changeRotation:(id)sender
 {
   NSMutableDictionary *changes = [@{@"rotate":@([rotate state] == NSOnState), @"random":@([random state] == NSOnState),
     @"interval":NXTDesktopIntervals()[[interval indexOfSelectedItem]]} mutableCopy];
   if ([rotate state] && ![source isEqual:config[@"source"]] && [items count]) {
-    changes[@"source"] = source; changes[@"file"] = [items firstObject];
+    [changes addEntriesFromDictionary:[self settingsForItem:[items firstObject]]];
   }
   [self apply:changes]; [changes release];
 }
