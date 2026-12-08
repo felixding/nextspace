@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""PolicyKit entry point for the two system-wide Sharing services."""
+"""PolicyKit entry point for system-wide Sharing settings."""
 
 import fcntl
 import json
@@ -19,6 +19,8 @@ FILE_SERVICE = 'nextspace-file-sharing.service'
 LOGIN_SERVICE = 'nextspace-remote-login.service'
 TOOLS = ('/usr/sbin/smbd', '/usr/bin/smbpasswd', '/usr/bin/testparm')
 SHARE_PREFIX = '# nextspace-share '
+NAME_ACTIONS = ('set-computer-name', 'set-hostname')
+HOST_LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
 
 
 def run(*args, input=None):
@@ -30,6 +32,23 @@ def run(*args, input=None):
 
 def systemctl(*args):
     return run('/usr/bin/systemctl', *args)
+
+
+def set_name(action, request):
+    name = request.get('name')
+    if not isinstance(name, str):
+        raise ValueError('Enter a computer name or hostname.')
+    name = name.strip()
+    if action == 'set-computer-name':
+        if len(name) > 128 or any(not char.isprintable() for char in name):
+            raise ValueError('Use up to 128 printable characters for the computer name.')
+        options = ('--pretty',)
+    else:
+        name = name.lower()
+        if not name or len(name) > 64 or any(not HOST_LABEL.fullmatch(label) for label in name.split('.')):
+            raise ValueError('Use up to 64 letters, numbers, hyphens or dots for the hostname.')
+        options = ('--static', '--transient')
+    run('/usr/bin/hostnamectl', '--no-ask-password', *options, 'hostname', '--', name)
 
 
 def unit_state(unit):
@@ -179,8 +198,8 @@ def change(action, request, account):
 
 def main():
     action = sys.argv[1] if len(sys.argv) == 2 else ''
-    allowed = ('login-on', 'login-off', 'files-on', 'files-off', 'add-folder', 'remove-folder',
-               'folder-access', 'smb-password')
+    allowed = NAME_ACTIONS + ('login-on', 'login-off', 'files-on', 'files-off', 'add-folder',
+                              'remove-folder', 'folder-access', 'smb-password')
     if action not in allowed or os.geteuid() != 0:
         raise ValueError('Unknown Sharing request.')
     account = pwd.getpwuid(int(os.environ['PKEXEC_UID']))
@@ -192,6 +211,9 @@ def main():
     request = json.loads(raw)
     if not isinstance(request, dict):
         raise ValueError('Invalid Sharing request.')
+    if action in NAME_ACTIONS:
+        set_name(action, request)
+        return
     STATE.mkdir(mode=0o755, exist_ok=True)
     with (STATE / 'settings.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

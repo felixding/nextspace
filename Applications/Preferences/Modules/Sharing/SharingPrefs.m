@@ -2,7 +2,7 @@
 #import "Preferences.h"
 
 enum { ScreenSharing, FileSharing, RemoteLogin, ServiceCount };
-enum { PaneWidth = 566, PaneHeight = 316, DetailX = 200, DetailWidth = 350 };
+enum { PaneWidth = 566, PaneHeight = 322, DetailX = 200, DetailWidth = 350 };
 
 static NSString *const ServiceNames[] = {@"Screen Sharing", @"File Sharing", @"Remote Login"};
 static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"remote-login"};
@@ -16,24 +16,18 @@ static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"rem
 - (void)setOwner:(SharingPrefs *)value;
 @end
 
-@interface SharingIndicator : NSView
-{
-  BOOL active;
-}
-- (void)setActive:(BOOL)value;
+@interface SharingInputPanel : NSPanel
 @end
 
-@interface SharingPasswordPanel : NSPanel
-@end
-
-@interface SharingPrefs : NSObject <PrefsModule, NSTableViewDataSource, NSTableViewDelegate>
+@interface SharingPrefs : NSObject <PrefsModule, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate>
 {
   NSView *pane, *folderDetails;
   SharingServiceList *serviceList;
   NSTableView *folderList;
-  NSTextField *computer, *network, *status, *summary, *connection, *account, *message;
-  SharingIndicator *indicator;
-  NSButton *options, *add, *remove, *access;
+  NSTextField *computer, *hostname, *status, *summary, *connection, *account, *message;
+  NSImageView *indicator;
+  NSImage *statusOn, *statusOff;
+  NSButton *editHostname, *options, *add, *remove, *access;
   NSWindow *paneWindow;
   NSTimer *timer;
   NSDictionary *snapshot;
@@ -71,26 +65,7 @@ static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"rem
 }
 @end
 
-@implementation SharingIndicator
-- (void)setActive:(BOOL)value
-{
-  active = value;
-  [self setNeedsDisplay:YES];
-}
-
-- (void)drawRect:(NSRect)dirtyRect
-{
-  NSBezierPath *dot = [NSBezierPath bezierPathWithOvalInRect:NSInsetRect([self bounds], 0.75, 0.75)];
-  NSColor *color = active ? [NSColor colorWithCalibratedRed:0.36 green:0.66 blue:0.22 alpha:1] :
-    [NSColor colorWithCalibratedWhite:0.65 alpha:1];
-  [color setFill];
-  [dot fill];
-  [[color blendedColorWithFraction:0.35 ofColor:[NSColor blackColor]] setStroke];
-  [dot stroke];
-}
-@end
-
-@implementation SharingPasswordPanel
+@implementation SharingInputPanel
 - (void)cancelOperation:(id)sender { [NSApp stopModalWithCode:NSCancelButton]; }
 - (void)accept:(id)sender { [NSApp stopModalWithCode:NSOKButton]; }
 - (void)cancel:(id)sender { [self cancelOperation:sender]; }
@@ -181,14 +156,22 @@ static void Divider(NSView *parent, CGFloat y)
 {
   if (pane) return pane;
   pane = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, PaneWidth, PaneHeight)];
-  [Label(pane, NSMakeRect(16, 280, 112, 20), @"Computer Name:", NO) setAlignment:NSRightTextAlignment];
-  computer = Label(pane, NSMakeRect(134, 280, 416, 20), @"", YES);
+  [Label(pane, NSMakeRect(16, 282, 112, 20), @"Computer Name:", NO) setAlignment:NSRightTextAlignment];
+  computer = [[[NSTextField alloc] initWithFrame:NSMakeRect(134, 281, 416, 24)] autorelease];
+  [computer setFont:[NSFont systemFontOfSize:12]];
   [computer setSelectable:YES];
-  network = Label(pane, NSMakeRect(134, 259, 416, 18), @"", NO);
-  [network setSelectable:YES];
-  Divider(pane, 250);
+  [computer setDelegate:self];
+  [pane addSubview:computer];
+  NSTextField *hostLabel = Label(pane, NSMakeRect(16, 254, 112, 20), @"Local Hostname:", NO);
+  [hostLabel setAlignment:NSRightTextAlignment];
+  [hostLabel setFont:[NSFont systemFontOfSize:11]];
+  hostname = Label(pane, NSMakeRect(134, 254, 321, 20), @"", NO);
+  [hostname setFont:[NSFont systemFontOfSize:11]];
+  [hostname setSelectable:YES];
+  editHostname = Button(pane, NSMakeRect(469, 253, 81, 23), @"Edit…", self, @selector(editHostname:));
+  Divider(pane, 244);
 
-  NSScrollView *services = ListFrame(pane, NSMakeRect(16, 50, 168, 190), NO);
+  NSScrollView *services = ListFrame(pane, NSMakeRect(16, 50, 168, 184), NO);
   serviceList = [[[SharingServiceList alloc] initWithFrame:[[services contentView] bounds]] autorelease];
   [serviceList setOwner:self];
   NSTableColumn *enabledColumn = Column(@"on", @"On", 28);
@@ -197,32 +180,40 @@ static void Divider(NSView *parent, CGFloat y)
   [checkbox setImagePosition:NSImageOnly];
   [enabledColumn setDataCell:checkbox];
   [serviceList addTableColumn:enabledColumn];
-  [serviceList addTableColumn:Column(@"service", @"Service", 136)];
+  NSTableColumn *serviceColumn = Column(@"service", @"Service", 136);
+  [[serviceColumn headerCell] setAlignment:NSLeftTextAlignment];
+  [serviceList addTableColumn:serviceColumn];
   [serviceList setAllowsEmptySelection:NO];
   [serviceList setAllowsColumnReordering:NO];
   [serviceList setAllowsColumnResizing:NO];
-  [serviceList setRowHeight:20];
+  [serviceList setRowHeight:19];
   [serviceList setDataSource:self];
   [serviceList setDelegate:self];
   [services setDocumentView:serviceList];
   [serviceList sizeLastColumnToFit];
   [serviceList selectRowIndexes:[NSIndexSet indexSetWithIndex:ScreenSharing] byExtendingSelection:NO];
 
-  indicator = [[[SharingIndicator alloc] initWithFrame:NSMakeRect(DetailX, 225, 11, 11)] autorelease];
+  NSBundle *bundle = [NSBundle bundleForClass:[self class]];
+  statusOn = [[NSImage alloc] initWithContentsOfFile:[bundle pathForResource:@"SharingOn" ofType:@"tiff"]];
+  statusOff = [[NSImage alloc] initWithContentsOfFile:[bundle pathForResource:@"SharingOff" ofType:@"tiff"]];
+  indicator = [[[NSImageView alloc] initWithFrame:NSMakeRect(DetailX, 218, 12, 12)] autorelease];
+  [indicator setImageScaling:NSImageScaleNone];
   [pane addSubview:indicator];
-  status = Label(pane, NSMakeRect(DetailX + 16, 220, DetailWidth - 104, 20), @"", YES);
-  options = Button(pane, NSMakeRect(462, 217, 88, 25), @"Options…", self, @selector(setSMBPassword:));
-  summary = Label(pane, NSMakeRect(DetailX, 176, DetailWidth, 40), @"", NO);
+  status = Label(pane, NSMakeRect(DetailX + 18, 214, DetailWidth - 110, 20), @"", YES);
+  [status setFont:[NSFont boldSystemFontOfSize:13]];
+  options = Button(pane, NSMakeRect(462, 212, 88, 24), @"Options…", self, @selector(setSMBPassword:));
+  summary = Label(pane, NSMakeRect(DetailX, 173, DetailWidth, 36), @"", NO);
+  [summary setFont:[NSFont systemFontOfSize:11]];
   [[summary cell] setWraps:YES];
-  connection = Label(pane, NSMakeRect(DetailX, 154, DetailWidth, 19), @"", NO);
+  connection = Label(pane, NSMakeRect(DetailX, 152, DetailWidth, 18), @"", NO);
   [connection setSelectable:YES];
   [[connection cell] setLineBreakMode:NSLineBreakByTruncatingTail];
 
   folderDetails = [[[NSView alloc] initWithFrame:NSMakeRect(DetailX, 49, DetailWidth, 101)] autorelease];
   [pane addSubview:folderDetails];
-  Label(folderDetails, NSMakeRect(0, 82, 160, 17), @"Shared Folders:", NO);
-  Label(folderDetails, NSMakeRect(174, 82, 176, 17), @"Users:", NO);
-  NSScrollView *folders = ListFrame(folderDetails, NSMakeRect(0, 25, 160, 56), YES);
+  [Label(folderDetails, NSMakeRect(0, 83, 160, 17), @"Shared Folders:", NO) setFont:[NSFont systemFontOfSize:11]];
+  [Label(folderDetails, NSMakeRect(174, 83, 176, 17), @"Users:", NO) setFont:[NSFont systemFontOfSize:11]];
+  NSScrollView *folders = ListFrame(folderDetails, NSMakeRect(0, 25, 160, 57), YES);
   folderList = [[[NSTableView alloc] initWithFrame:[[folders contentView] bounds]] autorelease];
   [folderList addTableColumn:Column(@"folder", @"", 156)];
   [folderList setHeaderView:nil];
@@ -231,12 +222,12 @@ static void Divider(NSView *parent, CGFloat y)
   [folderList setDelegate:self];
   [folders setDocumentView:folderList];
   [folderList sizeLastColumnToFit];
-  add = Button(folderDetails, NSMakeRect(0, 1, 28, 23), @"+", self, @selector(addFolder:));
+  add = Button(folderDetails, NSMakeRect(0, 1, 26, 22), @"+", self, @selector(addFolder:));
   [add setToolTip:@"Add a shared folder"];
-  remove = Button(folderDetails, NSMakeRect(28, 1, 28, 23), @"−", self, @selector(removeFolder:));
+  remove = Button(folderDetails, NSMakeRect(26, 1, 26, 22), @"−", self, @selector(removeFolder:));
   [remove setToolTip:@"Remove the selected share"];
 
-  NSScrollView *users = ListFrame(folderDetails, NSMakeRect(174, 25, 176, 56), NO);
+  NSScrollView *users = ListFrame(folderDetails, NSMakeRect(174, 25, 176, 57), NO);
   NSView *userRow = [[[NSView alloc] initWithFrame:[[users contentView] bounds]] autorelease];
   [users setDocumentView:userRow];
   account = Label(userRow, NSMakeRect(3, 31, 64, 18), @"", NO);
@@ -319,12 +310,21 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *label = updating && operationService == row ? @"Updating…" :
     (state ? [stateLabels objectForKey:state] : @"Reading…");
   [status setStringValue:[NSString stringWithFormat:@"%@: %@", ServiceNames[row], label]];
-  [indicator setActive:on];
-  [computer setStringValue:[snapshot objectForKey:@"host"] ?: @""];
+  [indicator setImage:on ? statusOn : statusOff];
+  BOOL changeNames = !updating && [[snapshot objectForKey:@"canChangeNames"] boolValue];
+  NSString *name = [snapshot objectForKey:@"computerName"] ?: @"";
+  if (![computer currentEditor] && ![[computer stringValue] isEqualToString:name])
+    [computer setStringValue:name];
+  if ([computer isEditable] != changeNames) [computer setEditable:changeNames];
+  [editHostname setEnabled:changeNames];
+  NSString *localName = [snapshot objectForKey:@"host"] ?: @"";
+  if (![[hostname stringValue] isEqualToString:localName]) {
+    [hostname setStringValue:localName];
+    [hostname setToolTip:localName];
+  }
   NSString *address = [snapshot objectForKey:@"address"];
   NSString *user = [snapshot objectForKey:@"user"];
   NSString *host = [address containsString:@":"] ? [NSString stringWithFormat:@"[%@]", address] : address;
-  [network setStringValue:[address length] ? [NSString stringWithFormat:@"Network address: %@", address] : @""];
   [options setHidden:row != FileSharing];
   [options setEnabled:!updating && [[service objectForKey:@"canChange"] boolValue]];
   [folderDetails setHidden:row != FileSharing];
@@ -355,7 +355,8 @@ static void Divider(NSView *parent, CGFloat y)
   [summary setStringValue:description];
   if (![[connection stringValue] isEqualToString:endpoint]) [connection setStringValue:endpoint];
   [connection setToolTip:[endpoint length] ? endpoint : nil];
-  NSString *notice = errorService == row && [requestError length] ? requestError : [service objectForKey:@"error"];
+  NSString *notice = (errorService == row || errorService == -1) && [requestError length] ?
+    requestError : [service objectForKey:@"error"];
   if (![notice length] && on && ![address length]) notice = @"No network address is available.";
   if (![notice length] && [[service objectForKey:@"external"] boolValue])
     notice = row == RemoteLogin ? @"The system OpenSSH service is also running." : @"The system Samba service is also running.";
@@ -374,7 +375,8 @@ static void Divider(NSView *parent, CGFloat y)
   else {
     updating = YES;
     reading = NO;
-    operationService = [serviceList selectedRow];
+    operationService = [action isEqual:@"set-computer-name"] || [action isEqual:@"set-hostname"] ?
+      -1 : [serviceList selectedRow];
     [self render];
   }
   NSDictionary *work = @{@"action": action, @"data": values ?: @{}, @"id": @(++requestID)};
@@ -478,16 +480,19 @@ static void Divider(NSView *parent, CGFloat y)
   }
 }
 
-- (NSString *)askForPassword:(NSString *)title instruction:(NSString *)instruction
+- (NSString *)askForValue:(NSString *)title instruction:(NSString *)instruction
+                   initial:(NSString *)initial secure:(BOOL)secure
 {
-  SharingPasswordPanel *panel = [[[SharingPasswordPanel alloc] initWithContentRect:NSMakeRect(0, 0, 352, 136)
+  SharingInputPanel *panel = [[[SharingInputPanel alloc] initWithContentRect:NSMakeRect(0, 0, 352, 136)
     styleMask:NSTitledWindowMask backing:NSBackingStoreBuffered defer:NO] autorelease];
   [panel setReleasedWhenClosed:NO];
   [panel setTitle:title];
   NSView *content = [panel contentView];
   NSTextField *prompt = Label(content, NSMakeRect(16, 87, 320, 33), instruction, NO);
   [[prompt cell] setWraps:YES];
-  NSSecureTextField *field = [[[NSSecureTextField alloc] initWithFrame:NSMakeRect(16, 57, 320, 24)] autorelease];
+  Class fieldClass = secure ? [NSSecureTextField class] : [NSTextField class];
+  NSTextField *field = [[[fieldClass alloc] initWithFrame:NSMakeRect(16, 57, 320, 24)] autorelease];
+  [field setStringValue:initial ?: @""];
   [field setTarget:panel];
   [field setAction:@selector(accept:)];
   [content addSubview:field];
@@ -509,6 +514,27 @@ static void Divider(NSView *parent, CGFloat y)
   return result == NSOKButton ? [[[field stringValue] copy] autorelease] : nil;
 }
 
+- (void)controlTextDidEndEditing:(NSNotification *)notification
+{
+  if ([notification object] != computer) return;
+  NSString *savedName = [snapshot objectForKey:@"computerName"] ?: @"";
+  if ([[[notification userInfo] objectForKey:@"NSTextMovement"] integerValue] == NSCancelTextMovement) {
+    [computer setStringValue:savedName];
+    return;
+  }
+  NSString *name = [computer stringValue];
+  if (![name isEqualToString:savedName]) [self performRequest:@"set-computer-name" values:@{@"name": name}];
+}
+
+- (void)editHostname:(id)sender
+{
+  NSString *savedName = [snapshot objectForKey:@"host"];
+  NSString *name = [self askForValue:@"Local Hostname"
+    instruction:@"Enter the system hostname using letters, numbers, hyphens or dots."
+    initial:savedName secure:NO];
+  if (name && ![name isEqualToString:savedName]) [self performRequest:@"set-hostname" values:@{@"name": name}];
+}
+
 - (void)toggleServiceAtRow:(NSInteger)row
 {
   NSDictionary *service = [self serviceAtRow:row];
@@ -517,8 +543,8 @@ static void Divider(NSView *parent, CGFloat y)
   if (![state isEqual:@"on"] && ![state isEqual:@"off"]) return;
   BOOL on = [state isEqual:@"on"];
   if (row == ScreenSharing && !on) {
-    NSString *password = [self askForPassword:@"Screen Sharing"
-      instruction:@"Choose a VNC password with 8–64 characters and no spaces."];
+    NSString *password = [self askForValue:@"Screen Sharing"
+      instruction:@"Choose a VNC password with 8–64 characters and no spaces." initial:nil secure:YES];
     if (password) [self performRequest:@"screen-on" values:@{@"password": password}];
     return;
   }
@@ -528,8 +554,8 @@ static void Divider(NSView *parent, CGFloat y)
 
 - (void)setSMBPassword:(id)sender
 {
-  NSString *password = [self askForPassword:@"File Sharing"
-    instruction:@"Set the SMB password for your account (8–128 characters)."];
+  NSString *password = [self askForValue:@"File Sharing"
+    instruction:@"Set the SMB password for your account (8–128 characters)." initial:nil secure:YES];
   if (password) [self performRequest:@"smb-password" values:@{@"password": password}];
 }
 
@@ -570,6 +596,8 @@ static void Divider(NSView *parent, CGFloat y)
   [self setPaneWindow:nil];
   [snapshot release];
   [requestError release];
+  [statusOn release];
+  [statusOff release];
   [pane release];
   [super dealloc];
 }

@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import shlex
 import socket
 import subprocess
 import sys
@@ -20,6 +21,17 @@ LOGIN = 'nextspace-remote-login.service'
 
 def output(*args):
     return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL, timeout=3)
+
+
+def computer_name(host):
+    try:
+        for line in Path('/etc/machine-info').read_text().splitlines():
+            key, _, value = line.partition('=')
+            if key.strip() == 'PRETTY_HOSTNAME':
+                return ' '.join(shlex.split(value)) or host
+    except (OSError, ValueError):
+        pass
+    return host
 
 
 def address():
@@ -110,7 +122,9 @@ def status():
     files['external'] = units.get('smbd.service', {}).get('ActiveState') == 'active'
     login['external'] = any(units.get(unit, {}).get('ActiveState') == 'active'
                             for unit in ('ssh.service', 'ssh.socket'))
-    return {'host': socket.gethostname(), 'user': user, 'address': address(),
+    host = socket.gethostname()
+    return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': address(),
+            'canChangeNames': all(os.access(path, os.X_OK) for path in (PKEXEC, ADMIN, '/usr/bin/hostnamectl')),
             'services': [vnc, files, login]}
 
 
