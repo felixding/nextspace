@@ -320,6 +320,13 @@ def run(executable, probe, env, command, query, processes, artifacts):
         wallpaper_settings(names[primary], file="Saturn.jpg", placement="Center", interval=5, random=False)
         until(lambda: wallpaper_settings(names[primary])["file"] != "Saturn.jpg", "independent wallpaper rotation")
         assert wallpaper_settings(names[secondary]) == copied
+        folder = artifacts / "wallpaper-names"
+        folder.mkdir()
+        picture = folder / "A wallpaper with a long filename beside the display action.png"
+        Image.new("RGB", (8, 8)).save(picture)
+        wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False)
+        label = desktop(names[primary])["pictureName"]["text"]
+        assert label.endswith("...") and picture.stem.startswith(label[:-3])
     finally:
         for name, config in zip(names, original):
             wallpaper_settings(name, **config)

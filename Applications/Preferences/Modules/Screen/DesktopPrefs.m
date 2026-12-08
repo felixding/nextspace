@@ -1,5 +1,6 @@
 #import <AppKit/AppKit.h>
 #import <DesktopKit/NXTDesktopPicture.h>
+#import <DesktopKit/Utilities.h>
 #import <SystemKit/OSESessionSettings.h>
 #import <SystemKit/OSEScreen.h>
 #import <Preferences.h>
@@ -210,7 +211,6 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [view addSubview:preview];
   pictureName = label(view, NSMakeRect(galleryX, 346, galleryWidth, 20));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
-  [[pictureName cell] setLineBreakMode:NSLineBreakByTruncatingTail];
   CGFloat applyWidth = 143, applyHeight = 24;
   NSRect applyFrame = NSMakeRect(NSMaxX([pictureName frame]) - applyWidth,
                                  NSMidY([pictureName frame]) - applyHeight / 2, applyWidth, applyHeight);
@@ -483,8 +483,11 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
   NSString *file = config[@"file"], *mode = config[@"placement"];
-  [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
-  [pictureName setToolTip:[[pictureName cell] cellSize].width > NSWidth([pictureName bounds]) ? [pictureName stringValue] : nil];
+  NSString *title = !config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension];
+  CGFloat width = NSWidth([[pictureName cell] titleRectForBounds:[pictureName bounds]]);
+  BOOL fits = [[pictureName font] widthOfString:title] <= width;
+  [pictureName setStringValue:fits ? title : NXTShortenString(title, width, [pictureName font], NXSymbolElement, NXTDotsAtRight)];
+  [pictureName setToolTip:fits ? nil : title];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
   BOOL palette = [source isEqual:NXTDesktopColors];
   if (!solid && [colorWell isActive]) [colorWell deactivate];
