@@ -4,7 +4,9 @@ set -eu
 vm_lima=${1:?Pass the bundled limactl path}
 
 if [ -f "$(dirname "$0")/preview-sharing.sh" ]; then
-  "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-sharing.sh
+  if ! "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-sharing.sh; then
+    echo 'Some Sharing services are unavailable in this preview.' >&2
+  fi
 fi
 
 preview_password_status() {

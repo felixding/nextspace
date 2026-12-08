@@ -335,7 +335,7 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *description = @"", *endpoint = @"";
   switch (row) {
     case ScreenSharing:
-      description = on ? @"Connect with an RSA-AES-capable VNC viewer using the screen sharing password." :
+      description = on ? [NSString stringWithFormat:@"Connect with an RSA-AES VNC viewer as %@ using the screen sharing password.", user] :
         @"Share control of the current desktop while it’s unlocked.";
       if (on && [host length]) endpoint = [NSString stringWithFormat:@"vnc://%@:5900", host];
       break;
@@ -356,7 +356,7 @@ static void Divider(NSView *parent, CGFloat y)
       break;
   }
   [summary setStringValue:description];
-  [connection setStringValue:endpoint];
+  if (![[connection stringValue] isEqualToString:endpoint]) [connection setStringValue:endpoint];
   [connection setToolTip:[endpoint length] ? endpoint : nil];
   NSString *notice = errorService == row && [requestError length] ? requestError : [service objectForKey:@"error"];
   if (![notice length] && on && ![address length]) notice = @"No network address is available.";
@@ -454,15 +454,30 @@ static void Divider(NSView *parent, CGFloat y)
 
 - (void)refresh:(NSTimer *)sender { [self performRequest:@"status" values:nil]; }
 
+- (void)windowBecameKey:(NSNotification *)notification
+{
+  if (timer) return;
+  [self refresh:nil];
+  timer = [NSTimer scheduledTimerWithTimeInterval:6 target:self selector:@selector(refresh:) userInfo:nil repeats:YES];
+}
+
+- (void)windowWillClose:(NSNotification *)notification
+{
+  [timer invalidate];
+  timer = nil;
+}
+
 - (void)setPaneWindow:(NSWindow *)window
 {
   if (window == paneWindow) return;
-  [timer invalidate];
-  timer = nil;
+  if (paneWindow) [[NSNotificationCenter defaultCenter] removeObserver:self name:nil object:paneWindow];
+  [self windowWillClose:nil];
   paneWindow = window;
   if (window) {
-    [self refresh:nil];
-    timer = [NSTimer scheduledTimerWithTimeInterval:6 target:self selector:@selector(refresh:) userInfo:nil repeats:YES];
+    NSNotificationCenter *notifications = [NSNotificationCenter defaultCenter];
+    [notifications addObserver:self selector:@selector(windowBecameKey:) name:NSWindowDidBecomeKeyNotification object:window];
+    [notifications addObserver:self selector:@selector(windowWillClose:) name:NSWindowWillCloseNotification object:window];
+    [self windowBecameKey:nil];
   }
 }
 
@@ -486,10 +501,14 @@ static void Divider(NSView *parent, CGFloat y)
   [panel setDefaultButtonCell:[ok cell]];
   [panel setInitialFirstResponder:field];
   [panel center];
+  [panel setLevel:NSModalPanelWindowLevel];
+  NSWindow *parent = paneWindow;
+  [parent addChildWindow:panel ordered:NSWindowAbove];
   NSInteger result = [NSApp runModalForWindow:panel];
   [panel makeFirstResponder:nil];
+  [parent removeChildWindow:panel];
   [panel orderOut:nil];
-  [paneWindow makeKeyWindow];
+  [parent makeKeyWindow];
   return result == NSOKButton ? [[[field stringValue] copy] autorelease] : nil;
 }
 
@@ -525,7 +544,14 @@ static void Divider(NSView *parent, CGFloat y)
   [panel setCanChooseDirectories:YES];
   [panel setCanChooseFiles:NO];
   [panel setAllowsMultipleSelection:NO];
-  if ([panel runModal] == NSOKButton && [[panel filenames] count])
+  NSInteger level = [panel level];
+  NSWindow *parent = paneWindow;
+  [panel setLevel:NSModalPanelWindowLevel];
+  [parent addChildWindow:panel ordered:NSWindowAbove];
+  NSInteger result = [panel runModal];
+  [parent removeChildWindow:panel];
+  [panel setLevel:level];
+  if (result == NSOKButton && [[panel filenames] count])
     [self performRequest:@"add-folder" values:@{@"path": [[panel filenames] firstObject]}];
 }
 
@@ -543,7 +569,7 @@ static void Divider(NSView *parent, CGFloat y)
 
 - (void)dealloc
 {
-  [timer invalidate];
+  [self setPaneWindow:nil];
   [snapshot release];
   [requestError release];
   [pane release];
