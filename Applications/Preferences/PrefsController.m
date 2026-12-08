@@ -76,7 +76,7 @@ static const struct {
   {@"Connectivity", {
     {@"Network", @"NetworkPrefs", @"wifi wi-fi ethernet"},
     {@"Bluetooth", nil, nil},
-    {@"Sharing", nil, nil},
+    {@"Sharing", @"SharingPrefs", @"remote access vnc smb ssh"},
   }},
   {@"System", {
     {@"Users & Login", @"Login", @"accounts password"},

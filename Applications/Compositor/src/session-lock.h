@@ -295,6 +295,7 @@ static void session_lock_begin(struct nextspace_server *server)
   server->locked = true;
   /* Revoke existing managers and in-flight frames before drawing the lock. */
   capture_revoke(server);
+  screen_sharing_stop(server);
   if (++server->lock_epoch == 0) ++server->lock_epoch;
   wlr_scene_node_set_enabled(&server->desktop_tree->node, false);
   wlr_scene_node_set_enabled(&server->lock_tree->node, true);

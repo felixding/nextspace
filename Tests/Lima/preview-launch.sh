@@ -3,6 +3,10 @@
 set -eu
 vm_lima=${1:?Pass the bundled limactl path}
 
+if [ -f "$(dirname "$0")/preview-sharing.sh" ]; then
+  "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-sharing.sh
+fi
+
 preview_password_status() {
   "$vm_lima" shell --workdir / nextspace-gui /bin/sh -c '
     [ -x /workspace/.build/native-ui/runtime-update/Login.app/Login ] && [ -r /etc/pam.d/swaylock ] &&

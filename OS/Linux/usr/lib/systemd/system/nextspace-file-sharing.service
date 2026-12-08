@@ -1,0 +1,15 @@
+[Unit]
+Description=NEXTSPACE File Sharing
+After=network.target
+
+[Service]
+Type=notify
+RuntimeDirectory=nextspace-file-sharing
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/install -d -m 0700 /var/lib/nextspace-sharing/private /var/lib/nextspace-sharing/state /var/lib/nextspace-sharing/cache /var/lib/nextspace-sharing/lock
+ExecStart=/usr/sbin/smbd --foreground --no-process-group --configfile=/usr/NextSpace/share/nextspace-sharing/smb.conf
+TimeoutStartSec=15
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

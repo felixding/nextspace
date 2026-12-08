@@ -1,0 +1,6 @@
+{
+  type = Preferences;
+  mode = Sharing;
+  class = SharingPrefs;
+  priority = 8;
+}
