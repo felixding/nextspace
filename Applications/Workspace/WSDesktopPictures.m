@@ -8,7 +8,6 @@
 #include <unistd.h>
 
 static NSString *const defaultsKey = @"DesktopPicturesByDisplay";
-static NSString *const sharedKey = @"All Displays";
 
 static NSString *displayKey(NSDictionary *head, NSArray *heads)
 {
@@ -113,12 +112,20 @@ static BOOL validSettings(NSDictionary *value)
     timers[key] = timer;
   }
 }
-- (BOOL)render:(NSDictionary *)config forKey:(NSString *)key head:(NSDictionary *)head
+- (void)migrateSharedWallpaper:(NSArray *)heads
 {
-  if (![key isEqual:sharedKey]) return [self render:config head:head];
-  for (NSDictionary *output in [connection outputs])
-    if ([output[@"enabled"] boolValue] && ![self render:config head:output]) return NO;
-  return YES;
+  NSDictionary *shared = settings[@"All Displays"];
+  if (!shared) return;
+  BOOL valid = [shared isKindOfClass:[NSDictionary class]] && validSettings(shared);
+  BOOL found = NO;
+  for (NSDictionary *head in heads) if ([head[@"enabled"] boolValue]) {
+    if (valid) settings[displayKey(head, heads)] = shared;
+    found = YES;
+  }
+  if (found) {
+    [settings removeObjectForKey:@"All Displays"];
+    [self save];
+  }
 }
 - (void)advance:(NSString *)key head:(NSDictionary *)head
 {
@@ -135,10 +142,10 @@ static BOOL validSettings(NSDictionary *value)
     if ([config[@"random"] boolValue]) index = arc4random_uniform((uint32_t)[candidates count]);
     NSMutableDictionary *next = [[config mutableCopy] autorelease];
     next[@"file"] = candidates[index];
-    if ([self render:next forKey:key head:head]) {
+    if ([self render:next head:head]) {
       settings[key] = next;
       [self save];
-      [self notifyChange:head];
+      [self notifyOutput:head[@"name"]];
       break;
     }
     [candidates removeObjectAtIndex:index];
@@ -146,10 +153,10 @@ static BOOL validSettings(NSDictionary *value)
   }
   [candidates release];
 }
-- (void)notifyChange:(NSDictionary *)head
+- (void)notifyOutput:(NSString *)output
 {
   [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTDesktopPictureDidChange"
-    object:WSSessionServiceName(@"DesktopPictures") userInfo:@{@"output":settings[sharedKey] ? @"" : head[@"name"]} deliverImmediately:YES];
+    object:WSSessionServiceName(@"DesktopPictures") userInfo:@{@"output":output} deliverImmediately:YES];
 }
 - (void)advanceForEvent:(NSInteger)event timer:(NSString *)timerKey
 {
@@ -157,11 +164,8 @@ static BOOL validSettings(NSDictionary *value)
   for (NSDictionary *head in heads) {
     if (![head[@"enabled"] boolValue]) continue;
     NSString *key = displayKey(head, heads);
-    BOOL shared = settings[sharedKey] != nil;
-    if (shared) key = sharedKey;
     if (timerKey ? [timerKey isEqual:key] : [settings[key][@"interval"] integerValue] == event)
       [self advance:key head:head];
-    if (shared) break;
   }
 }
 - (void)timerFired:(NSTimer *)timer
@@ -177,11 +181,11 @@ static BOOL validSettings(NSDictionary *value)
 - (void)updateOutputs
 {
   NSArray *heads = [connection outputs];
+  [self migrateSharedWallpaper:heads];
   NSMutableSet *active = [NSMutableSet set], *ids = [NSMutableSet set];
   for (NSDictionary *head in heads) {
     if (![head[@"enabled"] boolValue]) continue;
     NSString *key = displayKey(head, heads);
-    if (settings[sharedKey]) key = sharedKey;
     [active addObject:key]; [ids addObject:head[@"id"]];
     NSDictionary *config = settings[key];
     if (!config || !validSettings(config)) {
@@ -203,38 +207,36 @@ static BOOL validSettings(NSDictionary *value)
 - (NSDictionary *)preferences:(NSDictionary *)request
 {
   NSArray *heads = [connection outputs];
+  [self migrateSharedWallpaper:heads];
   for (NSDictionary *head in heads) {
     if (![head[@"enabled"] boolValue] || ![request[@"output"] isEqual:head[@"name"]]) continue;
-    NSString *individual = displayKey(head, heads);
-    BOOL shared = settings[sharedKey] != nil;
-    NSString *key = shared ? sharedKey : individual;
+    NSString *key = displayKey(head, heads);
     NSDictionary *config = settings[key] ?: initialSettings();
     NSDictionary *changes = request[@"changes"];
-    if (changes) {
-      if (![changes isKindOfClass:[NSDictionary class]]) return nil;
-      NSNumber *all = changes[@"allDisplays"];
-      if (all && ![all isKindOfClass:[NSNumber class]]) return nil;
-      if (all && ![all boolValue] && shared) {
-        [settings removeObjectForKey:sharedKey];
-        key = individual;
-        config = settings[key] ?: initialSettings();
-      } else {
-        if ([all boolValue]) key = sharedKey;
-        NSMutableDictionary *next = [[config mutableCopy] autorelease];
-        for (NSString *field in initialSettings()) if (changes[field]) next[field] = changes[field];
-        if (!validSettings(next) || ![self render:next forKey:key head:head]) {
-          [self updateOutputs];
-          return nil;
-        }
-        settings[key] = next;
-        config = next;
+    if (!changes) return config;
+    if (![changes isKindOfClass:[NSDictionary class]]) return nil;
+    NSNumber *all = changes[@"applyToAll"] ?: changes[@"allDisplays"];
+    if (all && ![all isKindOfClass:[NSNumber class]]) return nil;
+    NSMutableDictionary *next = [[config mutableCopy] autorelease];
+    for (NSString *field in initialSettings()) if (changes[field]) next[field] = changes[field];
+    if (!validSettings(next)) return nil;
+    NSMutableArray *keys = [NSMutableArray array];
+    for (NSDictionary *target in heads) {
+      if (![target[@"enabled"] boolValue] || (target != head && ![all boolValue])) continue;
+      if (![self render:next head:target]) {
+        [self updateOutputs];
+        return nil;
       }
-      [self save];
-      [self updateOutputs];
+      [keys addObject:displayKey(target, heads)];
     }
-    NSMutableDictionary *reply = [[config mutableCopy] autorelease];
-    reply[@"allDisplays"] = @(settings[sharedKey] != nil);
-    return reply;
+    for (NSString *destination in keys) {
+      settings[destination] = next;
+      if (![destination isEqual:key]) [self schedule:nil forKey:destination];
+      [self schedule:next forKey:destination];
+    }
+    [self save];
+    [self notifyOutput:[all boolValue] ? @"" : head[@"name"]];
+    return next;
   }
   return nil;
 }

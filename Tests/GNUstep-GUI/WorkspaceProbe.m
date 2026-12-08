@@ -726,6 +726,15 @@ int main(int argc, char **argv)
         [[module valueForKey:@"tabs"] selectTabViewItemWithIdentifier:arrange ? @"Arrangement" : @"Display"];
         if (arrange) module = [module valueForKey:@"arrangement"];
       }
+      if ([name isEqual:@"Screen"]) {
+        int arg = [mode isEqual:@"--preferences-action"] ? 4 : 3;
+        if (argc > arg && argv[arg][0] != '-') {
+          NSString *output = [NSString stringWithUTF8String:argv[arg]];
+          if (![[module valueForKeyPath:@"targetHead.name"] isEqual:output])
+            module = [[module valueForKey:@"companions"] objectForKey:output];
+          if (!module) { [pool drain]; return 1; }
+        }
+      }
       if ([mode isEqual:@"--preferences-action"]) {
         if (argc < 5) { [pool drain]; return 1; }
         NSString *key = [NSString stringWithUTF8String:argv[3]];
@@ -733,10 +742,8 @@ int main(int argc, char **argv)
           id control = [module valueForKey:key];
           [control selectItemWithTag:atoi(argv[4])];
           [module performSelector:@selector(nativeDisplayChanged:) withObject:control];
-        } else if ([name isEqual:@"Screen"] && [key isEqual:@"outputs"]) {
-          id control = [module valueForKey:key];
-          [control selectItemAtIndex:atoi(argv[4])];
-          [module performSelector:@selector(changeOutput:) withObject:control];
+        } else if ([name isEqual:@"Screen"] && [key isEqual:@"applyAll"]) {
+          [[module valueForKey:key] performClick:nil];
         } else if ([caption isEqual:@"Arrangement Preferences"]) {
           if ([key isEqual:@"select"]) {
             id box = [[module valueForKey:@"displayBoxList"] objectAtIndex:atoi(argv[4])];
@@ -782,7 +789,7 @@ int main(int argc, char **argv)
       if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
       if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"gallery", @"grid", @"remove", @"placement", @"colorWell",
-                                                 @"rotate", @"random", @"interval", @"outputs", @"outputLabel", @"pictureName"];
+                                                 @"rotate", @"random", @"interval", @"applyAll", @"pictureName"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
         id subpixel = [module valueForKey:@"subpixelModeButton"];
@@ -853,13 +860,7 @@ int main(int argc, char **argv)
               [value setObject:[NSNumber numberWithBool:[control isEnabled]] forKey:@"enabled"];
             if ([name isEqual:@"Screen"]) {
               [value setObject:@([control isHidden]) forKey:@"hidden"];
-              if ([key isEqual:@"outputs"]) {
-                NSMutableArray *titles = [NSMutableArray array];
-                for (NSInteger index = 0; index < [control numberOfItems]; index++)
-                  [titles addObject:[[control itemAtIndex:index] title]];
-                [value setObject:titles forKey:@"titles"];
-                [value setObject:[control titleOfSelectedItem] ?: @"" forKey:@"selected"];
-              }
+              if ([key isEqual:@"pictureName"]) [value setObject:[control stringValue] forKey:@"text"];
             }
             [controls setObject:value forKey:key];
           }
@@ -876,7 +877,13 @@ int main(int argc, char **argv)
         }
         [controls setObject:boxes forKey:@"displays"];
       }
-      NSRect frame = [[preferences valueForKey:@"window"] frame];
+      id panel = [preferences valueForKey:@"window"];
+      if ([name isEqual:@"Screen"]) {
+        panel = [module valueForKey:@"displayWindow"] ?: panel;
+        [controls setObject:[module valueForKeyPath:@"targetHead.name"] ?: @"" forKey:@"output"];
+        [controls setObject:@([panel windowNumber]) forKey:@"windowNumber"];
+      }
+      NSRect frame = [panel frame];
       output = @{@"caption": caption, @"controls": controls, @"window": NSStringFromRect(frame),
         @"target_height": @(NSHeight(frame))};
     } else if ([mode isEqual:@"--preferences-clock"]) {

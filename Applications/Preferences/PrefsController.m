@@ -522,6 +522,7 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSString *lastSearchQuery;
   NSArray *searchResults;
   NSMutableDictionary *modules;
+  id<PrefsModule> currentModule;
   NSMutableArray *history;
   NSUInteger historyIndex;
 }
@@ -798,6 +799,7 @@ static NSSize paneArtworkOffset(NSImage *image)
 - (void)dealloc
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
+  if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
   [window close];
   [window release];
   [overview release];
@@ -884,15 +886,14 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSRect oldFrame = [window frame];
   CGFloat top = MIN(NSMaxY(oldFrame), NSMaxY(visible));
   NSSize available = [window contentRectForFrameRect:visible].size;
-  // Fit below the toolbar even when a short pane was moved near the bottom.
-  available.height = MIN(available.height, MAX(minimumContentHeight,
-                         available.height - (NSMaxY(visible) - top)));
-  // Fit the pane without narrowing the toolbar when height is the limiting dimension.
   CGFloat width = MIN(available.width, overviewWidth);
   CGFloat scale = MIN(1, MIN(width / layout.width,
                             MAX(1, available.height - toolbarHeight) / MAX(1, layout.height)));
   NSSize fitted = NSMakeSize(layout.width * scale, layout.height * scale);
-  if (view == overview && scale > 0) {
+  if (view != overview && fitted.width < width) {
+    CGFloat toolbarWidth = NSMaxX([showAllButton frame]) + NSWidth([searchField frame]) + 2 * toolbarInset;
+    width = MIN(width, MAX(ceil(fitted.width), toolbarWidth));
+  } else if (view == overview && scale > 0) {
     // Fit the icons uniformly and give their columns the full width of the window.
     fitted.width = width;
     layout.width = width / scale;
@@ -963,13 +964,16 @@ static NSSize paneArtworkOffset(NSImage *image)
   [backButton setEnabled:historyIndex > 0];
   [forwardButton setEnabled:historyIndex + 1 < [history count]];
   NSString *title = [history objectAtIndex:historyIndex];
+  id<PrefsModule> module = [modules objectForKey:title];
+  if (currentModule != module && [currentModule respondsToSelector:@selector(setPaneWindow:)])
+    [currentModule setPaneWindow:nil];
+  currentModule = module;
   [showAllButton setEnabled:[title length] > 0];
   if (![title length]) {
     [self showView:overview title:overviewTitle revealTarget:nil];
     return;
   }
 
-  id<PrefsModule> module = [modules objectForKey:title];
   NSView *view = [module view];
   if (!view && [[window title] isEqual:title]) view = [[page subviews] firstObject];
   if (!view) {
@@ -985,6 +989,7 @@ static NSSize paneArtworkOffset(NSImage *image)
     [view addSubview:notice];
   }
   [self showView:view title:title revealTarget:identifier];
+  if ([module respondsToSelector:@selector(setPaneWindow:)]) [module setPaneWindow:window];
 }
 
 - (void)visit:(NSString *)title revealTarget:(NSString *)identifier

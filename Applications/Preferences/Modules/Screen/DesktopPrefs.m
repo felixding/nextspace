@@ -8,10 +8,12 @@
 {
   NSView *view;
   NSImageView *preview;
-  NSRect previewSlot;
-  NSTextField *pictureName, *outputLabel, *empty;
-  NSPopUpButton *outputs, *placement, *interval;
-  NSButton *remove, *rotate, *random;
+  NSRect previewSlot, hostOutputFrame, displayFrame;
+  NSWindow *hostWindow, *displayWindow;
+  NSMutableDictionary *companions;
+  NSTextField *pictureName, *empty;
+  NSPopUpButton *placement, *interval;
+  NSButton *remove, *rotate, *random, *applyAll;
   NSColorWell *colorWell;
   NSOutlineView *sources;
   NSMatrix *grid;
@@ -20,7 +22,7 @@
   NSDictionary *config, *targetHead;
   NSString *source;
 }
-@property (nonatomic, retain) NSDictionary *targetHead;
+- (void)reloadOutputs;
 - (void)openPath:(NSString *)path;
 @end
 
@@ -172,8 +174,15 @@ static NSString *picturesFolder(void)
   return [NSHomeDirectory() stringByAppendingPathComponent:@"Pictures"];
 }
 
+static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
+{
+  CGFloat height = [head[@"logical_height"] doubleValue];
+  return NSMakeRect([head[@"x"] doubleValue], bottom - [head[@"y"] doubleValue] - height,
+                    [head[@"logical_width"] doubleValue], height);
+}
+
 @implementation DesktopPrefs
-@synthesize targetHead;
+
 - (NSString *)buttonCaption { return @"Desktop"; }
 - (NSImage *)buttonImage
 {
@@ -184,12 +193,13 @@ static NSString *picturesFolder(void)
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  [companions release]; [displayWindow close]; [displayWindow release];
   [view release]; [items release]; [folders release]; [targetHead release]; [source release]; [config release];
   [super dealloc];
 }
 - (NSView *)view
 {
-  if (view) { [self reloadOutputs]; return view; }
+  if (view) return view;
   CGFloat margin = 18, sidebarWidth = 152, gutter = 12;
   CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
   view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 408)];
@@ -205,10 +215,6 @@ static NSString *picturesFolder(void)
   placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
   colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, NSMinY(placementFrame), 48, NSHeight(placementFrame))] autorelease];
   [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
-  outputLabel = label(view, NSZeroRect);
-  [outputLabel setStringValue:@"on display"]; [outputLabel sizeToFit];
-  CGFloat outputWidth = galleryWidth - NSWidth(placementFrame) - 8 - NSWidth([outputLabel frame]) - 6;
-  outputs = popup(view, NSMakeRect(0, NSMinY(placementFrame), outputWidth, NSHeight(placementFrame)), @[], self, @selector(changeOutput:));
 
   NSScrollView *side = scroll(view, NSMakeRect(margin, 82, sidebarWidth, 198));
   sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
@@ -243,15 +249,18 @@ static NSString *picturesFolder(void)
   interval = popup(view, NSMakeRect(galleryX + 119, firstRowY, 193, rowHeight), times, self, @selector(changeRotation:));
   random = button(view, NSMakeRect(galleryX, firstRowY - rowStep, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
 
+  CGFloat applyWidth = 143;
+  applyAll = button(view, NSMakeRect(galleryX + galleryWidth - applyWidth, firstRowY - rowStep, applyWidth, rowHeight),
+                    @"Apply to All Displays", self, @selector(copyToAll:), NO);
+  [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
   [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
   [self updateSourceScroller];
   [self selectSource:NXTDesktopPictures];
-  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:OSEScreenDidUpdateNotification object:nil];
-  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:NSApplicationDidChangeScreenParametersNotification object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(foldersChanged:)
+    name:@"DesktopPictureFoldersDidChange" object:nil];
   [[NSDistributedNotificationCenter defaultCenter] addObserver:self selector:@selector(wallpaperChanged:)
     name:@"NXTDesktopPictureDidChange" object:nil];
-  [self reloadOutputs];
   return view;
 }
 - (NSArray *)children:(id)item
@@ -334,58 +343,137 @@ static NSString *picturesFolder(void)
   [remove setEnabled:[folders containsObject:source]];
   [self refreshControls];
 }
-- (void)reloadOutputs
-{
-  NSArray *available = OSERequestSessionSettings(@{@"action":@"state"})[@"heads"];
-  NSMutableArray *active = [NSMutableArray array];
-  NSCountedSet *models = [NSCountedSet set];
-  for (NSDictionary *head in available) if ([head[@"enabled"] boolValue]) {
-    [active addObject:head];
-    if ([head[@"model"] length]) [models addObject:head[@"model"]];
-  }
-  [active sortUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"primary" ascending:NO],
-                                 [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES]]];
-  NSDictionary *selected = [active firstObject];
-  [outputs removeAllItems];
-  for (NSUInteger i = 0; i < [active count]; i++) {
-    NSDictionary *head = active[i];
-    if ([head[@"name"] isEqual:targetHead[@"name"]]) selected = head;
-    NSString *title = head[@"model"];
-    if (![title length] || [title caseInsensitiveCompare:@"Unknown"] == NSOrderedSame || [title isEqual:head[@"name"]])
-      title = [head[@"primary"] boolValue] ? @"Main Display" : [NSString stringWithFormat:@"Display %lu", (unsigned long)i + 1];
-    if ([models countForObject:title] > 1 || [title isEqual:@"All Displays"] || [outputs indexOfItemWithTitle:title] >= 0)
-      title = [NSString stringWithFormat:@"%@ (%lu)", title, (unsigned long)i + 1];
-    [outputs addItemWithTitle:title];
-    [[outputs lastItem] setRepresentedObject:head];
-  }
-  if (selected) [outputs addItemWithTitle:@"All Displays"];
-  BOOL changed = ![targetHead[@"name"] isEqual:selected[@"name"]];
-  self.targetHead = selected;
-  [outputs setEnabled:selected != nil];
-  [self readSettings];
-  if (changed && config) [self selectSource:config[@"source"]];
-}
 - (void)readSettings
 {
   NSString *output = targetHead[@"name"];
   NSDictionary *value = output ? OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output}) : nil;
+  BOOL changedSource = value && ![value[@"source"] isEqual:config[@"source"]];
   [value retain]; [config release]; config = value;
-  [self refreshControls];
+  if (changedSource) [self selectSource:config[@"source"]];
+  else [self refreshControls];
 }
-- (void)changeOutput:(id)sender
+- (void)useHead:(NSDictionary *)head multiple:(BOOL)multiple
 {
-  NSDictionary *head = [[outputs selectedItem] representedObject];
-  BOOL shared = head == nil;
-  if (head) self.targetHead = head;
-  if (shared != [config[@"allDisplays"] boolValue]) [self apply:@{@"allDisplays":@(shared)}];
-  else [self readSettings];
-  if (config) [self selectSource:config[@"source"]];
+  [applyAll setHidden:!multiple];
+  [head retain]; [targetHead release]; targetHead = head;
+  [self readSettings];
 }
-- (void)screenChanged:(NSNotification *)notification { [self reloadOutputs]; }
+- (void)showOnDisplay:(NSRect)screen title:(NSString *)title
+{
+  BOOL newWindow = !displayWindow;
+  if (newWindow) {
+    displayWindow = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 566, 408)
+      styleMask:NSTitledWindowMask backing:NSBackingStoreBuffered defer:YES];
+    [displayWindow setReleasedWhenClosed:NO];
+    [[displayWindow contentView] addSubview:[self view]];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(displayWindowMoved:)
+      name:NSWindowDidMoveNotification object:displayWindow];
+  }
+  [displayWindow setTitle:[NSString stringWithFormat:@"Desktop — %@", title]];
+  if (newWindow || !NSEqualRects(screen, displayFrame)) {
+    displayFrame = screen;
+    NSSize room = [displayWindow contentRectForFrameRect:screen].size;
+    NSSize size = [view frame].size;
+    CGFloat scale = MIN(1, MIN(room.width / size.width, room.height / size.height));
+    NSRect frame = [displayWindow frameRectForContentRect:NSMakeRect(0, 0, floor(size.width * scale), floor(size.height * scale))];
+    frame.origin = NSMakePoint(round(NSMidX(screen) - NSWidth(frame) / 2), round(NSMidY(screen) - NSHeight(frame) / 2));
+    [displayWindow setFrame:frame display:NO];
+    [[displayWindow contentView] setBoundsSize:size];
+  }
+  if (![displayWindow isVisible]) [displayWindow orderFront:nil];
+}
+- (void)displayWindowMoved:(NSNotification *)note
+{
+  NSRect frame = [displayWindow frame];
+  if (!NSIsEmptyRect(displayFrame) && NSIsEmptyRect(NSIntersectionRect(frame, displayFrame)))
+    [displayWindow setFrameOrigin:NSMakePoint(round(NSMidX(displayFrame) - NSWidth(frame) / 2),
+                                              round(NSMidY(displayFrame) - NSHeight(frame) / 2))];
+}
+- (void)setPaneWindow:(NSWindow *)window
+{
+  if (window != hostWindow) {
+    NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+    if (hostWindow) {
+      [center removeObserver:self name:nil object:hostWindow];
+      [center removeObserver:self name:NSApplicationDidChangeScreenParametersNotification object:NSApp];
+      [center removeObserver:self name:OSEScreenDidUpdateNotification object:nil];
+      [self closeCompanions:nil];
+    }
+    hostWindow = window;
+    if (window) {
+      if (!companions) companions = [NSMutableDictionary new];
+      for (NSString *name in @[NSWindowDidBecomeKeyNotification, NSWindowDidDeminiaturizeNotification])
+        [center addObserver:self selector:@selector(screenChanged:) name:name object:window];
+      for (NSString *name in @[NSWindowWillCloseNotification, NSWindowWillMiniaturizeNotification])
+        [center addObserver:self selector:@selector(closeCompanions:) name:name object:window];
+      [center addObserver:self selector:@selector(hostMoved:) name:NSWindowDidMoveNotification object:window];
+      [center addObserver:self selector:@selector(screenChanged:) name:NSApplicationDidChangeScreenParametersNotification object:NSApp];
+      [center addObserver:self selector:@selector(screenChanged:) name:OSEScreenDidUpdateNotification object:nil];
+    }
+  }
+  if (window) [self reloadOutputs];
+}
+- (void)closeCompanions:(NSNotification *)note
+{
+  for (DesktopPrefs *pane in [companions allValues]) [pane->displayWindow orderOut:nil];
+  [companions removeAllObjects];
+}
+- (void)screenChanged:(NSNotification *)note { [self reloadOutputs]; }
+- (void)hostMoved:(NSNotification *)note
+{
+  NSRect frame = [hostWindow frame];
+  if (!NSPointInRect(NSMakePoint(NSMidX(frame), NSMidY(frame)), hostOutputFrame)) [self reloadOutputs];
+}
+- (void)reloadOutputs
+{
+  if (![hostWindow isVisible] || [hostWindow isMiniaturized]) return;
+  NSArray *available = OSERequestSessionSettings(@{@"action":@"state"})[@"heads"];
+  if (!available) return;
+  NSMutableArray *heads = [NSMutableArray array];
+  CGFloat bottom = 0;
+  for (NSDictionary *head in available) if ([head[@"enabled"] boolValue]) {
+    [heads addObject:head];
+    bottom = MAX(bottom, [head[@"y"] doubleValue] + [head[@"logical_height"] doubleValue]);
+  }
+  [heads sortUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"primary" ascending:NO],
+                                [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES]]];
+  NSDictionary *host = nil;
+  CGFloat largest = -1;
+  for (NSDictionary *head in heads) {
+    NSRect frame = screenFrame(head, bottom);
+    NSRect intersection = NSIntersectionRect(frame, [hostWindow frame]);
+    CGFloat area = NSWidth(intersection) * NSHeight(intersection);
+    if (area > largest) { largest = area; host = head; hostOutputFrame = frame; }
+  }
+  [self useHead:host multiple:[heads count] > 1];
+  NSArray *names = [heads valueForKey:@"name"];
+  for (NSString *name in [companions allKeys]) {
+    if ([name isEqual:host[@"name"]] || ![names containsObject:name]) {
+      DesktopPrefs *pane = companions[name];
+      [pane->displayWindow orderOut:nil];
+      [companions removeObjectForKey:name];
+    }
+  }
+  for (NSDictionary *head in heads) {
+    if (head == host) continue;
+    NSString *name = head[@"name"];
+    DesktopPrefs *pane = companions[name];
+    if (!pane) { pane = [[[DesktopPrefs alloc] init] autorelease]; companions[name] = pane; }
+    NSString *title = head[@"model"];
+    if (![title length] || [title caseInsensitiveCompare:@"Unknown"] == NSOrderedSame || [title isEqual:name])
+      title = [head[@"primary"] boolValue] ? @"Main Display" : [NSString stringWithFormat:@"Display %lu", (unsigned long)[heads indexOfObject:head] + 1];
+    NSRect screen = screenFrame(head, bottom);
+    if (NSIsEmptyRect(screen)) continue;
+    [pane showOnDisplay:screen title:title];
+    [pane useHead:head multiple:YES];
+  }
+}
 - (void)wallpaperChanged:(NSNotification *)notification
 {
   NSString *output = [notification userInfo][@"output"];
-  if (![output length] || [output isEqual:targetHead[@"name"]]) [self readSettings];
+  if (!targetHead || ([output length] && ![output isEqual:targetHead[@"name"]])) return;
+  [self readSettings];
+  if (![output length] && config && ![source isEqual:config[@"source"]]) [self selectSource:config[@"source"]];
 }
 - (void)refreshControls
 {
@@ -397,11 +485,7 @@ static NSString *picturesFolder(void)
   if (!solid && [colorWell isActive]) [colorWell deactivate];
   [colorWell setHidden:!solid];
   if (solid) [colorWell setColor:NXTDesktopColor(config[@"color"])];
-  NSRect leading = solid ? [colorWell frame] : [placement frame];
-  [outputLabel setFrameOrigin:NSMakePoint(NSMaxX(leading) + 8, round(NSMidY(leading) - NSHeight([outputLabel frame]) / 2))];
-  [outputs setFrameOrigin:NSMakePoint(NSMaxX([outputLabel frame]) + 6, NSMinY(leading))];
-  if (targetHead) [outputs selectItemAtIndex:[config[@"allDisplays"] boolValue] ? [outputs numberOfItems] - 1 :
-                                               [outputs indexOfItemWithRepresentedObject:targetHead]];
+  [applyAll setEnabled:config != nil];
   int w = [targetHead[@"width"] intValue], h = [targetHead[@"height"] intValue];
   NSSize screen = [targetHead[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
   if (screen.width > 0 && screen.height > 0) {
@@ -449,6 +533,7 @@ static NSString *picturesFolder(void)
     [self apply:@{@"source":source, @"color":[item substringFromIndex:1], @"file":@"", @"rotate":@NO}];
   else [self apply:@{@"source":source, @"file":[item lastPathComponent]}];
 }
+- (void)copyToAll:(id)sender { [self apply:@{@"applyToAll":@YES}]; }
 - (void)changePlacement:(id)sender { [self apply:@{@"placement":[placement titleOfSelectedItem]}]; }
 - (void)changeColor:(id)sender
 {
@@ -465,10 +550,18 @@ static NSString *picturesFolder(void)
 }
 - (void)saveFolders:(NSArray *)newFolders
 {
-  NSArray *copy = [newFolders copy]; [folders release]; folders = copy;
-  [[NSUserDefaults standardUserDefaults] setObject:folders forKey:@"DesktopPictureFolders"];
+  [[NSUserDefaults standardUserDefaults] setObject:newFolders forKey:@"DesktopPictureFolders"];
   [[NSUserDefaults standardUserDefaults] synchronize];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"DesktopPictureFoldersDidChange" object:nil];
+}
+- (void)foldersChanged:(NSNotification *)notification
+{
+  NSArray *updated = [[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"];
+  if ([updated isEqual:folders]) return;
+  [folders release]; folders = [updated copy];
   [sources reloadData]; [sources expandItem:@"Folders"]; [self updateSourceScroller];
+  [self selectSource:[source isAbsolutePath] && ![source isEqual:picturesFolder()] && ![folders containsObject:source]
+                      ? NXTDesktopPictures : source];
 }
 - (void)addFolder:(id)sender
 {
