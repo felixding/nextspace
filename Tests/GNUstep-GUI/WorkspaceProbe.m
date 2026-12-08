@@ -791,7 +791,7 @@ int main(int argc, char **argv)
       if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
       if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"gallery", @"grid", @"remove", @"placement",
-                                                 @"rotate", @"random", @"interval", @"applyAll", @"pictureName"];
+                                                 @"colorWell", @"rotate", @"random", @"interval", @"applyAll", @"pictureName"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
         id subpixel = [module valueForKey:@"subpixelModeButton"];
@@ -880,6 +880,7 @@ int main(int argc, char **argv)
                 [value setObject:NSStringFromRect([box frame]) forKey:@"enclosure"];
               }
               if ([key isEqual:@"pictureName"]) [value setObject:[control stringValue] forKey:@"text"];
+              if ([key isEqual:@"placement"]) value[@"title"] = [control titleOfSelectedItem] ?: @"";
             }
             [controls setObject:value forKey:key];
           }

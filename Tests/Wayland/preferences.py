@@ -19,7 +19,13 @@ def check_wallpaper_layout(controls, head):
     title, placement, rotate, interval, random = (frame(name) for name in ("pictureName", "placement", "rotate", "interval", "random"))
     gallery, apply, remove = (frame(name) for name in ("gallery", "applyAll", "remove"))
     assert title[0] == placement[0] == rotate[0] == random[0] == gallery[0] == apply[0]
-    assert title[2] == gallery[2] and "colorWell" not in controls
+    assert title[2] == gallery[2]
+    can_set_color = not controls["placement"]["hidden"] and controls["placement"]["title"] in ("Fit to Screen", "Center")
+    assert controls["colorWell"]["hidden"] == (not can_set_color)
+    if can_set_color:
+        swatch = frame("colorWell")
+        assert swatch[0] - (placement[0] + placement[2]) == 8
+        assert swatch[1] == placement[1] and swatch[3] == placement[3]
     assert title[1] - (placement[1] + placement[3]) == 8
     if controls["placement"]["hidden"]:
         assert rotate[1] == placement[1]
@@ -327,7 +333,12 @@ def run(executable, probe, env, command, query, processes, artifacts):
                            placement="Fit to Screen", rotate=True, random=True, interval=3600)
         assert not desktop(names[primary])["placement"]["hidden"]
         assert desktop(names[secondary])["pictureName"]["text"] == "Solid Aqua Blue"
-        check_wallpaper_layout(desktop(names[primary]), next(h for h in restored["heads"] if h["name"] == names[primary]))
+        head = next(h for h in restored["heads"] if h["name"] == names[primary])
+        for mode in ("Center", "Fill Screen", "Stretch to Fill Screen", "Tile", "Fit to Screen"):
+            wallpaper_settings(names[primary], placement=mode)
+            panel = desktop(names[primary])
+            assert panel["placement"]["title"] == mode
+            check_wallpaper_layout(panel, head)
         query("--preferences-action", "Screen", "applyAll", names[primary])
         copied = wallpaper_settings(names[secondary])
         assert copied == wallpaper_settings(names[primary])

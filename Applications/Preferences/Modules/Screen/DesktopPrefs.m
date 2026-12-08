@@ -6,7 +6,7 @@
 #import <Preferences.h>
 #include <sys/stat.h>
 
-@class DesktopPictureGallery, DesktopPicturePreview;
+@class DesktopColorWell, DesktopPictureGallery, DesktopPicturePreview;
 @interface DesktopPrefs : NSObject <PrefsModule>
 {
   NSView *view;
@@ -18,6 +18,7 @@
   NSMutableDictionary *companions;
   NSTextField *pictureName, *empty;
   NSPopUpButton *placement, *interval;
+  DesktopColorWell *colorWell;
   NSButton *remove, *rotate, *random, *applyAll;
   NSOutlineView *sources;
   NSMatrix *grid;
@@ -28,6 +29,23 @@
 }
 - (void)reloadOutputs;
 - (void)openPath:(NSString *)path;
+@end
+
+@interface DesktopColorWell : NSColorWell
+- (void)closePanel;
+@end
+@implementation DesktopColorWell
+- (void)closePanel
+{
+  if (![self isActive]) return;
+  [self deactivate];
+  [[NSColorPanel sharedColorPanel] close];
+}
+- (void)performClick:(id)sender
+{
+  if ([self isActive]) [self closePanel];
+  else [super performClick:sender];
+}
 @end
 
 @interface DesktopPicturePane : NSView
@@ -246,6 +264,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  [colorWell closePanel];
   [companions release]; [displayWindow close]; [displayWindow release];
   [view release]; [items release]; [folders release]; [folderSources release];
   [targetHead release]; [source release]; [config release];
@@ -283,6 +302,12 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
   NSRect placementFrame = NSMakeRect(galleryX, placementY, menuWidth, rowHeight);
   placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
+  colorWell = [[[DesktopColorWell alloc] initWithFrame:
+    NSMakeRect(NSMaxX(placementFrame) + rowGap, placementY, 44, rowHeight)] autorelease];
+  [colorWell setToolTip:@"Background Color"];
+  [colorWell setTarget:self]; [colorWell setAction:@selector(changeBackgroundColor:)];
+  [colorWell setHidden:YES];
+  [view addSubview:colorWell];
   rotationControls = [[[NSView alloc] initWithFrame:NSMakeRect(galleryX, optionsY, galleryWidth, rowHeight + rowStep)] autorelease];
   [view addSubview:rotationControls];
   rotate = button(rotationControls, NSMakeRect(0, rowStep, 0, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
@@ -433,6 +458,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (void)useHead:(NSDictionary *)head multiple:(BOOL)multiple
 {
   [applyAll setHidden:!multiple];
+  if (![targetHead[@"name"] isEqual:head[@"name"]]) [colorWell closePanel];
   [head retain]; [targetHead release]; targetHead = head;
   [self readSettingsRefreshingControls:YES];
 }
@@ -493,7 +519,11 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 }
 - (void)closeCompanions:(NSNotification *)note
 {
-  for (DesktopPrefs *pane in [companions allValues]) [pane->displayWindow orderOut:nil];
+  [colorWell closePanel];
+  for (DesktopPrefs *pane in [companions allValues]) {
+    [pane->colorWell closePanel];
+    [pane->displayWindow orderOut:nil];
+  }
   [companions removeAllObjects];
 }
 - (void)screenChanged:(NSNotification *)note { [self reloadOutputs]; }
@@ -528,6 +558,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   for (NSString *name in [companions allKeys]) {
     if ([name isEqual:host[@"name"]] || ![names containsObject:name]) {
       DesktopPrefs *pane = companions[name];
+      [pane->colorWell closePanel];
       [pane->displayWindow orderOut:nil];
       [companions removeObjectForKey:name];
     }
@@ -585,6 +616,12 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [pictureName setStringValue:fits ? title : NXTShortenString(title, width, [pictureName font], NXSymbolElement, NXTDotsAtRight)];
   [pictureName setToolTip:fits ? nil : title];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
+  BOOL canSetColor = !solid && ([mode isEqual:@"Fit to Screen"] || [mode isEqual:@"Center"]);
+  [colorWell setHidden:!canSetColor];
+  if (canSetColor) {
+    NSColor *color = NXTDesktopColor(config[@"color"]);
+    if (![[colorWell color] isEqual:color]) [colorWell setColor:color];
+  } else [colorWell closePanel];
   NSRect slot = [placement frame];
   CGFloat step = NSMinY([rotate frame]) - NSMinY([random frame]);
   [rotationControls setFrameOrigin:NSMakePoint(NSMinX(slot), NSMinY(slot) - (solid ? step : 2 * step))];
@@ -633,6 +670,17 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 }
 - (void)copyToAll:(id)sender { [self apply:@{@"applyToAll":@YES}]; }
 - (void)changePlacement:(id)sender { [self apply:@{@"placement":[placement titleOfSelectedItem]}]; }
+- (void)changeBackgroundColor:(NSColorWell *)sender
+{
+  if ([sender isHidden]) return;
+  NSColor *color = [[sender color] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if (!color) {
+    [self refreshControls];
+    return;
+  }
+  NSString *hex = NXTDesktopHex(color);
+  if (![hex isEqual:config[@"color"]]) [self apply:@{@"color":hex}];
+}
 - (void)changeRotation:(id)sender
 {
   NSMutableDictionary *changes = [@{@"rotate":@([rotate state] == NSOnState), @"random":@([random state] == NSOnState),
