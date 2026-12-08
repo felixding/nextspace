@@ -337,10 +337,26 @@ def run(executable, probe, env, command, query, processes, artifacts):
         folder = artifacts / "wallpaper-names"
         folder.mkdir()
         picture = folder / "A wallpaper with a filename that extends beyond the full width of the picture gallery.png"
-        Image.new("RGB", (8, 8)).save(picture)
-        wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False)
-        label = desktop(names[primary])["pictureName"]["text"]
+        first, second = (17, 94, 177), (198, 73, 29)
+        Image.new("RGB", (8, 8), first).save(picture)
+        wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False,
+                           placement="Fill Screen")
+        panel = desktop(names[primary])
+        label = panel["pictureName"]["text"]
         assert label.endswith("...") and picture.stem.startswith(label[:-3])
+        scale = next(h["scale"] for h in restored["heads"] if h["name"] == names[primary])
+        capture = captures / f"window-{panel['windowNumber']}-{scale}.png"
+        x, y, w, h = map(float, re.findall(r"-?\d+(?:\.\d+)?", panel["preview"]["base"]))
+
+        def preview_pixel():
+            with Image.open(capture) as image:
+                return image.convert("RGB").getpixel((round((x + w/2) * scale/120),
+                                                      image.height - round((y + h/2) * scale/120)))
+
+        until(lambda: capture.exists() and preview_pixel() == first, "preview shows the selected file")
+        Image.new("RGB", (8, 8), second).save(picture)
+        wallpaper_settings(names[primary], interval=60)
+        until(lambda: preview_pixel() == second, "preview refreshes an edited file at the same path")
     finally:
         for name, config in zip(names, original):
             wallpaper_settings(name, **config)

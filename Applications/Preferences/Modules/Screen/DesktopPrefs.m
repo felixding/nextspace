@@ -4,12 +4,15 @@
 #import <SystemKit/OSESessionSettings.h>
 #import <SystemKit/OSEScreen.h>
 #import <Preferences.h>
+#include <sys/stat.h>
 
+@class DesktopPictureGallery, DesktopPicturePreview;
 @interface DesktopPrefs : NSObject <PrefsModule>
 {
   NSView *view;
   NSView *rotationControls;
-  NSImageView *preview;
+  DesktopPicturePreview *preview;
+  DesktopPictureGallery *sheet;
   NSRect previewSlot, hostOutputFrame, displayFrame;
   NSWindow *hostWindow, *displayWindow;
   NSMutableDictionary *companions;
@@ -19,7 +22,7 @@
   NSOutlineView *sources;
   NSMatrix *grid;
   NSScrollView *gallery;
-  NSArray *folders, *items;
+  NSArray *folders, *folderSources, *items;
   NSDictionary *config, *targetHead;
   NSString *source;
 }
@@ -39,8 +42,11 @@
 @end
 
 @interface DesktopPictureGallery : NSView
+@property (copy) NSString *directory;
 @end
 @implementation DesktopPictureGallery
+@synthesize directory;
+- (void)dealloc { [directory release]; [super dealloc]; }
 - (BOOL)isFlipped { return YES; }
 - (BOOL)isOpaque { return YES; }
 - (void)drawRect:(NSRect)rect
@@ -53,10 +59,29 @@
 @interface DesktopPicturePreview : NSImageView
 {
   DesktopPrefs *owner;
+  NSArray *renderInputs;
 }
 - (void)setOwner:(DesktopPrefs *)pane;
+- (void)showPath:(NSString *)path settings:(NSDictionary *)settings size:(NSSize)size screen:(NSSize)screen;
 @end
 @implementation DesktopPicturePreview
+- (void)dealloc { [renderInputs release]; [super dealloc]; }
+- (void)showPath:(NSString *)path settings:(NSDictionary *)settings size:(NSSize)size screen:(NSSize)screen
+{
+  struct stat file = {0};
+  if (path && stat([path fileSystemRepresentation], &file) != 0) {
+    [self setImage:nil];
+    return;
+  }
+  // Include the target file's identity and change time so edits and symlink replacements are visible.
+  NSArray *inputs = @[path ?: @"", settings[@"placement"] ?: @"", settings[@"color"] ?: @"",
+                      [NSValue valueWithSize:size], [NSValue valueWithSize:screen],
+                      @(file.st_dev), @(file.st_ino), @(file.st_ctim.tv_sec), @(file.st_ctim.tv_nsec)];
+  if ([self image] && [renderInputs isEqual:inputs]) return;
+  [self setImage:NXTDesktopPicturePreview(path, settings[@"placement"], settings[@"color"], size, screen)];
+  [renderInputs release];
+  renderInputs = [inputs retain];
+}
 - (void)setOwner:(DesktopPrefs *)pane
 {
   owner = pane;
@@ -116,8 +141,9 @@
     [[NSColor darkGrayColor] set];
     NSFrameRectWithWidth(frame, 2);
   }
-  if ([item hasPrefix:@"#"]) {
-    NSColor *color = NXTDesktopColor([item substringFromIndex:1]);
+  NSString *directory = [(DesktopPictureGallery *)[control superview] directory];
+  if (!directory) {
+    NSColor *color = NXTDesktopColor(item);
     [color set];
     NSRectFill(rect);
     [[color blendedColorWithFraction:0.25 ofColor:[NSColor blackColor]] set];
@@ -126,11 +152,12 @@
   }
   static NSCache *thumbs;
   if (!thumbs) { thumbs = [NSCache new]; [thumbs setCountLimit:180]; }
-  NSImage *image = [thumbs objectForKey:item];
+  NSString *path = [directory stringByAppendingPathComponent:item];
+  NSImage *image = [thumbs objectForKey:path];
   if (!image) {
     NSSize size = NSMakeSize(2 * NSWidth(rect), 2 * NSHeight(rect));
-    image = NXTDesktopPicturePreview(item, @"Fill Screen", @"535374", size, size);
-    if (image) [thumbs setObject:image forKey:item];
+    image = NXTDesktopPicturePreview(path, @"Fill Screen", @"535374", size, size);
+    if (image) [thumbs setObject:image forKey:path];
   }
   if (image) [image drawInRect:rect fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1 respectFlipped:YES hints:nil];
   else { [[NSColor lightGrayColor] set]; NSFrameRect(rect); }
@@ -220,7 +247,8 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
   [companions release]; [displayWindow close]; [displayWindow release];
-  [view release]; [items release]; [folders release]; [targetHead release]; [source release]; [config release];
+  [view release]; [items release]; [folders release]; [folderSources release];
+  [targetHead release]; [source release]; [config release];
   [super dealloc];
 }
 - (NSView *)view
@@ -248,7 +276,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 
   previewSlot = NSMakeRect(margin, optionsY, galleryX - gutter - margin, top - optionsY);
   preview = [[[DesktopPicturePreview alloc] initWithFrame:previewSlot] autorelease];
-  [(DesktopPicturePreview *)preview setOwner:self];
+  [preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleAxesIndependently];
   [view addSubview:preview];
   pictureName = label(view, NSMakeRect(galleryX, top - titleHeight, galleryWidth, titleHeight));
@@ -275,7 +303,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [sources setIntercellSpacing:NSZeroSize]; [sources setDrawsGrid:NO]; [sources setAllowsEmptySelection:NO];
   [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
   [gallery setBackgroundColor:[NSColor textBackgroundColor]];
-  NSView *sheet = [[[DesktopPictureGallery alloc] initWithFrame:[[gallery contentView] bounds]] autorelease];
+  sheet = [[[DesktopPictureGallery alloc] initWithFrame:[[gallery contentView] bounds]] autorelease];
   [gallery setDocumentView:sheet];
   DesktopPictureCell *cell = [[[DesktopPictureCell alloc] initImageCell:nil] autorelease];
   grid = [[[NSMatrix alloc] initWithFrame:NSZeroRect mode:NSRadioModeMatrix prototype:cell numberOfRows:0 numberOfColumns:5] autorelease];
@@ -290,7 +318,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
-  [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
+  [self reloadSources]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
   [self updateSourceScroller];
   [self selectSource:NXTDesktopPictures];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(foldersChanged:)
@@ -299,11 +327,17 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
     name:@"NXTDesktopPictureDidChange" object:nil];
   return view;
 }
+- (void)reloadSources
+{
+  [folderSources release];
+  folderSources = [[@[picturesFolder()] arrayByAddingObjectsFromArray:folders ?: @[]] retain];
+  [sources reloadData];
+}
 - (NSArray *)children:(id)item
 {
   if (!item) return @[@"NEXTSPACE", @"Folders"];
   if ([item isEqual:@"NEXTSPACE"]) return @[NXTDesktopPictures, NXTDesktopColors];
-  if ([item isEqual:@"Folders"]) return [@[picturesFolder()] arrayByAddingObjectsFromArray:folders ?: @[]];
+  if ([item isEqual:@"Folders"]) return folderSources;
   return nil;
 }
 - (NSInteger)outlineView:(NSOutlineView *)list numberOfChildrenOfItem:(id)item { return [[self children:item] count]; }
@@ -329,7 +363,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (void)outlineViewItemDidCollapse:(NSNotification *)note { [self updateSourceScroller]; }
 - (id)outlineView:(NSOutlineView *)list objectValueForTableColumn:(NSTableColumn *)col byItem:(id)item
 {
-  if ([item isEqual:picturesFolder()]) return @"Pictures";
+  if ([item isEqual:[folderSources firstObject]]) return @"Pictures";
   return [item isAbsolutePath] ? [item lastPathComponent] : item;
 }
 - (void)outlineViewSelectionDidChange:(NSNotification *)notification
@@ -343,8 +377,11 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [sources expandItem:[item isAbsolutePath] ? @"Folders" : @"NEXTSPACE"];
   for (NSInteger row = 0; row < [sources numberOfRows]; row++)
     if ([[sources itemAtRow:row] isEqual:item]) {
-      [sources selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+      BOOL changed = [sources selectedRow] != row;
+      if (changed) [sources selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
       [sources scrollRowToVisible:row];
+      // Selecting a different row already browses it through the outline delegate.
+      if (changed && [source isEqual:item]) return;
       break;
     }
   [self browse:item];
@@ -353,7 +390,8 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   [item retain]; [source release]; source = item;
   [items release];
-  items = [([source isEqual:NXTDesktopColors] ? NXTDesktopPalette() : NXTDesktopPictureFiles(source)) copy];
+  NSString *directory = NXTDesktopPictureDirectory(source);
+  items = [([source isEqual:NXTDesktopColors] ? NXTDesktopPalette() : NXTDesktopPictureFiles(directory)) copy];
   NSInteger columns = [source isEqual:NXTDesktopColors] || [items count] > 3 ? 5 : 3;
   NSInteger rows = ([items count] + columns - 1) / columns;
   CGFloat cellHeight = columns == 3 ? 80 : 48, padding = 6;
@@ -363,19 +401,17 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   CGFloat cellWidth = floor((area.width - 2 * padding - (columns - 1) * [grid intercellSpacing].width) / columns);
   [grid renewRows:rows columns:columns];
   [grid setCellSize:NSMakeSize(cellWidth, cellHeight)];
-  NSString *directory = NXTDesktopPictureDirectory(source);
+  [sheet setDirectory:directory];
   NSInteger i = 0;
   for (NSCell *cell in [grid cells]) {
     NSString *name = i < (NSInteger)[items count] ? items[i] : nil;
-    NSString *value = !name ? nil : [source isEqual:NXTDesktopColors] ? [@"#" stringByAppendingString:name] :
-      [directory stringByAppendingPathComponent:name];
-    [cell setRepresentedObject:value]; [cell setEnabled:value != nil];
+    [cell setRepresentedObject:name]; [cell setEnabled:name != nil];
     i++;
   }
   [grid sizeToCells];
-  [[gallery documentView] setFrameSize:NSMakeSize(area.width, MAX(area.height, contentHeight))];
+  [sheet setFrameSize:NSMakeSize(area.width, MAX(area.height, contentHeight))];
   [grid setFrameOrigin:NSMakePoint(floor((area.width - NSWidth([grid frame])) / 2), padding)];
-  [[gallery documentView] scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
+  [sheet scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
   [remove setEnabled:[folders containsObject:source]];
   [self refreshControls];
 }
@@ -535,8 +571,10 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
     CGFloat height = round(content.height + NSHeight(previewSlot) - NSHeight(inside));
     [preview setFrame:NSMakeRect(NSMinX(previewSlot), NSMaxY(previewSlot) - height, width, height)];
     NSSize size = NSMakeSize(MAX(1, round(content.width * 2)), MAX(1, round(content.height * 2)));
-    NSString *path = solid ? nil : [NXTDesktopPictureDirectory(config[@"source"]) stringByAppendingPathComponent:file ?: @""];
-    [preview setImage:config ? NXTDesktopPicturePreview(path, mode, config[@"color"], size, screen) : nil];
+    NSString *folder = [source isEqual:config[@"source"]] ? [sheet directory] : NXTDesktopPictureDirectory(config[@"source"]);
+    NSString *path = solid ? nil : [folder stringByAppendingPathComponent:file ?: @""];
+    if (config) [preview showPath:path settings:config size:size screen:screen];
+    else [preview setImage:nil];
   } else [preview setImage:nil];
   [grid deselectAllCells];
   if ([source isEqual:config[@"source"]]) {
@@ -597,8 +635,8 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   NSArray *updated = [[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"];
   if ([updated isEqual:folders]) return;
   [folders release]; folders = [updated copy];
-  [sources reloadData]; [sources expandItem:@"Folders"]; [self updateSourceScroller];
-  [self selectSource:[source isAbsolutePath] && ![source isEqual:picturesFolder()] && ![folders containsObject:source]
+  [self reloadSources]; [sources expandItem:@"Folders"]; [self updateSourceScroller];
+  [self selectSource:[source isAbsolutePath] && ![source isEqual:[folderSources firstObject]] && ![folders containsObject:source]
                       ? NXTDesktopPictures : source];
 }
 - (void)addFolder:(id)sender
@@ -612,7 +650,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   BOOL directory = NO;
   if (![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&directory]) return;
   NSString *folder = [(directory ? path : [path stringByDeletingLastPathComponent]) stringByStandardizingPath];
-  if (![folder isEqual:picturesFolder()] && ![folders containsObject:folder])
+  if (![folderSources containsObject:folder])
     [self saveFolders:[(folders ?: @[]) arrayByAddingObject:folder]];
   [self selectSource:folder];
   if (!directory) [self apply:@{@"source":folder, @"file":[path lastPathComponent], @"rotate":@NO}];
