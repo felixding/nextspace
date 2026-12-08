@@ -33,6 +33,18 @@
 }
 @end
 
+@interface DesktopPictureGallery : NSView
+@end
+@implementation DesktopPictureGallery
+- (BOOL)isFlipped { return YES; }
+- (BOOL)isOpaque { return YES; }
+- (void)drawRect:(NSRect)rect
+{
+  [[NSColor textBackgroundColor] set];
+  NSRectFill(rect);
+}
+@end
+
 @interface DesktopPicturePreview : NSImageView
 {
   DesktopPrefs *owner;
@@ -67,8 +79,8 @@
   if (!item) return;
   NSRect rect = NSInsetRect(frame, 3, 3);
   if ([self state] == NSOnState) {
-    [[NSColor selectedControlColor] set];
-    NSFrameRectWithWidth(NSInsetRect(frame, 0.5, 0.5), 3);
+    [[NSColor darkGrayColor] set];
+    NSFrameRectWithWidth(frame, 2);
   }
   if ([item hasPrefix:@"#"]) {
     [NXTDesktopColor([item substringFromIndex:1]) set];
@@ -113,7 +125,8 @@ static NSPopUpButton *popup(NSView *parent, NSRect frame, NSArray *titles, id ta
 static NSScrollView *scroll(NSView *parent, NSRect frame)
 {
   NSScrollView *control = [[[NSScrollView alloc] initWithFrame:frame] autorelease];
-  [control setBorderType:NSBezelBorder]; [control setHasVerticalScroller:YES]; [parent addSubview:control];
+  [control setBorderType:NSBezelBorder]; [control setHasVerticalScroller:YES]; [control setAutohidesScrollers:YES];
+  [parent addSubview:control];
   return control;
 }
 static NSString *picturesFolder(void)
@@ -139,42 +152,47 @@ static NSString *picturesFolder(void)
 - (NSView *)view
 {
   if (view) { [self reloadOutputs]; return view; }
-  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 614, 400)];
-  preview = [[[DesktopPicturePreview alloc] initWithFrame:NSMakeRect(14, 301, 143, 90)] autorelease];
+  CGFloat margin = 18, sidebarWidth = 152, gutter = 12;
+  CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
+  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 422)];
+  preview = [[[DesktopPicturePreview alloc] initWithFrame:NSMakeRect(margin, 320, sidebarWidth, 84)] autorelease];
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleProportionallyUpOrDown];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(171, 353, 261, 23));
+  pictureName = label(view, NSMakeRect(galleryX, 366, 210, 22));
   [pictureName setFont:[NSFont boldSystemFontOfSize:13]];
-  placement = popup(view, NSMakeRect(169, 315, 174, 26), NXTDesktopPlacements(), self, @selector(changePlacement:));
-  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(350, 315, 49, 26)] autorelease];
+  placement = popup(view, NSMakeRect(galleryX, 332, 178, 25), NXTDesktopPlacements(), self, @selector(changePlacement:));
+  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, 332, 48, 25)] autorelease];
   [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
-  outputs = popup(view, NSMakeRect(437, 352, 164, 25), @[], self, @selector(changeOutput:));
+  outputs = popup(view, NSMakeRect(406, 365, 142, 25), @[], self, @selector(changeOutput:));
 
-  NSScrollView *side = scroll(view, NSMakeRect(12, 92, 175, 202));
+  NSScrollView *side = scroll(view, NSMakeRect(margin, 108, sidebarWidth, 198));
   sources = [[[NSOutlineView alloc] initWithFrame:[[side contentView] bounds]] autorelease];
   NSTableColumn *column = [[[NSTableColumn alloc] initWithIdentifier:@"Source"] autorelease];
   [column setWidth:NSWidth([[side contentView] bounds])];
   [sources addTableColumn:column]; [sources setOutlineTableColumn:column]; [sources setHeaderView:nil];
-  [sources setIndentationPerLevel:11]; [sources setRowHeight:20]; [sources setAllowsEmptySelection:NO];
+  [sources setIndentationPerLevel:12]; [sources setRowHeight:22]; [sources setGridStyleMask:0]; [sources setAllowsEmptySelection:NO];
   [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
-  gallery = scroll(view, NSMakeRect(186, 92, 416, 202));
+  gallery = scroll(view, NSMakeRect(galleryX, 108, galleryWidth, 198));
+  [gallery setBackgroundColor:[NSColor textBackgroundColor]];
+  NSView *sheet = [[[DesktopPictureGallery alloc] initWithFrame:[[gallery contentView] bounds]] autorelease];
+  [gallery setDocumentView:sheet];
   DesktopPictureCell *cell = [[[DesktopPictureCell alloc] initImageCell:nil] autorelease];
   grid = [[[NSMatrix alloc] initWithFrame:NSZeroRect mode:NSRadioModeMatrix prototype:cell numberOfRows:0 numberOfColumns:5] autorelease];
-  [grid setAllowsEmptySelection:YES]; [grid setCellSize:NSMakeSize(76, 56)];
+  [grid setAllowsEmptySelection:YES]; [grid setDrawsBackground:NO];
   [grid setIntercellSpacing:NSMakeSize(2, 2)]; [grid setTarget:self]; [grid setAction:@selector(selectPicture:)];
-  [gallery setDocumentView:grid];
-  empty = label(view, NSMakeRect(200, 178, 370, 24)); [empty setAlignment:NSCenterTextAlignment];
+  [sheet addSubview:grid];
+  empty = label(view, NSMakeRect(galleryX + 8, 193, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
-  button(view, NSMakeRect(12, 61, 28, 26), @"+", self, @selector(addFolder:), NO);
-  remove = button(view, NSMakeRect(40, 61, 28, 26), @"−", self, @selector(removeFolder:), NO);
-  rotate = button(view, NSMakeRect(188, 62, 129, 25), @"Change picture", self, @selector(changeRotation:), YES);
+  button(view, NSMakeRect(margin, 70, 27, 24), @"+", self, @selector(addFolder:), NO);
+  remove = button(view, NSMakeRect(margin + 30, 70, 27, 24), @"−", self, @selector(removeFolder:), NO);
+  rotate = button(view, NSMakeRect(galleryX, 70, 111, 24), @"Change picture", self, @selector(changeRotation:), YES);
   NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
                      @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
-  interval = popup(view, NSMakeRect(320, 62, 208, 25), times, self, @selector(changeRotation:));
-  random = button(view, NSMakeRect(188, 34, 147, 25), @"Random order", self, @selector(changeRotation:), YES);
+  interval = popup(view, NSMakeRect(galleryX + 119, 70, 193, 24), times, self, @selector(changeRotation:));
+  random = button(view, NSMakeRect(galleryX + 18, 44, 147, 22), @"Random order", self, @selector(changeRotation:), YES);
 
-  allDisplays = button(view, NSMakeRect(188, 8, 385, 25), @"Show this wallpaper on all displays",
+  allDisplays = button(view, NSMakeRect(galleryX, 13, galleryWidth, 23), @"Show this wallpaper on all displays",
                       self, @selector(changeAllDisplays:), YES);
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
@@ -199,7 +217,10 @@ static NSString *picturesFolder(void)
 - (BOOL)outlineView:(NSOutlineView *)list isItemExpandable:(id)item { return [self children:item] != nil; }
 - (BOOL)outlineView:(NSOutlineView *)list shouldSelectItem:(id)item { return ![self outlineView:list isItemExpandable:item]; }
 - (id)outlineView:(NSOutlineView *)list objectValueForTableColumn:(NSTableColumn *)col byItem:(id)item
-{ return [item isAbsolutePath] ? [item lastPathComponent] : item; }
+{
+  if ([item isEqual:picturesFolder()]) return @"Pictures";
+  return [item isAbsolutePath] ? [item lastPathComponent] : item;
+}
 - (void)outlineViewSelectionDidChange:(NSNotification *)notification
 {
   NSInteger row = [sources selectedRow];
@@ -222,8 +243,15 @@ static NSString *picturesFolder(void)
   [item retain]; [source release]; source = item;
   [items release];
   items = [([source isEqual:NXTDesktopColors] ? NXTDesktopPalette() : NXTDesktopPictureFiles(source)) copy];
-  NSInteger columns = [grid numberOfColumns] ?: 5;
-  [grid renewRows:([items count] + columns - 1) / columns columns:columns];
+  NSInteger columns = [source isEqual:NXTDesktopColors] || [items count] > 3 ? 5 : 3;
+  NSInteger rows = ([items count] + columns - 1) / columns;
+  CGFloat cellHeight = columns == 3 ? 80 : 52, padding = 6;
+  CGFloat contentHeight = 2 * padding + rows * cellHeight + MAX(0, rows - 1) * [grid intercellSpacing].height;
+  NSSize area = [NSScrollView contentSizeForFrameSize:[gallery frame].size hasHorizontalScroller:NO
+    hasVerticalScroller:contentHeight > NSHeight([gallery frame]) - 4 borderType:[gallery borderType]];
+  CGFloat cellWidth = floor((area.width - 2 * padding - (columns - 1) * [grid intercellSpacing].width) / columns);
+  [grid renewRows:rows columns:columns];
+  [grid setCellSize:NSMakeSize(cellWidth, cellHeight)];
   NSString *directory = NXTDesktopPictureDirectory(source);
   NSInteger i = 0;
   for (NSCell *cell in [grid cells]) {
@@ -234,7 +262,9 @@ static NSString *picturesFolder(void)
     i++;
   }
   [grid sizeToCells];
-  [grid scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
+  [[gallery documentView] setFrameSize:NSMakeSize(area.width, MAX(area.height, contentHeight))];
+  [grid setFrameOrigin:NSMakePoint(floor((area.width - NSWidth([grid frame])) / 2), padding)];
+  [[gallery documentView] scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
   [remove setEnabled:[folders containsObject:source]];
   [self refreshControls];
 }
@@ -280,6 +310,8 @@ static NSString *picturesFolder(void)
   [allDisplays setEnabled:config != nil]; [allDisplays setState:[config[@"allDisplays"] boolValue]];
   BOOL palette = [source isEqual:NXTDesktopColors];
   [colorWell setHidden:!config || !(palette || solid || [mode isEqual:@"Center"] || [mode isEqual:@"Fit to Screen"])];
+  NSRect place = [placement frame];
+  [colorWell setFrameOrigin:NSMakePoint(solid ? NSMinX(place) : NSMaxX(place) + 8, NSMinY(place))];
   [colorWell setColor:NXTDesktopColor(config[@"color"])];
   NSInteger index = [outputs indexOfSelectedItem];
   NSDictionary *head = index >= 0 && index < (NSInteger)[heads count] ? heads[index] : nil;
@@ -294,7 +326,8 @@ static NSString *picturesFolder(void)
   [grid deselectAllCells];
   if ([source isEqual:config[@"source"]]) {
     NSUInteger position = [items indexOfObject:solid ? config[@"color"] : file];
-    if (position != NSNotFound && position < [items count]) [grid selectCellAtRow:position / 5 column:position % 5];
+    NSInteger columns = [grid numberOfColumns];
+    if (position != NSNotFound && position < [items count]) [grid selectCellAtRow:position / columns column:position % columns];
   }
   [grid setNeedsDisplay:YES];
   BOOL changing = [config[@"rotate"] boolValue] && [source isEqual:config[@"source"]];
