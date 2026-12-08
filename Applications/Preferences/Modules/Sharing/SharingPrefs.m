@@ -33,8 +33,7 @@ static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"rem
   NSTableView *folderList;
   NSTextField *computer, *network, *status, *summary, *connection, *account, *message;
   SharingIndicator *indicator;
-  NSButton *options, *add, *remove;
-  NSPopUpButton *access;
+  NSButton *options, *add, *remove, *access;
   NSWindow *paneWindow;
   NSTimer *timer;
   NSDictionary *snapshot;
@@ -242,12 +241,10 @@ static void Divider(NSView *parent, CGFloat y)
   [users setDocumentView:userRow];
   account = Label(userRow, NSMakeRect(3, 31, 64, 18), @"", NO);
   [[account cell] setLineBreakMode:NSLineBreakByTruncatingTail];
-  access = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(68, 28, 102, 24) pullsDown:NO] autorelease];
+  access = Button(userRow, NSMakeRect(68, 29, 102, 22), @"Read & Write", self, @selector(changeAccess:));
+  [access setButtonType:NSSwitchButton];
   [access setFont:[NSFont systemFontOfSize:11]];
-  [access addItemsWithTitles:@[@"Read Only", @"Read & Write"]];
-  [access setTarget:self];
-  [access setAction:@selector(changeAccess:)];
-  [userRow addSubview:access];
+  [access setToolTip:@"Allow changes to files in this folder"];
 
   Divider(pane, 42);
   message = Label(pane, NSMakeRect(16, 5, PaneWidth - 32, 34), @"", NO);
@@ -304,7 +301,7 @@ static void Divider(NSView *parent, CGFloat y)
   [account setToolTip:folder ? [snapshot objectForKey:@"user"] : nil];
   [access setHidden:folder == nil];
   [access setEnabled:editable && folder != nil];
-  [access selectItemAtIndex:[[folder objectForKey:@"writable"] boolValue] ? 1 : 0];
+  [access setState:[[folder objectForKey:@"writable"] boolValue] ? NSOnState : NSOffState];
   [add setEnabled:editable];
   [remove setEnabled:editable && folder != nil];
 }
@@ -564,7 +561,7 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)changeAccess:(id)sender
 {
   NSString *name = [[self selectedFolder] objectForKey:@"name"];
-  if (name) [self performRequest:@"folder-access" values:@{@"name": name, @"writable": @([access indexOfSelectedItem] == 1)}];
+  if (name) [self performRequest:@"folder-access" values:@{@"name": name, @"writable": @([access state] == NSOnState)}];
 }
 
 - (void)dealloc
