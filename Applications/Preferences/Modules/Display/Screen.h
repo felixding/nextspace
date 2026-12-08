@@ -26,11 +26,11 @@
 #import <SystemKit/OSEScreen.h>
 #import <SystemKit/OSEPower.h>
 
-#import <Preferences.h>
+
 
 @class DisplayBox;
 
-@interface ScreenPreferences: NSObject <PrefsModule>
+@interface ScreenPreferences: NSObject
 {
   id view;
   id window;
@@ -40,7 +40,7 @@
   id applyBtn;
   id revertBtn;
 
-  NSImage *image;
+
 
   OSEScreen *systemScreen;
  
@@ -54,6 +54,7 @@
 @property (readonly) NSImage *appIconYardImage;
 @property (readonly) NSImage *iconYardImage;
 
+- (NSView *)view;
 - (void)updateDisplayBoxList;
 
 - (void)displayBoxClicked:(DisplayBox *)sender;

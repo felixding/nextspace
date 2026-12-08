@@ -270,6 +270,7 @@ struct nextspace_server {
 };
 
 struct nextspace_output {
+  struct wlr_scene_buffer *wallpaper;
   struct output_gamma gamma;
   bool gamma_set;
   bool pixels_valid;
@@ -1638,6 +1639,7 @@ static int rollback_scale(void *data);
 static void output_destroy(struct wl_listener *listener, void *data) {
 	struct nextspace_output *output = wl_container_of(listener, output, destroy);
   session_lock_output_destroy(output);
+  if (output->wallpaper && output->server->background) wlr_scene_node_destroy(&output->wallpaper->node);
 
   struct nextspace_server *server = output->server;
   bool was_applying = server->output_applying;

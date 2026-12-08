@@ -24,7 +24,7 @@
 #import <Preferences.h>
 
 @class OSEScreen, NSPopUpButton, NSTextField;
-@class OSEDisplay;
+@class OSEDisplay, NSTabView, ScreenPreferences;
 
 @interface DisplayPrefs : NSObject <PrefsModule>
 {
@@ -49,7 +49,8 @@
   OSEScreen *systemScreen;
   OSEDisplay *selectedDisplay;
   NSString *selectedDisplayName;
-  NSColor *desktopBackground;
+  NSTabView *tabs;
+  ScreenPreferences *arrangement;
 
   // "Display output name" = {<Resolution disctonary>}
   NSMutableDictionary *lastGoodResolution;

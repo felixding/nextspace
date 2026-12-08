@@ -114,7 +114,7 @@ static NSArray *bitmapSizes(id object, NSString *key)
 
 static NSString *preferencesPaneTitle(NSString *module)
 {
-  return @{@"Date": @"Date & Time", @"Display": @"Displays", @"Font": @"Appearance",
+  return @{@"Date": @"Date & Time", @"Display": @"Displays", @"Arrangement": @"Displays", @"Font": @"Appearance",
            @"Screen": @"Desktop", @"Localization": @"Language & Text", @"Login": @"Users & Login",
            @"Services": @"Services Preferences", @"Expert": @"Expert Preferences"}[module] ?: module;
 }
@@ -721,6 +721,11 @@ int main(int argc, char **argv)
       }
       [(id<PreferencesFixture>)preferences visit:title];
       if (!paneIsInstalled([module view], preferences)) { [pool drain]; return 1; }
+      if ([name isEqual:@"Display"] || [name isEqual:@"Arrangement"]) {
+        BOOL arrange = [name isEqual:@"Arrangement"];
+        [[module valueForKey:@"tabs"] selectTabViewItemWithIdentifier:arrange ? @"Arrangement" : @"Display"];
+        if (arrange) module = [module valueForKey:@"arrangement"];
+      }
       if ([mode isEqual:@"--preferences-action"]) {
         if (argc < 5) { [pool drain]; return 1; }
         NSString *key = [NSString stringWithUTF8String:argv[3]];
@@ -728,7 +733,7 @@ int main(int argc, char **argv)
           id control = [module valueForKey:key];
           [control selectItemWithTag:atoi(argv[4])];
           [module performSelector:@selector(nativeDisplayChanged:) withObject:control];
-        } else if ([caption isEqual:@"Screen Preferences"]) {
+        } else if ([caption isEqual:@"Arrangement Preferences"]) {
           if ([key isEqual:@"select"]) {
             id box = [[module valueForKey:@"displayBoxList"] objectAtIndex:atoi(argv[4])];
             [module performSelector:@selector(displayBoxClicked:) withObject:box];
@@ -768,10 +773,12 @@ int main(int argc, char **argv)
         } else { [pool drain]; return 1; }
       }
       NSArray *keys = [NSArray arrayWithObjects:@"view", @"resolutionBtn", @"rateBtn", @"rotationBtn", @"reflectionBtn",
-        @"brightnessBox", @"monitorsScroll", @"colorBtn", @"scaleBtn", @"effectiveSize", nil];
+        @"brightnessBox", @"monitorsScroll", @"scaleBtn", @"effectiveSize", nil];
       if (![caption isEqual:@"Display Preferences"]) keys = [NSArray arrayWithObject:@"view"];
-      if ([caption isEqual:@"Screen Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
+      if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
+      if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"grid", @"placement", @"colorWell",
+                                                 @"rotate", @"random", @"interval", @"outputs", @"allDisplays"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
         id subpixel = [module valueForKey:@"subpixelModeButton"];
@@ -844,7 +851,7 @@ int main(int argc, char **argv)
           }
         } @catch (NSException *exception) {}
       }
-      if ([caption isEqual:@"Screen Preferences"]) {
+      if ([caption isEqual:@"Arrangement Preferences"]) {
         NSMutableArray *boxes = [NSMutableArray array];
         id list = [module valueForKey:@"displayBoxList"];
         NSUInteger index;

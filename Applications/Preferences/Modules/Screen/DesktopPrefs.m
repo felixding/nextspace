@@ -1,0 +1,359 @@
+#import <AppKit/AppKit.h>
+#import <DesktopKit/NXTDesktopPicture.h>
+#import <SystemKit/OSESessionSettings.h>
+#import <SystemKit/OSEScreen.h>
+#import <Preferences.h>
+
+@interface DesktopPrefs : NSObject <PrefsModule>
+{
+  NSView *view;
+  NSImageView *preview;
+  NSTextField *pictureName, *empty;
+  NSPopUpButton *outputs, *placement, *interval;
+  NSButton *remove, *rotate, *random, *allDisplays;
+  NSColorWell *colorWell;
+  NSOutlineView *sources;
+  NSMatrix *grid;
+  NSScrollView *gallery;
+  NSArray *folders, *items, *heads;
+  NSDictionary *config;
+  NSString *source;
+}
+- (void)openPath:(NSString *)path;
+@end
+
+@interface DesktopPicturePreview : NSImageView
+{
+  DesktopPrefs *owner;
+}
+- (void)setOwner:(DesktopPrefs *)pane;
+@end
+@implementation DesktopPicturePreview
+- (void)setOwner:(DesktopPrefs *)pane
+{
+  owner = pane;
+  [self registerForDraggedTypes:@[NSFilenamesPboardType]];
+}
+- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender
+{
+  return [[sender draggingPasteboard] availableTypeFromArray:@[NSFilenamesPboardType]] ? NSDragOperationCopy : NSDragOperationNone;
+}
+- (BOOL)performDragOperation:(id<NSDraggingInfo>)sender
+{
+  NSString *path = [[[sender draggingPasteboard] propertyListForType:NSFilenamesPboardType] firstObject];
+  if (![path isKindOfClass:[NSString class]]) return NO;
+  [owner openPath:path];
+  return YES;
+}
+@end
+
+@interface DesktopPictureCell : NSButtonCell
+@end
+@implementation DesktopPictureCell
+- (void)drawWithFrame:(NSRect)frame inView:(NSView *)control
+{
+  NSString *item = [self representedObject];
+  if (!item) return;
+  NSRect rect = NSInsetRect(frame, 3, 3);
+  if ([self state] == NSOnState) {
+    [[NSColor selectedControlColor] set];
+    NSFrameRectWithWidth(NSInsetRect(frame, 0.5, 0.5), 3);
+  }
+  if ([item hasPrefix:@"#"]) {
+    [NXTDesktopColor([item substringFromIndex:1]) set];
+    NSRectFill(rect);
+    return;
+  }
+  static NSCache *thumbs;
+  if (!thumbs) { thumbs = [NSCache new]; [thumbs setCountLimit:180]; }
+  NSImage *image = [thumbs objectForKey:item];
+  if (!image) {
+    NSSize size = NSMakeSize(2 * NSWidth(rect), 2 * NSHeight(rect));
+    image = NXTDesktopPicturePreview(item, @"Fill Screen", @"535374", size, size);
+    if (image) [thumbs setObject:image forKey:item];
+  }
+  if (image) [image drawInRect:rect fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1 respectFlipped:YES hints:nil];
+  else { [[NSColor lightGrayColor] set]; NSFrameRect(rect); }
+}
+@end
+
+static NSTextField *label(NSView *parent, NSRect frame)
+{
+  NSTextField *field = [[[NSTextField alloc] initWithFrame:frame] autorelease];
+  [field setEditable:NO]; [field setSelectable:NO]; [field setBezeled:NO]; [field setDrawsBackground:NO];
+  [parent addSubview:field];
+  return field;
+}
+static NSButton *button(NSView *parent, NSRect frame, NSString *title, id target, SEL action, BOOL checkbox)
+{
+  NSButton *control = [[[NSButton alloc] initWithFrame:frame] autorelease];
+  if (checkbox) [control setButtonType:NSSwitchButton];
+  [control setTitle:title]; [control setTarget:target]; [control setAction:action];
+  [parent addSubview:control];
+  return control;
+}
+static NSPopUpButton *popup(NSView *parent, NSRect frame, NSArray *titles, id target, SEL action)
+{
+  NSPopUpButton *control = [[[NSPopUpButton alloc] initWithFrame:frame pullsDown:NO] autorelease];
+  [control addItemsWithTitles:titles]; [control setTarget:target]; [control setAction:action];
+  [parent addSubview:control];
+  return control;
+}
+static NSScrollView *scroll(NSView *parent, NSRect frame)
+{
+  NSScrollView *control = [[[NSScrollView alloc] initWithFrame:frame] autorelease];
+  [control setBorderType:NSBezelBorder]; [control setHasVerticalScroller:YES]; [parent addSubview:control];
+  return control;
+}
+static NSString *picturesFolder(void)
+{
+  return [NSSearchPathForDirectoriesInDomains(NSPicturesDirectory, NSUserDomainMask, YES) firstObject]
+    ?: [NSHomeDirectory() stringByAppendingPathComponent:@"Pictures"];
+}
+
+@implementation DesktopPrefs
+- (NSString *)buttonCaption { return @"Desktop"; }
+- (NSImage *)buttonImage
+{
+  NSString *path = [[NSBundle bundleForClass:[self class]] pathForResource:@"Screen" ofType:@"tiff"];
+  return [[[NSImage alloc] initWithContentsOfFile:path] autorelease];
+}
+- (void)dealloc
+{
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  [view release]; [items release]; [folders release]; [heads release]; [source release]; [config release];
+  [super dealloc];
+}
+- (NSView *)view
+{
+  if (view) { [self reloadOutputs]; return view; }
+  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 614, 400)];
+  preview = [[[DesktopPicturePreview alloc] initWithFrame:NSMakeRect(14, 301, 143, 90)] autorelease];
+  [(DesktopPicturePreview *)preview setOwner:self];
+  [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleProportionallyUpOrDown];
+  [view addSubview:preview];
+  pictureName = label(view, NSMakeRect(171, 353, 261, 23));
+  [pictureName setFont:[NSFont boldSystemFontOfSize:13]];
+  placement = popup(view, NSMakeRect(169, 315, 174, 26), NXTDesktopPlacements(), self, @selector(changePlacement:));
+  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(350, 315, 49, 26)] autorelease];
+  [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
+  outputs = popup(view, NSMakeRect(437, 352, 164, 25), @[], self, @selector(changeOutput:));
+
+  NSScrollView *side = scroll(view, NSMakeRect(12, 92, 175, 202));
+  sources = [[[NSOutlineView alloc] initWithFrame:[[side contentView] bounds]] autorelease];
+  NSTableColumn *column = [[[NSTableColumn alloc] initWithIdentifier:@"Source"] autorelease];
+  [column setWidth:NSWidth([[side contentView] bounds])];
+  [sources addTableColumn:column]; [sources setOutlineTableColumn:column]; [sources setHeaderView:nil];
+  [sources setIndentationPerLevel:11]; [sources setRowHeight:20]; [sources setAllowsEmptySelection:NO];
+  [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
+  gallery = scroll(view, NSMakeRect(186, 92, 416, 202));
+  DesktopPictureCell *cell = [[[DesktopPictureCell alloc] initImageCell:nil] autorelease];
+  grid = [[[NSMatrix alloc] initWithFrame:NSZeroRect mode:NSRadioModeMatrix prototype:cell numberOfRows:0 numberOfColumns:5] autorelease];
+  [grid setAllowsEmptySelection:YES]; [grid setCellSize:NSMakeSize(76, 56)];
+  [grid setIntercellSpacing:NSMakeSize(2, 2)]; [grid setTarget:self]; [grid setAction:@selector(selectPicture:)];
+  [gallery setDocumentView:grid];
+  empty = label(view, NSMakeRect(200, 178, 370, 24)); [empty setAlignment:NSCenterTextAlignment];
+  [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
+  button(view, NSMakeRect(12, 61, 28, 26), @"+", self, @selector(addFolder:), NO);
+  remove = button(view, NSMakeRect(40, 61, 28, 26), @"−", self, @selector(removeFolder:), NO);
+  rotate = button(view, NSMakeRect(188, 62, 129, 25), @"Change picture", self, @selector(changeRotation:), YES);
+  NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
+                     @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
+  interval = popup(view, NSMakeRect(320, 62, 208, 25), times, self, @selector(changeRotation:));
+  random = button(view, NSMakeRect(188, 34, 147, 25), @"Random order", self, @selector(changeRotation:), YES);
+
+  allDisplays = button(view, NSMakeRect(188, 8, 385, 25), @"Show this wallpaper on all displays",
+                      self, @selector(changeAllDisplays:), YES);
+
+  folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
+  [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
+  [self selectSource:NXTDesktopPictures];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:OSEScreenDidUpdateNotification object:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:NSApplicationDidChangeScreenParametersNotification object:nil];
+  [[NSDistributedNotificationCenter defaultCenter] addObserver:self selector:@selector(wallpaperChanged:)
+    name:@"NXTDesktopPictureDidChange" object:nil];
+  [self reloadOutputs];
+  return view;
+}
+- (NSArray *)children:(id)item
+{
+  if (!item) return @[@"NEXTSPACE", @"Folders"];
+  if ([item isEqual:@"NEXTSPACE"]) return @[NXTDesktopPictures, NXTDesktopColors];
+  if ([item isEqual:@"Folders"]) return [@[picturesFolder()] arrayByAddingObjectsFromArray:folders ?: @[]];
+  return nil;
+}
+- (NSInteger)outlineView:(NSOutlineView *)list numberOfChildrenOfItem:(id)item { return [[self children:item] count]; }
+- (id)outlineView:(NSOutlineView *)list child:(NSInteger)index ofItem:(id)item { return [[self children:item] objectAtIndex:index]; }
+- (BOOL)outlineView:(NSOutlineView *)list isItemExpandable:(id)item { return [self children:item] != nil; }
+- (BOOL)outlineView:(NSOutlineView *)list shouldSelectItem:(id)item { return ![self outlineView:list isItemExpandable:item]; }
+- (id)outlineView:(NSOutlineView *)list objectValueForTableColumn:(NSTableColumn *)col byItem:(id)item
+{ return [item isAbsolutePath] ? [item lastPathComponent] : item; }
+- (void)outlineViewSelectionDidChange:(NSNotification *)notification
+{
+  id item = [sources itemAtRow:[sources selectedRow]];
+  if (item && ![self outlineView:sources isItemExpandable:item]) [self browse:item];
+}
+- (void)selectSource:(NSString *)item
+{
+  [sources expandItem:[item isAbsolutePath] ? @"Folders" : @"NEXTSPACE"];
+  for (NSInteger row = 0; row < [sources numberOfRows]; row++)
+    if ([[sources itemAtRow:row] isEqual:item]) {
+      [sources selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
+      [sources scrollRowToVisible:row];
+      break;
+    }
+  [self browse:item];
+}
+- (void)browse:(NSString *)item
+{
+  [item retain]; [source release]; source = item;
+  [items release];
+  items = [([source isEqual:NXTDesktopColors] ? NXTDesktopPalette() : NXTDesktopPictureFiles(source)) copy];
+  NSInteger columns = [grid numberOfColumns] ?: 5;
+  [grid renewRows:([items count] + columns - 1) / columns columns:columns];
+  NSString *directory = NXTDesktopPictureDirectory(source);
+  NSInteger i = 0;
+  for (NSCell *cell in [grid cells]) {
+    NSString *name = i < (NSInteger)[items count] ? items[i] : nil;
+    NSString *value = !name ? nil : [source isEqual:NXTDesktopColors] ? [@"#" stringByAppendingString:name] :
+      [directory stringByAppendingPathComponent:name];
+    [cell setRepresentedObject:value]; [cell setEnabled:value != nil];
+    i++;
+  }
+  [grid sizeToCells];
+  [grid scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
+  [remove setEnabled:[folders containsObject:source]];
+  [self refreshControls];
+}
+- (void)reloadOutputs
+{
+  NSString *selected = [[[outputs titleOfSelectedItem] copy] autorelease];
+  NSArray *available = OSERequestSessionSettings(@{@"action":@"state"})[@"heads"];
+  NSMutableArray *active = [NSMutableArray array]; NSString *primary = nil;
+  for (NSDictionary *head in available) if ([head[@"enabled"] boolValue]) {
+    [active addObject:head]; if ([head[@"primary"] boolValue]) primary = head[@"name"];
+  }
+  [heads release]; heads = [active copy];
+  [outputs removeAllItems];
+  for (NSDictionary *head in heads) [outputs addItemWithTitle:head[@"name"]];
+  [outputs selectItemWithTitle:[outputs indexOfItemWithTitle:selected ?: @""] >= 0 ? selected : primary ?: @""];
+  [outputs setHidden:[heads count] < 2];
+  [self readSettings];
+}
+- (void)readSettings
+{
+  NSString *output = [outputs titleOfSelectedItem];
+  NSDictionary *value = output ? OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output}) : nil;
+  [value retain]; [config release]; config = value;
+  [self refreshControls];
+}
+- (void)changeOutput:(id)sender
+{
+  [self readSettings];
+  if (config) [self selectSource:config[@"source"]];
+}
+- (void)screenChanged:(NSNotification *)notification { [self reloadOutputs]; }
+- (void)wallpaperChanged:(NSNotification *)notification
+{
+  NSString *output = [notification userInfo][@"output"];
+  if (![output length] || [output isEqual:[outputs titleOfSelectedItem]]) [self readSettings];
+}
+- (void)refreshControls
+{
+  BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
+  NSString *file = config[@"file"], *mode = config[@"placement"];
+  [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
+  [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
+  [allDisplays setEnabled:config != nil]; [allDisplays setState:[config[@"allDisplays"] boolValue]];
+  BOOL palette = [source isEqual:NXTDesktopColors];
+  [colorWell setHidden:!config || !(palette || solid || [mode isEqual:@"Center"] || [mode isEqual:@"Fit to Screen"])];
+  [colorWell setColor:NXTDesktopColor(config[@"color"])];
+  NSInteger index = [outputs indexOfSelectedItem];
+  NSDictionary *head = index >= 0 && index < (NSInteger)[heads count] ? heads[index] : nil;
+  int w = [head[@"width"] intValue], h = [head[@"height"] intValue];
+  NSSize screen = [head[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
+  if (screen.width > 0 && screen.height > 0) {
+    double scale = MIN(260 / screen.width, 152 / screen.height);
+    NSSize size = NSMakeSize(MAX(1, round(screen.width * scale)), MAX(1, round(screen.height * scale)));
+    NSString *path = solid ? nil : [NXTDesktopPictureDirectory(config[@"source"]) stringByAppendingPathComponent:file ?: @""];
+    [preview setImage:config ? NXTDesktopPicturePreview(path, mode, config[@"color"], size, screen) : nil];
+  } else [preview setImage:nil];
+  [grid deselectAllCells];
+  if ([source isEqual:config[@"source"]]) {
+    NSUInteger position = [items indexOfObject:solid ? config[@"color"] : file];
+    if (position != NSNotFound && position < [items count]) [grid selectCellAtRow:position / 5 column:position % 5];
+  }
+  [grid setNeedsDisplay:YES];
+  BOOL changing = [config[@"rotate"] boolValue] && [source isEqual:config[@"source"]];
+  [rotate setEnabled:config && !palette && [items count] > 0]; [rotate setState:changing];
+  [random setEnabled:changing]; [random setState:[config[@"random"] boolValue]];
+  [interval setEnabled:changing];
+  NSUInteger time = [NXTDesktopIntervals() indexOfObject:config[@"interval"] ?: @1800];
+  if (time != NSNotFound) [interval selectItemAtIndex:time];
+}
+- (void)apply:(NSDictionary *)changes
+{
+  NSString *output = [outputs titleOfSelectedItem];
+  if (!output) return;
+  NSDictionary *value = OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output, @"changes":changes});
+  if (value) { [value retain]; [config release]; config = value; }
+  [self refreshControls];
+  if (!value) NSRunAlertPanel(@"Desktop", @"The desktop picture could not be applied.", @"OK", nil, nil);
+}
+- (void)selectPicture:(id)sender
+{
+  NSString *item = [[grid selectedCell] representedObject];
+  if (!item) return;
+  if ([source isEqual:NXTDesktopColors])
+    [self apply:@{@"source":source, @"color":[item substringFromIndex:1], @"file":@"", @"rotate":@NO}];
+  else [self apply:@{@"source":source, @"file":[item lastPathComponent]}];
+}
+- (void)changeAllDisplays:(id)sender { [self apply:@{@"allDisplays":@([allDisplays state] == NSOnState)}]; }
+- (void)changePlacement:(id)sender { [self apply:@{@"placement":[placement titleOfSelectedItem]}]; }
+- (void)changeColor:(id)sender
+{
+  NSString *hex = NXTDesktopHex([colorWell color]);
+  if ([source isEqual:NXTDesktopColors] || [config[@"source"] isEqual:NXTDesktopColors])
+    [self apply:@{@"source":NXTDesktopColors, @"file":@"", @"color":hex, @"rotate":@NO}];
+  else [self apply:@{@"color":hex}];
+}
+- (void)changeRotation:(id)sender
+{
+  NSMutableDictionary *changes = [@{@"rotate":@([rotate state] == NSOnState), @"random":@([random state] == NSOnState),
+    @"interval":NXTDesktopIntervals()[[interval indexOfSelectedItem]]} mutableCopy];
+  if ([rotate state] && ![source isEqual:config[@"source"]] && [items count]) {
+    changes[@"source"] = source; changes[@"file"] = [items firstObject];
+  }
+  [self apply:changes]; [changes release];
+}
+- (void)saveFolders:(NSArray *)newFolders
+{
+  NSArray *copy = [newFolders copy]; [folders release]; folders = copy;
+  [[NSUserDefaults standardUserDefaults] setObject:folders forKey:@"DesktopPictureFolders"];
+  [[NSUserDefaults standardUserDefaults] synchronize];
+  [sources reloadData]; [sources expandItem:@"Folders"];
+}
+- (void)addFolder:(id)sender
+{
+  NSOpenPanel *panel = [NSOpenPanel openPanel];
+  [panel setCanChooseDirectories:YES]; [panel setCanChooseFiles:NO]; [panel setAllowsMultipleSelection:NO];
+  if ([panel runModal] == NSOKButton && [[panel filenames] count]) [self openPath:[[panel filenames] firstObject]];
+}
+- (void)openPath:(NSString *)path
+{
+  BOOL directory = NO;
+  if (![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&directory]) return;
+  NSString *folder = [(directory ? path : [path stringByDeletingLastPathComponent]) stringByStandardizingPath];
+  if (![folder isEqual:picturesFolder()] && ![folders containsObject:folder])
+    [self saveFolders:[(folders ?: @[]) arrayByAddingObject:folder]];
+  [self selectSource:folder];
+  if (!directory) [self apply:@{@"source":folder, @"file":[path lastPathComponent], @"rotate":@NO}];
+}
+- (void)removeFolder:(id)sender
+{
+  if (![folders containsObject:source]) return;
+  NSMutableArray *remaining = [[folders mutableCopy] autorelease];
+  [remaining removeObject:source]; [self saveFolders:remaining]; [self selectSource:NXTDesktopPictures];
+}
+@end

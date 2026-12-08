@@ -15,6 +15,10 @@ if [[ ! -f "$support_dir/Start.command" || ! -x "$vm_lima" || ! -d "$support_dir
 fi
 
 active_checkout() {
+  if [[ "$(hostname -s)" == home ]]; then
+    git -C "$checkout_dir" rev-parse --verify HEAD && git -C "$checkout_dir" rev-parse --abbrev-ref HEAD
+    return
+  fi
   ssh home "git -C $checkout_dir rev-parse --verify HEAD && git -C $checkout_dir rev-parse --abbrev-ref HEAD"
 }
 
@@ -47,9 +51,14 @@ while :; do
   attempt=$(mktemp -d "$staging_dir/checkout.XXXXXX")
   archive="$update_dir/../$archive_name"
   if [[ "$(tar -xOf "$archive" "$archive_root/REVIEW-COMMIT" 2>/dev/null || true)" != "$revision" ]]; then
-    ssh home "/usr/bin/python3 -B $checkout_dir/.build/native-ui/review-builder/publish-preview.py --repo $checkout_dir --build --revision $revision"
-    source_dir="home:$checkout_dir/.build/native-ui/review-packages/$revision"
-    scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$attempt/"
+    source_dir="$checkout_dir/.build/native-ui/review-packages/$revision"
+    if [[ "$(hostname -s)" == home ]]; then
+      /usr/bin/python3 -B "$checkout_dir/Tests/Lima/publish-preview.py" --repo "$checkout_dir" --build --revision "$revision"
+      cp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$attempt/"
+    else
+      ssh home "/usr/bin/python3 -B $checkout_dir/.build/native-ui/review-builder/publish-preview.py --repo $checkout_dir --build --revision $revision"
+      scp "home:$source_dir/$archive_name" "home:$source_dir/$archive_name.sha256" "$attempt/"
+    fi
     (cd "$attempt" && shasum -a 256 -c "$archive_name.sha256")
     archive="$attempt/$archive_name"
   fi

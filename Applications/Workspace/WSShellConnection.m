@@ -15,6 +15,7 @@
 #include <unistd.h>
 #include <time.h>
 
+NSString *WSShellDidResumeNotification = @"WSShellDidResume";
 NSString *WSShellWindowsDidChangeNotification = @"WSShellWindowsDidChange";
 NSString *WSShellConnectionDidCloseNotification = @"WSShellConnectionDidClose";
 NSString *WSShellOutputsDidChangeNotification = @"WSShellOutputsDidChange";
@@ -69,6 +70,8 @@ int WSConsumeShellDescriptor(void)
 }
 
 @interface WSShellConnection (ProtocolEvents)
+- (void)bindShm:(struct wl_registry *)registry name:(uint32_t)name;
+- (void)recordResume;
 - (void)recordInputSettings:(NSDictionary *)settings;
 - (void)recordBackground:(NSDictionary *)color;
 - (void)recordDesktop:(NSUInteger)index count:(NSUInteger)count;
@@ -281,10 +284,13 @@ static void shellWindowThumbnail(void *data, struct nextspace_shell_v1 *shell, u
   [preview release];
   if ([png length]) [(WSShellConnection *)data recordWindowThumbnail:png identifier:shellNumber(identifier)];
 }
+static void shellResumed(void *data, struct nextspace_shell_v1 *shell)
+{ [(WSShellConnection *)data recordResume]; }
+
 static const struct nextspace_shell_v1_listener shellListener = {
   .reset = shellReset, .window = shellWindow, .closed = shellClosed,
   .done = shellDone, .window_info = shellWindowInfo, .pointer_focus = shellPointerFocus,
-  .outputs_reset = shellOutputsReset, .output = shellOutput, .output_identity = shellOutputIdentity,
+  .resumed = shellResumed, .outputs_reset = shellOutputsReset, .output = shellOutput, .output_identity = shellOutputIdentity,
   .output_mode = shellOutputMode, .outputs_done = shellOutputsDone,
   .input_settings = shellInputs, .input_result = shellInputResult, .background = shellBackground,
   .desktops = shellDesktops, .window_desktop = shellWindowDesktop, .interactive_move = shellInteractiveMove,
@@ -297,6 +303,7 @@ static const struct nextspace_shell_v1_listener shellListener = {
 static void registryGlobal(void *data, struct wl_registry *registry, uint32_t name,
     const char *interface, uint32_t version)
 {
+  if (strcmp(interface, wl_shm_interface.name) == 0) [(WSShellConnection *)data bindShm:registry name:name];
   if (strcmp(interface, nextspace_shell_v1_interface.name) == 0)
     [(WSShellConnection *)data bindRegistry:registry name:name version:version];
 }
@@ -530,6 +537,27 @@ static BOOL shellRoundtrip(struct wl_display *display)
     MIN(version, (uint32_t)nextspace_shell_v1_interface.version));
   nextspace_shell_v1_add_listener(_shell, &shellListener, self);
 }
+- (void)bindShm:(struct wl_registry *)registry name:(uint32_t)name
+{ if (!_shm) _shm = wl_registry_bind(registry, name, &wl_shm_interface, 1); }
+- (void)recordResume { _resumed = YES; }
+- (BOOL)setWallpaperForOutput:(NSNumber *)output fileDescriptor:(int)fd width:(int)width height:(int)height
+{
+  if (!_shell || !_shm || nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_SET_WALLPAPER_SINCE_VERSION)
+    return NO;
+  struct wl_buffer *image = NULL;
+  if (fd >= 0) {
+    if (width < 1 || height < 1 || (int64_t)width * height > INT32_MAX / 4) return NO;
+    struct wl_shm_pool *pool = wl_shm_create_pool(_shm, fd, width * height * 4);
+    if (!pool) return NO;
+    image = wl_shm_pool_create_buffer(pool, 0, width, height, width * 4, WL_SHM_FORMAT_XRGB8888);
+    wl_shm_pool_destroy(pool);
+    if (!image) return NO;
+  }
+  nextspace_shell_v1_set_wallpaper(_shell, [output unsignedIntValue], image);
+  if (image) wl_buffer_destroy(image);
+  [self flush];
+  return YES;
+}
 - (void)removeGlobal:(uint32_t)name
 {
   if (name == _global) [self invalidate];
@@ -651,6 +679,10 @@ static BOOL shellRoundtrip(struct wl_display *display)
     for (NSDictionary *event in moves)
       [[NSNotificationCenter defaultCenter] postNotificationName:WSShellInteractiveMoveNotification
         object:self userInfo:event];
+    if (_resumed && [self isConnected]) {
+      _resumed = NO;
+      [[NSNotificationCenter defaultCenter] postNotificationName:WSShellDidResumeNotification object:self];
+    }
     if (_desktopsChanged && [self isConnected]) {
       _desktopsChanged = NO;
       [[NSNotificationCenter defaultCenter] postNotificationName:WSShellDesktopsDidChangeNotification object:self];
@@ -690,6 +722,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
   _watchingWrite = NO;
   if (_configuration) { nextspace_output_configuration_v1_destroy(_configuration); _configuration = NULL; }
   if (_shell) { nextspace_shell_v1_destroy(_shell); _shell = NULL; }
+  if (_shm) { wl_shm_destroy(_shm); _shm = NULL; }
   if (_registry) { wl_registry_destroy(_registry); _registry = NULL; }
   wl_display_disconnect(_display); _display = NULL;
   [_windows removeAllObjects];

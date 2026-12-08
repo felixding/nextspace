@@ -11,6 +11,7 @@
 - (void)hide;
 @end
 
+extern NSString *WSShellDidResumeNotification;
 extern NSString *WSShellWindowsDidChangeNotification;
 extern NSString *WSShellConnectionDidCloseNotification;
 extern NSString *WSShellOutputsDidChangeNotification;
@@ -29,6 +30,8 @@ int WSConsumeShellDescriptor(void);
 @private
   struct wl_display *_display;
   struct wl_registry *_registry;
+  struct wl_shm *_shm;
+  BOOL _resumed;
   struct nextspace_shell_v1 *_shell;
   struct nextspace_output_configuration_v1 *_configuration;
   NSMutableDictionary *_pendingOutputs;
@@ -116,6 +119,7 @@ int WSConsumeShellDescriptor(void);
 - (NSDictionary *)setKeyboardSettings:(NSDictionary *)settings;
 - (NSDictionary *)setPointerSettings:(NSDictionary *)settings;
 - (NSDictionary *)setShortcuts:(NSArray *)accelerators;
+- (BOOL)setWallpaperForOutput:(NSNumber *)output fileDescriptor:(int)fd width:(int)width height:(int)height;
 - (NSDictionary *)backgroundColor;
 - (NSDictionary *)setBackgroundColor:(NSDictionary *)color;
 - (NSUInteger)desktopIndex;

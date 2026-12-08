@@ -19,8 +19,13 @@ staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
 trap cleanup EXIT
 
-printf 'Downloading the latest preview update…\n'
-scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
+printf 'Getting the latest preview update…\n'
+if [[ "$(hostname -s)" == home ]]; then
+  local_dir=${source_dir#home:}
+  cp "$local_dir/$archive_name" "$local_dir/$archive_name.sha256" "$staging_dir/"
+else
+  scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
+fi
 (cd "$staging_dir" && shasum -a 256 -c "$archive_name.sha256")
 mv -f "$staging_dir/$archive_name" "$downloads/$archive_name"
 tar -xzf "$downloads/$archive_name" -C "$downloads"

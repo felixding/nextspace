@@ -18,6 +18,7 @@ $(FRAMEWORK_NAME)_OBJC_FILES = \
 	NXTClockView.m \
 	NXTAlert.m \
 	NXTCountdownAlert.m \
+	NXTDesktopPicture.m \
 	NXTDisplayConfiguration.m \
 	NXTIcon.m \
 	NXTIconLabel.m \
@@ -49,6 +50,7 @@ $(FRAMEWORK_NAME)_HEADER_FILES = \
 	\
 	NXTAlert.h \
 	NXTCountdownAlert.h \
+	NXTDesktopPicture.h \
 	NXTDisplayConfiguration.h \
 	NXTClockView.h \
 	NXTIcon.h \

@@ -104,7 +104,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert process.poll() is None, log_path.read_text()[-8000:]
         return next((w for w in command("windows") if w["pid"] == process.pid and w["title"] == title and w["visible"]), None)
 
-    pane_titles = {"Screen": "Desktop", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
+    pane_titles = {"Screen": "Desktop", "Arrangement": "Displays", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
     until(lambda: window("System Preferences"), "native Preferences opens the index")
     font = query("--preferences-metadata", "Font")["controls"]
     def module_runtime(name):
@@ -243,36 +243,68 @@ def run(executable, probe, env, command, query, processes, artifacts):
     choose("scaleBtn", 120, True)
     restored = query("--display-state")
     assert restored["heads"] == initial["heads"]
-    screen = query("--preferences-metadata", "Screen")
+    wallpaper = query("--preferences-metadata", "Screen")["controls"]
+    assert {"preview", "sources", "grid", "rotate", "random", "interval", "allDisplays"} <= wallpaper.keys()
+    assert "canvas" not in wallpaper
+    module_runtime("Screen")
+    screen = query("--preferences-metadata", "Arrangement")
     assert len(screen["controls"]["displays"]) == 2
     names = [d["name"] for d in screen["controls"]["displays"]]
     primary = next(i for i, name in enumerate(names) if next(h for h in initial["heads"] if h["name"] == name)["primary"])
     secondary = 1 - primary
 
+    def wallpaper_settings(output, **changes):
+        return input_request("wallpaper", output=output, **({"changes": changes} if changes else {}))
+
+    # Each head keeps its own selection while the shared picture is active.
+    original = [wallpaper_settings(name) for name in names]
+    try:
+        if original[0]["allDisplays"]:
+            wallpaper_settings(names[0], allDisplays=False)
+        for name, color in zip(names, ("1e4061", "659576")):
+            wallpaper_settings(name, source="Solid Colors", file="", color=color, rotate=False)
+        wallpaper_settings(names[0], allDisplays=True)
+        assert all(wallpaper_settings(name)["color"] == "1e4061" for name in names)
+        wallpaper_settings(names[1], source="Desktop Pictures", file="Earthrise.jpg", placement="Fit to Screen")
+        assert all(wallpaper_settings(name)["file"] == "Earthrise.jpg" for name in names)
+        wallpaper_settings(names[1], rotate=True, random=False, interval=5)
+        until(lambda: wallpaper_settings(names[0])["file"] != "Earthrise.jpg", "wallpaper rotation")
+        wallpaper_settings(names[0], rotate=False)
+        assert wallpaper_settings(names[0]) == wallpaper_settings(names[1])
+        wallpaper_settings(names[1], allDisplays=False)
+        assert [wallpaper_settings(name)["color"] for name in names] == ["1e4061", "659576"]
+    finally:
+        if wallpaper_settings(names[0])["allDisplays"]:
+            wallpaper_settings(names[0], allDisplays=False)
+        for name, config in zip(names, original):
+            wallpaper_settings(name, **{key: value for key, value in config.items() if key != "allDisplays"})
+        if original[0]["allDisplays"]:
+            wallpaper_settings(names[0], allDisplays=True)
+
     def select(index):
-        return query("--preferences-action", "Screen", "select", str(index))
+        return query("--preferences-action", "Arrangement", "select", str(index))
 
     select(secondary)
-    choose("setMainBtn", 0, True, "Screen")
+    choose("setMainBtn", 0, True, "Arrangement")
     assert next(h for h in query("--display-state")["heads"] if h["name"] == names[secondary])["primary"]
     select(secondary)
-    choose("setStateBtn", 0, False, "Screen")
+    choose("setStateBtn", 0, False, "Arrangement")
     select(secondary)
-    choose("setStateBtn", 0, True, "Screen")
+    choose("setStateBtn", 0, True, "Arrangement")
     assert not next(h for h in query("--display-state")["heads"] if h["name"] == names[secondary])["enabled"]
     assert not select(primary)["controls"]["setStateBtn"]["enabled"], "UI may disable the last usable output"
     select(secondary)
-    choose("setStateBtn", 0, True, "Screen")
+    choose("setStateBtn", 0, True, "Arrangement")
     if select(primary)["controls"]["setMainBtn"]["enabled"]:
-        choose("setMainBtn", 0, True, "Screen")
+        choose("setMainBtn", 0, True, "Arrangement")
 
     # Drag the second monitor in the real flipped arrangement canvas. Revert
     # first leaves hardware untouched; applying it uses the same confirmation.
     def drag_monitor():
-        screen = query("--preferences-metadata", "Screen")
+        screen = query("--preferences-metadata", "Arrangement")
         box = screen["controls"]["displays"][secondary]
         x, y, width, height = map(float, re.findall(r"-?\d+(?:\.\d+)?", box["base"]))
-        panel = window("Desktop")
+        panel = window("Displays")
         x, y = round(panel["x"] + x + width / 2), round(panel["y"] + panel["height"] - y - height / 2)
         assert command(f"focus {panel['id']}")["ok"]
         assert command(f"pointer {x} {y}")["ok"]
@@ -281,16 +313,16 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert command(f"pointer {x} {y - 30}")["ok"]
         time.sleep(.10)
         assert command("button 272 0")["ok"]
-        until(lambda: query("--preferences-metadata", "Screen")["controls"]["applyBtn"]["enabled"],
+        until(lambda: query("--preferences-metadata", "Arrangement")["controls"]["applyBtn"]["enabled"],
               "monitor arrangement drag")
 
     before_arrangement = query("--display-state")["heads"]
     drag_monitor()
     assert query("--display-state")["heads"] == before_arrangement
-    query("--preferences-action", "Screen", "revertBtn", "0")
+    query("--preferences-action", "Arrangement", "revertBtn", "0")
     assert query("--display-state")["heads"] == before_arrangement
     drag_monitor()
-    choose("applyBtn", 0, True, "Screen")
+    choose("applyBtn", 0, True, "Arrangement")
     arranged = query("--display-state")["heads"]
     old = next(h for h in before_arrangement if h["name"] == names[secondary])
     moved = next(h for h in arranged if h["name"] == names[secondary])

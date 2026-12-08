@@ -71,6 +71,7 @@ if sys.argv[1:3]==['-f','%z'] and Path(sys.argv[3]).name=='disk':
 else:os.execv('/usr/bin/stat',['stat',*sys.argv[1:]])
 ''')
     executable(fake/'df','#!/bin/sh\nprintf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/fixture 16777216 0 8388608 0%% /fixture\\n"\n')
+    executable(fake/'hostname', '#!/bin/sh\necho macbook\n')
     executable(fake/'ssh','#!'+sys.executable+'''\nimport os,shutil,sys
 from pathlib import Path
 assert sys.argv[1]=='home',sys.argv

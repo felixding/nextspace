@@ -432,6 +432,17 @@ static void create_application_global(struct nextspace_server *server)
   wl_global_create(server->wl_display, &nextspace_application_v1_interface, 11, server, bind_application);
 }
 
+static void position_wallpaper(struct nextspace_output *output)
+{
+  if (!output->wallpaper) return;
+  struct wlr_box box;
+  wlr_output_layout_get_box(output->server->output_layout, output->wlr_output, &box);
+  wlr_scene_node_set_enabled(&output->wallpaper->node, output->wlr_output->enabled && !wlr_box_empty(&box));
+  if (wlr_box_empty(&box)) return;
+  wlr_scene_node_set_position(&output->wallpaper->node, box.x, box.y);
+  wlr_scene_buffer_set_dest_size(output->wallpaper, box.width, box.height);
+}
+
 static void application_layout_changed(struct wl_listener *listener, void *data)
 {
   struct nextspace_server *server = wl_container_of(listener, server, layout_change);
@@ -443,6 +454,8 @@ static void application_layout_changed(struct wl_listener *listener, void *data)
     wlr_output_layout_get_box(server->output_layout, NULL, &bounds);
     wlr_scene_node_set_position(&server->background->node, bounds.x, bounds.y);
     wlr_scene_rect_set_size(server->background, bounds.width, bounds.height);
+    struct nextspace_output *output;
+    wl_list_for_each(output, &server->outputs, link) position_wallpaper(output);
   }
   outputs_changed(server);
   struct nextspace_toplevel *view;

@@ -56,9 +56,6 @@
 
   bundle = [NSBundle bundleForClass:[self class]];
 
-  imagePath = [bundle pathForResource:@"Screen" ofType:@"tiff"];
-  image = [[NSImage alloc] initWithContentsOfFile:imagePath];
-
   imagePath = [bundle pathForResource:@"dock" ofType:@"tiff"];
   dockImage = [[NSImage alloc] initWithContentsOfFile:imagePath];
   imagePath = [bundle pathForResource:@"appiconyard" ofType:@"tiff"];
@@ -74,7 +71,6 @@
   NSLog(@"Screen: -dealloc");
   [[NSNotificationCenter defaultCenter] removeObserver:self];
 
-  [image release];
   [dockImage release];
   [appIconYardImage release];
   [iconYardImage release];
@@ -126,16 +122,6 @@
   }
 
   return view;
-}
-
-- (NSString *)buttonCaption
-{
-  return @"Screen Preferences";
-}
-
-- (NSImage *)buttonImage
-{
-  return image;
 }
 
 //

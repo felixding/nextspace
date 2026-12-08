@@ -59,13 +59,13 @@ static const struct {
 } categories[] = {
   {@"Personal", {
     {@"Appearance", @"Font", @"fonts typography"},
-    {@"Desktop", @"ScreenPreferences", @"background wallpaper screen"},
+    {@"Desktop", @"DesktopPrefs", @"background wallpaper pictures solid colors folders slideshow"},
     {@"Dock", nil, nil},
     {@"Workspaces", nil, @"desktops"},
     {@"Language & Text", @"Localization", @"language locale region formats"},
   }},
   {@"Hardware", {
-    {@"Displays", @"DisplayPrefs", @"screen monitor resolution scale"},
+    {@"Displays", @"DisplayPrefs", @"screen monitor resolution scale arrangement primary"},
     {@"Power", @"Power", @"battery sleep energy"},
     {@"Keyboard", @"Keyboard", @"shortcuts layouts key repeat"},
     {@"Mouse", @"Mouse", @"pointer buttons clicks"},

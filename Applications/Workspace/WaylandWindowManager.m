@@ -13,6 +13,7 @@
 #import "WSIconTileView.h"
 #import "WSDockSettings.h"
 #import "WSDesktopApplications.h"
+#import "WSDesktopPictures.h"
 #import <SystemKit/OSESessionSettings.h>
 #import <SystemKit/OSEScreen.h>
 #import <SystemKit/OSEKeyboard.h>
@@ -46,6 +47,7 @@ static NSArray *windowManagerRunLoopModes(void)
 @interface WSWaylandWindowManager : NSObject <WSWindowManager, OSESessionSettings>
 {
   WSShellConnection *_connection;
+  WSDesktopPictures *_pictures;
   WSNativeMenuConnection *_nativeMenus;
   NSNotificationCenter *_center;
   ProcessManager *_processManager;
@@ -259,6 +261,7 @@ static NSString *commandForPID(pid_t pid)
   if (menuDescriptor >= 0)
     _nativeMenus = [[WSNativeMenuConnection alloc] initWithShell:_connection fileDescriptor:menuDescriptor];
   OSERegisterSessionSettings(self);
+  _pictures = [[WSDesktopPictures alloc] initWithConnection:_connection];
   _center = [[[NSWorkspace sharedWorkspace] notificationCenter] retain];
   _foreignApplications = [NSMutableDictionary new];
   _pendingShades = [NSMutableDictionary new];
@@ -313,6 +316,7 @@ static NSString *commandForPID(pid_t pid)
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  [_pictures invalidate]; [_pictures release];
   [_nativeMenus release];
   [_connection release]; [_center release]; [_recyclerIcon release]; [_dockSettings release];
   [_dockEntries release]; [_dockIcons release]; [_dockWindowIDs release];
@@ -326,6 +330,7 @@ static NSString *commandForPID(pid_t pid)
 - (void)prepareForTermination
 {
   _stopping = YES;
+  [_pictures invalidate];
   [_nativeMenus invalidate];
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
@@ -335,6 +340,7 @@ static NSString *commandForPID(pid_t pid)
 - (void)outputsChanged:(NSNotification *)notification
 {
   if (_stopping) return;
+  if (_startupFinished) [_pictures updateOutputs];
   /* The private inventory and AppKit's wl_output notifications may arrive in
      either order. Always lay out against the complete authoritative batch. */
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(layoutIcons) object:nil];
@@ -357,6 +363,14 @@ static NSString *commandForPID(pid_t pid)
   NSDictionary *request = OSESessionSettingsDecode(bytes);
   if ([[request objectForKey:@"schema"] integerValue] != 1) return nil;
   NSString *action = [request objectForKey:@"action"];
+  if ([action isEqual:@"wallpaper-library"]) {
+    NSString *path = [[NSBundle mainBundle] pathForResource:@"DesktopPictures" ofType:nil];
+    return path ? OSESessionSettingsEncode(@{@"directory":path}) : nil;
+  }
+  if ([action isEqual:@"wallpaper"]) {
+    NSDictionary *settings = [_pictures preferences:request];
+    return settings ? OSESessionSettingsEncode(settings) : nil;
+  }
   if ([action isEqual:@"desktop-state"]) return OSESessionSettingsEncode(
     [NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithUnsignedInteger:[_connection desktopIndex]], @"current",
       [NSNumber numberWithUnsignedInteger:[_connection desktopCount]], @"count", nil]);
@@ -624,6 +638,8 @@ static NSString *commandForPID(pid_t pid)
     if ([screen savedBackgroundColorRed:&red green:&green blue:&blue])
       [screen setBackgroundColorRed:red green:green blue:blue];
   }
+  [_pictures updateOutputs];
+  if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--nextspace-restore-settings"]) [_pictures advanceOnLogin];
   _startupFinished = YES;
   for (id entry in [_dockSettings applicationsForHeight:[self dockSettingsHeight]])
     if ([entry isKindOfClass:[NSDictionary class]] && [[entry objectForKey:@"AutoLaunch"] boolValue] &&

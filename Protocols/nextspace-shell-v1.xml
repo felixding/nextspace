@@ -19,7 +19,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
   </copyright>
-  <interface name="nextspace_shell_v1" version="26">
+  <interface name="nextspace_shell_v1" version="27">
     <description summary="session-authorized desktop window control">
       Only the Wayland connection supplied by the session supervisor can see or
       bind this global. An application ID, PID or same-user public connection
@@ -482,6 +482,17 @@
       </description>
       <arg name="tile" type="uint"/><arg name="source" type="uint"/>
     </request>
+    <request name="set_wallpaper" since="27">
+      <description summary="set the desktop background for one output">
+        Workspace supplies an opaque bitmap covering the output. A null buffer
+        restores the compositor background. Images have no input or window role.
+      </description>
+      <arg name="output" type="uint"/>
+      <arg name="image" type="object" interface="wl_buffer" allow-null="true"/>
+    </request>
+    <event name="resumed" since="27">
+      <description summary="the session resumed from sleep"/>
+    </event>
   </interface>
   <interface name="nextspace_output_configuration_v1" version="1">
     <description summary="compositor-owned test, apply, confirm and rollback">
