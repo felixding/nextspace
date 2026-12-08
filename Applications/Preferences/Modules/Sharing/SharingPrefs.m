@@ -561,7 +561,8 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)changeAccess:(id)sender
 {
   NSString *name = [[self selectedFolder] objectForKey:@"name"];
-  if (name) [self performRequest:@"folder-access" values:@{@"name": name, @"writable": @([access state] == NSOnState)}];
+  NSNumber *writable = [NSNumber numberWithBool:[access state] == NSOnState];
+  if (name) [self performRequest:@"folder-access" values:@{@"name": name, @"writable": writable}];
 }
 
 - (void)dealloc

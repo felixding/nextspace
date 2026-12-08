@@ -134,7 +134,10 @@ def change_shares(action, request, account):
         if action == 'remove-folder':
             del shares[index]
         else:
-            shares[index] = dict(shares[index], writable=request.get('writable') is True)
+            writable = request.get('writable')
+            if not isinstance(writable, bool):
+                raise ValueError('Invalid folder access setting.')
+            shares[index] = dict(shares[index], writable=writable)
     active = unit_state(FILE_SERVICE).get('ActiveState') == 'active'
     write_shares(shares)
     try:
