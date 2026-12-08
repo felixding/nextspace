@@ -860,6 +860,18 @@ int main(int argc, char **argv)
               [value setObject:[NSNumber numberWithBool:[control isEnabled]] forKey:@"enabled"];
             if ([name isEqual:@"Screen"]) {
               [value setObject:@([control isHidden]) forKey:@"hidden"];
+              NSView *pane = [module valueForKey:@"view"];
+              [value setObject:NSStringFromRect([control convertRect:[control bounds] toView:pane]) forKey:@"pane"];
+              if ([key isEqual:@"gallery"]) {
+                NSScrollView *side = [[module valueForKey:@"sources"] enclosingScrollView];
+                NSView *columns = [control superview];
+                NSBox *box = (NSBox *)[columns superview];
+                BOOL shared = [[side superview] isEqual:columns] && [[box contentView] isEqual:columns] &&
+                  [box borderType] == NSLineBorder && [side borderType] == NSNoBorder && [control borderType] == NSNoBorder;
+                [value setObject:@(shared) forKey:@"sharedBorder"];
+                [value setObject:NSStringFromRect([side convertRect:[side bounds] toView:pane]) forKey:@"sidebar"];
+                [value setObject:NSStringFromRect([box frame]) forKey:@"enclosure"];
+              }
               if ([key isEqual:@"pictureName"]) [value setObject:[control stringValue] forKey:@"text"];
             }
             [controls setObject:value forKey:key];

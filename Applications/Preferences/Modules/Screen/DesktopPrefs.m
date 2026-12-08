@@ -137,6 +137,24 @@
 }
 @end
 
+@interface DesktopCheckboxCell : NSButtonCell
+@end
+static const CGFloat checkboxTitleInset = 4;
+@implementation DesktopCheckboxCell
+- (NSRect)drawTitle:(NSAttributedString *)title withFrame:(NSRect)frame inView:(NSView *)control
+{
+  frame.origin.x += checkboxTitleInset;
+  frame.size.width = MAX(0, NSMaxX([control bounds]) - NSMinX(frame));
+  return [super drawTitle:title withFrame:frame inView:control];
+}
+- (NSSize)cellSize
+{
+  NSSize size = [super cellSize];
+  size.width += checkboxTitleInset;
+  return size;
+}
+@end
+
 static NSTextField *label(NSView *parent, NSRect frame)
 {
   NSTextField *field = [[[NSTextField alloc] initWithFrame:frame] autorelease];
@@ -148,9 +166,13 @@ static NSTextField *label(NSView *parent, NSRect frame)
 static NSButton *button(NSView *parent, NSRect frame, NSString *title, id target, SEL action, BOOL checkbox)
 {
   NSButton *control = [[[NSButton alloc] initWithFrame:frame] autorelease];
-  if (checkbox) [control setButtonType:NSSwitchButton];
+  if (checkbox) {
+    [control setCell:[[[DesktopCheckboxCell alloc] initTextCell:title] autorelease]];
+    [control setButtonType:NSSwitchButton];
+  }
   [control setFont:[NSFont systemFontOfSize:checkbox ? 12 : 14]];
   [control setTitle:title]; [control setTarget:target]; [control setAction:action];
+  if (checkbox) [control setFrameSize:NSMakeSize(ceil([[control cell] cellSize].width), NSHeight(frame))];
   [parent addSubview:control];
   return control;
 }
@@ -165,7 +187,7 @@ static NSPopUpButton *popup(NSView *parent, NSRect frame, NSArray *titles, id ta
 static NSScrollView *scroll(NSView *parent, NSRect frame)
 {
   NSScrollView *control = [[[NSScrollView alloc] initWithFrame:frame] autorelease];
-  [control setBorderType:NSBezelBorder];
+  [control setBorderType:NSNoBorder];
   [parent addSubview:control];
   return control;
 }
@@ -204,31 +226,43 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (NSView *)view
 {
   if (view) return view;
-  CGFloat margin = 18, sidebarWidth = 152, gutter = 12, rowHeight = 24, rowGap = 2;
-  CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
+  CGFloat margin = 18, sidebarWidth = 152, gutter = 12, rowHeight = 24, rowGap = 8;
+  CGFloat rowStep = rowHeight + rowGap, titleHeight = 20, menuWidth = 180;
   view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 408)];
-  previewSlot = NSMakeRect(margin, 294, sidebarWidth, 96);
+  CGFloat top = NSMaxY([view bounds]) - margin;
+  CGFloat placementY = top - titleHeight - rowGap - rowHeight;
+  CGFloat optionsY = placementY - 2 * rowStep;
+  CGFloat browserY = margin + rowHeight + 4;
+  NSRect browserFrame = NSMakeRect(margin, browserY, NSWidth([view bounds]) - 2 * margin, optionsY - gutter - browserY);
+  NSBox *browser = [[[NSBox alloc] initWithFrame:browserFrame] autorelease];
+  [browser setTitlePosition:NSNoTitle]; [browser setBorderType:NSLineBorder];
+  [browser setContentViewMargins:NSZeroSize]; [view addSubview:browser];
+  NSView *columns = [browser contentView];
+  NSRect left, right;
+  NSDivideRect([columns bounds], &left, &right, sidebarWidth, NSMinXEdge);
+  right.origin.x += 1; right.size.width -= 1;
+  NSScrollView *side = scroll(columns, left);
+  gallery = scroll(columns, right);
+  NSRect galleryFrame = [columns convertRect:right toView:view];
+  CGFloat galleryX = NSMinX(galleryFrame), galleryWidth = NSWidth(galleryFrame);
+
+  previewSlot = NSMakeRect(margin, optionsY, galleryX - gutter - margin, top - optionsY);
   preview = [[[DesktopPicturePreview alloc] initWithFrame:previewSlot] autorelease];
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleAxesIndependently];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(galleryX, NSMaxY(previewSlot) - 20, galleryWidth, 20));
+  pictureName = label(view, NSMakeRect(galleryX, top - titleHeight, galleryWidth, titleHeight));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
-  NSRect placementFrame = NSMakeRect(galleryX, NSMinY([pictureName frame]) - 5 - rowHeight, 152, rowHeight);
+  NSRect placementFrame = NSMakeRect(galleryX, placementY, menuWidth, rowHeight);
   placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
-  CGFloat optionsHeight = 2 * rowHeight + rowGap;
-  CGFloat optionsY = NSMinY(placementFrame) - rowGap - optionsHeight;
-  rotationControls = [[[NSView alloc] initWithFrame:NSMakeRect(galleryX, optionsY, galleryWidth, optionsHeight)] autorelease];
+  rotationControls = [[[NSView alloc] initWithFrame:NSMakeRect(galleryX, optionsY, galleryWidth, rowHeight + rowStep)] autorelease];
   [view addSubview:rotationControls];
-  CGFloat firstRow = rowHeight + rowGap;
-  rotate = button(rotationControls, NSMakeRect(0, firstRow, 111, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
+  rotate = button(rotationControls, NSMakeRect(0, rowStep, 0, rowHeight), @"Change picture", self, @selector(changeRotation:), YES);
   NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
                      @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
-  interval = popup(rotationControls, NSMakeRect(119, firstRow, 193, rowHeight), times, self, @selector(changeRotation:));
-  random = button(rotationControls, NSMakeRect(0, 0, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
+  interval = popup(rotationControls, NSMakeRect(NSMaxX([rotate frame]) + gutter, rowStep, menuWidth, rowHeight), times, self, @selector(changeRotation:));
+  random = button(rotationControls, NSMakeRect(0, 0, 0, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
 
-  CGFloat galleryY = margin + rowHeight + 4;
-  NSScrollView *side = scroll(view, NSMakeRect(margin, galleryY, sidebarWidth, optionsY - 10 - galleryY));
   sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
   NSColor *sidebarColor = [[NSColor windowBackgroundColor] blendedColorWithFraction:0.55 ofColor:[NSColor textBackgroundColor]];
   [side setBackgroundColor:sidebarColor]; [sources setBackgroundColor:sidebarColor];
@@ -240,7 +274,6 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [sources setIndentationPerLevel:26]; [sources setRowHeight:22];
   [sources setIntercellSpacing:NSZeroSize]; [sources setDrawsGrid:NO]; [sources setAllowsEmptySelection:NO];
   [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
-  gallery = scroll(view, NSMakeRect(galleryX, NSMinY([side frame]), galleryWidth, NSHeight([side frame])));
   [gallery setBackgroundColor:[NSColor textBackgroundColor]];
   NSView *sheet = [[[DesktopPictureGallery alloc] initWithFrame:[[gallery contentView] bounds]] autorelease];
   [gallery setDocumentView:sheet];
@@ -249,7 +282,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [grid setAllowsEmptySelection:YES]; [grid setDrawsBackground:NO];
   [grid setIntercellSpacing:NSMakeSize(2, 2)]; [grid setTarget:self]; [grid setAction:@selector(selectPicture:)];
   [sheet addSubview:grid];
-  empty = label(view, NSMakeRect(galleryX + 8, NSMidY([gallery frame]) - 12, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
+  empty = label(sheet, NSMakeRect(8, NSMidY([sheet bounds]) - 12, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
   button(view, NSMakeRect(margin, margin, 27, rowHeight), @"+", self, @selector(addFolder:), NO);
   remove = button(view, NSMakeRect(margin + 30, margin, 27, rowHeight), @"−", self, @selector(removeFolder:), NO);
@@ -323,7 +356,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   items = [([source isEqual:NXTDesktopColors] ? NXTDesktopPalette() : NXTDesktopPictureFiles(source)) copy];
   NSInteger columns = [source isEqual:NXTDesktopColors] || [items count] > 3 ? 5 : 3;
   NSInteger rows = ([items count] + columns - 1) / columns;
-  CGFloat cellHeight = columns == 3 ? 80 : 52, padding = 6;
+  CGFloat cellHeight = columns == 3 ? 80 : 48, padding = 6;
   CGFloat contentHeight = 2 * padding + rows * cellHeight + MAX(0, rows - 1) * [grid intercellSpacing].height;
   [gallery setHasVerticalScroller:contentHeight > [gallery contentSize].height];
   NSSize area = [gallery contentSize];

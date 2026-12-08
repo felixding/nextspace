@@ -12,30 +12,28 @@ from integration import until
 
 
 def check_wallpaper_layout(controls, head):
-    def frame(name):
-        def rect(key):
-            return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name][key])))
-        x, y, w, h = rect("frame")
-        if name in ("rotate", "interval", "random"):
-            group_x, group_y, _, _ = rect("parent")
-            x, y = x + group_x, y + group_y
-        return x, y, w, h
+    def frame(name, key="pane"):
+        return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name][key])))
 
     title, placement, rotate, interval, random = (frame(name) for name in ("pictureName", "placement", "rotate", "interval", "random"))
     gallery, apply, remove = (frame(name) for name in ("gallery", "applyAll", "remove"))
     assert title[0] == placement[0] == rotate[0] == random[0] == gallery[0] == apply[0]
     assert title[2] == gallery[2] and "colorWell" not in controls
-    assert title[1] - (placement[1] + placement[3]) == 5
+    assert title[1] - (placement[1] + placement[3]) == 8
     if controls["placement"]["hidden"]:
         assert rotate[1] == placement[1]
     else:
-        assert placement[1] - (rotate[1] + rotate[3]) == 2
+        assert placement[1] - (rotate[1] + rotate[3]) == 8
     assert rotate[1] == interval[1] and rotate[3] == interval[3]
-    assert rotate[0] + rotate[2] < interval[0]
-    assert rotate[1] - (random[1] + random[3]) == 2
-    assert random[1] >= gallery[1] + gallery[3] + 10
+    assert interval[0] - (rotate[0] + rotate[2]) == 12
+    assert interval[2] == placement[2]
+    assert rotate[1] - (random[1] + random[3]) == 8
+    sidebar, enclosure = frame("gallery", "sidebar"), frame("gallery", "enclosure")
+    assert controls["gallery"]["sharedBorder"] and gallery[0] - (sidebar[0] + sidebar[2]) == 1
+    assert sidebar[1] == gallery[1] and sidebar[3] == gallery[3]
+    assert random[1] >= enclosure[1] + enclosure[3] + 12
     assert remove[1] == apply[1] and remove[3] == apply[3]
-    assert gallery[1] - (apply[1] + apply[3]) == 4
+    assert enclosure[1] - (apply[1] + apply[3]) == 4
     width, height = head["width"], head["height"]
     if head["transform"] & 1:
         width, height = height, width
