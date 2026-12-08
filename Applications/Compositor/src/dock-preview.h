@@ -229,7 +229,6 @@ static bool dock_animation_tile_bounds(struct nextspace_toplevel *view, struct w
 
 static bool dock_animation_restore_origin(struct nextspace_toplevel *view, struct wlr_box *origin)
 {
-  if (!view->minimized) return false;
   const struct dock_animation *animation = &view->dock_animation;
   if (!animation->snapshot) return dock_animation_tile_bounds(view, origin);
 
@@ -300,7 +299,7 @@ static void dock_animation_start(struct nextspace_toplevel *view, const struct w
       NEXTSPACE_SHELL_V1_SET_DOCK_PREVIEW_SINCE_VERSION) return;
 
   struct wlr_box frame;
-  if (!window_capture_bounds(view, &frame, false) || wlr_box_empty(&frame)) return;
+  if (!window_capture_bounds(view, &frame, restore_from != NULL) || wlr_box_empty(&frame)) return;
   struct nextspace_output *output = policy_size_output(view, 0, NULL);
   if (!output) return;
   float scale = fminf(output->wlr_output->scale, 4096.f / MAX(frame.width, frame.height));
@@ -331,7 +330,6 @@ static void dock_animation_start(struct nextspace_toplevel *view, const struct w
   }
   if (restore_from) animation->dock = *restore_from;
   dock_animation_place(animation, restore_from ? restore_from : &frame, restore_from ? 1 : 0);
-  if (restore_from) policy_apply_visibility(view);
 }
 
 static void dock_restore_pointer_input(struct nextspace_server *server)

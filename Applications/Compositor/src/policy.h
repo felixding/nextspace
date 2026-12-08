@@ -273,9 +273,13 @@ static void policy_set_client_presented(struct nextspace_toplevel *view, bool pr
 static void policy_set_minimized(struct nextspace_toplevel *view, bool minimized)
 {
   if (view->minimized == minimized) return;
+  /* Keep the animation or thumbnail bounds before clearing minimized state. */
+  struct wlr_box origin;
+  bool animate_restore = !minimized && dock_animation_restore_origin(view, &origin);
   if (dock_animation_finish(view)) policy_apply_visibility(view);
   if (minimized) dock_animation_start(view, NULL);
   view->minimized = minimized;
+  if (animate_restore) dock_animation_start(view, &origin);
   policy_apply_visibility(view);
   if (view->application_window && wl_resource_get_version(view->application_window->resource) >= 3)
     nextspace_window_v1_send_minimized(view->application_window->resource, minimized);
