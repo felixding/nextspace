@@ -70,6 +70,35 @@
 }
 @end
 
+@interface DesktopSourceCell : NSTextFieldCell
+@end
+@implementation DesktopSourceCell
+- (void)drawWithFrame:(NSRect)frame inView:(NSView *)control
+{
+  NSAttributedString *title = [self attributedStringValue];
+  CGFloat height = ceil([title size].height);
+  NSRect text = NSMakeRect(NSMinX(frame) + 4, round(NSMidY(frame) - height / 2),
+                           MAX(0, NSWidth(frame) - 8), height);
+  [title drawInRect:text];
+}
+@end
+
+@interface DesktopSourceList : NSOutlineView
+@end
+@implementation DesktopSourceList
+- (NSRect)frameOfOutlineCellAtRow:(NSInteger)row
+{
+  NSRect frame = [super frameOfOutlineCellAtRow:row];
+  if (NSIsEmptyRect(frame)) return frame;
+  NSString *name = [self isItemExpanded:[self itemAtRow:row]] ? @"common_ArrowDownH" : @"common_ArrowRightH";
+  // GNUstep's outline theme draws the disclosure image in a frame five points taller than its image.
+  CGFloat height = [[NSImage imageNamed:name] size].height + 5;
+  frame.origin.x += 4;
+  frame.origin.y = round(NSMidY([self rectOfRow:row]) - height / 2);
+  return frame;
+}
+@end
+
 @interface DesktopPictureCell : NSButtonCell
 @end
 @implementation DesktopPictureCell
@@ -104,6 +133,7 @@ static NSTextField *label(NSView *parent, NSRect frame)
 {
   NSTextField *field = [[[NSTextField alloc] initWithFrame:frame] autorelease];
   [field setEditable:NO]; [field setSelectable:NO]; [field setBezeled:NO]; [field setDrawsBackground:NO];
+  [field setFont:[NSFont systemFontOfSize:12]];
   [parent addSubview:field];
   return field;
 }
@@ -111,6 +141,7 @@ static NSButton *button(NSView *parent, NSRect frame, NSString *title, id target
 {
   NSButton *control = [[[NSButton alloc] initWithFrame:frame] autorelease];
   if (checkbox) [control setButtonType:NSSwitchButton];
+  [control setFont:[NSFont systemFontOfSize:checkbox ? 12 : 14]];
   [control setTitle:title]; [control setTarget:target]; [control setAction:action];
   [parent addSubview:control];
   return control;
@@ -118,6 +149,7 @@ static NSButton *button(NSView *parent, NSRect frame, NSString *title, id target
 static NSPopUpButton *popup(NSView *parent, NSRect frame, NSArray *titles, id target, SEL action)
 {
   NSPopUpButton *control = [[[NSPopUpButton alloc] initWithFrame:frame pullsDown:NO] autorelease];
+  [control setFont:[NSFont systemFontOfSize:12]];
   [control addItemsWithTitles:titles]; [control setTarget:target]; [control setAction:action];
   [parent addSubview:control];
   return control;
@@ -125,14 +157,17 @@ static NSPopUpButton *popup(NSView *parent, NSRect frame, NSArray *titles, id ta
 static NSScrollView *scroll(NSView *parent, NSRect frame)
 {
   NSScrollView *control = [[[NSScrollView alloc] initWithFrame:frame] autorelease];
-  [control setBorderType:NSBezelBorder]; [control setHasVerticalScroller:YES]; [control setAutohidesScrollers:YES];
+  [control setBorderType:NSBezelBorder];
   [parent addSubview:control];
   return control;
 }
 static NSString *picturesFolder(void)
 {
-  return [NSSearchPathForDirectoriesInDomains(NSPicturesDirectory, NSUserDomainMask, YES) firstObject]
-    ?: [NSHomeDirectory() stringByAppendingPathComponent:@"Pictures"];
+  NSString *directory = [NSSearchPathForDirectoriesInDomains(NSPicturesDirectory, NSUserDomainMask, YES) firstObject];
+  BOOL isDirectory = NO;
+  if (directory && [[NSFileManager defaultManager] fileExistsAtPath:directory isDirectory:&isDirectory] && isDirectory)
+    return directory;
+  return [NSHomeDirectory() stringByAppendingPathComponent:@"Pictures"];
 }
 
 @implementation DesktopPrefs
@@ -159,19 +194,24 @@ static NSString *picturesFolder(void)
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleProportionallyUpOrDown];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(galleryX, 366, 210, 22));
-  [pictureName setFont:[NSFont boldSystemFontOfSize:13]];
+  pictureName = label(view, NSMakeRect(galleryX, 366, 210, 20));
+  [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
   placement = popup(view, NSMakeRect(galleryX, 332, 178, 25), NXTDesktopPlacements(), self, @selector(changePlacement:));
   colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, 332, 48, 25)] autorelease];
   [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
   outputs = popup(view, NSMakeRect(406, 365, 142, 25), @[], self, @selector(changeOutput:));
 
   NSScrollView *side = scroll(view, NSMakeRect(margin, 108, sidebarWidth, 198));
-  sources = [[[NSOutlineView alloc] initWithFrame:[[side contentView] bounds]] autorelease];
+  sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
+  NSColor *sidebarColor = [[NSColor windowBackgroundColor] blendedColorWithFraction:0.55 ofColor:[NSColor textBackgroundColor]];
+  [side setBackgroundColor:sidebarColor]; [sources setBackgroundColor:sidebarColor];
   NSTableColumn *column = [[[NSTableColumn alloc] initWithIdentifier:@"Source"] autorelease];
+  DesktopSourceCell *sourceCell = [[[DesktopSourceCell alloc] initTextCell:@""] autorelease];
+  [sourceCell setEditable:NO]; [sourceCell setLineBreakMode:NSLineBreakByTruncatingTail]; [column setDataCell:sourceCell];
   [column setWidth:NSWidth([[side contentView] bounds])];
   [sources addTableColumn:column]; [sources setOutlineTableColumn:column]; [sources setHeaderView:nil];
-  [sources setIndentationPerLevel:12]; [sources setRowHeight:22]; [sources setGridStyleMask:0]; [sources setAllowsEmptySelection:NO];
+  [sources setIndentationPerLevel:26]; [sources setRowHeight:22];
+  [sources setIntercellSpacing:NSZeroSize]; [sources setDrawsGrid:NO]; [sources setAllowsEmptySelection:NO];
   [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
   gallery = scroll(view, NSMakeRect(galleryX, 108, galleryWidth, 198));
   [gallery setBackgroundColor:[NSColor textBackgroundColor]];
@@ -184,19 +224,21 @@ static NSString *picturesFolder(void)
   [sheet addSubview:grid];
   empty = label(view, NSMakeRect(galleryX + 8, 193, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
-  button(view, NSMakeRect(margin, 70, 27, 24), @"+", self, @selector(addFolder:), NO);
-  remove = button(view, NSMakeRect(margin + 30, 70, 27, 24), @"−", self, @selector(removeFolder:), NO);
+  CGFloat folderButtonY = NSMinY([side frame]) - 4 - 24;
+  button(view, NSMakeRect(margin, folderButtonY, 27, 24), @"+", self, @selector(addFolder:), NO);
+  remove = button(view, NSMakeRect(margin + 30, folderButtonY, 27, 24), @"−", self, @selector(removeFolder:), NO);
   rotate = button(view, NSMakeRect(galleryX, 70, 111, 24), @"Change picture", self, @selector(changeRotation:), YES);
   NSArray *times = @[@"When logging in", @"When waking from sleep", @"Every 5 seconds", @"Every minute",
                      @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
   interval = popup(view, NSMakeRect(galleryX + 119, 70, 193, 24), times, self, @selector(changeRotation:));
-  random = button(view, NSMakeRect(galleryX + 18, 44, 147, 22), @"Random order", self, @selector(changeRotation:), YES);
+  random = button(view, NSMakeRect(galleryX, 44, 147, 24), @"Random order", self, @selector(changeRotation:), YES);
 
-  allDisplays = button(view, NSMakeRect(galleryX, 13, galleryWidth, 23), @"Show this wallpaper on all displays",
+  allDisplays = button(view, NSMakeRect(galleryX, 18, galleryWidth, 24), @"Show this wallpaper on all displays",
                       self, @selector(changeAllDisplays:), YES);
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
   [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
+  [self updateSourceScroller];
   [self selectSource:NXTDesktopPictures];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:OSEScreenDidUpdateNotification object:nil];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenChanged:) name:NSApplicationDidChangeScreenParametersNotification object:nil];
@@ -216,6 +258,23 @@ static NSString *picturesFolder(void)
 - (id)outlineView:(NSOutlineView *)list child:(NSInteger)index ofItem:(id)item { return [[self children:item] objectAtIndex:index]; }
 - (BOOL)outlineView:(NSOutlineView *)list isItemExpandable:(id)item { return [self children:item] != nil; }
 - (BOOL)outlineView:(NSOutlineView *)list shouldSelectItem:(id)item { return ![self outlineView:list isItemExpandable:item]; }
+- (void)outlineView:(NSOutlineView *)list willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)column item:(id)item
+{
+  [cell setFont:[self outlineView:list isItemExpandable:item] ? [NSFont boldSystemFontOfSize:12] : [NSFont systemFontOfSize:12]];
+}
+- (void)outlineView:(NSOutlineView *)list willDisplayOutlineCell:(id)cell forTableColumn:(NSTableColumn *)column item:(id)item
+{
+  if (![self outlineView:list isItemExpandable:item]) [cell setImage:nil];
+}
+- (void)updateSourceScroller
+{
+  NSScrollView *side = [sources enclosingScrollView];
+  CGFloat rowHeight = [sources rowHeight] + [sources intercellSpacing].height;
+  [side setHasVerticalScroller:[sources numberOfRows] * rowHeight > [side contentSize].height];
+  [[[sources tableColumns] firstObject] setWidth:[side contentSize].width];
+}
+- (void)outlineViewItemDidExpand:(NSNotification *)note { [self updateSourceScroller]; }
+- (void)outlineViewItemDidCollapse:(NSNotification *)note { [self updateSourceScroller]; }
 - (id)outlineView:(NSOutlineView *)list objectValueForTableColumn:(NSTableColumn *)col byItem:(id)item
 {
   if ([item isEqual:picturesFolder()]) return @"Pictures";
@@ -247,8 +306,8 @@ static NSString *picturesFolder(void)
   NSInteger rows = ([items count] + columns - 1) / columns;
   CGFloat cellHeight = columns == 3 ? 80 : 52, padding = 6;
   CGFloat contentHeight = 2 * padding + rows * cellHeight + MAX(0, rows - 1) * [grid intercellSpacing].height;
-  NSSize area = [NSScrollView contentSizeForFrameSize:[gallery frame].size hasHorizontalScroller:NO
-    hasVerticalScroller:contentHeight > NSHeight([gallery frame]) - 4 borderType:[gallery borderType]];
+  [gallery setHasVerticalScroller:contentHeight > [gallery contentSize].height];
+  NSSize area = [gallery contentSize];
   CGFloat cellWidth = floor((area.width - 2 * padding - (columns - 1) * [grid intercellSpacing].width) / columns);
   [grid renewRows:rows columns:columns];
   [grid setCellSize:NSMakeSize(cellWidth, cellHeight)];
@@ -304,6 +363,7 @@ static NSString *picturesFolder(void)
 - (void)refreshControls
 {
   BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
+  [preview setImageScaling:solid ? NSImageScaleAxesIndependently : NSImageScaleProportionallyUpOrDown];
   NSString *file = config[@"file"], *mode = config[@"placement"];
   [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
@@ -378,7 +438,7 @@ static NSString *picturesFolder(void)
   NSArray *copy = [newFolders copy]; [folders release]; folders = copy;
   [[NSUserDefaults standardUserDefaults] setObject:folders forKey:@"DesktopPictureFolders"];
   [[NSUserDefaults standardUserDefaults] synchronize];
-  [sources reloadData]; [sources expandItem:@"Folders"];
+  [sources reloadData]; [sources expandItem:@"Folders"]; [self updateSourceScroller];
 }
 - (void)addFolder:(id)sender
 {

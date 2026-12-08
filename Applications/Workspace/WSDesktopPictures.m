@@ -103,10 +103,11 @@ static BOOL validSettings(NSDictionary *value)
 {
   NSTimeInterval interval = [config[@"rotate"] boolValue] ? [config[@"interval"] doubleValue] : 0;
   NSTimer *timer = timers[key];
-  if (interval > 0 && timer && [timer timeInterval] == interval) return;
+  if (interval > 0 && timer && [[[timer userInfo] objectForKey:@"interval"] doubleValue] == interval) return;
   [timer invalidate]; [timers removeObjectForKey:key];
   if (interval > 0) {
-    timer = [NSTimer timerWithTimeInterval:interval target:self selector:@selector(timerFired:) userInfo:key repeats:YES];
+    timer = [NSTimer timerWithTimeInterval:interval target:self selector:@selector(timerFired:)
+      userInfo:@{@"key":key, @"interval":@(interval)} repeats:NO];
     for (NSString *mode in @[NSDefaultRunLoopMode, NSModalPanelRunLoopMode, NSConnectionReplyMode, NSEventTrackingRunLoopMode])
       [[NSRunLoop currentRunLoop] addTimer:timer forMode:mode];
     timers[key] = timer;
@@ -163,7 +164,14 @@ static BOOL validSettings(NSDictionary *value)
     if (shared) break;
   }
 }
-- (void)timerFired:(NSTimer *)timer { [self advanceForEvent:0 timer:[timer userInfo]]; }
+- (void)timerFired:(NSTimer *)timer
+{
+  NSString *key = [[[[timer userInfo] objectForKey:@"key"] retain] autorelease];
+  if (timers[key] != timer) return;
+  [self schedule:nil forKey:key];
+  [self advanceForEvent:0 timer:key];
+  [self schedule:settings[key] forKey:key];
+}
 - (void)advanceOnLogin { [self advanceForEvent:-1 timer:nil]; }
 - (void)didResume:(NSNotification *)notification { [self advanceForEvent:-2 timer:nil]; }
 - (void)updateOutputs
