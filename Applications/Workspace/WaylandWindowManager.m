@@ -1002,6 +1002,8 @@ static NSString *commandForPID(pid_t pid)
   NSMutableDictionary *ownIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *nativeIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *applications = [NSMutableDictionary dictionary];
+  NSMutableSet *applicationsWithOpenWindows = [NSMutableSet set];
+  NSMutableSet *applicationsWithMinimizedWindows = [NSMutableSet set];
   NSMutableArray *minimized = [NSMutableArray array];
   pid_t menuHost = [_nativeMenus hostPID];
   for (NSDictionary *window in windows) {
@@ -1026,8 +1028,13 @@ static NSString *commandForPID(pid_t pid)
     /* A parented panel belongs to the application of its parent. */
     if (own || [[window objectForKey:@"parent_id"] unsignedIntValue]) continue;
     NSString *name = [self dockNameForWindow:window amongPins:_dockEntries];
-    if (name && ![applications objectForKey:name]) [applications setObject:window forKey:name];
+    if (!name) continue;
+    if (![applications objectForKey:name]) [applications setObject:window forKey:name];
+    if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)) [applicationsWithOpenWindows addObject:name];
+    else if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN))
+      [applicationsWithMinimizedWindows addObject:name];
   }
+  [applicationsWithMinimizedWindows minusSet:applicationsWithOpenWindows];
   for (NSString *name in nativeIcons)
     if (![applications objectForKey:name]) [applications setObject:[nativeIcons objectForKey:name] forKey:name];
 
@@ -1050,7 +1057,9 @@ static NSString *commandForPID(pid_t pid)
     if (!icon || [pinned containsObject:name]) {
       [applicationTiles addObject:name];
       NSWindow *tile = [self applicationDockTile:entry];
-      if (!icon) icon = [ownIcons objectForKey:@([tile windowNumber])];
+      /* Activate through Workspace when the native app has only minimized windows. */
+      if (!icon || [applicationsWithMinimizedWindows containsObject:name])
+        icon = [ownIcons objectForKey:@([tile windowNumber])] ?: icon;
     }
     NSNumber *identifier = [icon objectForKey:@"id"];
     if (identifier) {
