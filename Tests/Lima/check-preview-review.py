@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix='nextspace-review-regression-') as tempo
     runtime.mkdir(parents=True)
     (runtime/'manifest.json').write_text('[]\n')
     capacity=package/'project/Tests/Lima/preview-capacity.sh';capacity.parent.mkdir(parents=True)
-    for name in ('preview-capacity.sh','preview-launch.sh'):
+    for name in ('preview-capacity.sh','preview-launch.sh','preview-app-runtime.sh'):
         shutil.copy2(repo/'Tests/Lima'/name,capacity.parent/name)
     remote=root/'remote';remote.mkdir();archive=remote/'nextspace-browser-controls-update.tar.gz'
     primary_revision='1'*40
@@ -135,7 +135,7 @@ elif args[0]=='shell':
   assert '/usr/bin/passwd -S' in args[6],args
   print('preview-user P')
  else:
-  assert args[4:]==['sudo','-n','/usr/bin/unshare,'--mount','--propagation','private','--','/bin/sh',
+  assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
                     'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
                     'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_SHARING_ADDRESS=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
