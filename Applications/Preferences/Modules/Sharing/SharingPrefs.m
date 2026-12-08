@@ -313,7 +313,7 @@ static void Divider(NSView *parent, CGFloat y)
   [indicator setImage:on ? statusOn : statusOff];
   BOOL changeNames = !updating && [[snapshot objectForKey:@"canChangeNames"] boolValue];
   NSString *name = [snapshot objectForKey:@"computerName"] ?: @"";
-  if (![computer currentEditor] && ![[computer stringValue] isEqualToString:name])
+  if (!updating && ![computer currentEditor] && ![[computer stringValue] isEqualToString:name])
     [computer setStringValue:name];
   if ([computer isEditable] != changeNames) [computer setEditable:changeNames];
   [editHostname setEnabled:changeNames];
@@ -421,12 +421,12 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)finishRequest:(NSDictionary *)reply
 {
   if ([[reply objectForKey:@"id"] unsignedIntegerValue] != requestID) return;
+  BOOL nameChanged = updating && operationService == -1;
   if (updating || [[reply objectForKey:@"error"] length]) {
     [requestError release];
     requestError = [[reply objectForKey:@"error"] copy];
     errorService = updating ? operationService : [serviceList selectedRow];
   }
-  updating = reading = NO;
   NSDictionary *result = [reply objectForKey:@"result"];
   if ([result count]) {
     NSString *name = [[[self selectedFolder] objectForKey:@"name"] retain];
@@ -448,6 +448,8 @@ static void Divider(NSView *parent, CGFloat y)
     [oldFolders release];
     [name release];
   }
+  if (nameChanged) [self showSavedComputerName];
+  updating = reading = NO;
   [self render];
 }
 
@@ -514,15 +516,33 @@ static void Divider(NSView *parent, CGFloat y)
   return result == NSOKButton ? [[[field stringValue] copy] autorelease] : nil;
 }
 
+- (void)showSavedComputerName
+{
+  rendering = YES;
+  if ([computer currentEditor]) {
+    [computer abortEditing];
+    [paneWindow makeFirstResponder:nil];
+  }
+  [computer setStringValue:[snapshot objectForKey:@"computerName"] ?: @""];
+  rendering = NO;
+}
+
+- (BOOL)control:(NSControl *)control textView:(NSTextView *)editor doCommandBySelector:(SEL)selector
+{
+  if (control != computer || !sel_isEqual(selector, @selector(cancelOperation:))) return NO;
+  [self showSavedComputerName];
+  return YES;
+}
+
 - (void)controlTextDidEndEditing:(NSNotification *)notification
 {
-  if ([notification object] != computer) return;
-  NSString *savedName = [snapshot objectForKey:@"computerName"] ?: @"";
+  if ([notification object] != computer || rendering || updating) return;
   if ([[[notification userInfo] objectForKey:@"NSTextMovement"] integerValue] == NSCancelTextMovement) {
-    [computer setStringValue:savedName];
+    [self showSavedComputerName];
     return;
   }
   NSString *name = [computer stringValue];
+  NSString *savedName = [snapshot objectForKey:@"computerName"] ?: @"";
   if (![name isEqualToString:savedName]) [self performRequest:@"set-computer-name" values:@{@"name": name}];
 }
 
