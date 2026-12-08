@@ -2,6 +2,7 @@
 #import <SystemKit/OSESessionSettings.h>
 #include <gdk/gdk.h>
 #include <math.h>
+#include <sys/stat.h>
 
 NSString *const NXTDesktopPictures = @"Desktop Pictures";
 NSString *const NXTDesktopColors = @"Solid Colors";
@@ -16,6 +17,12 @@ NSString *NXTDesktopPictureDirectory(NSString *source)
   return [source isAbsolutePath] ? source : nil;
 }
 
+static BOOL regularPicture(NSString *path)
+{
+  struct stat info;
+  return stat([path fileSystemRepresentation], &info) == 0 && S_ISREG(info.st_mode);
+}
+
 NSArray *NXTDesktopPictureFiles(NSString *source)
 {
   NSString *directory = NXTDesktopPictureDirectory(source);
@@ -25,8 +32,7 @@ NSArray *NXTDesktopPictureFiles(NSString *source)
   NSSet *types = [NSSet setWithObjects:@"jpg", @"jpeg", @"png", @"tif", @"tiff", @"bmp", @"gif", @"webp", nil];
   for (NSString *name in [fm contentsOfDirectoryAtPath:directory error:NULL]) {
     if ([name hasPrefix:@"."] || ![types containsObject:[[name pathExtension] lowercaseString]]) continue;
-    BOOL folder = NO;
-    if ([fm fileExistsAtPath:[directory stringByAppendingPathComponent:name] isDirectory:&folder] && !folder)
+    if (regularPicture([directory stringByAppendingPathComponent:name]))
       [files addObject:name];
   }
   return [files sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
@@ -72,7 +78,7 @@ BOOL NXTDrawDesktopPicture(NSString *path, NSString *placement, NSString *color,
   if (path) {
     int w, h;
     const char *file = [path fileSystemRepresentation];
-    if (!gdk_pixbuf_get_file_info(file, &w, &h) || w < 1 || h < 1) {
+    if (!regularPicture(path) || !gdk_pixbuf_get_file_info(file, &w, &h) || w < 1 || h < 1) {
       ok = NO;
     } else {
       /* Decode a screen-sized copy. Keep native detail when centering or tiling

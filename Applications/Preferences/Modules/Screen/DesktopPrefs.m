@@ -22,6 +22,17 @@
 - (void)openPath:(NSString *)path;
 @end
 
+@interface DesktopPicturePane : NSView
+@end
+@implementation DesktopPicturePane
+- (BOOL)isOpaque { return YES; }
+- (void)drawRect:(NSRect)rect
+{
+  [[NSColor windowBackgroundColor] set];
+  NSRectFill(rect);
+}
+@end
+
 @interface DesktopPicturePreview : NSImageView
 {
   DesktopPrefs *owner;
@@ -128,7 +139,7 @@ static NSString *picturesFolder(void)
 - (NSView *)view
 {
   if (view) { [self reloadOutputs]; return view; }
-  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 614, 400)];
+  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 614, 400)];
   preview = [[[DesktopPicturePreview alloc] initWithFrame:NSMakeRect(14, 301, 143, 90)] autorelease];
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleProportionallyUpOrDown];
@@ -191,7 +202,8 @@ static NSString *picturesFolder(void)
 { return [item isAbsolutePath] ? [item lastPathComponent] : item; }
 - (void)outlineViewSelectionDidChange:(NSNotification *)notification
 {
-  id item = [sources itemAtRow:[sources selectedRow]];
+  NSInteger row = [sources selectedRow];
+  id item = row >= 0 ? [sources itemAtRow:row] : nil;
   if (item && ![self outlineView:sources isItemExpandable:item]) [self browse:item];
 }
 - (void)selectSource:(NSString *)item
@@ -291,6 +303,7 @@ static NSString *picturesFolder(void)
   [interval setEnabled:changing];
   NSUInteger time = [NXTDesktopIntervals() indexOfObject:config[@"interval"] ?: @1800];
   if (time != NSNotFound) [interval selectItemAtIndex:time];
+  [view setNeedsDisplay:YES];
 }
 - (void)apply:(NSDictionary *)changes
 {
