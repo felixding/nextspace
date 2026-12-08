@@ -125,7 +125,7 @@ def status():
     login['external'] = any(units.get(unit, {}).get('ActiveState') == 'active'
                             for unit in ('ssh.service', 'ssh.socket'))
     host = socket.gethostname()
-    preview = os.environ.get('NEXTSPACE_SHARING_PORTS')
+    preview = os.environ.get('NEXTSPACE_PREVIEW_SHARING_PORTS')
     network_address = address() if preview is None else ('127.0.0.1' if preview else '')
     return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': network_address,
             'preview': preview is not None, 'ports': preview.split(',') if preview else [],
