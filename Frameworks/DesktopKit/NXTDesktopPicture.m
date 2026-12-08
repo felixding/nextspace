@@ -56,7 +56,9 @@ static NSArray *desktopSwatches(void)
 
 NSArray *NXTDesktopPalette(void)
 {
-  return [desktopSwatches() valueForKey:@"firstObject"];
+  NSMutableArray *colors = [NSMutableArray array];
+  for (NSArray *swatch in desktopSwatches()) [colors addObject:swatch[0]];
+  return colors;
 }
 
 NSString *NXTDesktopColorName(NSString *hex)
