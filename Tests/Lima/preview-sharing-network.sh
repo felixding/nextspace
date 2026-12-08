@@ -5,6 +5,15 @@ vm_lima=${1:?Pass the bundled limactl path}
 vm_instance=${2:?Pass the existing Lima instance directory}
 instance=nextspace-gui
 
+# Older Lima releases re-run cloud-init on every boot. Follow Lima's current
+# default so the preview keeps its existing OpenSSH host keys on restart.
+"$vm_lima" shell --workdir / "$instance" sudo -n /bin/sh -s <<'GUEST'
+key_policy=/etc/cloud/cloud.cfg.d/99_lima_ssh_keep_host_keys.cfg
+if [ -d /etc/cloud/cloud.cfg.d ] && [ ! -e "$key_policy" ]; then
+  printf '%s\n' 'ssh_deletekeys: false' | /usr/bin/install -m 0644 /dev/stdin "$key_policy"
+fi
+GUEST
+
 interface() {
   "$vm_lima" list --format '{{range $i, $net := .Config.Networks}}{{if $net.VZNAT}}{{if $net.Interface}}{{$net.Interface}}{{else}}{{printf "lima%d" $i}}{{end}}{{println}}{{end}}{{end}}' "$instance" | sed -n '1p'
 }
