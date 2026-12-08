@@ -135,9 +135,10 @@ elif args[0]=='shell':
   assert '/usr/bin/passwd -S' in args[6],args
   print('preview-user P')
  else:
-  assert args[4:]==['sudo','-n','/usr/bin/setpriv','--reuid=501','--regid=44','--init-groups','--reset-env','--',
-                    'env','NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
-                    'NEXTSPACE_PREVIEW_APP=toolkit','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
+  assert args[4:]==['sudo','-n','/usr/bin/unshare,'--mount','--propagation','private','--','/bin/sh',
+                    '/workspace/Tests/Lima/preview-app-runtime.sh',
+                    'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
+                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_SHARING_ADDRESS=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
                     'python3','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
   if int(Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).read_text())<required_disk:

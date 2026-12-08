@@ -272,9 +272,12 @@ static int main_object(struct dl_phdr_info *info,size_t size,void *unused) {
 }
 __attribute__((constructor)) static void initialize(void) {
   const char *socket_path=getenv("NEXTSPACE_CHROMIUM_SOCKET"),*log=getenv("NEXTSPACE_CHROMIUM_LOG");
+  if(!socket_path)socket_path=getenv("NEXTSPACE_NATIVE_UI_SOCKET");
   if(!socket_path||strlen(socket_path)>=sizeof(((struct sockaddr_un *)0)->sun_path))return;
   if(log)log_fd=open(log,O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC,0600);
   dl_iterate_phdr(main_object,NULL);if(!base){note("unsupported build; unchanged");return;}
+  const char *profile=getenv("NEXTSPACE_CHROMIUM_PROFILE");
+  if(profile)setenv("CHROME_USER_DATA_DIR",profile,0);
   uintptr_t *canvas=(uintptr_t *)(base+0x11c24240);
   for(int i=2;i<100;i++)if(canvas[i]==base+0xb0fe62c){draw_slot=i-2;break;}
   if(draw_slot<0){note("canvas guard failed; unchanged");return;}

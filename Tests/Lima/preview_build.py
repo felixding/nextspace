@@ -97,6 +97,7 @@ def build_components(changed):
     desktop = any(path.startswith(('Applications/', 'Frameworks/', 'Libraries/', 'OS/Linux/',
                                    'Packaging/Sources/', 'Protocols/'))
                   and not path.startswith(compositor_only)
+                  and path != 'Libraries/NativeUI/Bridge/browser_platform.py'
                   for path in changed)
     return compositor, desktop
 
@@ -211,6 +212,18 @@ def update_sources(source, project, changed):
             target.unlink()
 
 
+def build_engine_adapters(source, runtime, changed, logs):
+    adapters = (
+        (source / 'Experiments/ChromiumScrollers', 'chromium-density-06.so'),
+        (source / 'Experiments/FirefoxNativeUI', 'firefox-root-04.so'),
+    )
+    for directory, name in adapters:
+        inputs = (directory.relative_to(source).as_posix() + '/', 'Libraries/NativeUI/Bridge/')
+        if any(path.startswith(inputs) and Path(path).suffix in ('.c', '.h', '.inc') for path in changed):
+            logged([sys.executable, str(directory / 'build.py'), '--output', str(runtime / name)],
+                   logs / (name + '.log'))
+
+
 def stage_icons(source, project, work):
     runtime = project / RUNTIME
     icon = Path('icons/hicolor/scalable/apps/texdoctk.svg')
@@ -285,6 +298,7 @@ def stage_archive(revision):
             loader = 'Tests/Lima/preview_runtime.py'
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
+        build_engine_adapters(source, runtime, changed, output)
         stage_icons(source, project, work)
         for name in ICON_THEME_PACKAGES:
             deb = Path(f'/{name}.deb')

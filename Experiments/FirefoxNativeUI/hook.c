@@ -20,6 +20,7 @@
 #include "../../Libraries/NativeUI/Bridge/BrowserPolicy.h"
 static uintptr_t base;
 static int log_fd=-1,installed;
+static const char *default_profile;
 static void note(const char *message) {if(log_fd>=0)dprintf(log_fd,"%d %s\n",getpid(),message);}
 #include "../../Libraries/NativeUI/Bridge/Transport.inc"
 #include "../../Libraries/NativeUI/Bridge/Invalidations.inc"
@@ -347,16 +348,9 @@ static void install(void) {
   if(document_scrollbars_enabled)activate_detours(document_scroller_detours,sizeof(document_scroller_detours)/sizeof(*document_scroller_detours));
   note(browser_form_paint?"Gecko original form rendering retained":"exact-build Gecko native progress adapter installed");
 }
-void *dlopen(const char *path,int flags) {
-  static void *(*next)(const char *,int);
-  if(!next)next=dlsym(RTLD_NEXT,"dlopen");
-  void *result=next(path,flags);
-  if(result&&path&&strstr(path,"libxul.so"))install();
-  return result;
-}
-__attribute__((constructor)) static void initialize(void) {
-  const char *endpoint=getenv("NEXTSPACE_FIREFOX_SOCKET"),*log=getenv("NEXTSPACE_FIREFOX_LOG");
-  if(!endpoint)return;
+static void initialize(const char *endpoint) {
+  if(!endpoint||channel>=0)return;
+  const char *log=getenv("NEXTSPACE_FIREFOX_LOG");
   if(log)log_fd=open(log,O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC,0600);
   if(!bridge_connect(endpoint))return;
   const char *menus=getenv("NEXTSPACE_FIREFOX_MENU_LIFECYCLE");
@@ -364,4 +358,37 @@ __attribute__((constructor)) static void initialize(void) {
   prepare_native_features();
   if(!NXS_BROWSER_UI_PATCH)note("browser-owned tabs and toolbar buttons preserved");
   note("Firefox native transport connected before sandbox");install();
+}
+void *dlopen(const char *path,int flags) {
+  void *(*next)(const char *,int)=dlsym(RTLD_NEXT,"dlopen");
+  void *result=next(path,flags);
+  if(result&&path&&strstr(path,"libxul.so")) {
+    if(channel<0) {
+      dl_iterate_phdr(find_xul,NULL);
+      const char *endpoint=getenv("NEXTSPACE_NATIVE_UI_SOCKET");
+      if(base&&endpoint) {
+        if(default_profile&&!getenv("XRE_PROFILE_PATH")) {
+          setenv("XRE_PROFILE_PATH",default_profile,0);
+          setenv("XRE_PROFILE_LOCAL_PATH",default_profile,0);
+        }
+        initialize(endpoint);
+      }
+    }
+    install();
+  }
+  return result;
+}
+__attribute__((constructor)) static void initialize_preload(int argc,char **argv) {
+  initialize(getenv("NEXTSPACE_FIREFOX_SOCKET"));
+  const char *profile=getenv("NEXTSPACE_FIREFOX_PROFILE");
+  if(!profile)return;
+  for(int i=1;i<argc;i++) {
+    const char *argument=argv[i];
+    if(!strcmp(argument,"--"))break;
+    if(*argument++!='-')continue;
+    if(*argument=='-')argument++;
+    if(!strcasecmp(argument,"p")||!strcasecmp(argument,"profile")||
+       !strcasecmp(argument,"profilemanager")||!strcasecmp(argument,"createprofile"))return;
+  }
+  default_profile=profile;
 }

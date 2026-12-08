@@ -70,9 +70,27 @@ def remove_legacy_preview_defaults():
         subprocess.run(['sudo', '-n', '/usr/bin/rm', '-f', '--', str(destination)], check=True)
 
 
+def use_private_app_runtime(stage, env, desktop):
+    from browser_platform import configure_session_adapters, prepare_profile
+
+    cache = Path(env['XDG_CACHE_HOME'])
+    profiles = {'chromium': cache / 'chromium-on-demand', 'firefox': cache / 'firefox-on-demand'}
+    if desktop:
+        for family, profile in profiles.items():
+            prepare_profile(family, profile, env)
+        # Debian's first run would overwrite the seeded system frame preference.
+        (profiles['chromium'] / 'First Run').touch()
+    for family, profile in profiles.items():
+        env[f'NEXTSPACE_{family.upper()}_PROFILE'] = str(profile)
+    configure_session_adapters(stage, env)
+
+
 def toolkit_command(stage, argv, env):
-    if argv[0] == str(stage / 'nextspace-session'):
-        env = dict(env)
+    desktop = argv[0] == str(stage / 'nextspace-session')
+    env = dict(env)
+    if env.get('NEXTSPACE_PREVIEW_PRIVATE_RUNTIME') == '1':
+        use_private_app_runtime(stage, env, desktop)
+    elif desktop:
         use_preview_chromium(env)
     recorder_bin = stage / 'recorder/bin'
     if (recorder_bin / 'wf-recorder').is_file():
@@ -102,6 +120,7 @@ def toolkit_command(stage, argv, env):
     settings = dict(
         NEXTSPACE_SCROLLER_LIBDIR=str(adapters),
         NEXTSPACE_GTK3_GEOMETRY_LIBRARY=str(stage / 'native-ui/libnextspace-gtk3-geometry.so.1'),
+        NEXTSPACE_WAYLAND_GEOMETRY_LIBRARY=str(stage / 'native-ui/libnextspace-wayland-geometry.so.1'),
         NEXTSPACE_NATIVE_UI_PROVIDER=str(stage / 'native-ui/libnextspace-native-ui-gnustep.so.1'),
         GDK_BACKEND='wayland',
         QT_QPA_PLATFORM='wayland',
