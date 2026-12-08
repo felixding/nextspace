@@ -37,7 +37,8 @@ def check_wallpaper_layout(controls, head):
     width, height = head["width"], head["height"]
     if head["transform"] & 1:
         width, height = height, width
-    _, _, w, h = frame("preview")
+    _, preview_y, w, h = frame("preview")
+    assert preview_y + h == title[1] + title[3]
     # The native bezel and point rounding add a few points to the image's size.
     assert abs(w - h * width / height) < 5
 

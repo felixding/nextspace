@@ -243,8 +243,8 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   right.origin.x += 1; right.size.width -= 1;
   NSScrollView *side = scroll(columns, left);
   gallery = scroll(columns, right);
-  NSRect galleryFrame = [columns convertRect:right toView:view];
-  CGFloat galleryX = NSMinX(galleryFrame), galleryWidth = NSWidth(galleryFrame);
+  CGFloat galleryX = NSMinX(browserFrame) + NSMinX([columns frame]) + NSMinX(right);
+  CGFloat galleryWidth = NSWidth(right);
 
   previewSlot = NSMakeRect(margin, optionsY, galleryX - gutter - margin, top - optionsY);
   preview = [[[DesktopPicturePreview alloc] initWithFrame:previewSlot] autorelease];
@@ -533,7 +533,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
     NSSize content = NSMakeSize(screen.width * scale, screen.height * scale);
     CGFloat width = round(content.width + NSWidth(previewSlot) - NSWidth(inside));
     CGFloat height = round(content.height + NSHeight(previewSlot) - NSHeight(inside));
-    [preview setFrame:NSMakeRect(NSMinX(previewSlot), round(NSMidY(previewSlot) - height / 2), width, height)];
+    [preview setFrame:NSMakeRect(NSMinX(previewSlot), NSMaxY(previewSlot) - height, width, height)];
     NSSize size = NSMakeSize(MAX(1, round(content.width * 2)), MAX(1, round(content.height * 2)));
     NSString *path = solid ? nil : [NXTDesktopPictureDirectory(config[@"source"]) stringByAppendingPathComponent:file ?: @""];
     [preview setImage:config ? NXTDesktopPicturePreview(path, mode, config[@"color"], size, screen) : nil];
