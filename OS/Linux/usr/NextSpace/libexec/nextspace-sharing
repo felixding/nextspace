@@ -231,7 +231,7 @@ def main():
     request = json.loads(raw)
     if not isinstance(request, dict):
         raise ValueError('Invalid Sharing request.')
-    STATE.mkdir(mode=0o755, exist_ok=True)
+    run('/usr/bin/systemd-tmpfiles', '--create', 'nextspace-sharing.conf')
     with (STATE / 'settings.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if action in NAME_ACTIONS:

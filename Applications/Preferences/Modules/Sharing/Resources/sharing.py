@@ -84,6 +84,8 @@ def file_shares(user):
                 and (share := json.loads(line[len(SHARE_PREFIX):]))['user'] == user], ''
     except FileNotFoundError:
         return [], ''
+    except PermissionError:
+        return [], 'Access denied while reading shared folders.'
     except (OSError, ValueError, KeyError):
         return [], 'Couldn’t read the shared folder list.'
 
@@ -123,7 +125,10 @@ def status():
     login['external'] = any(units.get(unit, {}).get('ActiveState') == 'active'
                             for unit in ('ssh.service', 'ssh.socket'))
     host = socket.gethostname()
-    return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': address(),
+    preview = os.environ.get('NEXTSPACE_SHARING_PORTS')
+    network_address = address() if preview is None else ('127.0.0.1' if preview else '')
+    return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': network_address,
+            'preview': preview is not None, 'ports': preview.split(',') if preview else [],
             'canChangeNames': all(os.access(path, os.X_OK) for path in (PKEXEC, ADMIN, '/usr/bin/hostnamectl')),
             'services': [vnc, files, login]}
 

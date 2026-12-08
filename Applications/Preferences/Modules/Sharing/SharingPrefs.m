@@ -3,9 +3,12 @@
 
 enum { ScreenSharing, FileSharing, RemoteLogin, ServiceCount };
 enum { PaneWidth = 566, PaneHeight = 322, DetailX = 200, DetailWidth = 350 };
+typedef enum { NameInput, VNCPasswordInput, SMBPasswordInput } SharingInputKind;
 
 static NSString *const ServiceNames[] = {@"Screen Sharing", @"File Sharing", @"Remote Login"};
 static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"remote-login"};
+static NSString *const SharingPorts[] = {@"5900", @"445", @"2222"};
+static NSString *const VNCPunctuation = @"!$&()*+,-./:;=?@[]^_{|}~";
 
 @class SharingPrefs;
 
@@ -16,7 +19,12 @@ static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"rem
 - (void)setOwner:(SharingPrefs *)value;
 @end
 
-@interface SharingInputPanel : NSPanel
+@interface SharingInputPanel : NSPanel <NSTextFieldDelegate>
+{
+  NSTextField *input, *feedback;
+  SharingInputKind inputKind;
+}
+- (void)setInput:(NSTextField *)field feedback:(NSTextField *)message kind:(SharingInputKind)kind;
 @end
 
 @interface SharingPrefs : NSObject <PrefsModule, NSTableViewDataSource, NSTableViewDelegate, NSTextFieldDelegate>
@@ -66,8 +74,38 @@ static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"rem
 @end
 
 @implementation SharingInputPanel
+- (void)setInput:(NSTextField *)field feedback:(NSTextField *)message kind:(SharingInputKind)kind
+{
+  input = field;
+  feedback = message;
+  inputKind = kind;
+  if (feedback) [input setDelegate:self];
+}
+
+- (void)controlTextDidChange:(NSNotification *)notification { [feedback setStringValue:@""]; }
 - (void)cancelOperation:(id)sender { [NSApp stopModalWithCode:NSCancelButton]; }
-- (void)accept:(id)sender { [NSApp stopModalWithCode:NSOKButton]; }
+- (void)accept:(id)sender
+{
+  NSString *value = [[input currentEditor] string] ?: [input stringValue];
+  NSString *error = nil;
+  if (inputKind == VNCPasswordInput) {
+    NSString *allowed = [@"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+      stringByAppendingString:VNCPunctuation];
+    NSCharacterSet *unsupported = [[NSCharacterSet characterSetWithCharactersInString:allowed] invertedSet];
+    if ([value length] < 8 || [value length] > 64) error = @"Enter a password with 8–64 characters.";
+    else if ([value rangeOfCharacterFromSet:unsupported].location != NSNotFound)
+      error = [NSString stringWithFormat:@"Use letters, numbers or these symbols without spaces.\n%@", VNCPunctuation];
+  } else if (inputKind == SMBPasswordInput) {
+    NSUInteger count = [value lengthOfBytesUsingEncoding:NSUTF32LittleEndianStringEncoding] / 4;
+    if (count < 8 || count > 128) error = @"Enter a password with 8–128 characters.";
+  }
+  if (error) {
+    [feedback setStringValue:error];
+    [self makeFirstResponder:input];
+    return;
+  }
+  [NSApp stopModalWithCode:NSOKButton];
+}
 - (void)cancel:(id)sender { [self cancelOperation:sender]; }
 @end
 
@@ -325,6 +363,9 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *address = [snapshot objectForKey:@"address"];
   NSString *user = [snapshot objectForKey:@"user"];
   NSString *host = [address containsString:@":"] ? [NSString stringWithFormat:@"[%@]", address] : address;
+  BOOL preview = [[snapshot objectForKey:@"preview"] boolValue];
+  NSArray *ports = [snapshot objectForKey:@"ports"];
+  NSString *port = [ports count] == ServiceCount ? [ports objectAtIndex:row] : SharingPorts[row];
   [options setHidden:row != FileSharing];
   [options setEnabled:!updating && [[service objectForKey:@"canChange"] boolValue]];
   [folderDetails setHidden:row != FileSharing];
@@ -332,24 +373,27 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *description = @"", *endpoint = @"";
   switch (row) {
     case ScreenSharing:
-      description = on ? [NSString stringWithFormat:@"Connect with an RSA-AES VNC viewer as %@ using the screen sharing password.", user] :
-        @"Share control of the current desktop while it’s unlocked.";
-      if (on && [host length]) endpoint = [NSString stringWithFormat:@"vnc://%@:5900", host];
+      description = on ? [NSString stringWithFormat:@"Use TigerVNC or another RSA-AES viewer with the session password and the name %@.", user] :
+        @"Share your unlocked desktop. You’ll set a VNC password when you turn sharing on.";
+      if (on && [host length]) endpoint = [NSString stringWithFormat:@"vnc://%@:%@", host, port];
       break;
     case FileSharing: {
-      description = on ? @"Connect over SMB using your login name and the password set in Options." :
-        @"Share selected folders over SMB. Set your SMB password in Options.";
+      description = [[service objectForKey:@"shares"] count] ?
+        @"Connect over SMB using your login name and the password set in Options." :
+        @"Add a folder with + and set an SMB password in Options.";
       NSDictionary *folder = [self selectedFolder];
       NSString *share = [[folder objectForKey:@"name"]
         stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLPathAllowedCharacterSet]];
-      if (on && [host length]) endpoint = [NSString stringWithFormat:@"smb://%@%@", host,
-        share ? [@"/" stringByAppendingString:share] : @""];
+      if (on && [host length] && [share length]) {
+        NSString *server = preview ? [NSString stringWithFormat:@"%@:%@", host, port] : host;
+        endpoint = [NSString stringWithFormat:@"smb://%@/%@", server, share];
+      }
       break;
     }
     case RemoteLogin:
       description = on ? @"Connect from a terminal using an authorized SSH key for your account." :
         @"Allow remote shell access with an authorized SSH key.";
-      if (on && [address length]) endpoint = [NSString stringWithFormat:@"ssh -p 2222 %@@%@", user, address];
+      if (on && [address length]) endpoint = [NSString stringWithFormat:@"ssh -p %@ %@@%@", port, user, address];
       break;
   }
   [summary setStringValue:description];
@@ -357,7 +401,9 @@ static void Divider(NSView *parent, CGFloat y)
   [connection setToolTip:[endpoint length] ? endpoint : nil];
   NSString *notice = (errorService == row || errorService == -1) && [requestError length] ?
     requestError : [service objectForKey:@"error"];
-  if (![notice length] && on && ![address length]) notice = @"No network address is available.";
+  if (![notice length] && on && ![address length])
+    notice = preview ? @"Mac port forwarding is unavailable. Check the preview Terminal." : @"No network address is available.";
+  if (![notice length] && preview && [endpoint length]) notice = @"Use this address on the Mac running the preview.";
   if (![notice length] && [[service objectForKey:@"external"] boolValue])
     notice = row == RemoteLogin ? @"The system OpenSSH service is also running." : @"The system Samba service is also running.";
   [message setStringValue:notice ?: @""];
@@ -483,24 +529,30 @@ static void Divider(NSView *parent, CGFloat y)
 }
 
 - (NSString *)askForValue:(NSString *)title instruction:(NSString *)instruction
-                   initial:(NSString *)initial secure:(BOOL)secure
+                   initial:(NSString *)initial kind:(SharingInputKind)kind
 {
-  SharingInputPanel *panel = [[[SharingInputPanel alloc] initWithContentRect:NSMakeRect(0, 0, 352, 136)
+  BOOL secure = kind != NameInput;
+  CGFloat feedbackHeight = secure ? 38 : 0;
+  SharingInputPanel *panel = [[[SharingInputPanel alloc] initWithContentRect:NSMakeRect(0, 0, 352, 136 + feedbackHeight)
     styleMask:NSTitledWindowMask backing:NSBackingStoreBuffered defer:NO] autorelease];
   [panel setReleasedWhenClosed:NO];
   [panel setTitle:title];
   NSView *content = [panel contentView];
-  NSTextField *prompt = Label(content, NSMakeRect(16, 87, 320, 33), instruction, NO);
+  NSTextField *prompt = Label(content, NSMakeRect(16, 87 + feedbackHeight, 320, 33), instruction, NO);
   [[prompt cell] setWraps:YES];
   Class fieldClass = secure ? [NSSecureTextField class] : [NSTextField class];
-  NSTextField *field = [[[fieldClass alloc] initWithFrame:NSMakeRect(16, 57, 320, 24)] autorelease];
+  NSTextField *field = [[[fieldClass alloc] initWithFrame:NSMakeRect(16, 57 + feedbackHeight, 320, 24)] autorelease];
   [field setStringValue:initial ?: @""];
   [field setTarget:panel];
   [field setAction:@selector(accept:)];
   [content addSubview:field];
+  NSTextField *feedback = secure ? Label(content, NSMakeRect(16, 44, 320, 38), @"", NO) : nil;
+  [[feedback cell] setWraps:YES];
+  [panel setInput:field feedback:feedback kind:kind];
   NSButton *cancel = Button(content, NSMakeRect(158, 14, 84, 26), @"Cancel", panel, @selector(cancel:));
   [cancel setKeyEquivalent:@"\e"];
-  NSButton *ok = Button(content, NSMakeRect(252, 14, 84, 26), @"OK", panel, @selector(accept:));
+  NSString *confirm = kind == VNCPasswordInput ? @"Start" : @"OK";
+  NSButton *ok = Button(content, NSMakeRect(252, 14, 84, 26), confirm, panel, @selector(accept:));
   [ok setKeyEquivalent:@"\r"];
   [panel setDefaultButtonCell:[ok cell]];
   [panel setInitialFirstResponder:field];
@@ -551,7 +603,7 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *savedName = [snapshot objectForKey:@"host"];
   NSString *name = [self askForValue:@"Local Hostname"
     instruction:@"Enter the system hostname using letters, numbers, hyphens or dots."
-    initial:savedName secure:NO];
+    initial:savedName kind:NameInput];
   if (name && ![name isEqualToString:savedName]) [self performRequest:@"set-hostname" values:@{@"name": name}];
 }
 
@@ -564,7 +616,8 @@ static void Divider(NSView *parent, CGFloat y)
   BOOL on = [state isEqual:@"on"];
   if (row == ScreenSharing && !on) {
     NSString *password = [self askForValue:@"Screen Sharing"
-      instruction:@"Choose a VNC password with 8–64 characters and no spaces." initial:nil secure:YES];
+      instruction:@"Set a VNC password for this session. Use 8–64 characters without spaces."
+      initial:nil kind:VNCPasswordInput];
     if (password) [self performRequest:@"screen-on" values:@{@"password": password}];
     return;
   }
@@ -575,7 +628,7 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)setSMBPassword:(id)sender
 {
   NSString *password = [self askForValue:@"File Sharing"
-    instruction:@"Set the SMB password for your account (8–128 characters)." initial:nil secure:YES];
+    instruction:@"Set the SMB password for your account (8–128 characters)." initial:nil kind:SMBPasswordInput];
   if (password) [self performRequest:@"smb-password" values:@{@"password": password}];
 }
 

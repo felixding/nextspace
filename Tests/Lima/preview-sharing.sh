@@ -40,7 +40,9 @@ install_changed 0644 /usr/NextSpace/share/nextspace-sharing/smb.conf
 install_changed 0644 /usr/NextSpace/share/nextspace-sharing/sshd_config
 install_changed 0644 /usr/lib/systemd/system/nextspace-file-sharing.service
 install_changed 0644 /usr/lib/systemd/system/nextspace-remote-login.service
+install_changed 0644 /usr/lib/tmpfiles.d/nextspace-sharing.conf
 install_changed 0644 /usr/share/polkit-1/actions/org.nextspace.sharing.policy
+systemd-tmpfiles --create nextspace-sharing.conf
 
 # The preview runs under Lima's existing administrative user outside a seat
 # login. Grant that user the Sharing action in this guest only.

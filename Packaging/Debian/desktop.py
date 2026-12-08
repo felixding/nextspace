@@ -79,6 +79,7 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
                      'usr/NextSpace/share/nextspace-sharing/sshd_config',
                      'usr/lib/systemd/system/nextspace-file-sharing.service',
                      'usr/lib/systemd/system/nextspace-remote-login.service',
+                     'usr/lib/tmpfiles.d/nextspace-sharing.conf',
                      'usr/share/polkit-1/actions/org.nextspace.sharing.policy',
                      'usr/NextSpace/share/nextspace-wayland/portal/nextspace-wlr.conf',
                      'usr/share/xdg-desktop-portal/nextspace-portals.conf',
