@@ -1,8 +1,12 @@
 #import "NXTDesktopPicture.h"
 #import <SystemKit/OSESessionSettings.h>
+#include <dirent.h>
+#include <fcntl.h>
 #include <gdk/gdk.h>
 #include <math.h>
+#include <string.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 NSString *const NXTDesktopPictures = @"Desktop Pictures";
 NSString *const NXTDesktopColors = @"Solid Colors";
@@ -27,14 +31,30 @@ NSArray *NXTDesktopPictureFiles(NSString *source)
 {
   NSString *directory = NXTDesktopPictureDirectory(source);
   if (!directory) return @[];
+  DIR *stream = opendir([directory fileSystemRepresentation]);
+  if (!stream) return @[];
+  int fd = dirfd(stream);
+  if (faccessat(fd, ".", X_OK, AT_EACCESS) != 0) {
+    closedir(stream);
+    return @[];
+  }
   NSFileManager *fm = [NSFileManager defaultManager];
   NSMutableArray *files = [NSMutableArray array];
   NSSet *types = [NSSet setWithObjects:@"jpg", @"jpeg", @"png", @"tif", @"tiff", @"bmp", @"gif", @"webp", nil];
-  for (NSString *name in [fm contentsOfDirectoryAtPath:directory error:NULL]) {
-    if ([name hasPrefix:@"."] || ![types containsObject:[[name pathExtension] lowercaseString]]) continue;
-    if (regularPicture([directory stringByAppendingPathComponent:name]))
-      [files addObject:name];
+  struct dirent *entry;
+  while ((entry = readdir(stream))) {
+    if (entry->d_name[0] == '.') continue;
+    if (entry->d_type != DT_REG && entry->d_type != DT_LNK && entry->d_type != DT_UNKNOWN) continue;
+    NSString *name = [fm stringWithFileSystemRepresentation:entry->d_name length:strlen(entry->d_name)];
+    if (!name || ![types containsObject:[[name pathExtension] lowercaseString]]) continue;
+    // Follow links and check file systems that omit the type from directory entries.
+    if (entry->d_type != DT_REG) {
+      struct stat info;
+      if (fstatat(fd, entry->d_name, &info, 0) != 0 || !S_ISREG(info.st_mode)) continue;
+    }
+    [files addObject:name];
   }
+  closedir(stream);
   return [files sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
 }
 
@@ -146,19 +166,23 @@ NSImage *NXTDesktopPicturePreview(NSString *path, NSString *placement, NSString 
 {
   int w = (int)size.width, h = (int)size.height;
   if (w < 1 || h < 1 || w > 1024 || h > 1024) return nil;
-  NSMutableData *data = [NSMutableData dataWithLength:(NSUInteger)w * h * 4];
-  if (!NXTDrawDesktopPicture(path, placement, color, [data mutableBytes], w, h, screenSize)) return nil;
-  NSBitmapImageRep *rep = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h
-    bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
-    bytesPerRow:w * 3 bitsPerPixel:24] autorelease];
-  if (!rep) return nil;
-  const uint32_t *src = [data bytes];
-  unsigned char *dest = [rep bitmapData];
-  for (int i = 0; i < w * h; i++) {
-    uint32_t pixel = src[i];
-    *dest++ = pixel >> 16; *dest++ = pixel >> 8; *dest++ = pixel;
+  NSImage *image;
+  // Discard Cairo's 32-bit buffer before drawing the next thumbnail.
+  @autoreleasepool {
+    NSMutableData *data = [NSMutableData dataWithLength:(NSUInteger)w * h * 4];
+    if (!NXTDrawDesktopPicture(path, placement, color, [data mutableBytes], w, h, screenSize)) return nil;
+    NSBitmapImageRep *rep = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:w pixelsHigh:h
+      bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+      bytesPerRow:w * 3 bitsPerPixel:24] autorelease];
+    if (!rep) return nil;
+    const uint32_t *pixels = [data bytes];
+    unsigned char *dest = [rep bitmapData];
+    for (int i = 0; i < w * h; i++) {
+      uint32_t pixel = pixels[i];
+      *dest++ = pixel >> 16; *dest++ = pixel >> 8; *dest++ = pixel;
+    }
+    image = [[NSImage alloc] initWithSize:size];
+    [image addRepresentation:rep];
   }
-  NSImage *image = [[[NSImage alloc] initWithSize:size] autorelease];
-  [image addRepresentation:rep];
-  return image;
+  return [image autorelease];
 }

@@ -1,5 +1,6 @@
 """Drive the real Preferences display controls and confirmation panel."""
 import json
+import os
 import subprocess
 import re
 import time
@@ -339,9 +340,22 @@ def run(executable, probe, env, command, query, processes, artifacts):
         picture = folder / "A wallpaper with a filename that extends beyond the full width of the picture gallery.png"
         first, second = (17, 94, 177), (198, 73, 29)
         Image.new("RGB", (8, 8), first).save(picture)
-        wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False,
-                           placement="Fill Screen")
-        panel = desktop(names[primary])
+        linked = folder / "Linked picture.PNG"
+        linked.symlink_to(picture.name)
+        (folder / ".hidden.png").symlink_to(picture.name)
+        broken = folder / "missing.jpg"
+        broken.symlink_to("missing")
+        (folder / "directory.jpg").mkdir()
+        pipe = folder / "pipe.png"
+        os.mkfifo(pipe)
+        try:
+            wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False,
+                               placement="Fill Screen")
+            panel = desktop(names[primary])
+        finally:
+            pipe.unlink()
+            broken.unlink()
+        assert panel["grid"]["itemCount"] == 2 and panel["grid"]["selection"] == picture.name
         label = panel["pictureName"]["text"]
         assert label.endswith("...") and picture.stem.startswith(label[:-3])
         scale = next(h["scale"] for h in restored["heads"] if h["name"] == names[primary])
@@ -355,8 +369,10 @@ def run(executable, probe, env, command, query, processes, artifacts):
 
         until(lambda: capture.exists() and preview_pixel() == first, "preview shows the selected file")
         Image.new("RGB", (8, 8), second).save(picture)
-        wallpaper_settings(names[primary], interval=60)
+        wallpaper_settings(names[primary], file=picture.name)
         until(lambda: preview_pixel() == second, "preview refreshes an edited file at the same path")
+        wallpaper_settings(names[primary], file=linked.name)
+        assert desktop(names[primary])["grid"]["selection"] == linked.name
     finally:
         for name, config in zip(names, original):
             wallpaper_settings(name, **config)
@@ -428,6 +444,47 @@ def run(executable, probe, env, command, query, processes, artifacts):
     query("--preferences-metadata", "Display")
     until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane restores its extent")
     densities = []
+    short = folder / "Short.png"
+    Image.new("RGB", (8, 8), first).save(short)
+
+    def check_wallpaper_repaint(scale, capture, window):
+        panel = query("--preferences-metadata", "Screen")["controls"]
+        output = panel["output"]
+        saved = wallpaper_settings(output)
+
+        def bounds(key):
+            return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", panel[key]["base"])))
+
+        def frame(key, height):
+            x, y, w, h = bounds(key)
+            return (round(x * scale/120), height - round((y+h) * scale/120),
+                    round((x+w) * scale/120), height - round(y * scale/120))
+
+        def pixels(color):
+            if not capture.exists(): return None
+            with Image.open(capture) as image:
+                image = image.convert("RGB")
+                l, t, r, b = frame("preview", image.height)
+                if image.getpixel(((l+r)//2, (t+b)//2)) == color:
+                    return image.crop(frame("view", image.height)).tobytes()
+
+        try:
+            wallpaper_settings(output, source=str(folder), file=picture.name, rotate=False, placement="Fill Screen")
+            until(lambda: pixels(second), f"long wallpaper name renders at {scale}/120")
+            panel = desktop(output)
+            x, y, w, h = bounds("grid")
+            px, py = round(window["x"] + x + w * 5/6), round(window["y"] + window["height"] - y - h/2)
+            assert command(f"hit {px} {py}")["id"] == window["id"]
+            assert command(f"pointer {px} {py}")["ok"]
+            assert command("button 272 1")["ok"] and command("button 272 0")["ok"]
+            live = until(lambda: pixels(first), f"clicked wallpaper renders at {scale}/120")
+            capture.unlink()
+            query("--preferences-action", "Screen", "redraw", output)
+            fresh = until(lambda: pixels(first), f"full wallpaper pane redraw at {scale}/120")
+            assert live == fresh, f"changing wallpaper left stale pixels at {scale}/120"
+        finally:
+            wallpaper_settings(output, **saved)
+
     for scale in (120, 150, 180, 210, 240):
         for output in command("outputs"):
             assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
@@ -447,6 +504,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
                 return panel, capture
             panel, capture = until(rendered, f"{module} Preferences submitted pixels at {scale}/120")
             shutil.copyfile(capture, artifacts / f"preferences-{module.lower()}-{scale}.png")
+            if module == "Screen": check_wallpaper_repaint(scale, capture, panel)
             densities.append(dict(module=module, scale=scale, width=panel["width"], height=panel["height"]))
     for output in command("outputs"):
         assert command(f"test-scale {output['name']} 120 10000")["ok"]

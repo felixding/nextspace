@@ -129,7 +129,7 @@
 }
 @end
 
-@interface DesktopPictureCell : NSButtonCell
+@interface DesktopPictureCell : NSActionCell
 @end
 @implementation DesktopPictureCell
 - (void)drawWithFrame:(NSRect)frame inView:(NSView *)control
@@ -399,6 +399,9 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   [gallery setHasVerticalScroller:contentHeight > [gallery contentSize].height];
   NSSize area = [gallery contentSize];
   CGFloat cellWidth = floor((area.width - 2 * padding - (columns - 1) * [grid intercellSpacing].width) / columns);
+  // GNUstep keeps cells outside the dimensions passed to renewRows:columns: for reuse.
+  if ([grid selectedRow] >= rows) [grid deselectAllCells];
+  for (NSInteger row = [grid numberOfRows]; row > rows; row--) [grid removeRow:row - 1];
   [grid renewRows:rows columns:columns];
   [grid setCellSize:NSMakeSize(cellWidth, cellHeight)];
   [sheet setDirectory:directory];
@@ -408,17 +411,20 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
     [cell setRepresentedObject:name]; [cell setEnabled:name != nil];
     i++;
   }
-  [grid sizeToCells];
   [sheet setFrameSize:NSMakeSize(area.width, MAX(area.height, contentHeight))];
   [grid setFrameOrigin:NSMakePoint(floor((area.width - NSWidth([grid frame])) / 2), padding)];
   [sheet scrollPoint:NSZeroPoint]; [empty setHidden:[items count] != 0];
   [remove setEnabled:[folders containsObject:source]];
   [self refreshControls];
 }
-- (void)readSettings
+- (void)readSettingsRefreshingControls:(BOOL)force
 {
   NSString *output = targetHead[@"name"];
   NSDictionary *value = output ? OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output}) : nil;
+  if (!force && value && [config isEqualToDictionary:value]) {
+    [self refreshPreview];
+    return;
+  }
   BOOL changedSource = value && ![value[@"source"] isEqual:config[@"source"]];
   [value retain]; [config release]; config = value;
   if (changedSource) [self selectSource:config[@"source"]];
@@ -428,7 +434,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   [applyAll setHidden:!multiple];
   [head retain]; [targetHead release]; targetHead = head;
-  [self readSettings];
+  [self readSettingsRefreshingControls:YES];
 }
 - (void)showOnDisplay:(NSRect)screen title:(NSString *)title
 {
@@ -544,8 +550,30 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 {
   NSString *output = [notification userInfo][@"output"];
   if (!targetHead || ([output length] && ![output isEqual:targetHead[@"name"]])) return;
-  [self readSettings];
+  [self readSettingsRefreshingControls:NO];
   if (![output length] && config && ![source isEqual:config[@"source"]]) [self selectSource:config[@"source"]];
+}
+- (void)refreshPreview
+{
+  NSRect previousFrame = [preview frame];
+  NSImage *previousImage = [preview image];
+  int w = [targetHead[@"width"] intValue], h = [targetHead[@"height"] intValue];
+  NSSize screen = [targetHead[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
+  if (screen.width > 0 && screen.height > 0) {
+    NSRect inside = [[preview cell] drawingRectForBounds:previewSlot];
+    CGFloat scale = MIN(NSWidth(inside) / screen.width, NSHeight(inside) / screen.height);
+    NSSize content = NSMakeSize(screen.width * scale, screen.height * scale);
+    CGFloat width = round(content.width + NSWidth(previewSlot) - NSWidth(inside));
+    CGFloat height = round(content.height + NSHeight(previewSlot) - NSHeight(inside));
+    NSRect frame = NSMakeRect(NSMinX(previewSlot), NSMaxY(previewSlot) - height, width, height);
+    if (!NSEqualRects([preview frame], frame)) [preview setFrame:frame];
+    NSSize size = NSMakeSize(MAX(1, round(content.width * 2)), MAX(1, round(content.height * 2)));
+    NSString *folder = [source isEqual:config[@"source"]] ? [sheet directory] : NXTDesktopPictureDirectory(config[@"source"]);
+    NSString *path = [config[@"source"] isEqual:NXTDesktopColors] ? nil : [folder stringByAppendingPathComponent:config[@"file"] ?: @""];
+    if (config) [preview showPath:path settings:config size:size screen:screen];
+    else [preview setImage:nil];
+  } else [preview setImage:nil];
+  if (previousImage != [preview image] || !NSEqualRects(previousFrame, [preview frame])) [view setNeedsDisplay:YES];
 }
 - (void)refreshControls
 {
@@ -561,34 +589,24 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   CGFloat step = NSMinY([rotate frame]) - NSMinY([random frame]);
   [rotationControls setFrameOrigin:NSMakePoint(NSMinX(slot), NSMinY(slot) - (solid ? step : 2 * step))];
   [applyAll setEnabled:config != nil];
-  int w = [targetHead[@"width"] intValue], h = [targetHead[@"height"] intValue];
-  NSSize screen = [targetHead[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
-  if (screen.width > 0 && screen.height > 0) {
-    NSRect inside = [[preview cell] drawingRectForBounds:previewSlot];
-    CGFloat scale = MIN(NSWidth(inside) / screen.width, NSHeight(inside) / screen.height);
-    NSSize content = NSMakeSize(screen.width * scale, screen.height * scale);
-    CGFloat width = round(content.width + NSWidth(previewSlot) - NSWidth(inside));
-    CGFloat height = round(content.height + NSHeight(previewSlot) - NSHeight(inside));
-    [preview setFrame:NSMakeRect(NSMinX(previewSlot), NSMaxY(previewSlot) - height, width, height)];
-    NSSize size = NSMakeSize(MAX(1, round(content.width * 2)), MAX(1, round(content.height * 2)));
-    NSString *folder = [source isEqual:config[@"source"]] ? [sheet directory] : NXTDesktopPictureDirectory(config[@"source"]);
-    NSString *path = solid ? nil : [folder stringByAppendingPathComponent:file ?: @""];
-    if (config) [preview showPath:path settings:config size:size screen:screen];
-    else [preview setImage:nil];
-  } else [preview setImage:nil];
-  [grid deselectAllCells];
-  if ([source isEqual:config[@"source"]]) {
-    NSUInteger position = [items indexOfObject:solid ? [config[@"color"] lowercaseString] : file];
+  [self refreshPreview];
+  NSString *selection = [source isEqual:config[@"source"]] ? (solid ? [config[@"color"] lowercaseString] : file) : nil;
+  NSCell *selected = [grid selectedCell];
+  BOOL selectionMatches = [selected state] == NSOnState && [grid keyCell] == selected &&
+                          [[selected representedObject] isEqual:selection];
+  if (selection && !selectionMatches) {
+    NSUInteger position = [items indexOfObject:selection];
     NSInteger columns = [grid numberOfColumns];
-    if (position != NSNotFound && position < [items count]) [grid selectCellAtRow:position / columns column:position % columns];
-  }
-  [grid setNeedsDisplay:YES];
+    if (position != NSNotFound) [grid selectCellAtRow:position / columns column:position % columns];
+    else if (selected) [grid deselectAllCells];
+  } else if (!selection && selected) [grid deselectAllCells];
   BOOL changing = [config[@"rotate"] boolValue] && [source isEqual:config[@"source"]];
   [rotate setEnabled:config && [items count] > 0]; [rotate setState:changing];
   [random setEnabled:changing]; [random setState:[config[@"random"] boolValue]];
   [interval setEnabled:changing];
   NSUInteger time = [NXTDesktopIntervals() indexOfObject:config[@"interval"] ?: @1800];
   if (time != NSNotFound) [interval selectItemAtIndex:time];
+  // Redraw transparent controls over the pane's opaque background on every settings change.
   [view setNeedsDisplay:YES];
 }
 - (void)apply:(NSDictionary *)changes
@@ -598,7 +616,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   NSDictionary *value = OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output, @"changes":changes});
   if (value) { [value retain]; [config release]; config = value; [self refreshControls]; }
   else {
-    [self readSettings];
+    [self readSettingsRefreshingControls:YES];
     NSRunAlertPanel(@"Desktop", @"The desktop picture could not be applied.", @"OK", nil, nil);
   }
 }

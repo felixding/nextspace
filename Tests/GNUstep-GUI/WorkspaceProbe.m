@@ -744,6 +744,8 @@ int main(int argc, char **argv)
           [module performSelector:@selector(nativeDisplayChanged:) withObject:control];
         } else if ([name isEqual:@"Screen"] && [key isEqual:@"applyAll"]) {
           [[module valueForKey:key] performClick:nil];
+        } else if ([name isEqual:@"Screen"] && [key isEqual:@"redraw"]) {
+          [[module valueForKey:@"view"] setNeedsDisplay:YES];
         } else if ([caption isEqual:@"Arrangement Preferences"]) {
           if ([key isEqual:@"select"]) {
             id box = [[module valueForKey:@"displayBoxList"] objectAtIndex:atoi(argv[4])];
@@ -862,6 +864,11 @@ int main(int argc, char **argv)
               [value setObject:@([control isHidden]) forKey:@"hidden"];
               NSView *pane = [module valueForKey:@"view"];
               [value setObject:NSStringFromRect([control convertRect:[control bounds] toView:pane]) forKey:@"pane"];
+              if ([key isEqual:@"grid"]) {
+                value[@"itemCount"] = @([[module valueForKey:@"items"] count]);
+                NSString *selection = [[control selectedCell] representedObject];
+                if (selection) value[@"selection"] = [NSString stringWithString:selection];
+              }
               if ([key isEqual:@"gallery"]) {
                 NSScrollView *side = [[module valueForKey:@"sources"] enclosingScrollView];
                 NSView *columns = [control superview];
