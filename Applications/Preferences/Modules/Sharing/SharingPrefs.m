@@ -7,7 +7,6 @@ typedef enum { NameInput, VNCPasswordInput, SMBPasswordInput } SharingInputKind;
 
 static NSString *const ServiceNames[] = {@"Screen Sharing", @"File Sharing", @"Remote Login"};
 static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"remote-login"};
-static NSString *const SharingPorts[] = {@"5900", @"445", @"2222"};
 static NSString *const VNCPunctuation = @"!$&()*+,-./:;=?@[]^_{|}~";
 
 @class SharingPrefs;
@@ -364,8 +363,6 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *user = [snapshot objectForKey:@"user"];
   NSString *host = [address containsString:@":"] ? [NSString stringWithFormat:@"[%@]", address] : address;
   BOOL preview = [[snapshot objectForKey:@"preview"] boolValue];
-  NSArray *ports = [snapshot objectForKey:@"ports"];
-  NSString *port = [ports count] == ServiceCount ? [ports objectAtIndex:row] : SharingPorts[row];
   [options setHidden:row != FileSharing];
   [options setEnabled:!updating && [[service objectForKey:@"canChange"] boolValue]];
   [folderDetails setHidden:row != FileSharing];
@@ -375,7 +372,7 @@ static void Divider(NSView *parent, CGFloat y)
     case ScreenSharing:
       description = on ? [NSString stringWithFormat:@"Use TigerVNC or another RSA-AES viewer with the session password and the name %@.", user] :
         @"Share your unlocked desktop. You’ll set a VNC password when you turn sharing on.";
-      if (on && [host length]) endpoint = [NSString stringWithFormat:@"vnc://%@:%@", host, port];
+      if (on && [host length]) endpoint = [NSString stringWithFormat:@"vnc://%@:5900", host];
       break;
     case FileSharing: {
       description = [[service objectForKey:@"shares"] count] ?
@@ -385,15 +382,14 @@ static void Divider(NSView *parent, CGFloat y)
       NSString *share = [[folder objectForKey:@"name"]
         stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLPathAllowedCharacterSet]];
       if (on && [host length] && [share length]) {
-        NSString *server = preview ? [NSString stringWithFormat:@"%@:%@", host, port] : host;
-        endpoint = [NSString stringWithFormat:@"smb://%@/%@", server, share];
+        endpoint = [NSString stringWithFormat:@"smb://%@/%@", host, share];
       }
       break;
     }
     case RemoteLogin:
       description = on ? @"Connect from a terminal using an authorized SSH key for your account." :
         @"Allow remote shell access with an authorized SSH key.";
-      if (on && [address length]) endpoint = [NSString stringWithFormat:@"ssh -p %@ %@@%@", port, user, address];
+      if (on && [address length]) endpoint = [NSString stringWithFormat:@"ssh %@@%@", user, address];
       break;
   }
   [summary setStringValue:description];
@@ -402,7 +398,7 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *notice = (errorService == row || errorService == -1) && [requestError length] ?
     requestError : [service objectForKey:@"error"];
   if (![notice length] && on && ![address length])
-    notice = preview ? @"Mac port forwarding is unavailable. Check the preview Terminal." : @"No network address is available.";
+    notice = preview ? @"The preview has no Mac-accessible address." : @"No network address is available.";
   if (![notice length] && preview && [endpoint length]) notice = @"Use this address on the Mac running the preview.";
   if (![notice length] && [[service objectForKey:@"external"] boolValue])
     notice = row == RemoteLogin ? @"The system OpenSSH service is also running." : @"The system Samba service is also running.";

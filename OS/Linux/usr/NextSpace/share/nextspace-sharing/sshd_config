@@ -1,4 +1,4 @@
-Port 2222
+Port 22
 PermitRootLogin no
 PermitEmptyPasswords no
 PasswordAuthentication no

@@ -17,6 +17,7 @@ import tempfile
 STATE = Path('/var/lib/nextspace-sharing')
 SHARES = STATE / 'shares.conf'
 SMB_CONFIG = '/usr/NextSpace/share/nextspace-sharing/smb.conf'
+SSH_CONFIG = '/usr/NextSpace/share/nextspace-sharing/sshd_config'
 FILE_SERVICE = 'nextspace-file-sharing.service'
 LOGIN_SERVICE = 'nextspace-remote-login.service'
 TOOLS = ('/usr/sbin/smbd', '/usr/bin/smbpasswd', '/usr/bin/testparm')
@@ -76,6 +77,13 @@ def unit_state(unit):
     return dict(line.split('=', 1) for line in output.splitlines())
 
 
+def service_ports(unit):
+    if unit == FILE_SERVICE:
+        return (445,)
+    config = run('/usr/sbin/sshd', '-G', '-f', SSH_CONFIG)
+    return tuple(int(line.split()[1]) for line in config.splitlines() if line.startswith('port '))
+
+
 def set_service(unit, enabled):
     previous = unit_state(unit)
     active = previous.get('ActiveState') == 'active'
@@ -83,9 +91,9 @@ def set_service(unit, enabled):
     try:
         # Make the live change first so a failed start cannot enable the service at boot.
         if enabled and not active:
-            port = 445 if unit == FILE_SERVICE else 2222
-            if run('/usr/bin/ss', '-Hlt', f'sport = :{port}').strip():
-                raise ValueError(f'Port {port} is already in use.')
+            for port in service_ports(unit):
+                if run('/usr/bin/ss', '-Hlt', f'sport = :{port}').strip():
+                    raise ValueError(f'Port {port} is already in use.')
         if enabled != active:
             systemctl('start' if enabled else 'stop', unit)
         if (unit_state(unit).get('ActiveState') == 'active') != enabled:

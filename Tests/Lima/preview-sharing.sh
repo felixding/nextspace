@@ -2,6 +2,10 @@
 # Install the verified Sharing support files in the existing preview guest.
 set -eu
 tree=/workspace/OS/Linux
+sharing_interface=${1-}
+case "$sharing_interface" in
+  *[!a-zA-Z0-9_.-]*) exit 1 ;;
+esac
 
 # Samba's stock services must stay off on a fresh preview installation.
 # If Samba was installed previously, preserve its service settings.
@@ -26,10 +30,11 @@ fi
 
 install_changed() {
   mode=$1
-  path=$2
-  if ! cmp -s "$tree$path" "$path"; then
-    install -D -m "$mode" "$tree$path" "$path.nextspace-new"
-    mv -f "$path.nextspace-new" "$path"
+  destination=$2
+  source=${3:-$tree$destination}
+  if ! cmp -s "$source" "$destination"; then
+    install -D -m "$mode" "$source" "$destination.nextspace-new"
+    mv -f "$destination.nextspace-new" "$destination"
     reload=yes
   fi
 }
@@ -37,7 +42,12 @@ install_changed() {
 reload=no
 install_changed 0755 /usr/NextSpace/libexec/nextspace-sharing
 install_changed 0644 /usr/NextSpace/share/nextspace-sharing/smb.conf
-install_changed 0644 /usr/NextSpace/share/nextspace-sharing/sshd_config
+# The stock VM sshd owns 22 on the Lima management network. Only traffic to
+# port 22 on the host-facing preview interface goes to the Sharing sshd.
+ssh_config=$(mktemp)
+trap 'rm -f "$ssh_config"' EXIT
+sed 's/^Port 22$/Port 2222/' "$tree/usr/NextSpace/share/nextspace-sharing/sshd_config" > "$ssh_config"
+install_changed 0644 /usr/NextSpace/share/nextspace-sharing/sshd_config "$ssh_config"
 install_changed 0644 /usr/lib/systemd/system/nextspace-file-sharing.service
 install_changed 0644 /usr/lib/systemd/system/nextspace-remote-login.service
 install_changed 0644 /usr/lib/tmpfiles.d/nextspace-sharing.conf
@@ -61,4 +71,11 @@ if [ ! -f "$preview_rule" ] || [ "$(cat "$preview_rule")" != "$rule" ]; then
 fi
 if [ "$reload" = yes ]; then
   systemctl daemon-reload
+fi
+
+if [ -n "$sharing_interface" ]; then
+  set -- -i "$sharing_interface" -p tcp --dport 2222 -m conntrack ! --ctorigdstport 22 -j REJECT
+  /usr/sbin/iptables -w -C INPUT "$@" 2>/dev/null || /usr/sbin/iptables -w -I INPUT "$@"
+  set -- -i "$sharing_interface" -p tcp --dport 22 -m addrtype --dst-type LOCAL -j REDIRECT --to-ports 2222
+  /usr/sbin/iptables -w -t nat -C PREROUTING "$@" 2>/dev/null || /usr/sbin/iptables -w -t nat -I PREROUTING "$@"
 fi
