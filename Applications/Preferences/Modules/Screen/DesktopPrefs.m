@@ -211,6 +211,11 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   pictureName = label(view, NSMakeRect(galleryX, 346, galleryWidth, 20));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
   [[pictureName cell] setLineBreakMode:NSLineBreakByTruncatingTail];
+  CGFloat applyWidth = 143, applyHeight = 24;
+  NSRect applyFrame = NSMakeRect(NSMaxX([pictureName frame]) - applyWidth,
+                                 NSMidY([pictureName frame]) - applyHeight / 2, applyWidth, applyHeight);
+  applyAll = button(view, applyFrame, @"Apply to All Displays", self, @selector(copyToAll:), NO);
+  [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
   NSRect placementFrame = NSMakeRect(galleryX, 312, 152, 25);
   placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
   colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, NSMinY(placementFrame), 48, NSHeight(placementFrame))] autorelease];
@@ -249,10 +254,6 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   interval = popup(view, NSMakeRect(galleryX + 119, firstRowY, 193, rowHeight), times, self, @selector(changeRotation:));
   random = button(view, NSMakeRect(galleryX, firstRowY - rowStep, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
 
-  CGFloat applyWidth = 143;
-  applyAll = button(view, NSMakeRect(galleryX + galleryWidth - applyWidth, firstRowY - rowStep, applyWidth, rowHeight),
-                    @"Apply to All Displays", self, @selector(copyToAll:), NO);
-  [applyAll setFont:[NSFont systemFontOfSize:12]]; [applyAll setHidden:YES];
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
   [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
   [self updateSourceScroller];
@@ -355,6 +356,9 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
 - (void)useHead:(NSDictionary *)head multiple:(BOOL)multiple
 {
   [applyAll setHidden:!multiple];
+  NSRect title = [pictureName frame];
+  CGFloat right = multiple ? NSMinX([applyAll frame]) - 12 : NSMaxX([gallery frame]);
+  [pictureName setFrameSize:NSMakeSize(right - NSMinX(title), NSHeight(title))];
   [head retain]; [targetHead release]; targetHead = head;
   [self readSettings];
 }
@@ -480,6 +484,7 @@ static NSRect screenFrame(NSDictionary *head, CGFloat bottom)
   BOOL solid = [config[@"source"] isEqual:NXTDesktopColors];
   NSString *file = config[@"file"], *mode = config[@"placement"];
   [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
+  [pictureName setToolTip:[[pictureName cell] cellSize].width > NSWidth([pictureName bounds]) ? [pictureName stringValue] : nil];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
   BOOL palette = [source isEqual:NXTDesktopColors];
   if (!solid && [colorWell isActive]) [colorWell deactivate];

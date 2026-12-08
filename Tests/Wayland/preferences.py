@@ -23,9 +23,15 @@ def check_wallpaper_layout(controls, head):
     leading = frame("colorWell") if controls["placement"]["hidden"] else frame("placement")
     apply = frame("applyAll")
     gallery = frame("gallery")
-    assert leading[0] == gallery[0] == frame("pictureName")[0]
+    title = frame("pictureName")
+    assert leading[0] == gallery[0] == title[0]
     assert apply[0] + apply[2] == gallery[0] + gallery[2]
-    assert apply[1] == frame("random")[1]
+    assert apply[1] + apply[3] / 2 == title[1] + title[3] / 2
+    if controls["applyAll"]["hidden"]:
+        assert title[2] == gallery[2]
+    else:
+        assert title[0] + title[2] + 12 <= apply[0]
+        assert apply[1] > leading[1] + leading[3]
     width, height = head["width"], head["height"]
     if head["transform"] & 1:
         width, height = height, width
