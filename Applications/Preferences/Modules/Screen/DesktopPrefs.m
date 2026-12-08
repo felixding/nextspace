@@ -117,8 +117,11 @@
     NSFrameRectWithWidth(frame, 2);
   }
   if ([item hasPrefix:@"#"]) {
-    [NXTDesktopColor([item substringFromIndex:1]) set];
+    NSColor *color = NXTDesktopColor([item substringFromIndex:1]);
+    [color set];
     NSRectFill(rect);
+    [[color blendedColorWithFraction:0.25 ofColor:[NSColor blackColor]] set];
+    NSFrameRectWithWidth(rect, 1);
     return;
   }
   static NSCache *thumbs;
