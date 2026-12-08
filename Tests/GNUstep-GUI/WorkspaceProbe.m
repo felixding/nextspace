@@ -733,6 +733,10 @@ int main(int argc, char **argv)
           id control = [module valueForKey:key];
           [control selectItemWithTag:atoi(argv[4])];
           [module performSelector:@selector(nativeDisplayChanged:) withObject:control];
+        } else if ([name isEqual:@"Screen"] && [key isEqual:@"outputs"]) {
+          id control = [module valueForKey:key];
+          [control selectItemAtIndex:atoi(argv[4])];
+          [module performSelector:@selector(changeOutput:) withObject:control];
         } else if ([caption isEqual:@"Arrangement Preferences"]) {
           if ([key isEqual:@"select"]) {
             id box = [[module valueForKey:@"displayBoxList"] objectAtIndex:atoi(argv[4])];
@@ -778,7 +782,7 @@ int main(int argc, char **argv)
       if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
       if ([name isEqual:@"Screen"]) keys = @[@"view", @"preview", @"sources", @"gallery", @"grid", @"remove", @"placement", @"colorWell",
-                                                 @"rotate", @"random", @"interval", @"outputs", @"allDisplays"];
+                                                 @"rotate", @"random", @"interval", @"outputs", @"outputLabel", @"pictureName"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
         id subpixel = [module valueForKey:@"subpixelModeButton"];
@@ -847,6 +851,16 @@ int main(int argc, char **argv)
               NSStringFromRect([control convertRect:[control bounds] toView:nil]), @"base", nil];
             if ([control respondsToSelector:@selector(isEnabled)])
               [value setObject:[NSNumber numberWithBool:[control isEnabled]] forKey:@"enabled"];
+            if ([name isEqual:@"Screen"]) {
+              [value setObject:@([control isHidden]) forKey:@"hidden"];
+              if ([key isEqual:@"outputs"]) {
+                NSMutableArray *titles = [NSMutableArray array];
+                for (NSInteger index = 0; index < [control numberOfItems]; index++)
+                  [titles addObject:[[control itemAtIndex:index] title]];
+                [value setObject:titles forKey:@"titles"];
+                [value setObject:[control titleOfSelectedItem] ?: @"" forKey:@"selected"];
+              }
+            }
             [controls setObject:value forKey:key];
           }
         } @catch (NSException *exception) {}

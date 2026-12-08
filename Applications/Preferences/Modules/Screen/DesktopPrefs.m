@@ -9,17 +9,18 @@
   NSView *view;
   NSImageView *preview;
   NSRect previewSlot;
-  NSTextField *pictureName, *empty;
+  NSTextField *pictureName, *outputLabel, *empty;
   NSPopUpButton *outputs, *placement, *interval;
-  NSButton *remove, *rotate, *random, *allDisplays;
+  NSButton *remove, *rotate, *random;
   NSColorWell *colorWell;
   NSOutlineView *sources;
   NSMatrix *grid;
   NSScrollView *gallery;
-  NSArray *folders, *items, *heads;
-  NSDictionary *config;
+  NSArray *folders, *items;
+  NSDictionary *config, *targetHead;
   NSString *source;
 }
+@property (nonatomic, retain) NSDictionary *targetHead;
 - (void)openPath:(NSString *)path;
 @end
 
@@ -172,6 +173,7 @@ static NSString *picturesFolder(void)
 }
 
 @implementation DesktopPrefs
+@synthesize targetHead;
 - (NSString *)buttonCaption { return @"Desktop"; }
 - (NSImage *)buttonImage
 {
@@ -182,7 +184,7 @@ static NSString *picturesFolder(void)
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
-  [view release]; [items release]; [folders release]; [heads release]; [source release]; [config release];
+  [view release]; [items release]; [folders release]; [targetHead release]; [source release]; [config release];
   [super dealloc];
 }
 - (NSView *)view
@@ -190,20 +192,25 @@ static NSString *picturesFolder(void)
   if (view) { [self reloadOutputs]; return view; }
   CGFloat margin = 18, sidebarWidth = 152, gutter = 12;
   CGFloat galleryX = margin + sidebarWidth + gutter, galleryWidth = 566 - galleryX - margin;
-  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 434)];
-  previewSlot = NSMakeRect(margin, 320, sidebarWidth, 96);
+  view = [[DesktopPicturePane alloc] initWithFrame:NSMakeRect(0, 0, 566, 408)];
+  previewSlot = NSMakeRect(margin, 294, sidebarWidth, 96);
   preview = [[[DesktopPicturePreview alloc] initWithFrame:previewSlot] autorelease];
   [(DesktopPicturePreview *)preview setOwner:self];
   [preview setImageFrameStyle:NSImageFramePhoto]; [preview setImageScaling:NSImageScaleAxesIndependently];
   [view addSubview:preview];
-  pictureName = label(view, NSMakeRect(galleryX, 372, 210, 20));
+  pictureName = label(view, NSMakeRect(galleryX, 346, galleryWidth, 20));
   [pictureName setFont:[NSFont boldSystemFontOfSize:14]];
-  placement = popup(view, NSMakeRect(galleryX, 338, 178, 25), NXTDesktopPlacements(), self, @selector(changePlacement:));
-  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, 338, 48, 25)] autorelease];
+  [[pictureName cell] setLineBreakMode:NSLineBreakByTruncatingTail];
+  NSRect placementFrame = NSMakeRect(galleryX, 312, 152, 25);
+  placement = popup(view, placementFrame, NXTDesktopPlacements(), self, @selector(changePlacement:));
+  colorWell = [[[NSColorWell alloc] initWithFrame:NSMakeRect(galleryX, NSMinY(placementFrame), 48, NSHeight(placementFrame))] autorelease];
   [colorWell setTarget:self]; [colorWell setAction:@selector(changeColor:)]; [view addSubview:colorWell];
-  outputs = popup(view, NSMakeRect(406, 371, 142, 25), @[], self, @selector(changeOutput:));
+  outputLabel = label(view, NSZeroRect);
+  [outputLabel setStringValue:@"on display"]; [outputLabel sizeToFit];
+  CGFloat outputWidth = galleryWidth - NSWidth(placementFrame) - 8 - NSWidth([outputLabel frame]) - 6;
+  outputs = popup(view, NSMakeRect(0, NSMinY(placementFrame), outputWidth, NSHeight(placementFrame)), @[], self, @selector(changeOutput:));
 
-  NSScrollView *side = scroll(view, NSMakeRect(margin, 108, sidebarWidth, 198));
+  NSScrollView *side = scroll(view, NSMakeRect(margin, 82, sidebarWidth, 198));
   sources = [[[DesktopSourceList alloc] initWithFrame:[[side contentView] bounds]] autorelease];
   NSColor *sidebarColor = [[NSColor windowBackgroundColor] blendedColorWithFraction:0.55 ofColor:[NSColor textBackgroundColor]];
   [side setBackgroundColor:sidebarColor]; [sources setBackgroundColor:sidebarColor];
@@ -215,7 +222,7 @@ static NSString *picturesFolder(void)
   [sources setIndentationPerLevel:26]; [sources setRowHeight:22];
   [sources setIntercellSpacing:NSZeroSize]; [sources setDrawsGrid:NO]; [sources setAllowsEmptySelection:NO];
   [sources setDataSource:self]; [sources setDelegate:self]; [side setDocumentView:sources];
-  gallery = scroll(view, NSMakeRect(galleryX, 108, galleryWidth, 198));
+  gallery = scroll(view, NSMakeRect(galleryX, NSMinY([side frame]), galleryWidth, NSHeight([side frame])));
   [gallery setBackgroundColor:[NSColor textBackgroundColor]];
   NSView *sheet = [[[DesktopPictureGallery alloc] initWithFrame:[[gallery contentView] bounds]] autorelease];
   [gallery setDocumentView:sheet];
@@ -224,7 +231,7 @@ static NSString *picturesFolder(void)
   [grid setAllowsEmptySelection:YES]; [grid setDrawsBackground:NO];
   [grid setIntercellSpacing:NSMakeSize(2, 2)]; [grid setTarget:self]; [grid setAction:@selector(selectPicture:)];
   [sheet addSubview:grid];
-  empty = label(view, NSMakeRect(galleryX + 8, 193, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
+  empty = label(view, NSMakeRect(galleryX + 8, NSMidY([gallery frame]) - 12, galleryWidth - 16, 24)); [empty setAlignment:NSCenterTextAlignment];
   [empty setStringValue:@"No pictures in this folder."]; [empty setHidden:YES];
   CGFloat rowHeight = 24, rowStep = 26;
   CGFloat firstRowY = NSMinY([side frame]) - 4 - rowHeight;
@@ -235,9 +242,6 @@ static NSString *picturesFolder(void)
                      @"Every 5 minutes", @"Every 15 minutes", @"Every 30 minutes", @"Every hour", @"Every day"];
   interval = popup(view, NSMakeRect(galleryX + 119, firstRowY, 193, rowHeight), times, self, @selector(changeRotation:));
   random = button(view, NSMakeRect(galleryX, firstRowY - rowStep, 147, rowHeight), @"Random order", self, @selector(changeRotation:), YES);
-
-  allDisplays = button(view, NSMakeRect(galleryX, firstRowY - 2 * rowStep, galleryWidth, rowHeight), @"Show this wallpaper on all displays",
-                      self, @selector(changeAllDisplays:), YES);
 
   folders = [[[NSUserDefaults standardUserDefaults] arrayForKey:@"DesktopPictureFolders"] copy];
   [sources reloadData]; [sources expandItem:@"NEXTSPACE"]; [sources expandItem:@"Folders"];
@@ -332,36 +336,56 @@ static NSString *picturesFolder(void)
 }
 - (void)reloadOutputs
 {
-  NSString *selected = [[[outputs titleOfSelectedItem] copy] autorelease];
   NSArray *available = OSERequestSessionSettings(@{@"action":@"state"})[@"heads"];
-  NSMutableArray *active = [NSMutableArray array]; NSString *primary = nil;
+  NSMutableArray *active = [NSMutableArray array];
+  NSCountedSet *models = [NSCountedSet set];
   for (NSDictionary *head in available) if ([head[@"enabled"] boolValue]) {
-    [active addObject:head]; if ([head[@"primary"] boolValue]) primary = head[@"name"];
+    [active addObject:head];
+    if ([head[@"model"] length]) [models addObject:head[@"model"]];
   }
-  [heads release]; heads = [active copy];
+  [active sortUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"primary" ascending:NO],
+                                 [NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES]]];
+  NSDictionary *selected = [active firstObject];
   [outputs removeAllItems];
-  for (NSDictionary *head in heads) [outputs addItemWithTitle:head[@"name"]];
-  [outputs selectItemWithTitle:[outputs indexOfItemWithTitle:selected ?: @""] >= 0 ? selected : primary ?: @""];
-  [outputs setHidden:[heads count] < 2];
+  for (NSUInteger i = 0; i < [active count]; i++) {
+    NSDictionary *head = active[i];
+    if ([head[@"name"] isEqual:targetHead[@"name"]]) selected = head;
+    NSString *title = head[@"model"];
+    if (![title length] || [title caseInsensitiveCompare:@"Unknown"] == NSOrderedSame || [title isEqual:head[@"name"]])
+      title = [head[@"primary"] boolValue] ? @"Main Display" : [NSString stringWithFormat:@"Display %lu", (unsigned long)i + 1];
+    if ([models countForObject:title] > 1 || [title isEqual:@"All Displays"] || [outputs indexOfItemWithTitle:title] >= 0)
+      title = [NSString stringWithFormat:@"%@ (%lu)", title, (unsigned long)i + 1];
+    [outputs addItemWithTitle:title];
+    [[outputs lastItem] setRepresentedObject:head];
+  }
+  if (selected) [outputs addItemWithTitle:@"All Displays"];
+  BOOL changed = ![targetHead[@"name"] isEqual:selected[@"name"]];
+  self.targetHead = selected;
+  [outputs setEnabled:selected != nil];
   [self readSettings];
+  if (changed && config) [self selectSource:config[@"source"]];
 }
 - (void)readSettings
 {
-  NSString *output = [outputs titleOfSelectedItem];
+  NSString *output = targetHead[@"name"];
   NSDictionary *value = output ? OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output}) : nil;
   [value retain]; [config release]; config = value;
   [self refreshControls];
 }
 - (void)changeOutput:(id)sender
 {
-  [self readSettings];
+  NSDictionary *head = [[outputs selectedItem] representedObject];
+  BOOL shared = head == nil;
+  if (head) self.targetHead = head;
+  if (shared != [config[@"allDisplays"] boolValue]) [self apply:@{@"allDisplays":@(shared)}];
+  else [self readSettings];
   if (config) [self selectSource:config[@"source"]];
 }
 - (void)screenChanged:(NSNotification *)notification { [self reloadOutputs]; }
 - (void)wallpaperChanged:(NSNotification *)notification
 {
   NSString *output = [notification userInfo][@"output"];
-  if (![output length] || [output isEqual:[outputs titleOfSelectedItem]]) [self readSettings];
+  if (![output length] || [output isEqual:targetHead[@"name"]]) [self readSettings];
 }
 - (void)refreshControls
 {
@@ -369,16 +393,17 @@ static NSString *picturesFolder(void)
   NSString *file = config[@"file"], *mode = config[@"placement"];
   [pictureName setStringValue:!config ? @"Desktop picture unavailable" : solid ? @"Solid Color" : [file stringByDeletingPathExtension]];
   [placement setHidden:solid || !config]; if (mode) [placement selectItemWithTitle:mode];
-  [allDisplays setEnabled:config != nil]; [allDisplays setState:[config[@"allDisplays"] boolValue]];
   BOOL palette = [source isEqual:NXTDesktopColors];
-  [colorWell setHidden:!config || !(palette || solid || [mode isEqual:@"Center"] || [mode isEqual:@"Fit to Screen"])];
-  NSRect place = [placement frame];
-  [colorWell setFrameOrigin:NSMakePoint(solid ? NSMinX(place) : NSMaxX(place) + 8, NSMinY(place))];
-  [colorWell setColor:NXTDesktopColor(config[@"color"])];
-  NSInteger index = [outputs indexOfSelectedItem];
-  NSDictionary *head = index >= 0 && index < (NSInteger)[heads count] ? heads[index] : nil;
-  int w = [head[@"width"] intValue], h = [head[@"height"] intValue];
-  NSSize screen = [head[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
+  if (!solid && [colorWell isActive]) [colorWell deactivate];
+  [colorWell setHidden:!solid];
+  if (solid) [colorWell setColor:NXTDesktopColor(config[@"color"])];
+  NSRect leading = solid ? [colorWell frame] : [placement frame];
+  [outputLabel setFrameOrigin:NSMakePoint(NSMaxX(leading) + 8, round(NSMidY(leading) - NSHeight([outputLabel frame]) / 2))];
+  [outputs setFrameOrigin:NSMakePoint(NSMaxX([outputLabel frame]) + 6, NSMinY(leading))];
+  if (targetHead) [outputs selectItemAtIndex:[config[@"allDisplays"] boolValue] ? [outputs numberOfItems] - 1 :
+                                               [outputs indexOfItemWithRepresentedObject:targetHead]];
+  int w = [targetHead[@"width"] intValue], h = [targetHead[@"height"] intValue];
+  NSSize screen = [targetHead[@"transform"] intValue] & 1 ? NSMakeSize(h,w) : NSMakeSize(w,h);
   if (screen.width > 0 && screen.height > 0) {
     NSRect inside = [[preview cell] drawingRectForBounds:previewSlot];
     CGFloat scale = MIN(NSWidth(inside) / screen.width, NSHeight(inside) / screen.height);
@@ -407,12 +432,14 @@ static NSString *picturesFolder(void)
 }
 - (void)apply:(NSDictionary *)changes
 {
-  NSString *output = [outputs titleOfSelectedItem];
+  NSString *output = targetHead[@"name"];
   if (!output) return;
   NSDictionary *value = OSERequestSessionSettings(@{@"action":@"wallpaper", @"output":output, @"changes":changes});
-  if (value) { [value retain]; [config release]; config = value; }
-  [self refreshControls];
-  if (!value) NSRunAlertPanel(@"Desktop", @"The desktop picture could not be applied.", @"OK", nil, nil);
+  if (value) { [value retain]; [config release]; config = value; [self refreshControls]; }
+  else {
+    [self readSettings];
+    NSRunAlertPanel(@"Desktop", @"The desktop picture could not be applied.", @"OK", nil, nil);
+  }
 }
 - (void)selectPicture:(id)sender
 {
@@ -422,14 +449,10 @@ static NSString *picturesFolder(void)
     [self apply:@{@"source":source, @"color":[item substringFromIndex:1], @"file":@"", @"rotate":@NO}];
   else [self apply:@{@"source":source, @"file":[item lastPathComponent]}];
 }
-- (void)changeAllDisplays:(id)sender { [self apply:@{@"allDisplays":@([allDisplays state] == NSOnState)}]; }
 - (void)changePlacement:(id)sender { [self apply:@{@"placement":[placement titleOfSelectedItem]}]; }
 - (void)changeColor:(id)sender
 {
-  NSString *hex = NXTDesktopHex([colorWell color]);
-  if ([source isEqual:NXTDesktopColors] || [config[@"source"] isEqual:NXTDesktopColors])
-    [self apply:@{@"source":NXTDesktopColors, @"file":@"", @"color":hex, @"rotate":@NO}];
-  else [self apply:@{@"color":hex}];
+  if ([config[@"source"] isEqual:NXTDesktopColors]) [self apply:@{@"color":NXTDesktopHex([colorWell color])}];
 }
 - (void)changeRotation:(id)sender
 {

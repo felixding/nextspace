@@ -18,7 +18,16 @@ def check_wallpaper_layout(controls, head):
     remove, rotate, interval = (frame(name) for name in ("remove", "rotate", "interval"))
     assert remove[1] + remove[3] / 2 == rotate[1] + rotate[3] / 2 == interval[1] + interval[3] / 2
     assert frame("gallery")[1] - (remove[1] + remove[3]) == 4
-    assert rotate[0] == frame("random")[0] == frame("allDisplays")[0]
+    assert rotate[0] == frame("random")[0]
+    assert controls["placement"]["hidden"] != controls["colorWell"]["hidden"]
+    leading = frame("colorWell") if controls["placement"]["hidden"] else frame("placement")
+    label, output = frame("outputLabel"), frame("outputs")
+    assert leading[0] == frame("gallery")[0] == frame("pictureName")[0]
+    assert label[0] - (leading[0] + leading[2]) == 8
+    assert output[0] - (label[0] + label[2]) == 6
+    assert output[0] + output[2] <= frame("gallery")[0] + frame("gallery")[2]
+    assert (output[1], output[3]) == (leading[1], leading[3])
+    assert abs(label[1] + label[3] / 2 - (output[1] + output[3] / 2)) <= 0.5
     width, height = head["width"], head["height"]
     if head["transform"] & 1:
         width, height = height, width
@@ -260,7 +269,8 @@ def run(executable, probe, env, command, query, processes, artifacts):
     restored = query("--display-state")
     assert restored["heads"] == initial["heads"]
     wallpaper = query("--preferences-metadata", "Screen")["controls"]
-    assert {"preview", "sources", "grid", "rotate", "random", "interval", "allDisplays"} <= wallpaper.keys()
+    assert {"preview", "sources", "grid", "rotate", "random", "interval", "outputs", "outputLabel"} <= wallpaper.keys()
+    assert wallpaper["outputs"]["titles"] == ["Main Display", "Display 2", "All Displays"]
     check_wallpaper_layout(wallpaper, next(h for h in restored["heads"] if h["primary"]))
     assert "canvas" not in wallpaper
     module_runtime("Screen")
@@ -273,23 +283,35 @@ def run(executable, probe, env, command, query, processes, artifacts):
     def wallpaper_settings(output, **changes):
         return input_request("wallpaper", output=output, **({"changes": changes} if changes else {}))
 
+    def target(index):
+        result = query("--preferences-action", "Screen", "outputs", str(index))["controls"]
+        assert result["outputs"]["selected"] == result["outputs"]["titles"][index]
+        return result
+
     # Each head keeps its own selection while the shared picture is active.
     original = [wallpaper_settings(name) for name in names]
     try:
         if original[0]["allDisplays"]:
             wallpaper_settings(names[0], allDisplays=False)
-        for name, color in zip(names, ("1e4061", "659576")):
+        colors = ["1e4061", "659576"]
+        for name, color in zip(names, colors):
             wallpaper_settings(name, source="Solid Colors", file="", color=color, rotate=False)
-        wallpaper_settings(names[0], allDisplays=True)
-        assert all(wallpaper_settings(name)["color"] == "1e4061" for name in names)
+        target(0)
+        solid = target(2)
+        assert not solid["colorWell"]["hidden"]
+        check_wallpaper_layout(solid, next(h for h in restored["heads"] if h["primary"]))
+        assert all(wallpaper_settings(name)["color"] == colors[primary] for name in names)
         wallpaper_settings(names[1], source="Desktop Pictures", file="Earthrise.jpg", placement="Fit to Screen")
         assert all(wallpaper_settings(name)["file"] == "Earthrise.jpg" for name in names)
+        picture = query("--preferences-metadata", "Screen")["controls"]
+        assert picture["colorWell"]["hidden"] and picture["outputs"]["selected"] == "All Displays"
+        check_wallpaper_layout(picture, next(h for h in restored["heads"] if h["primary"]))
         wallpaper_settings(names[1], rotate=True, random=False, interval=5)
         until(lambda: wallpaper_settings(names[0])["file"] != "Earthrise.jpg", "wallpaper rotation")
         wallpaper_settings(names[0], rotate=False)
         assert wallpaper_settings(names[0]) == wallpaper_settings(names[1])
-        wallpaper_settings(names[1], allDisplays=False)
-        assert [wallpaper_settings(name)["color"] for name in names] == ["1e4061", "659576"]
+        target(1)
+        assert [wallpaper_settings(name)["color"] for name in names] == colors
     finally:
         if wallpaper_settings(names[0])["allDisplays"]:
             wallpaper_settings(names[0], allDisplays=False)
