@@ -190,7 +190,7 @@ static void dock_previews_update(struct nextspace_server *server, struct wlr_sce
   }
 }
 
-enum { DOCK_ANIMATION_DURATION_MS = 150, MINIMIZE_TILE_WAIT_MS = 300 };
+enum { DOCK_ANIMATION_DURATION_MS = 200, MINIMIZE_TILE_WAIT_MS = 300 };
 
 /* Return true if the snapshot was replacing the real window. */
 static bool dock_animation_finish(struct nextspace_toplevel *view)
@@ -280,8 +280,7 @@ static int dock_animation_tick(void *data)
   if (!wlr_box_empty(&animation->dock)) {
     double t = (now - animation->started_at) / (double)(DOCK_ANIMATION_DURATION_MS * G_TIME_SPAN_MILLISECOND);
     if (t >= 1) goto finish;
-    /* Ease out in the direction of travel. */
-    double progress = t * (3 - t * t) / 2;
+    double progress = t * t * (3 - 2 * t);
     dock_animation_place(animation, &animation->dock, animation->restoring ? 1 - progress : progress);
   }
 
