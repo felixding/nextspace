@@ -165,8 +165,12 @@ static void shell_activate(struct wl_client *client, struct wl_resource *resourc
     if (!view->sticky) desktop_switch(view->server, view->desktop);
     policy_set_presented(view, true);
     policy_set_shaded(view, false);
+    /* Workspace removes the tile in response to the restored window state. */
+    struct wlr_box origin;
+    bool animate = dock_animation_restore_origin(view, &origin);
     policy_set_minimized(view, false);
     activate_toplevel(view);
+    if (animate) dock_animation_start(view, &origin);
   }
 }
 

@@ -772,28 +772,27 @@ static NSString *commandForPID(pid_t pid)
 {
   BOOL found = NO;
   NSDictionary *candidate = nil;
-  NSDictionary *minimizedCandidate = nil;
+  unsigned candidateFlags = 0;
   for (NSDictionary *window in [_connection windows]) {
-    if (!([[window objectForKey:@"style"] unsignedIntValue] & (NSIconWindowMask | NSMiniWindowMask)) &&
-        matches(window)) {
-      found = YES;
-      [_connection setWindow:[window objectForKey:@"id"] presented:YES];
-      unsigned int flags = [[window objectForKey:@"flags"] unsignedIntValue];
-      if (flags & 4) {
-        if (!(flags & 8) && !candidate) candidate = window;
-        else if ((flags & 8) && !minimizedCandidate) minimizedCandidate = window;
-      }
+    unsigned style = [[window objectForKey:@"style"] unsignedIntValue];
+    if ((style & (NSIconWindowMask | NSMiniWindowMask)) || !matches(window)) continue;
+    found = YES;
+    [_connection setWindow:[window objectForKey:@"id"] presented:YES];
+    unsigned flags = [[window objectForKey:@"flags"] unsignedIntValue];
+    if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_ACCEPTS_FOCUS) ||
+        (flags & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN)) continue;
+    if (!candidate || ((candidateFlags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED) &&
+                       !(flags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED))) {
+      candidate = window;
+      candidateFlags = flags;
     }
   }
-  if (found) {
-    /* Activation already restores through the compositor. Prefer an open
-       window, but retain a target when every application window is minimized. */
-    if (!candidate) candidate = minimizedCandidate;
-    if (candidate) {
-      [_connection activateWindow:[candidate objectForKey:@"id"]];
-      if ([[candidate objectForKey:@"flags"] unsignedIntValue] & 16)
-        [_connection setWindow:[candidate objectForKey:@"id"] shaded:YES];
-    }
+  if (candidate) {
+    NSNumber *identifier = [candidate objectForKey:@"id"];
+    [_connection activateWindow:identifier];
+    if ((candidateFlags & (NEXTSPACE_SHELL_V1_FLAGS_SHADED | NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)) ==
+        NEXTSPACE_SHELL_V1_FLAGS_SHADED)
+      [_connection setWindow:identifier shaded:YES];
   }
   return found;
 }
@@ -1002,7 +1001,6 @@ static NSString *commandForPID(pid_t pid)
   NSMutableDictionary *ownIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *nativeIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *applications = [NSMutableDictionary dictionary];
-  NSMutableSet *applicationsWithOpenWindows = [NSMutableSet set];
   NSMutableSet *applicationsWithMinimizedWindows = [NSMutableSet set];
   NSMutableArray *minimized = [NSMutableArray array];
   pid_t menuHost = [_nativeMenus hostPID];
@@ -1030,11 +1028,10 @@ static NSString *commandForPID(pid_t pid)
     NSString *name = [self dockNameForWindow:window amongPins:_dockEntries];
     if (!name) continue;
     if (![applications objectForKey:name]) [applications setObject:window forKey:name];
-    if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)) [applicationsWithOpenWindows addObject:name];
-    else if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN))
+    if ((flags & (NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED | NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN)) ==
+        NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)
       [applicationsWithMinimizedWindows addObject:name];
   }
-  [applicationsWithMinimizedWindows minusSet:applicationsWithOpenWindows];
   for (NSString *name in nativeIcons)
     if (![applications objectForKey:name]) [applications setObject:[nativeIcons objectForKey:name] forKey:name];
 
@@ -1057,7 +1054,7 @@ static NSString *commandForPID(pid_t pid)
     if (!icon || [pinned containsObject:name]) {
       [applicationTiles addObject:name];
       NSWindow *tile = [self applicationDockTile:entry];
-      /* Activate through Workspace when the native app has only minimized windows. */
+      /* Use the same restore path as the window thumbnails. */
       if (!icon || [applicationsWithMinimizedWindows containsObject:name])
         icon = [ownIcons objectForKey:@([tile windowNumber])] ?: icon;
     }
