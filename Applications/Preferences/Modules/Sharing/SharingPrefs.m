@@ -1,9 +1,10 @@
 #import <AppKit/AppKit.h>
+#import <Block.h>
 #import "Preferences.h"
 
 enum { ScreenSharing, FileSharing, RemoteLogin, ServiceCount };
 enum { PaneWidth = 566, PaneHeight = 322, DetailX = 200, DetailWidth = 350 };
-enum { NameOperation = -1, StatusError = -2 };
+enum { ComputerNameOperation = -1, HostnameOperation = -2, StatusError = -3 };
 typedef enum { NameInput, VNCPasswordInput, SMBPasswordInput } SharingInputKind;
 
 static const struct {
@@ -47,6 +48,7 @@ static NSString *const VNCPunctuation = @"!$&()*+,-./:;=?@[]^_{|}~";
   NSTimer *timer;
   NSDictionary *snapshot;
   NSString *requestError;
+  void (^actionAfterNameSave)(void);
   NSUInteger requestID;
   NSInteger operationService, errorService;
   BOOL updating, reading, rendering;
@@ -415,6 +417,15 @@ static void Divider(NSView *parent, CGFloat y)
   rendering = NO;
 }
 
+- (void)afterComputerNameEditing:(void (^)(void))action
+{
+  // Buttons can send their actions while the text field still has focus.
+  if ([computer currentEditor] && ![paneWindow makeFirstResponder:nil]) return;
+  if (!updating) action();
+  else if (operationService == ComputerNameOperation && !actionAfterNameSave)
+    actionAfterNameSave = Block_copy(action);
+}
+
 - (void)performRequest:(NSString *)action values:(NSDictionary *)values
 {
   BOOL statusOnly = [action isEqualToString:@"status"];
@@ -423,8 +434,9 @@ static void Divider(NSView *parent, CGFloat y)
   else {
     updating = YES;
     reading = NO;
-    operationService = [action isEqual:@"set-computer-name"] || [action isEqual:@"set-hostname"] ?
-      NameOperation : [serviceList selectedRow];
+    if ([action isEqual:@"set-computer-name"]) operationService = ComputerNameOperation;
+    else if ([action isEqual:@"set-hostname"]) operationService = HostnameOperation;
+    else operationService = [serviceList selectedRow];
     [self render];
   }
   NSDictionary *work = @{@"action": action, @"data": values ?: @{}, @"id": @(++requestID)};
@@ -476,7 +488,7 @@ static void Divider(NSView *parent, CGFloat y)
     reading = NO;
     return;
   }
-  BOOL nameChanged = updating && operationService == NameOperation;
+  BOOL nameChanged = updating && (operationService == ComputerNameOperation || operationService == HostnameOperation);
   if (updating || hadStatusError || ([error length] && ![requestError length])) {
     [requestError release];
     requestError = [error copy];
@@ -505,6 +517,15 @@ static void Divider(NSView *parent, CGFloat y)
   if (nameChanged) [self showSavedComputerName];
   updating = reading = NO;
   [self render];
+  void (^action)(void) = actionAfterNameSave;
+  actionAfterNameSave = NULL;
+  if (action) {
+    if (![error length] && [paneWindow isKeyWindow]) {
+      [paneWindow displayIfNeeded];
+      action();
+    }
+    Block_release(action);
+  }
 }
 
 - (void)refresh:(NSTimer *)sender { [self performRequest:@"status" values:nil]; }
@@ -518,6 +539,9 @@ static void Divider(NSView *parent, CGFloat y)
 
 - (void)windowWillClose:(NSNotification *)notification
 {
+  Block_release(actionAfterNameSave);
+  actionAfterNameSave = NULL;
+  if ([computer currentEditor]) [paneWindow makeFirstResponder:nil];
   [timer invalidate];
   timer = nil;
 }
@@ -608,38 +632,49 @@ static void Divider(NSView *parent, CGFloat y)
 
 - (void)editHostname:(id)sender
 {
-  NSString *savedName = [snapshot objectForKey:@"host"];
-  NSString *name = [self askForValue:@"Local Hostname"
-    instruction:@"Enter the system hostname using letters, numbers, hyphens or dots."
-    initial:savedName kind:NameInput];
-  if (name && ![name isEqualToString:savedName]) [self performRequest:@"set-hostname" values:@{@"name": name}];
+  [self afterComputerNameEditing:^{
+    NSString *savedName = [snapshot objectForKey:@"host"];
+    NSString *name = [self askForValue:@"Local Hostname"
+      instruction:@"Enter the system hostname using letters, numbers, hyphens or dots."
+      initial:savedName kind:NameInput];
+    if (name && ![name isEqualToString:savedName]) [self performRequest:@"set-hostname" values:@{@"name": name}];
+  }];
 }
 
 - (void)toggleServiceAtRow:(NSInteger)row
 {
   NSDictionary *service = [self serviceAtRow:row];
-  if (updating || ![[service objectForKey:@"canChange"] boolValue]) return;
+  if (![[service objectForKey:@"canChange"] boolValue]) return;
   NSString *state = [service objectForKey:@"state"];
   if (![state isEqual:@"on"] && ![state isEqual:@"off"]) return;
   BOOL on = [state isEqual:@"on"];
-  if (row == ScreenSharing && !on) {
-    NSString *password = [self askForValue:@"Screen Sharing"
-      instruction:@"Set a VNC password for this session. Use 8–64 characters without spaces."
-      initial:nil kind:VNCPasswordInput];
-    if (password) [self performRequest:@"screen-on" values:@{@"password": password}];
-    return;
-  }
-  [self performRequest:[Services[row].action stringByAppendingString:on ? @"-off" : @"-on"] values:nil];
+  [self afterComputerNameEditing:^{
+    if (row == ScreenSharing && !on) {
+      NSString *password = [self askForValue:@"Screen Sharing"
+        instruction:@"Set a VNC password for this session. Use 8–64 characters without spaces."
+        initial:nil kind:VNCPasswordInput];
+      if (password) [self performRequest:@"screen-on" values:@{@"password": password}];
+    } else {
+      [self performRequest:[Services[row].action stringByAppendingString:on ? @"-off" : @"-on"] values:nil];
+    }
+  }];
 }
 
 - (void)setSMBPassword:(id)sender
 {
-  NSString *password = [self askForValue:@"File Sharing"
-    instruction:@"Set the SMB password for your account (8–128 characters)." initial:nil kind:SMBPasswordInput];
-  if (password) [self performRequest:@"smb-password" values:@{@"password": password}];
+  [self afterComputerNameEditing:^{
+    NSString *password = [self askForValue:@"File Sharing"
+      instruction:@"Set the SMB password for your account (8–128 characters)." initial:nil kind:SMBPasswordInput];
+    if (password) [self performRequest:@"smb-password" values:@{@"password": password}];
+  }];
 }
 
 - (void)addFolder:(id)sender
+{
+  [self afterComputerNameEditing:^{ [self chooseFolderToShare]; }];
+}
+
+- (void)chooseFolderToShare
 {
   NSOpenPanel *panel = [NSOpenPanel openPanel];
   [panel setTitle:@"Choose a Folder to Share"];
@@ -661,14 +696,18 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)removeFolder:(id)sender
 {
   NSString *name = [[self selectedFolder] objectForKey:@"name"];
-  if (name) [self performRequest:@"remove-folder" values:@{@"name": name}];
+  if (name) [self afterComputerNameEditing:^{
+    [self performRequest:@"remove-folder" values:@{@"name": name}];
+  }];
 }
 
 - (void)changeAccess:(id)sender
 {
   NSString *name = [[self selectedFolder] objectForKey:@"name"];
   NSNumber *writable = [NSNumber numberWithBool:[access state] == NSOnState];
-  if (name) [self performRequest:@"folder-access" values:@{@"name": name, @"writable": writable}];
+  if (name) [self afterComputerNameEditing:^{
+    [self performRequest:@"folder-access" values:@{@"name": name, @"writable": writable}];
+  }];
 }
 
 - (void)dealloc
