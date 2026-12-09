@@ -11,6 +11,8 @@ import tarfile
 import tempfile
 from xml.etree import ElementTree
 
+from preview_runtime import BROWSER_ADAPTERS
+
 
 ARCHIVE_ROOT = 'nextspace-browser-controls-update'
 RUNTIME = '.build/native-ui/runtime-update'
@@ -213,14 +215,14 @@ def update_sources(source, project, changed):
 
 
 def build_engine_adapters(source, runtime, changed, logs):
-    adapters = (
-        (source / 'Experiments/ChromiumScrollers', 'chromium-density-06.so'),
-        (source / 'Experiments/FirefoxNativeUI', 'firefox-root-04.so'),
-    )
-    for directory, name in adapters:
-        inputs = (directory.relative_to(source).as_posix() + '/', 'Libraries/NativeUI/Bridge/')
-        if any(path.startswith(inputs) and Path(path).suffix in ('.c', '.h', '.inc') for path in changed):
-            logged([sys.executable, str(directory / 'build.py'), '--output', str(runtime / name)],
+    for directory, name in BROWSER_ADAPTERS.values():
+        build = directory + '/build.py'
+        inputs = (directory + '/', 'Libraries/NativeUI/Bridge/')
+        if not (runtime / name).is_file() or any(
+            path in (build, 'Libraries/NativeUI/NativeUI.h') or
+            (path.startswith(inputs) and Path(path).suffix in ('.c', '.h', '.inc')) for path in changed
+        ):
+            logged([sys.executable, str(source / build), '--output', str(runtime / name)],
                    logs / (name + '.log'))
 
 

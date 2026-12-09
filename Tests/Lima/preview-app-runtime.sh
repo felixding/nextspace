@@ -3,10 +3,9 @@
 set -eu
 
 bind_runtime() {
-    source=$1
-    target=$2
-    /usr/bin/mount --bind "$source" "$target"
-    /usr/bin/mount -o remount,bind,ro,nosuid,nodev "$target"
+    [ -d "$1" ] && [ -d "$2" ] || return 0
+    /usr/bin/mount --bind "$1" "$2"
+    /usr/bin/mount -o remount,bind,ro,nosuid,nodev "$2"
 }
 
 # Preserve the distribution entry points. Every process in this session sees
