@@ -6,14 +6,23 @@ Desktop edits wallpaper and rotation. Displays handles monitor arrangement. Work
 
 Desktop opens one pane per enabled display. The folder list is shared. Wallpaper edits apply to the pane’s display. **Apply to All Displays** appears only with multiple displays. It copies the picture or color, placement, and rotation settings once. A button communicates that later edits stay independent. A checkbox would imply ongoing synchronization.
 
+Sharing keeps **Computer Name** and **Local Hostname** independent. When the display name is unset and falls back to the hostname, save the visible name before renaming the host. Test edits in both directions, including the unset case, and read back both values after saving. [Name handling](../OS/Linux/usr/NextSpace/libexec/nextspace-sharing)
+
 ## Design the layout across states
 
-Inspect the reference executable and pane resources when a screenshot leaves behavior unclear. Snow Leopard’s Desktop pane showed how to give each display its own window and group the source list and gallery in one frame.
+Inspect the reference executable and pane resources when a screenshot leaves behavior unclear. Keep extracted binaries under `.build` and out of Git. Snow Leopard’s Desktop pane showed how to give each display its own window and group the source list and gallery in one frame.
 
 - Let each column scroll independently. Put folder buttons beneath the list. Align the title, placement, rotation, and apply button to the gallery edge so a scrollbar never shifts them.
 - Measure native label text and share spacing across states. Desktop uses 8-point gaps between control rows. Solid Colors hides placement and moves rotation up to fill the gap. [Desktop pane](../Applications/Preferences/Modules/Screen/DesktopPrefs.m) · [Layout assertions](../Tests/Wayland/preferences.py#L15)
+- Check what each control does in the reference. In Sharing, selecting a row shows its details and clicking the checkbox changes the service. Smaller hostname text wraps beneath **Computer Name**, with **Edit…** aligned to the field’s right edge. Check typography and state indicators at actual size and at HiDPI. [Sharing pane](../Applications/Preferences/Modules/Sharing/SharingPrefs.m) · [Icon design guide](Icon-Design-Guide.md)
 
 Share drawing code between preview and output. Both use the target display’s proportions. **Fit to Screen** shows the entire picture and paints any exposed background. **Fill Screen** crops to cover the display. [DesktopKit wallpaper renderer](../Frameworks/DesktopKit/NXTDesktopPicture.m)
+
+## Read live service state
+
+Check the compositor and installed services before designing the controls. Sharing uses WayVNC for the unlocked Wayland session, Samba for selected folders, and OpenSSH for shell access. Opening the pane reads state without changing settings or starting services. Skip redraws when the state is unchanged. Ask for credentials when the action needs them. Read back the live result after each change and show any failure in the pane. [Sharing service status](../Applications/Preferences/Modules/Sharing/Resources/sharing.py) · [Compositor screen sharing](../Applications/Compositor/src/screen-sharing.h)
+
+Show the address a client can use. Sharing uses the standard ports for VNC (5900), SMB (445), and SSH (22). Use the same ports, wording, and workflows in the preview and on a normal Linux installation. Keep VM routing and management access in the preview tooling. [Project rules](../AGENTS.md) · [Preview networking](../Tests/Lima/preview-sharing-network.sh)
 
 ## Avoid repeated work and release unused memory
 
@@ -35,3 +44,7 @@ Alternate builds on the same VM with fixed resources. Each build ran six times, 
 Timing missed a redraw bug. After scrolling and clicking another picture, the transparent title drew new digits over the old ones. Repainting from the pane background on a settings change erased the old text. Duplicate notifications still check the picture file for edits. The regression compares pixels after an ordinary click with a fresh redraw at 100%, 125%, 150%, 175%, and 200%. [Repaint regression](../Tests/Wayland/preferences.py#L450)
 
 Run `bash ~/Downloads/Review.command` on the Mac mini. In the packaged `nextspace-gui` preview, exercise first and repeated clicks, keyboard selection, empty and overflowing lists, cancellation, and reopening. Verify the effect in the application that owns the setting. For per-display panes, copy settings once and confirm a later edit stays on its display. [Preview workflow](MacBook-Preview.md)
+
+List each control and its observable effect before implementation. For Sharing, connect to the displayed endpoints with real clients. View and control the desktop over VNC. Check SMB reads and write permissions, then confirm removing a share revokes access. Open an SSH shell. Test a failed change, such as a busy port, and verify the pane reports the failure and the live state. After disabling a service, try a new connection over every address family it used. Confirm VM management access throughout and restore the original settings afterward.
+
+Include installation in the review. During the Sharing review, the archive passed its integrity checks. Replacing the launcher invalidated the staged app’s signature. Sign the assembled app with its existing virtualization entitlements and verify it before installing. Reinstall the same update to check that it reuses the running VM. [Preview updater](../Tests/Lima/Update.command)
