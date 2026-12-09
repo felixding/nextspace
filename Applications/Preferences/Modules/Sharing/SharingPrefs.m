@@ -206,13 +206,12 @@ static void Divider(NSView *parent, CGFloat y)
   [computer setSelectable:YES];
   [computer setDelegate:self];
   [pane addSubview:computer];
-  NSTextField *hostLabel = Label(pane, NSMakeRect(16, 254, 112, 20), @"Local Hostname:", NO);
-  [hostLabel setAlignment:NSRightTextAlignment];
-  [hostLabel setFont:[NSFont systemFontOfSize:11]];
-  hostname = Label(pane, NSMakeRect(134, 254, 321, 20), @"", NO);
+  hostname = Label(pane, NSMakeRect(134, 246, 340, 31), @"", NO);
   [hostname setFont:[NSFont systemFontOfSize:11]];
   [hostname setSelectable:YES];
-  editHostname = Button(pane, NSMakeRect(469, 253, 81, 23), @"Edit…", self, @selector(editHostname:));
+  [[hostname cell] setWraps:YES];
+  editHostname = Button(pane, NSMakeRect(486, 253, 64, 23), @"Edit…", self, @selector(editHostname:));
+  [editHostname setToolTip:@"Edit the local hostname"];
   Divider(pane, 244);
 
   NSScrollView *services = ListFrame(pane, NSMakeRect(16, 50, 168, 184), NO);
@@ -361,9 +360,11 @@ static void Divider(NSView *parent, CGFloat y)
     [computer setStringValue:name];
   if ([computer isEditable] != changeNames) [computer setEditable:changeNames];
   [editHostname setEnabled:changeNames];
-  NSString *localName = [snapshot objectForKey:@"host"] ?: @"";
-  if (![[hostname stringValue] isEqualToString:localName]) {
-    [hostname setStringValue:localName];
+  NSString *localName = [snapshot objectForKey:@"host"];
+  NSString *localNameText = [localName length] ?
+    [NSString stringWithFormat:@"This computer’s hostname on the local network is %@", localName] : @"";
+  if (![[hostname stringValue] isEqualToString:localNameText]) {
+    [hostname setStringValue:localNameText];
     [hostname setToolTip:localName];
   }
   NSString *address = [snapshot objectForKey:@"address"];
