@@ -125,22 +125,35 @@ runtime_stage=$(mktemp -d "${runtime_dir%/*}/.review-runtime.XXXXXX")
 mv "$package/project/$runtime_path" "$runtime_stage/next"
 ditto "$package/project" "$support_dir/project"
 sh "$package/repair-preview-launcher.sh" "$support_dir/Start.command"
-if [[ -f "$package/limactl" ]] && ! cmp -s "$package/limactl" "$vm_lima"; then
+# Signing the app changes the executable bytes. Compare the packaged checksum.
+lima_sha256=''
+installed_lima_sha256=''
+if [[ -f "$package/limactl" ]]; then
+  lima_sha256=$(shasum -a 256 < "$package/limactl")
+  lima_sha256=${lima_sha256%% *}
+  installed_lima_sha256=$(plutil -extract NextspaceLimactlSHA256 raw "$vm_app/Contents/Info.plist" 2>/dev/null || true)
+fi
+if [[ -n "$lima_sha256" && "$installed_lima_sha256" != "$lima_sha256" ]]; then
+  /usr/bin/codesign --verify --strict "$package/limactl"
   lima_stage=$(mktemp -d "$support_dir/.review-app.XXXXXX")
-  ditto "$vm_app/" "$lima_stage/next"
-  next_lima="$lima_stage/next/Contents/MacOS/limactl"
-  if [[ -L "$lima_stage/next/Contents" || -L "${next_lima%/*}" || -L "$next_lima" ]]; then
+  next_app="$lima_stage/${vm_app##*/}"
+  ditto "$vm_app/" "$next_app"
+  next_lima="$next_app/Contents/MacOS/limactl"
+  next_info="$next_app/Contents/Info.plist"
+  if [[ -L "$next_app/Contents" || -L "${next_lima%/*}" || -L "$next_lima" || -L "$next_info" ]]; then
     echo 'The preview app contains a linked executable or directory.' >&2
     exit 1
   fi
   install -m 755 "$package/limactl" "$next_lima"
-  /usr/bin/codesign --verify --strict "$next_lima"
+  plutil -replace NextspaceLimactlSHA256 -string "$lima_sha256" "$next_info"
+  /usr/bin/codesign --force --sign - --preserve-metadata=entitlements "$next_app"
+  /usr/bin/codesign --verify --strict "$next_app"
   if [[ "$vm_state" == Running ]]; then
     echo 'Restarting the preview VM to update its window…'
     "$vm_lima" --tty=false stop nextspace-gui
   fi
   mv -h "$vm_app" "$lima_stage/previous"
-  mv "$lima_stage/next" "$vm_app"
+  mv "$next_app" "$vm_app"
 fi
 if [[ -e "$runtime_dir" ]]; then
   mv "$runtime_dir" "$runtime_stage/previous"
