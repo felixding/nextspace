@@ -94,7 +94,7 @@ appmenu_code = custom_target('appmenu-code', input: appmenu_xml,
 compositor = executable('nextspace-compositor', ['src/main.c', frame_controls, color_cursor, xdg_shell, xdg_code, decoration_server_header, application_header, application_code,
   shell_header, shell_code, appmenu_header, appmenu_code, dialog_header, dialog_code],
   include_directories: [geometry, include_directories('../../Frameworks')], c_args: ['-DWLR_USE_UNSTABLE'],
-  dependencies: [wlroots, wayland, dependency('xkbcommon'), dependency('threads'), dependency('libinput'),
+  dependencies: [wlroots, wayland, dependency('xkbcommon'), dependency('threads'), dependency('libinput'), dependency('libdrm'),
     dependency('egl'), dependency('glesv2')] +
     title_dependencies + switcher_icon_dependencies +
     [dependency('pixman-1', version: '=0.46.4'), cc.find_library('dl'), cc.find_library('m')],

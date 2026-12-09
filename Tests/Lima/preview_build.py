@@ -90,6 +90,61 @@ def logged(command, log, **kwargs):
         result.check_returncode()
 
 
+def build_preview_lima(repo, revision, source_dir):
+    patch = subprocess.run(['git', '-C', str(repo), 'show',
+                            revision + ':Tests/Lima/fit-preview-window.patch'], capture_output=True)
+    if patch.returncode:
+        return None
+    # The Mac mini builds the pinned host app once per patch. The MacBook
+    # installs the signed binary from the same verified preview archive.
+    cache = source_dir / 'preview-lima' / hashlib.sha256(patch.stdout).hexdigest()
+    if not cache.resolve().is_relative_to(repo):
+        raise ValueError('The preview app cache must remain inside the project.')
+    output = cache / 'limactl'
+    if output.is_file() and subprocess.run(['/usr/bin/codesign', '--verify', '--strict', str(output)],
+                                         capture_output=True).returncode == 0:
+        return output
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='build-', dir=cache) as temporary:
+        work = Path(temporary)
+        releases = (
+            ('https://go.dev/dl/go1.26.0.darwin-arm64.tar.gz',
+             'b1640525dfe68f066d56f200bef7bf4dce955a1a893bd061de6754c211431023'),
+            ('https://codeload.github.com/lima-vm/lima/tar.gz/refs/tags/v2.2.1',
+             'd551efb52115ba006c1052d5c929e4d3afac363c78c9cfca6975af1f85c1426a'),
+            ('https://codeload.github.com/Code-Hex/vz/tar.gz/refs/tags/v3.7.1',
+             '06c35cf3ebf82068c6c3cc601e21f90abb5ae33bbc3e34e3e09416e7434ff336'),
+        )
+        archive = work / 'source.tar.gz'
+        for url, expected in releases:
+            subprocess.run(['/usr/bin/curl', '-fLsS', '--max-time', '180', url, '-o', str(archive)], check=True)
+            if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+                raise ValueError(f'Preview app source failed checksum verification: {url}')
+            subprocess.run(['/usr/bin/tar', '-xzf', str(archive), '-C', str(work)], check=True)
+            archive.unlink()
+        subprocess.run(['/usr/bin/patch', '-p1'], input=patch.stdout, cwd=work / 'vz-3.7.1', check=True)
+
+        scratch = work / 'tmp'
+        scratch.mkdir()
+        env = dict(os.environ, GOENV='off', GOWORK='off', GOTOOLCHAIN='local', CGO_ENABLED='1',
+                   GOFLAGS='-modcacherw',
+                   MACOSX_DEPLOYMENT_TARGET='13.0', TMPDIR=str(scratch), GOTMPDIR=str(scratch),
+                   GOPATH=str(work / 'gopath'), GOMODCACHE=str(work / 'modules'), GOCACHE=str(work / 'cache'))
+        source = work / 'lima-2.2.1'
+        go = str(work / 'go/bin/go')
+        subprocess.run([go, 'mod', 'edit', '-replace', 'github.com/Code-Hex/vz/v3=../vz-3.7.1'],
+                       cwd=source, env=env, check=True)
+        pending = work / 'limactl'
+        logged([go, 'build', '-p', '3', '-trimpath', '-ldflags',
+                '-s -w -X github.com/lima-vm/lima/v2/pkg/version.Version=v2.2.1',
+                '-o', str(pending), './cmd/limactl'], cache / 'build.log', cwd=source, env=env)
+        subprocess.run(['/usr/bin/codesign', '-f', '-s', '-', '--entitlements',
+                        str(source / 'vz.entitlements'), str(pending)], check=True)
+        subprocess.run(['/usr/bin/codesign', '--verify', '--strict', str(pending)], check=True)
+        pending.replace(output)
+    return output
+
+
 def build_components(changed):
     compositor_only = ('Applications/Compositor/', 'Applications/Session/')
     compositor = any(path.startswith(compositor_only + ('Protocols/', 'Libraries/gnustep/',

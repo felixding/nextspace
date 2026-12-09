@@ -1,0 +1,15 @@
+--- a/virtualization_view.m
++++ b/virtualization_view.m
+@@ -434,3 +433,0 @@
+-        // setContentAspectRatio is used to maintain the aspect ratio when the user resizes the window.
+-        [_window setContentAspectRatio:sizeInPixels];
+-
+@@ -640,0 +638,3 @@
++    NSScrollView *scrollView = (NSScrollView *)_window.contentView;
++    scrollView.hasVerticalScroller = _isZoomEnabled;
++    scrollView.hasHorizontalScroller = _isZoomEnabled;
+@@ -656,2 +656,2 @@
+-    scrollView.hasVerticalScroller = YES;
+-    scrollView.hasHorizontalScroller = YES;
++    scrollView.scrollerStyle = NSScrollerStyleOverlay;
++    scrollView.autohidesScrollers = YES;

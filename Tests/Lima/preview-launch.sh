@@ -42,8 +42,15 @@ if [ "${password_status#* }" = P ]; then
   preview_locker=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker
 fi
 
+host_version=$(/usr/bin/sw_vers -productVersion)
+preview_fit_window=0
+if [ "${host_version%%.*}" -ge 14 ]; then
+  preview_fit_window=1
+fi
+
 exec "$vm_lima" shell --workdir / nextspace-gui \
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
+  NEXTSPACE_PREVIEW_FIT_WINDOW="$preview_fit_window" \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
   XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/.build/native-ui/macbook-preview.py

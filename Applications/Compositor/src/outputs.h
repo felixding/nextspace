@@ -80,12 +80,14 @@ static void output_snapshot(struct nextspace_server *server)
       h.width, h.height, h.refresh, h.scale, h.transform, h.x, h.y, box.width, box.height);
     nextspace_shell_v1_send_output_identity(resource, h.id, o->make ?: "", o->model ?: "",
       o->serial ?: "", o->phys_width, o->phys_height);
-    struct wlr_output_mode *mode;
-    wl_list_for_each(mode, &o->modes, link)
-      nextspace_shell_v1_send_output_mode(resource, h.id, mode->width, mode->height,
-        mode->refresh, mode->preferred);
-    if (wl_list_empty(&o->modes))
+    if (output->preview_display_timer || wl_list_empty(&o->modes)) {
       nextspace_shell_v1_send_output_mode(resource, h.id, h.width, h.height, h.refresh, 1);
+    } else {
+      struct wlr_output_mode *mode;
+      wl_list_for_each(mode, &o->modes, link)
+        nextspace_shell_v1_send_output_mode(resource, h.id, mode->width, mode->height,
+          mode->refresh, mode->preferred);
+    }
     if (wl_resource_get_version(resource) >= 13) {
       output_work_area(output, &box);
       nextspace_shell_v1_send_output_work_area(resource, h.id, box.x, box.y, box.width, box.height);
@@ -177,6 +179,11 @@ static bool output_backend_state(struct nextspace_server *server, struct output_
     if (!h->enabled) continue;
     if (output->gamma_set && output_gamma_size(output))
       valid &= output_gamma_state(&s->base, output_gamma_size(output), output->gamma);
+    if (output->preview_display_timer &&
+        (h->width != o->width || h->height != o->height || h->refresh != o->refresh)) {
+      valid = false;
+      continue;
+    }
     struct wlr_output_mode *mode, *found = NULL;
     wl_list_for_each(mode, &o->modes, link)
       if (mode->width == h->width && mode->height == h->height && mode->refresh == h->refresh) {

@@ -24,6 +24,10 @@ the desktop in the same Terminal. Later launches reuse the verified package for
 that commit. The first build can take several minutes while Docker prepares the
 Linux toolchain.
 
+On macOS 14 and later, resize the Mac window to set the preview resolution.
+Use Displays → Scale in NEXTSPACE to change the size of text and controls.
+The first launch with the window update restarts the existing VM once.
+
 The updater also repairs the existing `Start.command` launch block. A running
 `nextspace-gui` instance is reused directly; configuration edits and VM startup
 run only when it is stopped. Updating the launcher preserves its other contents,

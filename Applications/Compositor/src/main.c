@@ -5,6 +5,7 @@
 #include <cairo.h>
 #include <errno.h>
 #include <drm_fourcc.h>
+#include <xf86drmMode.h>
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <signal.h>
@@ -38,6 +39,7 @@
 #include <unistd.h>
 #include <wayland-server-core.h>
 #include <wlr/backend.h>
+#include <wlr/backend/drm.h>
 #include <wlr/backend/headless.h>
 #include <wlr/backend/libinput.h>
 #include <wlr/backend/multi.h>
@@ -306,6 +308,8 @@ struct nextspace_output {
   int x, y;
   int insets[4]; /* left, top, right, bottom in logical desktop units */
   struct wl_listener commit;
+  struct wl_listener preview_display_change;
+  struct wl_event_source *preview_display_timer;
 	struct wl_list link;
 	struct nextspace_server *server;
 	struct wlr_output *wlr_output;
@@ -1642,16 +1646,77 @@ static void output_frame(struct wl_listener *listener, void *data) {
 	wlr_scene_output_send_frame_done(scene_output, &now);
 }
 
-static void output_request_state(struct wl_listener *listener, void *data) {
-	/* This function is called when the backend requests a new state for
-	 * the output. For example, Wayland and X11 backends request a new mode
-	 * when the output window is resized. */
-	struct nextspace_output *output = wl_container_of(listener, output, request_state);
-	const struct wlr_output_event_request_state *event = data;
+static void output_apply_backend_request(struct nextspace_output *output,
+    const struct wlr_output_state *state)
+{
   output_revert(output->server, "backend requested a mode change");
-  if (wlr_output_commit_state(output->wlr_output, event->state) && output->gamma_set &&
+  if (wlr_output_commit_state(output->wlr_output, state) && output->gamma_set &&
       output->wlr_output->enabled && !output_apply_gamma(output, output->gamma))
     wlr_log(WLR_ERROR, "Cannot restore gamma for %s after backend mode change", output->wlr_output->name);
+}
+
+static void output_request_state(struct wl_listener *listener, void *data) {
+  struct nextspace_output *output = wl_container_of(listener, output, request_state);
+  const struct wlr_output_event_request_state *event = data;
+  output_apply_backend_request(output, event->state);
+}
+
+static int preview_display_resize(void *data)
+{
+  struct nextspace_output *output = data;
+  struct wlr_output *head = output->wlr_output;
+  if (!head->enabled || !output->server->session->active) return 0;
+  int fd = wlr_backend_get_drm_fd(head->backend);
+  drmModeConnector *connector = drmModeGetConnector(fd, wlr_drm_connector_get_id(head));
+  if (!connector) return 0;
+  for (int i = 0; i < connector->count_modes; i++) {
+    drmModeModeInfo mode = connector->modes[i];
+    if (!(mode.type & DRM_MODE_TYPE_PREFERRED)) continue;
+    if (head->width == mode.hdisplay && head->height == mode.vdisplay) break;
+
+    // wlroots caches the connector's mode list until disconnect. Register the
+    // new mode advertised by the host while retaining the output and its clients.
+    mode.type = DRM_MODE_TYPE_USERDEF;
+    struct wlr_output_mode *replacement = wlr_drm_connector_add_mode(head, &mode);
+    if (!replacement) break;
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_mode(&state, replacement);
+    output_apply_backend_request(output, &state);
+    wlr_output_state_finish(&state);
+    break;
+  }
+  drmModeFreeConnector(connector);
+  return 0;
+}
+
+static void preview_display_changed(struct wl_listener *listener, void *data)
+{
+  struct nextspace_output *output = wl_container_of(listener, output, preview_display_change);
+  const struct wlr_device_change_event *event = data;
+  uint32_t connector = wlr_drm_connector_get_id(output->wlr_output);
+  if (event->type == WLR_DEVICE_HOTPLUG &&
+      (!event->hotplug.connector_id || event->hotplug.connector_id == connector))
+    wl_event_source_timer_update(output->preview_display_timer, 120);
+}
+
+static void preview_display_watch(struct nextspace_output *output)
+{
+  struct wlr_output *head = output->wlr_output;
+  struct nextspace_server *server = output->server;
+  if (strcmp(getenv("NEXTSPACE_PREVIEW_FIT_WINDOW") ?: "", "1") != 0 || !server->session ||
+      !wlr_output_is_drm(head) || strcmp(head->name, "Virtual-1") != 0) return;
+  struct wlr_device *device;
+  wl_list_for_each(device, &server->session->devices, link) {
+    if (device->fd != wlr_backend_get_drm_fd(head->backend)) continue;
+    output->preview_display_timer = wl_event_loop_add_timer(
+      wl_display_get_event_loop(server->wl_display), preview_display_resize, output);
+    if (!output->preview_display_timer) return;
+    output->preview_display_change.notify = preview_display_changed;
+    wl_signal_add(&device->events.change, &output->preview_display_change);
+    wl_event_source_timer_update(output->preview_display_timer, 120);
+    return;
+  }
 }
 
 static int rollback_scale(void *data);
@@ -1681,6 +1746,10 @@ static void output_destroy(struct wl_listener *listener, void *data) {
 	wl_list_remove(&output->frame.link);
 	wl_list_remove(&output->request_state.link);
 	wl_list_remove(&output->destroy.link);
+  if (output->preview_display_timer) {
+    wl_event_source_remove(output->preview_display_timer);
+    wl_list_remove(&output->preview_display_change.link);
+  }
 	free(output);
 }
 
@@ -1770,6 +1839,7 @@ static void server_new_output(struct wl_listener *listener, void *data) {
 	wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
   if (output_gamma_size(output) && !output_apply_gamma(output, output->gamma))
     wlr_log(WLR_ERROR, "Cannot initialize gamma for %s", wlr_output->name);
+  preview_display_watch(output);
   outputs_changed(server);
 }
 

@@ -3,7 +3,8 @@ set -euo pipefail
 
 update_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 support_dir=${1:-"$HOME/Downloads/nextspace-preview-support"}
-vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
+vm_app="$support_dir/NEXTSPACE Preview.app"
+vm_lima="$vm_app/Contents/MacOS/limactl"
 archive_root=nextspace-browser-controls-update
 archive_name="$archive_root.tar.gz"
 checkout_dir=/Users/felixding/projects/nextspace
@@ -26,7 +27,14 @@ staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-update.XXXXXX")
 runtime_dir="$support_dir/project/$runtime_path"
 runtime_stage=''
 install_lock=''
+lima_stage=''
 cleanup() {
+  if [[ -n "$lima_stage" ]]; then
+    if [[ ( -e "$lima_stage/previous" || -L "$lima_stage/previous" ) && ! -e "$vm_app" ]]; then
+      mv -h "$lima_stage/previous" "$vm_app" || return
+    fi
+    rm -rf -- "$lima_stage"
+  fi
   if [[ -n "$runtime_stage" ]]; then
     if [[ -d "$runtime_stage/previous" && ! -e "$runtime_dir" ]]; then
       mv "$runtime_stage/previous" "$runtime_dir" || return
@@ -117,6 +125,23 @@ runtime_stage=$(mktemp -d "${runtime_dir%/*}/.review-runtime.XXXXXX")
 mv "$package/project/$runtime_path" "$runtime_stage/next"
 ditto "$package/project" "$support_dir/project"
 sh "$package/repair-preview-launcher.sh" "$support_dir/Start.command"
+if [[ -f "$package/limactl" ]] && ! cmp -s "$package/limactl" "$vm_lima"; then
+  lima_stage=$(mktemp -d "$support_dir/.review-app.XXXXXX")
+  ditto "$vm_app/" "$lima_stage/next"
+  next_lima="$lima_stage/next/Contents/MacOS/limactl"
+  if [[ -L "$lima_stage/next/Contents" || -L "${next_lima%/*}" || -L "$next_lima" ]]; then
+    echo 'The preview app contains a linked executable or directory.' >&2
+    exit 1
+  fi
+  install -m 755 "$package/limactl" "$next_lima"
+  /usr/bin/codesign --verify --strict "$next_lima"
+  if [[ "$vm_state" == Running ]]; then
+    echo 'Restarting the preview VM to update its window…'
+    "$vm_lima" --tty=false stop nextspace-gui
+  fi
+  mv -h "$vm_app" "$lima_stage/previous"
+  mv "$lima_stage/next" "$vm_app"
+fi
 if [[ -e "$runtime_dir" ]]; then
   mv "$runtime_dir" "$runtime_stage/previous"
 fi

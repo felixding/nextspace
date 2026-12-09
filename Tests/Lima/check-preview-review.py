@@ -23,6 +23,7 @@ p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
 repo=Path(__file__).resolve().parents[2]
 legacy=a.original_launcher.read_text()
+host_major=int(subprocess.check_output(['/usr/bin/sw_vers','-productVersion'],text=True).split('.')[0])
 rows=[]
 def check(case,passed):
     rows.append(dict(case=case,passed=bool(passed)))
@@ -138,7 +139,8 @@ elif args[0]=='shell':
   assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
                     'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
-                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
+                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_FIT_WINDOW='+os.environ['NXS_REVIEW_FIT_WINDOW'],
+                    'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
                     'python3','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
   if int(Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).read_text())<required_disk:
@@ -171,6 +173,7 @@ else:raise AssertionError(args)
                  NXS_REVIEW_LOG=str(log),NXS_REVIEW_REMOTE=str(remote),
                  NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured),
                  NXS_REVIEW_REVISION=primary_revision,NXS_REVIEW_BRANCH='master',
+                 NXS_REVIEW_FIT_WINDOW=str(int(host_major>=14)),
                  NXS_REVIEW_BUILD_FIXTURE=str(pending),NXS_REVIEW_BUILD_LOG=str(folder/'builds.log'))
         saved={str(path.relative_to(downloads)):path.read_bytes() for path in [instance/'disk',keys/'user',keys/'user.pub',instance/'vz-identifier']}
         return downloads,support,launcher,review,status,log,env,saved
