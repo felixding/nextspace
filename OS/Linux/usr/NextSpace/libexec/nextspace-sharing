@@ -15,6 +15,7 @@ import tempfile
 
 
 STATE = Path('/var/lib/nextspace-sharing')
+SETTINGS_LOCK = Path('/run/nextspace-sharing.lock')
 SHARES = STATE / 'shares.conf'
 SMB_CONFIG = '/usr/NextSpace/share/nextspace-sharing/smb.conf'
 SSH_CONFIG = '/usr/NextSpace/share/nextspace-sharing/sshd_config'
@@ -208,6 +209,7 @@ def change(action, request, account):
         return
     if not all(os.access(path, os.X_OK) for path in TOOLS):
         raise ValueError('Samba is unavailable.')
+    run('/usr/bin/systemd-tmpfiles', '--create', 'nextspace-sharing.conf')
     if not SHARES.exists():
         write_shares([])
     if action in ('files-on', 'files-off'):
@@ -239,8 +241,7 @@ def main():
     request = json.loads(raw)
     if not isinstance(request, dict):
         raise ValueError('Invalid Sharing request.')
-    run('/usr/bin/systemd-tmpfiles', '--create', 'nextspace-sharing.conf')
-    with (STATE / 'settings.lock').open('a') as lock:
+    with SETTINGS_LOCK.open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if action in NAME_ACTIONS:
             set_name(action, request)

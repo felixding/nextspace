@@ -74,8 +74,10 @@ if [ "$reload" = yes ]; then
 fi
 
 if [ -n "$sharing_interface" ]; then
-  set -- -i "$sharing_interface" -p tcp --dport 2222 -m conntrack ! --ctorigdstport 22 -j REJECT
-  /usr/sbin/iptables -w -C INPUT "$@" 2>/dev/null || /usr/sbin/iptables -w -I INPUT "$@"
-  set -- -i "$sharing_interface" -p tcp --dport 22 -m addrtype --dst-type LOCAL -j REDIRECT --to-ports 2222
-  /usr/sbin/iptables -w -t nat -C PREROUTING "$@" 2>/dev/null || /usr/sbin/iptables -w -t nat -I PREROUTING "$@"
+  for firewall in /usr/sbin/iptables /usr/sbin/ip6tables; do
+    set -- -i "$sharing_interface" -p tcp --dport 2222 -m conntrack ! --ctorigdstport 22 -j REJECT
+    "$firewall" -w -C INPUT "$@" 2>/dev/null || "$firewall" -w -I INPUT "$@"
+    set -- -i "$sharing_interface" -p tcp --dport 22 -m addrtype --dst-type LOCAL -j REDIRECT --to-ports 2222
+    "$firewall" -w -t nat -C PREROUTING "$@" 2>/dev/null || "$firewall" -w -t nat -I PREROUTING "$@"
+  done
 fi

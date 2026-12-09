@@ -34,12 +34,15 @@ def computer_name(host):
     return host
 
 
-def address():
+def address(interface):
     try:
         devices = json.loads(output('/usr/bin/ip', '-j', 'address', 'show', 'up', 'scope', 'global'))
-        routes = json.loads(output('/usr/bin/ip', '-j', 'route', 'show', 'default'))
-        preferred = routes[0].get('dev') if routes else None
-        devices.sort(key=lambda device: device.get('ifname') != preferred)
+        if interface is None:
+            routes = json.loads(output('/usr/bin/ip', '-j', 'route', 'show', 'default'))
+            preferred = routes[0].get('dev') if routes else None
+            devices.sort(key=lambda device: device.get('ifname') != preferred)
+        else:
+            devices = [device for device in devices if device.get('ifname') == interface]
         addresses = [item for device in devices for item in device.get('addr_info', [])
                      if 'tentative' not in item.get('flags', [])]
         for family in ('inet', 'inet6'):
@@ -125,10 +128,9 @@ def status():
     login['external'] = any(units.get(unit, {}).get('ActiveState') == 'active'
                             for unit in ('ssh.service', 'ssh.socket'))
     host = socket.gethostname()
-    preview = os.environ.get('NEXTSPACE_PREVIEW_SHARING_ADDRESS')
-    network_address = address() if preview is None else preview
-    return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': network_address,
-            'preview': preview is not None,
+    interface = os.environ.get('NEXTSPACE_PREVIEW_SHARING_INTERFACE')
+    return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': address(interface),
+            'preview': interface is not None,
             'canChangeNames': all(os.access(path, os.X_OK) for path in (PKEXEC, ADMIN, '/usr/bin/hostnamectl')),
             'services': [vnc, files, login]}
 

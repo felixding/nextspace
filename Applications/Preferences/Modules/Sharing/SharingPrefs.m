@@ -3,10 +3,18 @@
 
 enum { ScreenSharing, FileSharing, RemoteLogin, ServiceCount };
 enum { PaneWidth = 566, PaneHeight = 322, DetailX = 200, DetailWidth = 350 };
+enum { NameOperation = -1, StatusError = -2 };
 typedef enum { NameInput, VNCPasswordInput, SMBPasswordInput } SharingInputKind;
 
-static NSString *const ServiceNames[] = {@"Screen Sharing", @"File Sharing", @"Remote Login"};
-static NSString *const ServiceIDs[] = {@"screen-sharing", @"file-sharing", @"remote-login"};
+static const struct {
+  NSString *title;
+  NSString *identifier;
+  NSString *action;
+} Services[ServiceCount] = {
+  {@"Screen Sharing", @"screen-sharing", @"screen"},
+  {@"File Sharing", @"file-sharing", @"files"},
+  {@"Remote Login", @"remote-login", @"login"},
+};
 static NSString *const VNCPunctuation = @"!$&()*+,-./:;=?@[]^_{|}~";
 
 @class SharingPrefs;
@@ -105,7 +113,6 @@ static NSString *const VNCPunctuation = @"!$&()*+,-./:;=?@[]^_{|}~";
   }
   [NSApp stopModalWithCode:NSOKButton];
 }
-- (void)cancel:(id)sender { [self cancelOperation:sender]; }
 @end
 
 static NSTextField *Label(NSView *parent, NSRect frame, NSString *title, BOOL bold)
@@ -172,16 +179,16 @@ static void Divider(NSView *parent, CGFloat y)
 - (NSArray *)searchTargets
 {
   return @[
-    @{@"id": ServiceIDs[ScreenSharing], @"title": ServiceNames[ScreenSharing], @"aliases": @[@"VNC", @"remote desktop"]},
-    @{@"id": ServiceIDs[FileSharing], @"title": ServiceNames[FileSharing], @"aliases": @[@"SMB", @"Samba", @"shared folders"]},
-    @{@"id": ServiceIDs[RemoteLogin], @"title": ServiceNames[RemoteLogin], @"aliases": @[@"SSH", @"OpenSSH"]},
+    @{@"id": Services[ScreenSharing].identifier, @"title": Services[ScreenSharing].title, @"aliases": @[@"VNC", @"remote desktop"]},
+    @{@"id": Services[FileSharing].identifier, @"title": Services[FileSharing].title, @"aliases": @[@"SMB", @"Samba", @"shared folders"]},
+    @{@"id": Services[RemoteLogin].identifier, @"title": Services[RemoteLogin].title, @"aliases": @[@"SSH", @"OpenSSH"]},
   ];
 }
 
 - (NSView *)revealSearchTarget:(NSString *)identifier
 {
   for (NSInteger row = 0; row < ServiceCount; row++) {
-    if ([identifier isEqualToString:ServiceIDs[row]]) {
+    if ([identifier isEqualToString:Services[row].identifier]) {
       [serviceList selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
       return serviceList;
     }
@@ -307,7 +314,7 @@ static void Divider(NSView *parent, CGFloat y)
   if (table != serviceList) return [[[self folders] objectAtIndex:row] objectForKey:@"name"];
   if ([[column identifier] isEqualToString:@"on"])
     return @([[[self serviceAtRow:row] objectForKey:@"state"] isEqual:@"on"]);
-  return ServiceNames[row];
+  return Services[row].title;
 }
 
 - (void)tableView:(NSTableView *)table willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)column row:(NSInteger)row
@@ -346,7 +353,7 @@ static void Divider(NSView *parent, CGFloat y)
                                 @"stopping": @"Stopping…", @"unavailable": @"Unavailable"};
   NSString *label = updating && operationService == row ? @"Updating…" :
     (state ? [stateLabels objectForKey:state] : @"Reading…");
-  [status setStringValue:[NSString stringWithFormat:@"%@: %@", ServiceNames[row], label]];
+  [status setStringValue:[NSString stringWithFormat:@"%@: %@", Services[row].title, label]];
   [indicator setImage:on ? statusOn : statusOff];
   BOOL changeNames = !updating && [[snapshot objectForKey:@"canChangeNames"] boolValue];
   NSString *name = [snapshot objectForKey:@"computerName"] ?: @"";
@@ -395,7 +402,7 @@ static void Divider(NSView *parent, CGFloat y)
   [summary setStringValue:description];
   if (![[connection stringValue] isEqualToString:endpoint]) [connection setStringValue:endpoint];
   [connection setToolTip:[endpoint length] ? endpoint : nil];
-  NSString *notice = (errorService == row || errorService == -1) && [requestError length] ?
+  NSString *notice = (errorService == row || errorService < 0) && [requestError length] ?
     requestError : [service objectForKey:@"error"];
   if (![notice length] && on && ![address length])
     notice = preview ? @"The preview has no Mac-accessible address." : @"No network address is available.";
@@ -418,7 +425,7 @@ static void Divider(NSView *parent, CGFloat y)
     updating = YES;
     reading = NO;
     operationService = [action isEqual:@"set-computer-name"] || [action isEqual:@"set-hostname"] ?
-      -1 : [serviceList selectedRow];
+      NameOperation : [serviceList selectedRow];
     [self render];
   }
   NSDictionary *work = @{@"action": action, @"data": values ?: @{}, @"id": @(++requestID)};
@@ -463,13 +470,19 @@ static void Divider(NSView *parent, CGFloat y)
 - (void)finishRequest:(NSDictionary *)reply
 {
   if ([[reply objectForKey:@"id"] unsignedIntegerValue] != requestID) return;
-  BOOL nameChanged = updating && operationService == -1;
-  if (updating || [[reply objectForKey:@"error"] length]) {
-    [requestError release];
-    requestError = [[reply objectForKey:@"error"] copy];
-    errorService = updating ? operationService : [serviceList selectedRow];
-  }
+  NSString *error = [reply objectForKey:@"error"];
   NSDictionary *result = [reply objectForKey:@"result"];
+  BOOL hadStatusError = errorService == StatusError && [requestError length];
+  if (!updating && !hadStatusError && ![error length] && [result isEqual:snapshot]) {
+    reading = NO;
+    return;
+  }
+  BOOL nameChanged = updating && operationService == NameOperation;
+  if (updating || hadStatusError || ([error length] && ![requestError length])) {
+    [requestError release];
+    requestError = [error copy];
+    errorService = updating ? operationService : StatusError;
+  }
   if ([result count]) {
     NSString *name = [[[self selectedFolder] objectForKey:@"name"] retain];
     NSArray *oldFolders = [[self folders] retain];
@@ -545,7 +558,7 @@ static void Divider(NSView *parent, CGFloat y)
   NSTextField *feedback = secure ? Label(content, NSMakeRect(16, 44, 320, 38), @"", NO) : nil;
   [[feedback cell] setWraps:YES];
   [panel setInput:field feedback:feedback kind:kind];
-  NSButton *cancel = Button(content, NSMakeRect(158, 14, 84, 26), @"Cancel", panel, @selector(cancel:));
+  NSButton *cancel = Button(content, NSMakeRect(158, 14, 84, 26), @"Cancel", panel, @selector(cancelOperation:));
   [cancel setKeyEquivalent:@"\e"];
   NSString *confirm = kind == VNCPasswordInput ? @"Start" : @"OK";
   NSButton *ok = Button(content, NSMakeRect(252, 14, 84, 26), confirm, panel, @selector(accept:));
@@ -617,8 +630,7 @@ static void Divider(NSView *parent, CGFloat y)
     if (password) [self performRequest:@"screen-on" values:@{@"password": password}];
     return;
   }
-  NSString *prefix = row == ScreenSharing ? @"screen" : row == FileSharing ? @"files" : @"login";
-  [self performRequest:[prefix stringByAppendingString:on ? @"-off" : @"-on"] values:nil];
+  [self performRequest:[Services[row].action stringByAppendingString:on ? @"-off" : @"-on"] values:nil];
 }
 
 - (void)setSMBPassword:(id)sender
