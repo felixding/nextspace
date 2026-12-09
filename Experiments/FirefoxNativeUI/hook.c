@@ -112,6 +112,8 @@ static void document_scroller_forget(void *);
 static void document_scroller_release_context(void *);
 static void document_scroller_notification(void);
 static int document_scrollers_exist(void);
+struct PointI;
+static void document_scroller_scrolled(const void *,struct PointI);
 static int document_scroller_pointer_post(void *,void *,int *);
 static int document_scroller_pointer_pre(void *,void *,int *);
 #include "controls.inc"
@@ -295,6 +297,8 @@ static void install(void) {
      memcmp((void *)(base+NXS_GECKO_PLACEHOLDER_NEWLINES),gecko_placeholder_newlines_bytes,20))){note("Gecko placeholder model guard failed; unchanged");return;}
   if(!prepare_background_bindings()){note("Gecko native background guard failed; unchanged");return;}
   if(!prepare_document_scrollers()){note("Gecko native document scroller guard failed; unchanged");return;}
+  const int needs_scroll_detour=multiline_viewport_enabled||lists_requested||document_scrollbars_enabled;
+  if(needs_scroll_detour&&!prepare_detours(&viewport_scroll_detour,1)){note("Gecko scroll position guard failed; unchanged");return;}
   if(widgets_enabled&&!prepare_frontend_bindings()){note("Gecko owned-background guard failed; unchanged");return;}
   if(popups_requested&&(!guard_popup_calls()||!prepare_detours(popup_detours,sizeof(popup_detours)/sizeof(*popup_detours)))){note("Gecko select guard failed; unchanged");return;}
   if(lists_requested&&(!guard_list_calls()||!guard_list_geometry_calls()||!guard_list_hit_calls()||
@@ -326,6 +330,7 @@ static void install(void) {
   if(colors_enabled){activate_detours(color_detours,sizeof(color_detours)/sizeof(*color_detours));note("native Gecko color binding installed");}
   if(dates_enabled){activate_detours(date_detours,sizeof(date_detours)/sizeof(*date_detours));note("native Gecko date binding installed");}
   if(texts_enabled){activate_detours(text_detours,sizeof(text_detours)/sizeof(*text_detours));note("native Gecko text bindings installed");}
+  if(needs_scroll_detour)activate_detours(&viewport_scroll_detour,1);
   if(multiline_viewport_enabled||lists_requested){activate_detours(viewport_detours,sizeof(viewport_detours)/sizeof(*viewport_detours));note("native Gecko shared scroll viewport installed");}
   if(wheel_enabled){activate_detours(wheel_detours,sizeof(wheel_detours)/sizeof(*wheel_detours));note("native Gecko wheel binding installed");}
   if(widgets_enabled){activate_detours(frontend_detours,sizeof(frontend_detours)/sizeof(*frontend_detours));note(frontend_requested?"native Gecko frontend text binding installed":"native Gecko webpage background binding installed");}

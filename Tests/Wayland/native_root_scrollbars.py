@@ -106,6 +106,22 @@ class RootScrollbars(DensityFixture):
         self.check('native-vertical-bar-occupies-left-layout-gutter',self.js('document.getElementById("document").getBoundingClientRect().left+scrollX')>0 and bars[0]['x']==0)
         self.check('native-horizontal-bar-retains-original-document-overflow',self.js('document.documentElement.scrollWidth')==1200)
         for horizontal in (0,1):self.native_pixels('root-'+str(horizontal)+'-initial',bars[horizontal])
+
+        # Read the painted thumb after scrolling the content with the seat.
+        # Moving or clicking the scrollbar could itself refresh a stale track.
+        x,y=(round((coordinate+120*self.scale)/self.output_scale) for coordinate in self.origin_pixels)
+        assert self.command(f'pointer {x} {y}')['ok']
+        self.js('document.addEventListener("scrollend",()=>window.wheelScrollEnded=true,{once:true})')
+        assert self.command('scroll 4')['ok']
+        self.until(lambda:self.js('scrollY>0&&window.wheelScrollEnded'),'wheel scroll over the content settles')
+        self.native_pixels('root-vertical-after-wheel',bars[0])
+        self.js('window.scrollTo(120,0)')
+        self.until(lambda:self.js('scrollX===120&&scrollY===0'),'script scrolls the document in both axes')
+        self.native_pixels('root-vertical-after-script',bars[0])
+        self.native_pixels('root-horizontal-after-script',bars[1])
+        self.js('window.scrollTo(0,0)')
+        self.native_pixels('root-horizontal-after-reset',bars[1])
+
         for horizontal in (0,1):
             bar=bars[horizontal];part=self.state(bar).parts[5]
             before=self.native_presses(bar)

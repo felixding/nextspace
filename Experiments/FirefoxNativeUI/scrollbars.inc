@@ -177,6 +177,21 @@ static int document_scrollbar_thickness(void *self,const void *context,unsigned 
   }
   return original_scrollbar_thickness(self,context,style,overlay);
 }
+static void document_scroller_invalidate(const struct DocumentScroller *bar)
+{
+  ((void (*)(void *,unsigned,int))(base+0x6e85c5c))(bar->frame,0,1);
+}
+static void document_scroller_scrolled(const void *scroll,struct PointI previous)
+{
+  for(struct DocumentScroller *bar=document_scrollers;bar;bar=bar->next) {
+    if(bar->scroll!=scroll)continue;
+    struct PointI current=viewport_engine_position(bar->scroll);
+    /* Gecko moves its own thumb during async scrolling. The track image
+     * contains the native thumb, so the matching track must repaint. */
+    if(bar->binding.horizontal?current.x!=previous.x:current.y!=previous.y)
+      document_scroller_invalidate(bar);
+  }
+}
 static void document_scroller_apply(struct DocumentScroller *bar)
 {
   uint64_t id=bar->binding.control;void *frame=bar->frame,*scroll=bar->scroll;
@@ -188,7 +203,7 @@ static void document_scroller_apply(struct DocumentScroller *bar)
   else css.y=(response->parts[0].x+bar->minimum)*units/60.;
   ((void (*)(void *,const struct ViewportPoint *,unsigned))(base+NXS_GECKO_VIEWPORT_SCROLL_CSS_OFFSET))(scroll,&css,0);
   bar=document_scroller_find(frame);
-  if(bar&&bar->binding.control==id)((void (*)(void *,unsigned,int))(base+0x6e85c5c))(frame,0,1);
+  if(bar&&bar->binding.control==id)document_scroller_invalidate(bar);
 }
 static int document_scroller_pointer(void *frame,void *event,int *status)
 {
