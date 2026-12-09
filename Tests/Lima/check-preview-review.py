@@ -138,7 +138,7 @@ elif args[0]=='shell':
   assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
                     'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
-                    'NEXTSPACE_PREVIEW_APP=toolkit',
+                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_REPORT_DISPLAY=1',
                     'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
                     'python3','/workspace/Tests/Lima/preview-display.py','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3

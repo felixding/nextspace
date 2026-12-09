@@ -46,14 +46,22 @@ set -o pipefail
 mode_file="$vm_instance/preview-display-mode"
 mode_stage=$(mktemp "$vm_instance/.preview-display-mode.XXXXXX")
 trap 'rm -f -- "$mode_stage"' EXIT
+carriage_return=$(printf '\r')
 
-"$vm_lima" shell --workdir / nextspace-gui \
+# Keep an interactive SSH terminal while reading its display-mode updates.
+set -- "$vm_lima"
+if [ -t 0 ] && [ -t 1 ]; then
+  set -- /usr/bin/script -q /dev/null "$@"
+fi
+"$@" shell --workdir / nextspace-gui \
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
+  NEXTSPACE_PREVIEW_REPORT_DISPLAY=1 \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
   XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \
   /workspace/.build/native-ui/macbook-preview.py |
 while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%"$carriage_return"}
   case "$line" in
     'NEXTSPACE_PREVIEW_MODE '*)
       printf '%s\n' "${line#NEXTSPACE_PREVIEW_MODE }" > "$mode_stage"
