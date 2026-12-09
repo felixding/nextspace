@@ -14,6 +14,9 @@ Whenever the user is asked to review or test work, reuse the established preview
 setup, update workflow and launch entry point. This applies to every NEXTSPACE
 change across all components and features.
 
+- Review the VM as a normal NEXTSPACE installation. Use the same interface,
+  wording, and workflows a Linux user sees. Keep host and VM details in the
+  preview tooling.
 - Use the Mac mini’s existing `nextspace-gui` Lima VM for all agent integration
   and regression testing. The user can review the tested package on the MacBook.
   Consolidate changes from every component into one preview package. Do not

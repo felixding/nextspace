@@ -370,7 +370,6 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *address = [snapshot objectForKey:@"address"];
   NSString *user = [snapshot objectForKey:@"user"];
   NSString *host = [address containsString:@":"] ? [NSString stringWithFormat:@"[%@]", address] : address;
-  BOOL preview = [[snapshot objectForKey:@"preview"] boolValue];
   [options setHidden:row != FileSharing];
   [options setEnabled:!updating && [[service objectForKey:@"canChange"] boolValue]];
   [folderDetails setHidden:row != FileSharing];
@@ -406,8 +405,7 @@ static void Divider(NSView *parent, CGFloat y)
   NSString *notice = (errorService == row || errorService < 0) && [requestError length] ?
     requestError : [service objectForKey:@"error"];
   if (![notice length] && on && ![address length])
-    notice = preview ? @"The preview has no Mac-accessible address." : @"No network address is available.";
-  if (![notice length] && preview && [endpoint length]) notice = @"Use this address on the Mac running the preview.";
+    notice = @"No network address is available.";
   if (![notice length] && [[service objectForKey:@"external"] boolValue])
     notice = row == RemoteLogin ? @"The system OpenSSH service is also running." : @"The system Samba service is also running.";
   [message setStringValue:notice ?: @""];

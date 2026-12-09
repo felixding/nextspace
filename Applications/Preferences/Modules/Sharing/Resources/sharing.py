@@ -130,7 +130,6 @@ def status():
     host = socket.gethostname()
     interface = os.environ.get('NEXTSPACE_PREVIEW_SHARING_INTERFACE')
     return {'host': host, 'computerName': computer_name(host), 'user': user, 'address': address(interface),
-            'preview': interface is not None,
             'canChangeNames': all(os.access(path, os.X_OK) for path in (PKEXEC, ADMIN, '/usr/bin/hostnamectl')),
             'services': [vnc, files, login]}
 
