@@ -13,6 +13,10 @@ import tempfile
 import uuid
 
 _CACHE = re.compile(r'(browser-density-update-[0-9a-f]{16})(?:-recovery-[0-9a-f]{12})?\Z')
+BROWSER_ADAPTERS = {
+    'chromium': ('Experiments/ChromiumScrollers', 'chromium-density-06.so'),
+    'firefox': ('Experiments/FirefoxNativeUI', 'firefox-root-04.so'),
+}
 
 
 def user_runtime_directory():

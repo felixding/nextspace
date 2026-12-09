@@ -1,0 +1,257 @@
+#!/usr/bin/python3 -I
+"""PolicyKit entry point for system-wide Sharing settings."""
+
+from contextlib import suppress
+import fcntl
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+
+
+STATE = Path('/var/lib/nextspace-sharing')
+SETTINGS_LOCK = Path('/run/nextspace-sharing.lock')
+SHARES = STATE / 'shares.conf'
+SMB_CONFIG = '/usr/NextSpace/share/nextspace-sharing/smb.conf'
+SSH_CONFIG = '/usr/NextSpace/share/nextspace-sharing/sshd_config'
+FILE_SERVICE = 'nextspace-file-sharing.service'
+LOGIN_SERVICE = 'nextspace-remote-login.service'
+TOOLS = ('/usr/sbin/smbd', '/usr/bin/smbpasswd', '/usr/bin/testparm')
+SHARE_PREFIX = '# nextspace-share '
+NAME_ACTIONS = ('set-computer-name', 'set-hostname')
+HOST_LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
+
+
+def run(*args, input=None):
+    result = subprocess.run(args, input=input, text=True, capture_output=True, timeout=22)
+    if result.returncode:
+        raise ValueError(result.stderr.strip() or f'{Path(args[0]).name} returned {result.returncode}.')
+    return result.stdout
+
+
+def systemctl(*args):
+    return run('/usr/bin/systemctl', *args)
+
+
+def hostnamectl(*args):
+    return run('/usr/bin/hostnamectl', '--no-ask-password', *args)
+
+
+def set_name(action, request):
+    name = request.get('name')
+    if not isinstance(name, str):
+        raise ValueError('Enter a computer name or hostname.')
+    name = name.strip()
+    if action == 'set-computer-name':
+        if len(name) > 128 or any(not char.isprintable() for char in name):
+            raise ValueError('Use up to 128 printable characters for the computer name.')
+        hostnamectl('--pretty', 'hostname', '--', name)
+        return
+
+    name = name.lower()
+    if not name or len(name) > 64 or any(not HOST_LABEL.fullmatch(label) for label in name.split('.')):
+        raise ValueError('Use up to 64 letters, numbers, hyphens or dots for the hostname.')
+
+    # Sharing displays the current hostname until a computer name is saved.
+    previous_host = socket.gethostname()
+    save_display_name = name != previous_host and not hostnamectl('--pretty').rstrip('\n')
+    if save_display_name:
+        hostnamectl('--pretty', 'hostname', '--', previous_host)
+    try:
+        hostnamectl('--static', '--transient', 'hostname', '--', name)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        if save_display_name and socket.gethostname() == previous_host:
+            with suppress(OSError, ValueError, subprocess.TimeoutExpired):
+                if (hostnamectl('--static').rstrip('\n') != name
+                        and hostnamectl('--pretty').rstrip('\n') == previous_host):
+                    hostnamectl('--pretty', 'hostname', '--', '')
+        raise
+
+
+def unit_state(unit):
+    output = systemctl('show', '--property=ActiveState,UnitFileState', unit)
+    return dict(line.split('=', 1) for line in output.splitlines())
+
+
+def service_ports(unit):
+    if unit == FILE_SERVICE:
+        return (445,)
+    config = run('/usr/sbin/sshd', '-G', '-f', SSH_CONFIG)
+    return tuple(int(line.split()[1]) for line in config.splitlines() if line.startswith('port '))
+
+
+def set_service(unit, enabled):
+    previous = unit_state(unit)
+    active = previous.get('ActiveState') == 'active'
+    persistent = previous.get('UnitFileState') == 'enabled'
+    try:
+        # Make the live change first so a failed start cannot enable the service at boot.
+        if enabled and not active:
+            for port in service_ports(unit):
+                if run('/usr/bin/ss', '-Hlt', f'sport = :{port}').strip():
+                    raise ValueError(f'Port {port} is already in use.')
+        if enabled != active:
+            systemctl('start' if enabled else 'stop', unit)
+        if (unit_state(unit).get('ActiveState') == 'active') != enabled:
+            raise ValueError('The service did not reach the requested state.')
+        if enabled != persistent:
+            systemctl('enable' if enabled else 'disable', unit)
+    except (ValueError, subprocess.TimeoutExpired):
+        observed = unit_state(unit)
+        if (observed.get('ActiveState') == 'active') != active:
+            systemctl('start' if active else 'stop', unit)
+        if (observed.get('UnitFileState') == 'enabled') != persistent:
+            systemctl('enable' if persistent else 'disable', unit)
+        raise
+
+
+def read_shares():
+    if not SHARES.exists():
+        return []
+    return [json.loads(line[len(SHARE_PREFIX):]) for line in SHARES.read_text().splitlines()
+            if line.startswith(SHARE_PREFIX)]
+
+
+def write_shares(shares):
+    # The metadata and the Samba configuration are replaced together.
+    with tempfile.NamedTemporaryFile(mode='w', dir=STATE, delete=False) as stream:
+        pending = Path(stream.name)
+        try:
+            for share in shares:
+                stream.write(SHARE_PREFIX + json.dumps(share) + '\n'
+                             f"[{share['name']}]\n"
+                             f"    path = {share['path']}\n"
+                             f"    valid users = {share['user']}\n"
+                             f"    read only = {'no' if share['writable'] else 'yes'}\n\n")
+            stream.flush()
+            os.fchmod(stream.fileno(), 0o644)
+            os.fsync(stream.fileno())
+            os.replace(pending, SHARES)
+        finally:
+            pending.unlink(missing_ok=True)
+
+
+def folder_path(path, account):
+    if not isinstance(path, str) or not Path(path).is_absolute():
+        raise ValueError('Choose an absolute folder path.')
+    resolved = str(Path(path).resolve(strict=True))
+    if any(ch in resolved for ch in ('\n', '\r', '\0', '%', '\\')) or resolved != resolved.rstrip():
+        raise ValueError('This folder path contains characters Samba cannot share here.')
+    # Check the directory using the same UNIX identity Samba uses for this share.
+    try:
+        run('/usr/bin/setpriv', f'--reuid={account.pw_uid}', f'--regid={account.pw_gid}',
+            '--init-groups', '/usr/bin/test', '-x', resolved)
+    except ValueError as error:
+        raise ValueError('This account cannot access the folder.') from error
+    if not Path(resolved).is_dir():
+        raise ValueError('Choose a folder to share.')
+    return resolved
+
+
+def new_share(path, account, shares):
+    path = folder_path(path, account)
+    if any(share['path'] == path and share['user'] == account.pw_name for share in shares):
+        raise ValueError('This folder is already shared.')
+    if len(shares) >= 100:
+        raise ValueError('There are already 100 shared folders.')
+    basename = Path(path).name
+    label = ''.join(ch for ch in basename if ch.isalnum() or ch in ' _-.').strip(' .')[:48] or 'Folder'
+    used = {'global', 'homes', 'printers'} | {share['name'].casefold() for share in shares}
+    name, suffix = label, 2
+    while name.casefold() in used:
+        name = f'{label} {suffix}'
+        suffix += 1
+    return {'name': name, 'path': path, 'user': account.pw_name, 'writable': False}
+
+
+def change_shares(action, request, account):
+    previous = read_shares()
+    shares = previous.copy()
+    if action == 'add-folder':
+        shares.append(new_share(request.get('path'), account, shares))
+    else:
+        index = next((i for i, share in enumerate(shares) if
+                      share['name'] == request.get('name') and share['user'] == account.pw_name), None)
+        if index is None:
+            raise ValueError('The folder is no longer shared.')
+        if action == 'remove-folder':
+            del shares[index]
+        else:
+            writable = request.get('writable')
+            if not isinstance(writable, bool):
+                raise ValueError('Invalid folder access setting.')
+            shares[index] = dict(shares[index], writable=writable)
+    active = unit_state(FILE_SERVICE).get('ActiveState') == 'active'
+    write_shares(shares)
+    try:
+        run('/usr/bin/testparm', '-s', SMB_CONFIG)
+        if active:
+            systemctl('restart', FILE_SERVICE)
+            if unit_state(FILE_SERVICE).get('ActiveState') != 'active':
+                raise ValueError('File Sharing did not restart.')
+    except (ValueError, subprocess.TimeoutExpired):
+        write_shares(previous)
+        if active:
+            systemctl('start', FILE_SERVICE)
+        raise
+
+
+def change(action, request, account):
+    if action in ('login-on', 'login-off'):
+        if not os.access('/usr/sbin/sshd', os.X_OK):
+            raise ValueError('OpenSSH Server is unavailable.')
+        set_service(LOGIN_SERVICE, action == 'login-on')
+        return
+    if not all(os.access(path, os.X_OK) for path in TOOLS):
+        raise ValueError('Samba is unavailable.')
+    run('/usr/bin/systemd-tmpfiles', '--create', 'nextspace-sharing.conf')
+    if not SHARES.exists():
+        write_shares([])
+    if action in ('files-on', 'files-off'):
+        set_service(FILE_SERVICE, action == 'files-on')
+    elif action == 'smb-password':
+        password = request.get('password')
+        if not isinstance(password, str) or not 8 <= len(password) <= 128 or any(ch in password for ch in '\r\n\0'):
+            raise ValueError('Use a password with 8–128 characters.')
+        for directory in ('private', 'state', 'cache', 'lock'):
+            (STATE / directory).mkdir(mode=0o700, exist_ok=True)
+        run('/usr/bin/smbpasswd', '-c', SMB_CONFIG, '-s', '-a', account.pw_name,
+            input=password + '\n' + password + '\n')
+    else:
+        change_shares(action, request, account)
+
+
+def main():
+    action = sys.argv[1] if len(sys.argv) == 2 else ''
+    allowed = NAME_ACTIONS + ('login-on', 'login-off', 'files-on', 'files-off', 'add-folder',
+                              'remove-folder', 'folder-access', 'smb-password')
+    if action not in allowed or os.geteuid() != 0:
+        raise ValueError('Unknown Sharing request.')
+    account = pwd.getpwuid(int(os.environ['PKEXEC_UID']))
+    if account.pw_uid == 0 or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', account.pw_name):
+        raise ValueError('This account cannot change Sharing settings.')
+    raw = sys.stdin.buffer.read(8193)
+    if len(raw) > 8192:
+        raise ValueError('The Sharing request is too large.')
+    request = json.loads(raw)
+    if not isinstance(request, dict):
+        raise ValueError('Invalid Sharing request.')
+    with SETTINGS_LOCK.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if action in NAME_ACTIONS:
+            set_name(action, request)
+        else:
+            change(action, request, account)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, OSError, KeyError, subprocess.TimeoutExpired) as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)

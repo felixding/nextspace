@@ -1,0 +1,14 @@
+[Unit]
+Description=NEXTSPACE Remote Login
+After=network.target nss-user-lookup.target
+
+[Service]
+Type=notify
+ExecStartPre=/bin/sh -ec 'test -d /run/sshd || /usr/bin/install -d -m 0755 /run/sshd'
+ExecStartPre=/usr/sbin/sshd -t -f /usr/NextSpace/share/nextspace-sharing/sshd_config
+ExecStart=/usr/sbin/sshd -D -e -f /usr/NextSpace/share/nextspace-sharing/sshd_config
+TimeoutStartSec=15
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

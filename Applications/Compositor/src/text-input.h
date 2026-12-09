@@ -359,11 +359,13 @@ static void input_method_new(struct wl_listener *listener, void *data)
   }
 }
 
-static void input_method_virtual_keyboard(struct wl_listener *listener, void *data)
+static void virtual_keyboard_new(struct wl_listener *listener, void *data)
 {
   struct nextspace_server *server = wl_container_of(listener, server, new_virtual_keyboard);
   struct wlr_virtual_keyboard_v1 *keyboard = data;
-  if (keyboard->seat == server->seat && wl_resource_get_client(keyboard->resource) == server->input_method_client)
+  struct wl_client *client = wl_resource_get_client(keyboard->resource);
+  if (keyboard->seat == server->seat && (client == server->input_method_client ||
+      (!server->locked && client == server->screen_sharing.client)))
     server_new_keyboard(server, &keyboard->keyboard.base);
 }
 
@@ -380,7 +382,7 @@ static bool text_input_init(struct nextspace_server *server)
   wl_signal_add(&server->text_input_manager->events.new_text_input, &server->new_text_input);
   server->new_input_method.notify = input_method_new;
   wl_signal_add(&server->input_method_manager->events.new_input_method, &server->new_input_method);
-  server->new_virtual_keyboard.notify = input_method_virtual_keyboard;
+  server->new_virtual_keyboard.notify = virtual_keyboard_new;
   wl_signal_add(&server->virtual_keyboard_manager->events.new_virtual_keyboard, &server->new_virtual_keyboard);
   server->text_focus.notify = text_input_focus;
   wl_signal_add(&server->seat->keyboard_state.events.focus_change, &server->text_focus);

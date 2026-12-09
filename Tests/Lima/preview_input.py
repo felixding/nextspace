@@ -65,9 +65,13 @@ def launch(settings, mapper):
     if mapper:
         keyboards = mount_input_devices(uid, gid)
         environment.append(f'{DEVICES}={json.dumps(list(map(str, keyboards)))}')
+    preview = ['/usr/bin/python3']
+    if settings.get('NEXTSPACE_PREVIEW_REPORT_DISPLAY') == '1':
+        preview.append('/workspace/Tests/Lima/preview-display.py')
+    preview.append(PREVIEW)
     os.execv('/usr/bin/setpriv', [
         'setpriv', f'--reuid={uid}', f'--regid={gid}', '--init-groups', '--reset-env',
-        '--', '/usr/bin/env', *environment, '/usr/bin/python3', PREVIEW,
+        '--', '/usr/bin/env', *environment, *preview,
     ])
 
 

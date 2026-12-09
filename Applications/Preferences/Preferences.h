@@ -39,6 +39,9 @@
 - (NSView *)view;
 
 @optional
+// The Preferences window hosting this pane, or nil when the user leaves it.
+- (void)setPaneWindow:(NSWindow *)window;
+
 // Each target has an id, a display title, and an optional array of aliases.
 // The metadata must be available without loading the pane's view.
 - (NSArray *)searchTargets;

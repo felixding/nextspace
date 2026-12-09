@@ -1,6 +1,6 @@
 ﻿{
   type = Preferences;
   mode = Screen;
-  class = Screen;
+  class = DesktopPrefs;
   priority = 6;
 }

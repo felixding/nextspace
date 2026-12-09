@@ -6,8 +6,11 @@
 #include <errno.h>
 #include <drm_fourcc.h>
 #include <fcntl.h>
+#include <netinet/in.h>
 #include <signal.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/prctl.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <wlr/types/wlr_fractional_scale_v1.h>
@@ -62,6 +65,7 @@
 #include <wlr/types/wlr_text_input_v3.h>
 #include <wlr/types/wlr_input_method_v2.h>
 #include <wlr/types/wlr_virtual_keyboard_v1.h>
+#include <wlr/types/wlr_virtual_pointer_v1.h>
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_subcompositor.h>
@@ -112,11 +116,26 @@ struct nextspace_screenshot {
 };
 enum maximize_axis { MAXIMIZE_HORIZONTAL = 1, MAXIMIZE_VERTICAL = 2, MAXIMIZE_BOTH = 3 };
 
+struct nextspace_screen_sharing {
+  struct wl_client *client;
+  struct wl_listener disconnect, new_pointer;
+  struct wlr_virtual_pointer_manager_v1 *pointer_manager;
+  struct wl_event_source *control, *poll;
+  char path[sizeof(((struct sockaddr_un *)0)->sun_path)];
+  char wayvncctl[sizeof(((struct sockaddr_un *)0)->sun_path)];
+  int fd;
+  pid_t pid;
+  int64_t start_deadline;
+  const char *error;
+  bool ready, stopping;
+};
+
 struct nextspace_server {
   struct wl_list appmenus;
   struct wlr_screencopy_manager_v1 *screencopy_manager;
   struct wl_client *capture_client;
   struct wl_listener capture_client_destroy;
+  struct nextspace_screen_sharing screen_sharing;
   struct nextspace_screenshot screenshot;
   struct wlr_session_lock_manager_v1 *lock_manager;
   struct wlr_session_lock_v1 *session_lock;
@@ -270,6 +289,7 @@ struct nextspace_server {
 };
 
 struct nextspace_output {
+  struct wlr_scene_buffer *wallpaper;
   struct output_gamma gamma;
   bool gamma_set;
   bool pixels_valid;
@@ -612,6 +632,7 @@ static void dock_tile_surface_point(struct nextspace_toplevel *view, struct wlr_
 #include "scene-color.h"
 #include "color-pick.h"
 #include "screenshot.h"
+#include "screen-sharing.h"
 #include "dock-preview.h"
 
 static void request_activate(struct wl_listener *listener, void *data)
@@ -1638,6 +1659,7 @@ static int rollback_scale(void *data);
 static void output_destroy(struct wl_listener *listener, void *data) {
 	struct nextspace_output *output = wl_container_of(listener, output, destroy);
   session_lock_output_destroy(output);
+  if (output->wallpaper && output->server->background) wlr_scene_node_destroy(&output->wallpaper->node);
 
   struct nextspace_server *server = output->server;
   bool was_applying = server->output_applying;
@@ -2405,7 +2427,7 @@ int main(int argc, char *argv[]) {
 	if (control_fd >= 0) fcntl(control_fd, F_SETFD, FD_CLOEXEC);
   if (shell_broker_fd >= 0) fcntl(shell_broker_fd, F_SETFD, FD_CLOEXEC);
   if (control_fd >= 0 && control_fd == shell_broker_fd) return 1;
-	struct nextspace_server server = {.control_fd = control_fd, .shell_broker_fd = -1,
+	struct nextspace_server server = {.control_fd = control_fd, .shell_broker_fd = -1, .screen_sharing.fd = -1,
     .desktop_count = 4, .double_click_time = 350};
   const char *lock_shortcut = getenv("NEXTSPACE_SESSION_LOCK_SHORTCUT");
   server.lock_shortcut = lock_shortcut && strcmp(lock_shortcut, "1") == 0;
@@ -2608,6 +2630,7 @@ int main(int argc, char *argv[]) {
 	/* Start the backend. This will enumerate outputs and inputs, become the DRM
 	 * master, etc */
 	if (!wlr_backend_start(server.backend)) goto shutdown;
+  screen_sharing_init(&server, socket);
 
 	server.rollback_timer = wl_event_loop_add_timer(
 		wl_display_get_event_loop(server.wl_display), rollback_scale, &server);
@@ -2636,6 +2659,7 @@ int main(int argc, char *argv[]) {
 	status = EXIT_SUCCESS;
 
 shutdown:
+  screen_sharing_finish(&server);
   screenshot_shutdown(&server);
 	/* Once wl_display_run returns, we destroy all clients then shut down the
 	 * server. */

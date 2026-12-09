@@ -22,6 +22,7 @@ SUBPROJECTS = \
 	Modules/Keyboard \
 	Modules/Mouse \
 	Modules/Network \
+	Modules/Sharing \
 	Modules/Sound \
 	Modules/Services \
 	Modules/Expert
@@ -42,6 +43,7 @@ $(APP_NAME)_RESOURCE_FILES = \
 	Modules/Keyboard/Keyboard.preferences \
 	Modules/Mouse/Mouse.preferences \
 	Modules/Network/Network.preferences \
+	Modules/Sharing/Sharing.preferences \
 	Modules/Sound/Sound.preferences \
 	Modules/Services/Services.preferences \
 	Modules/Expert/Expert.preferences

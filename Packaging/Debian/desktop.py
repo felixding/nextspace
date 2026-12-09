@@ -74,7 +74,14 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
         helper = Path('usr/NextSpace/bin') / name
         (wayland / helper).parent.mkdir(parents=True, exist_ok=True)
         shutil.move(core / helper, wayland / helper)
-    for relative in ('usr/NextSpace/share/nextspace-wayland/portal/nextspace-wlr.conf',
+    for relative in ('usr/NextSpace/libexec/nextspace-sharing',
+                     'usr/NextSpace/share/nextspace-sharing/smb.conf',
+                     'usr/NextSpace/share/nextspace-sharing/sshd_config',
+                     'usr/lib/systemd/system/nextspace-file-sharing.service',
+                     'usr/lib/systemd/system/nextspace-remote-login.service',
+                     'usr/lib/tmpfiles.d/nextspace-sharing.conf',
+                     'usr/share/polkit-1/actions/org.nextspace.sharing.policy',
+                     'usr/NextSpace/share/nextspace-wayland/portal/nextspace-wlr.conf',
                      'usr/share/xdg-desktop-portal/nextspace-portals.conf',
                      'usr/share/xdg-desktop-portal/portals/nextspace-wlr.portal'):
         target = wayland / relative
@@ -115,7 +122,8 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
         output_file = output / f'{name}_{version}_{architecture}.deb'
         result = write_binary(tree, output_file, dict(Package=name, Version=version, Architecture=architecture,
             Section='x11', Priority='optional', Maintainer=maintainer, Depends=depends,
-            **({'Recommends': 'network-manager, wpasupplicant'} if name == CORE else {})), description,
+            **({'Recommends': 'network-manager, wpasupplicant'} if name == CORE else
+               {'Recommends': 'pkexec, wayvnc (>= 0.9)'})), description,
             ['/Library/Preferences/GNUstep.conf', '/Library/Preferences/GlobalDefaults.plist',
              '/etc/fonts/conf.d/25-nextspace-fonts.conf'] if name == CORE else ())
         results.append(dict(result, package=name, version=version, architecture=architecture, dependencies=depends))

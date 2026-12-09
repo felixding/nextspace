@@ -13,6 +13,7 @@
 #import "WSIconTileView.h"
 #import "WSDockSettings.h"
 #import "WSDesktopApplications.h"
+#import "WSDesktopPictures.h"
 #import <SystemKit/OSESessionSettings.h>
 #import <SystemKit/OSEScreen.h>
 #import <SystemKit/OSEKeyboard.h>
@@ -46,6 +47,7 @@ static NSArray *windowManagerRunLoopModes(void)
 @interface WSWaylandWindowManager : NSObject <WSWindowManager, OSESessionSettings>
 {
   WSShellConnection *_connection;
+  WSDesktopPictures *_pictures;
   WSNativeMenuConnection *_nativeMenus;
   NSNotificationCenter *_center;
   ProcessManager *_processManager;
@@ -259,6 +261,7 @@ static NSString *commandForPID(pid_t pid)
   if (menuDescriptor >= 0)
     _nativeMenus = [[WSNativeMenuConnection alloc] initWithShell:_connection fileDescriptor:menuDescriptor];
   OSERegisterSessionSettings(self);
+  _pictures = [[WSDesktopPictures alloc] initWithConnection:_connection];
   _center = [[[NSWorkspace sharedWorkspace] notificationCenter] retain];
   _foreignApplications = [NSMutableDictionary new];
   _pendingShades = [NSMutableDictionary new];
@@ -313,6 +316,7 @@ static NSString *commandForPID(pid_t pid)
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
+  [_pictures invalidate]; [_pictures release];
   [_nativeMenus release];
   [_connection release]; [_center release]; [_recyclerIcon release]; [_dockSettings release];
   [_dockEntries release]; [_dockIcons release]; [_dockWindowIDs release];
@@ -326,6 +330,7 @@ static NSString *commandForPID(pid_t pid)
 - (void)prepareForTermination
 {
   _stopping = YES;
+  [_pictures invalidate];
   [_nativeMenus invalidate];
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
@@ -335,6 +340,7 @@ static NSString *commandForPID(pid_t pid)
 - (void)outputsChanged:(NSNotification *)notification
 {
   if (_stopping) return;
+  if (_startupFinished) [_pictures updateOutputs];
   /* The private inventory and AppKit's wl_output notifications may arrive in
      either order. Always lay out against the complete authoritative batch. */
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(layoutIcons) object:nil];
@@ -357,6 +363,14 @@ static NSString *commandForPID(pid_t pid)
   NSDictionary *request = OSESessionSettingsDecode(bytes);
   if ([[request objectForKey:@"schema"] integerValue] != 1) return nil;
   NSString *action = [request objectForKey:@"action"];
+  if ([action isEqual:@"wallpaper-library"]) {
+    NSString *path = [[NSBundle mainBundle] pathForResource:@"DesktopPictures" ofType:nil];
+    return path ? OSESessionSettingsEncode(@{@"directory":path}) : nil;
+  }
+  if ([action isEqual:@"wallpaper"]) {
+    NSDictionary *settings = [_pictures preferences:request];
+    return settings ? OSESessionSettingsEncode(settings) : nil;
+  }
   if ([action isEqual:@"desktop-state"]) return OSESessionSettingsEncode(
     [NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithUnsignedInteger:[_connection desktopIndex]], @"current",
       [NSNumber numberWithUnsignedInteger:[_connection desktopCount]], @"count", nil]);
@@ -624,6 +638,8 @@ static NSString *commandForPID(pid_t pid)
     if ([screen savedBackgroundColorRed:&red green:&green blue:&blue])
       [screen setBackgroundColorRed:red green:green blue:blue];
   }
+  [_pictures updateOutputs];
+  if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--nextspace-restore-settings"]) [_pictures advanceOnLogin];
   _startupFinished = YES;
   for (id entry in [_dockSettings applicationsForHeight:[self dockSettingsHeight]])
     if ([entry isKindOfClass:[NSDictionary class]] && [[entry objectForKey:@"AutoLaunch"] boolValue] &&
@@ -756,28 +772,27 @@ static NSString *commandForPID(pid_t pid)
 {
   BOOL found = NO;
   NSDictionary *candidate = nil;
-  NSDictionary *minimizedCandidate = nil;
+  unsigned candidateFlags = 0;
   for (NSDictionary *window in [_connection windows]) {
-    if (!([[window objectForKey:@"style"] unsignedIntValue] & (NSIconWindowMask | NSMiniWindowMask)) &&
-        matches(window)) {
-      found = YES;
-      [_connection setWindow:[window objectForKey:@"id"] presented:YES];
-      unsigned int flags = [[window objectForKey:@"flags"] unsignedIntValue];
-      if (flags & 4) {
-        if (!(flags & 8) && !candidate) candidate = window;
-        else if ((flags & 8) && !minimizedCandidate) minimizedCandidate = window;
-      }
+    unsigned style = [[window objectForKey:@"style"] unsignedIntValue];
+    if ((style & (NSIconWindowMask | NSMiniWindowMask)) || !matches(window)) continue;
+    found = YES;
+    [_connection setWindow:[window objectForKey:@"id"] presented:YES];
+    unsigned flags = [[window objectForKey:@"flags"] unsignedIntValue];
+    if (!(flags & NEXTSPACE_SHELL_V1_FLAGS_ACCEPTS_FOCUS) ||
+        (flags & NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN)) continue;
+    if (!candidate || ((candidateFlags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED) &&
+                       !(flags & NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED))) {
+      candidate = window;
+      candidateFlags = flags;
     }
   }
-  if (found) {
-    /* Activation already restores through the compositor. Prefer an open
-       window, but retain a target when every application window is minimized. */
-    if (!candidate) candidate = minimizedCandidate;
-    if (candidate) {
-      [_connection activateWindow:[candidate objectForKey:@"id"]];
-      if ([[candidate objectForKey:@"flags"] unsignedIntValue] & 16)
-        [_connection setWindow:[candidate objectForKey:@"id"] shaded:YES];
-    }
+  if (candidate) {
+    NSNumber *identifier = [candidate objectForKey:@"id"];
+    [_connection activateWindow:identifier];
+    if ((candidateFlags & (NEXTSPACE_SHELL_V1_FLAGS_SHADED | NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)) ==
+        NEXTSPACE_SHELL_V1_FLAGS_SHADED)
+      [_connection setWindow:identifier shaded:YES];
   }
   return found;
 }
@@ -986,6 +1001,7 @@ static NSString *commandForPID(pid_t pid)
   NSMutableDictionary *ownIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *nativeIcons = [NSMutableDictionary dictionary];
   NSMutableDictionary *applications = [NSMutableDictionary dictionary];
+  NSMutableSet *applicationsWithMinimizedWindows = [NSMutableSet set];
   NSMutableArray *minimized = [NSMutableArray array];
   pid_t menuHost = [_nativeMenus hostPID];
   for (NSDictionary *window in windows) {
@@ -1010,7 +1026,11 @@ static NSString *commandForPID(pid_t pid)
     /* A parented panel belongs to the application of its parent. */
     if (own || [[window objectForKey:@"parent_id"] unsignedIntValue]) continue;
     NSString *name = [self dockNameForWindow:window amongPins:_dockEntries];
-    if (name && ![applications objectForKey:name]) [applications setObject:window forKey:name];
+    if (!name) continue;
+    if (![applications objectForKey:name]) [applications setObject:window forKey:name];
+    if ((flags & (NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED | NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN)) ==
+        NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED)
+      [applicationsWithMinimizedWindows addObject:name];
   }
   for (NSString *name in nativeIcons)
     if (![applications objectForKey:name]) [applications setObject:[nativeIcons objectForKey:name] forKey:name];
@@ -1034,7 +1054,9 @@ static NSString *commandForPID(pid_t pid)
     if (!icon || [pinned containsObject:name]) {
       [applicationTiles addObject:name];
       NSWindow *tile = [self applicationDockTile:entry];
-      if (!icon) icon = [ownIcons objectForKey:@([tile windowNumber])];
+      /* Use the same restore path as the window thumbnails. */
+      if (!icon || [applicationsWithMinimizedWindows containsObject:name])
+        icon = [ownIcons objectForKey:@([tile windowNumber])] ?: icon;
     }
     NSNumber *identifier = [icon objectForKey:@"id"];
     if (identifier) {

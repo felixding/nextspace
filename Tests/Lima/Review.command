@@ -19,8 +19,17 @@ staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
 trap cleanup EXIT
 
-printf 'Downloading the latest preview update…\n'
-scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
+printf 'Getting the latest preview update…\n'
+if [[ "$(hostname -s)" == home ]]; then
+  local_dir=${source_dir#home:}
+  # The Mac mini already holds this archive. An APFS clone keeps the verified
+  # Downloads copy independent without allocating the whole package twice.
+  cp -c "$local_dir/$archive_name" "$staging_dir/$archive_name" 2>/dev/null ||
+    cp "$local_dir/$archive_name" "$staging_dir/$archive_name"
+  cp "$local_dir/$archive_name.sha256" "$staging_dir/"
+else
+  scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
+fi
 (cd "$staging_dir" && shasum -a 256 -c "$archive_name.sha256")
 mv -f "$staging_dir/$archive_name" "$downloads/$archive_name"
 tar -xzf "$downloads/$archive_name" -C "$downloads"

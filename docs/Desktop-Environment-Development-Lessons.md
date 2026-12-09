@@ -131,6 +131,8 @@ A useful regression rejects the original faulty implementation with the same mea
 
 Software-rendered and virtual-DRM trials provide useful CPU, buffer-memory and rendered-state measurements. They do not establish physical 60Hz input-to-scanout latency, missed vblanks or GPU-specific thresholds. Record the renderer, hardware, mode, scale, workload and sampling method, and compare controlled cohorts. Set physical thresholds from measured hardware baselines.
 
+The Desktop pane case study measures first paint, repeat navigation, and memory retained after leaving a large folder. [Developing System Preferences panes](System-Preferences-Pane-Development.md)
+
 A requested injection period does not establish the actual rate. In one scheduler-tracing comparison, the median injection duration increased by about 25% despite the same requested period. All eight endpoint cases passed, but the cohorts were not matched well enough for a causal conclusion. Record actual producer and consumer timing and measure observer overhead before accepting a comparison.
 
 Unpaced synthetic keyboard bursts lost input in the two-vCPU guest. Captures establish evdev overflow and a small queue boundary in that environment; they do not establish the complete scheduling bottleneck or a product fix. Paced tests passing does not explain the failing burst. Keep that distinction when reusing the test harness.

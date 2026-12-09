@@ -2352,6 +2352,40 @@
     <symbol id="IndexDate" viewBox="0 0 36 36" data-file="PaneIcons/Date &amp; Time.tiff" data-reconstructed="true">
       <use href="#Date" width="66" height="57" transform="translate(-4.154 -3.747) scale(.703297)" />
     </symbol>
+    <linearGradient id="sharing-light-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ecece8" />
+      <stop offset=".42" stop-color="#999a97" />
+      <stop offset="1" stop-color="#3b3c40" />
+    </linearGradient>
+    <radialGradient id="sharing-light-on" cx=".35" cy=".27" r=".76">
+      <stop stop-color="#c5fca1" />
+      <stop offset=".44" stop-color="#7bd74f" />
+      <stop offset=".8" stop-color="#488f32" />
+      <stop offset="1" stop-color="#285223" />
+    </radialGradient>
+    <radialGradient id="sharing-light-off" cx=".35" cy=".27" r=".76">
+      <stop stop-color="#b3b5b5" />
+      <stop offset=".48" stop-color="#85888b" />
+      <stop offset="1" stop-color="#4e5054" />
+    </radialGradient>
+    <g id="sharing-light-bezel">
+      <circle cx="6" cy="6.35" r="5.4" fill="#25252b" opacity=".26" />
+      <circle cx="6" cy="5.85" r="5.25" fill="url(#sharing-light-rim)" />
+    </g>
+    <symbol id="SharingStatusOn" viewBox="0 0 12 12"
+            data-file="Modules/Sharing/Resources/SharingOn.tiff" data-reconstructed="true">
+      <use href="#sharing-light-bezel" />
+      <circle cx="6" cy="5.85" r="4.32" fill="url(#sharing-light-on)" stroke="#315d28" stroke-width=".5" />
+      <path d="M3.63 4.42a3.05 3.05 0 0 1 2.42-1.36" fill="none"
+            stroke="#eeffe0" stroke-width=".68" stroke-linecap="round" />
+    </symbol>
+    <symbol id="SharingStatusOff" viewBox="0 0 12 12"
+            data-file="Modules/Sharing/Resources/SharingOff.tiff" data-reconstructed="true">
+      <use href="#sharing-light-bezel" />
+      <circle cx="6" cy="5.85" r="4.32" fill="url(#sharing-light-off)" stroke="#56585a" stroke-width=".5" />
+      <path d="M3.63 4.42a3.05 3.05 0 0 1 2.42-1.36" fill="none"
+            stroke="#d7d8d8" stroke-width=".6" stroke-linecap="round" />
+    </symbol>
     <symbol id="ClockViewTile" viewBox="0 0 64 64" data-file="English.lproj/ClockViewTile.tiff" data-reconstructed="true">
       <use href="../Artwork/ClockTile.svg#clock-tile-original" />
     </symbol>

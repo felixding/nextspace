@@ -14,7 +14,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from preview_build import build_archive, git
+from preview_build import build_archive, build_preview_lima, git
 from preview_runtime import manifest_records
 
 
@@ -81,12 +81,14 @@ def verify_archive(path):
     return files, metadata.get(REVISION)
 
 
-def write_archive(source, destination, updater, revision):
+def write_archive(source, destination, updater, revision, lima=None):
     files, declared_revision = verify_archive(source)
     revision_bytes = (revision + '\n').encode()
     if declared_revision is not None and declared_revision != revision_bytes:
         raise ValueError('The candidate was prepared for a different commit.')
     replacements = {'Update.command': updater.read_bytes(), REVISION: revision_bytes}
+    if lima is not None:
+        replacements['limactl'] = lima.read_bytes()
     for name, content in replacements.items():
         files[name] = hashlib.sha256(content).hexdigest()
     replacements[FILES] = ''.join(f'{value}  {name}\n' for name, value in sorted(files.items())).encode()
@@ -99,7 +101,7 @@ def write_archive(source, destination, updater, revision):
         for name, content in replacements.items():
             member = tarfile.TarInfo(f'{ROOT}/{name}')
             member.size = len(content)
-            member.mode = 0o755 if name == 'Update.command' else 0o644
+            member.mode = 0o755 if name in ('Update.command', 'limactl') else 0o644
             package.addfile(member, io.BytesIO(content))
     if verify_archive(destination) != (files, revision_bytes):
         raise ValueError('The prepared package failed read-back verification.')
@@ -117,7 +119,8 @@ def publish(repo, candidate, revision, source_dir):
         raise ValueError('Preview packages must remain inside the project.')
     with tempfile.TemporaryDirectory(prefix='publish-review-', dir=source_dir) as directory:
         pending = Path(directory)
-        write_archive(candidate, pending / ARCHIVE, Path(__file__).with_name('Update.command'), revision)
+        lima = build_preview_lima(repo, revision, source_dir)
+        write_archive(candidate, pending / ARCHIVE, Path(__file__).with_name('Update.command'), revision, lima)
         with (pending / ARCHIVE).open('rb') as stream:
             checksum = digest(stream)
         (pending / CHECKSUM).write_text(f'{checksum}  {ARCHIVE}\n')

@@ -1,0 +1,8 @@
+Port 22
+PermitRootLogin no
+PermitEmptyPasswords no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+UsePAM yes
+PidFile /run/nextspace-remote-login.pid

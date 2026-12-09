@@ -170,11 +170,16 @@ def check_mini(command, query, pid, artifacts):
         else:
             check_layout(command, output)
         assert not any(w["pid"] == pid and w["style"] & 128 for w in dock_tiles(command))
-        assert any(w["pid"] == pid and w["style"] & 64 for w in dock_tiles(command))
+        pin = until(lambda: next((w for w in dock_tiles(command) if w["pid"] == current["pid"] and
+                                  w["style"] & 64 and w["title"] == "WaylandProbe"), None),
+                    "the app pin can restore the minimized document")
         records.append(dict(scale=scale, tile=current))
-        click_tile(command, current)
+        if scale == 180:
+            click_tile(command, pin, count=2)
+        else:
+            click_tile(command, current)
         until(lambda: not mini() and document() and document()["focused"] and
-              not document()["minimized"], "a click on the preview restores and focuses its native document")
+              not document()["minimized"], "the Dock restores and focuses the native document")
         if scale == 240:
             assert command(f"resize-output {name} {width} {height}")["ok"]
             check_layout(command, primary_output(command, query))

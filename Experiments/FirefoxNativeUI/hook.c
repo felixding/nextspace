@@ -20,6 +20,7 @@
 #include "../../Libraries/NativeUI/Bridge/BrowserPolicy.h"
 static uintptr_t base;
 static int log_fd=-1,installed;
+static int use_preview_profile;
 static void note(const char *message) {if(log_fd>=0)dprintf(log_fd,"%d %s\n",getpid(),message);}
 #include "../../Libraries/NativeUI/Bridge/Transport.inc"
 #include "../../Libraries/NativeUI/Bridge/Invalidations.inc"
@@ -264,7 +265,8 @@ static void prepare_native_features(void) {
  }
 static void install(void) {
   if(installed||channel<0)return;
-  dl_iterate_phdr(find_xul,NULL);if(!base)return;
+  if(!base)dl_iterate_phdr(find_xul,NULL);
+  if(!base)return;
   /* A cold startup capability reply can be lost before libxul loads. Retry
    * at this existing bootstrap boundary before committing the feature mask;
    * otherwise the parent keeps GTK pickers while content uses NativeUI. */
@@ -347,21 +349,54 @@ static void install(void) {
   if(document_scrollbars_enabled)activate_detours(document_scroller_detours,sizeof(document_scroller_detours)/sizeof(*document_scroller_detours));
   note(browser_form_paint?"Gecko original form rendering retained":"exact-build Gecko native progress adapter installed");
 }
-void *dlopen(const char *path,int flags) {
-  static void *(*next)(const char *,int);
-  if(!next)next=dlsym(RTLD_NEXT,"dlopen");
-  void *result=next(path,flags);
-  if(result&&path&&strstr(path,"libxul.so"))install();
-  return result;
-}
-__attribute__((constructor)) static void initialize(void) {
-  const char *endpoint=getenv("NEXTSPACE_FIREFOX_SOCKET"),*log=getenv("NEXTSPACE_FIREFOX_LOG");
+static void connect_native_ui(const char *endpoint) {
   if(!endpoint)return;
+  const char *log=getenv("NEXTSPACE_FIREFOX_LOG");
   if(log)log_fd=open(log,O_WRONLY|O_CREAT|O_APPEND|O_CLOEXEC,0600);
   if(!bridge_connect(endpoint))return;
   const char *menus=getenv("NEXTSPACE_FIREFOX_MENU_LIFECYCLE");
   menu_lifecycle_requested=menus&&!strcmp(menus,"1");
   prepare_native_features();
   if(!NXS_BROWSER_UI_PATCH)note("browser-owned tabs and toolbar buttons preserved");
-  note("Firefox native transport connected before sandbox");install();
+  note("Firefox native transport connected before sandbox");
+}
+void *dlopen(const char *path,int flags) {
+  void *(*next)(const char *,int)=dlsym(RTLD_NEXT,"dlopen");
+  const char *name=path?strrchr(path,'/'):NULL;
+  if(!name||path[0]!='/'||strcmp(name,"/libxul.so")) {
+    /* glibc uses the original caller to find its libraries. */
+    __attribute__((musttail)) return next(path,flags);
+  }
+  void *result=next(path,flags);
+  if(result) {
+    if(channel<0) {
+      const char *endpoint=getenv("NEXTSPACE_NATIVE_UI_SOCKET");
+      if(endpoint)dl_iterate_phdr(find_xul,NULL);
+      if(base&&endpoint) {
+        const char *profile=use_preview_profile?getenv("NEXTSPACE_FIREFOX_PROFILE"):NULL;
+        const char *selected=getenv("XRE_PROFILE_PATH");
+        if(profile&&*profile&&(!selected||!*selected)) {
+          setenv("XRE_PROFILE_PATH",profile,1);
+          setenv("XRE_PROFILE_LOCAL_PATH",profile,1);
+        }
+        connect_native_ui(endpoint);
+      }
+    }
+    install();
+  }
+  return result;
+}
+__attribute__((constructor)) static void initialize_preload(int argc,char **argv) {
+  connect_native_ui(getenv("NEXTSPACE_FIREFOX_SOCKET"));
+  install();
+  if(!getenv("NEXTSPACE_FIREFOX_PROFILE"))return;
+  for(int i=1;i<argc;i++) {
+    const char *argument=argv[i];
+    if(!strcmp(argument,"--"))break;
+    if(*argument++!='-')continue;
+    if(*argument=='-')argument++;
+    if(!strcasecmp(argument,"p")||!strcasecmp(argument,"profile")||
+       !strcasecmp(argument,"profilemanager")||!strcasecmp(argument,"createprofile"))return;
+  }
+  use_preview_profile=1;
 }

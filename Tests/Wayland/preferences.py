@@ -1,5 +1,6 @@
 """Drive the real Preferences display controls and confirmation panel."""
 import json
+import os
 import subprocess
 import re
 import time
@@ -9,6 +10,44 @@ from io import BytesIO
 from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 from integration import until
+
+
+def check_wallpaper_layout(controls, head):
+    def frame(name, key="pane"):
+        return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", controls[name][key])))
+
+    title, placement, rotate, interval, random = (frame(name) for name in ("pictureName", "placement", "rotate", "interval", "random"))
+    gallery, apply, remove = (frame(name) for name in ("gallery", "applyAll", "remove"))
+    assert title[0] == placement[0] == rotate[0] == random[0] == gallery[0] == apply[0]
+    assert title[2] == gallery[2]
+    can_set_color = not controls["placement"]["hidden"] and controls["placement"]["title"] in ("Fit to Screen", "Center")
+    assert controls["colorWell"]["hidden"] == (not can_set_color)
+    if can_set_color:
+        swatch = frame("colorWell")
+        assert swatch[0] - (placement[0] + placement[2]) == 8
+        assert swatch[1] == placement[1] and swatch[3] == placement[3]
+    assert title[1] - (placement[1] + placement[3]) == 8
+    if controls["placement"]["hidden"]:
+        assert rotate[1] == placement[1]
+    else:
+        assert placement[1] - (rotate[1] + rotate[3]) == 8
+    assert rotate[1] == interval[1] and rotate[3] == interval[3]
+    assert interval[0] - (rotate[0] + rotate[2]) == 12
+    assert interval[2] == placement[2]
+    assert rotate[1] - (random[1] + random[3]) == 8
+    sidebar, enclosure = frame("gallery", "sidebar"), frame("gallery", "enclosure")
+    assert controls["gallery"]["sharedBorder"] and gallery[0] - (sidebar[0] + sidebar[2]) == 1
+    assert sidebar[1] == gallery[1] and sidebar[3] == gallery[3]
+    assert random[1] >= enclosure[1] + enclosure[3] + 12
+    assert remove[1] == apply[1] and remove[3] == apply[3]
+    assert enclosure[1] - (apply[1] + apply[3]) == 4
+    width, height = head["width"], head["height"]
+    if head["transform"] & 1:
+        width, height = height, width
+    _, preview_y, w, h = frame("preview")
+    assert preview_y + h == title[1] + title[3]
+    # The native bezel and point rounding add a few points to the image's size.
+    assert abs(w - h * width / height) < 5
 
 
 def check_pane_transitions(scale, command, query, window, captures, artifacts):
@@ -104,7 +143,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert process.poll() is None, log_path.read_text()[-8000:]
         return next((w for w in command("windows") if w["pid"] == process.pid and w["title"] == title and w["visible"]), None)
 
-    pane_titles = {"Screen": "Desktop", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
+    pane_titles = {"Screen": "Desktop", "Arrangement": "Displays", "Display": "Displays", "Keyboard": "Keyboard", "Mouse": "Mouse"}
     until(lambda: window("System Preferences"), "native Preferences opens the index")
     font = query("--preferences-metadata", "Font")["controls"]
     def module_runtime(name):
@@ -243,36 +282,138 @@ def run(executable, probe, env, command, query, processes, artifacts):
     choose("scaleBtn", 120, True)
     restored = query("--display-state")
     assert restored["heads"] == initial["heads"]
-    screen = query("--preferences-metadata", "Screen")
+    wallpaper = query("--preferences-metadata", "Screen")["controls"]
+    assert {"preview", "sources", "grid", "rotate", "random", "interval", "applyAll"} <= wallpaper.keys()
+    check_wallpaper_layout(wallpaper, next(h for h in restored["heads"] if h["name"] == wallpaper["output"]))
+    assert "canvas" not in wallpaper
+    module_runtime("Screen")
+    screen = query("--preferences-metadata", "Arrangement")
     assert len(screen["controls"]["displays"]) == 2
     names = [d["name"] for d in screen["controls"]["displays"]]
     primary = next(i for i, name in enumerate(names) if next(h for h in initial["heads"] if h["name"] == name)["primary"])
     secondary = 1 - primary
 
+    def wallpaper_settings(output, **changes):
+        return input_request("wallpaper", output=output, **({"changes": changes} if changes else {}))
+
+    def desktop(name):
+        controls = query("--preferences-metadata", "Screen", name)["controls"]
+        assert controls["output"] == name and not controls["applyAll"]["hidden"]
+        return controls
+
+    original = [wallpaper_settings(name) for name in names]
+    try:
+        for name, color in zip(names, ("1e4061", "659576")):
+            wallpaper_settings(name, source="Solid Colors", file="", color=color, rotate=False)
+        windows = []
+        for name, color in zip(names, ("1E4061", "659576")):
+            panel = desktop(name)
+            windows.append(panel["windowNumber"])
+            assert panel["pictureName"]["text"] == f"Custom Color (#{color})"
+            assert panel["placement"]["hidden"] and panel["rotate"]["enabled"]
+            assert not panel["interval"]["enabled"] and not panel["random"]["enabled"]
+            check_wallpaper_layout(panel, next(h for h in restored["heads"] if h["name"] == name))
+            rendered = next(w for w in command("windows") if w["pid"] == process.pid and
+                            w["client_id"] == panel["windowNumber"] and w["visible"])
+            output = next(o for o in command("outputs") if o["name"] == name)
+            assert output["x"] <= rendered["x"] + rendered["width"] / 2 < output["x"] + output["width"]
+            assert output["y"] <= rendered["y"] + rendered["height"] / 2 < output["y"] + output["height"]
+        assert len(set(windows)) == 2
+        name = names[secondary]
+        wallpaper_settings(name, color="000000", rotate=True, random=False, interval=5)
+        until(lambda: wallpaper_settings(name)["color"] == "535374", "ordered swatches wrap from black to slate")
+        panel = desktop(name)
+        assert panel["pictureName"]["text"] == "Solid Slate" and panel["interval"]["enabled"] and panel["random"]["enabled"]
+        wallpaper_settings(name, random=True)
+        until(lambda: wallpaper_settings(name)["color"] != "535374", "random swatches advance")
+        wallpaper_settings(name, color="336699", interval=3600)
+        query("--preferences-action", "Screen", "applyAll", names[secondary])
+        assert all(wallpaper_settings(name) == wallpaper_settings(names[secondary]) for name in names)
+        wallpaper_settings(names[primary], source="Desktop Pictures", file="Earthrise.jpg",
+                           placement="Fit to Screen", rotate=True, random=True, interval=3600)
+        assert not desktop(names[primary])["placement"]["hidden"]
+        assert desktop(names[secondary])["pictureName"]["text"] == "Solid Aqua Blue"
+        head = next(h for h in restored["heads"] if h["name"] == names[primary])
+        for mode in ("Center", "Fill Screen", "Stretch to Fill Screen", "Tile", "Fit to Screen"):
+            wallpaper_settings(names[primary], placement=mode)
+            panel = desktop(names[primary])
+            assert panel["placement"]["title"] == mode
+            check_wallpaper_layout(panel, head)
+        query("--preferences-action", "Screen", "applyAll", names[primary])
+        copied = wallpaper_settings(names[secondary])
+        assert copied == wallpaper_settings(names[primary])
+        assert desktop(names[secondary])["pictureName"]["text"] == "Earthrise"
+        wallpaper_settings(names[primary], file="Saturn.jpg", placement="Center", interval=5, random=False)
+        until(lambda: wallpaper_settings(names[primary])["file"] != "Saturn.jpg", "independent wallpaper rotation")
+        assert wallpaper_settings(names[secondary]) == copied
+        folder = artifacts / "wallpaper-names"
+        folder.mkdir()
+        picture = folder / "A wallpaper with a filename that extends beyond the full width of the picture gallery.png"
+        first, second = (17, 94, 177), (198, 73, 29)
+        Image.new("RGB", (8, 8), first).save(picture)
+        linked = folder / "Linked picture.PNG"
+        linked.symlink_to(picture.name)
+        (folder / ".hidden.png").symlink_to(picture.name)
+        broken = folder / "missing.jpg"
+        broken.symlink_to("missing")
+        (folder / "directory.jpg").mkdir()
+        pipe = folder / "pipe.png"
+        os.mkfifo(pipe)
+        try:
+            wallpaper_settings(names[primary], source=str(picture.parent), file=picture.name, rotate=False,
+                               placement="Fill Screen")
+            panel = desktop(names[primary])
+        finally:
+            pipe.unlink()
+            broken.unlink()
+        assert panel["grid"]["itemCount"] == 2 and panel["grid"]["selection"] == picture.name
+        label = panel["pictureName"]["text"]
+        assert label.endswith("...") and picture.stem.startswith(label[:-3])
+        scale = next(h["scale"] for h in restored["heads"] if h["name"] == names[primary])
+        capture = captures / f"window-{panel['windowNumber']}-{scale}.png"
+        x, y, w, h = map(float, re.findall(r"-?\d+(?:\.\d+)?", panel["preview"]["base"]))
+
+        def preview_pixel():
+            with Image.open(capture) as image:
+                return image.convert("RGB").getpixel((round((x + w/2) * scale/120),
+                                                      image.height - round((y + h/2) * scale/120)))
+
+        until(lambda: capture.exists() and preview_pixel() == first, "preview shows the selected file")
+        Image.new("RGB", (8, 8), second).save(picture)
+        wallpaper_settings(names[primary], file=picture.name)
+        until(lambda: preview_pixel() == second, "preview refreshes an edited file at the same path")
+        wallpaper_settings(names[primary], file=linked.name)
+        assert desktop(names[primary])["grid"]["selection"] == linked.name
+    finally:
+        for name, config in zip(names, original):
+            wallpaper_settings(name, **config)
+
     def select(index):
-        return query("--preferences-action", "Screen", "select", str(index))
+        return query("--preferences-action", "Arrangement", "select", str(index))
 
     select(secondary)
-    choose("setMainBtn", 0, True, "Screen")
+    assert not any(w["pid"] == process.pid and w["visible"] and w["title"].startswith("Desktop")
+                   for w in command("windows"))
+    choose("setMainBtn", 0, True, "Arrangement")
     assert next(h for h in query("--display-state")["heads"] if h["name"] == names[secondary])["primary"]
     select(secondary)
-    choose("setStateBtn", 0, False, "Screen")
+    choose("setStateBtn", 0, False, "Arrangement")
     select(secondary)
-    choose("setStateBtn", 0, True, "Screen")
+    choose("setStateBtn", 0, True, "Arrangement")
     assert not next(h for h in query("--display-state")["heads"] if h["name"] == names[secondary])["enabled"]
     assert not select(primary)["controls"]["setStateBtn"]["enabled"], "UI may disable the last usable output"
     select(secondary)
-    choose("setStateBtn", 0, True, "Screen")
+    choose("setStateBtn", 0, True, "Arrangement")
     if select(primary)["controls"]["setMainBtn"]["enabled"]:
-        choose("setMainBtn", 0, True, "Screen")
+        choose("setMainBtn", 0, True, "Arrangement")
 
     # Drag the second monitor in the real flipped arrangement canvas. Revert
     # first leaves hardware untouched; applying it uses the same confirmation.
     def drag_monitor():
-        screen = query("--preferences-metadata", "Screen")
+        screen = query("--preferences-metadata", "Arrangement")
         box = screen["controls"]["displays"][secondary]
         x, y, width, height = map(float, re.findall(r"-?\d+(?:\.\d+)?", box["base"]))
-        panel = window("Desktop")
+        panel = window("Displays")
         x, y = round(panel["x"] + x + width / 2), round(panel["y"] + panel["height"] - y - height / 2)
         assert command(f"focus {panel['id']}")["ok"]
         assert command(f"pointer {x} {y}")["ok"]
@@ -281,16 +422,16 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert command(f"pointer {x} {y - 30}")["ok"]
         time.sleep(.10)
         assert command("button 272 0")["ok"]
-        until(lambda: query("--preferences-metadata", "Screen")["controls"]["applyBtn"]["enabled"],
+        until(lambda: query("--preferences-metadata", "Arrangement")["controls"]["applyBtn"]["enabled"],
               "monitor arrangement drag")
 
     before_arrangement = query("--display-state")["heads"]
     drag_monitor()
     assert query("--display-state")["heads"] == before_arrangement
-    query("--preferences-action", "Screen", "revertBtn", "0")
+    query("--preferences-action", "Arrangement", "revertBtn", "0")
     assert query("--display-state")["heads"] == before_arrangement
     drag_monitor()
-    choose("applyBtn", 0, True, "Screen")
+    choose("applyBtn", 0, True, "Arrangement")
     arranged = query("--display-state")["heads"]
     old = next(h for h in before_arrangement if h["name"] == names[secondary])
     moved = next(h for h in arranged if h["name"] == names[secondary])
@@ -314,6 +455,47 @@ def run(executable, probe, env, command, query, processes, artifacts):
     query("--preferences-metadata", "Display")
     until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane restores its extent")
     densities = []
+    short = folder / "Short.png"
+    Image.new("RGB", (8, 8), first).save(short)
+
+    def check_wallpaper_repaint(scale, capture, window):
+        panel = query("--preferences-metadata", "Screen")["controls"]
+        output = panel["output"]
+        saved = wallpaper_settings(output)
+
+        def bounds(key):
+            return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", panel[key]["base"])))
+
+        def frame(key, height):
+            x, y, w, h = bounds(key)
+            return (round(x * scale/120), height - round((y+h) * scale/120),
+                    round((x+w) * scale/120), height - round(y * scale/120))
+
+        def pixels(color):
+            if not capture.exists(): return None
+            with Image.open(capture) as image:
+                image = image.convert("RGB")
+                l, t, r, b = frame("preview", image.height)
+                if image.getpixel(((l+r)//2, (t+b)//2)) == color:
+                    return image.crop(frame("view", image.height)).tobytes()
+
+        try:
+            wallpaper_settings(output, source=str(folder), file=picture.name, rotate=False, placement="Fill Screen")
+            until(lambda: pixels(second), f"long wallpaper name renders at {scale}/120")
+            panel = desktop(output)
+            x, y, w, h = bounds("grid")
+            px, py = round(window["x"] + x + w * 5/6), round(window["y"] + window["height"] - y - h/2)
+            assert command(f"hit {px} {py}")["id"] == window["id"]
+            assert command(f"pointer {px} {py}")["ok"]
+            assert command("button 272 1")["ok"] and command("button 272 0")["ok"]
+            live = until(lambda: pixels(first), f"clicked wallpaper renders at {scale}/120")
+            capture.unlink()
+            query("--preferences-action", "Screen", "redraw", output)
+            fresh = until(lambda: pixels(first), f"full wallpaper pane redraw at {scale}/120")
+            assert live == fresh, f"changing wallpaper left stale pixels at {scale}/120"
+        finally:
+            wallpaper_settings(output, **saved)
+
     for scale in (120, 150, 180, 210, 240):
         for output in command("outputs"):
             assert command(f"test-scale {output['name']} {scale} 10000")["ok"]
@@ -333,6 +515,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
                 return panel, capture
             panel, capture = until(rendered, f"{module} Preferences submitted pixels at {scale}/120")
             shutil.copyfile(capture, artifacts / f"preferences-{module.lower()}-{scale}.png")
+            if module == "Screen": check_wallpaper_repaint(scale, capture, panel)
             densities.append(dict(module=module, scale=scale, width=panel["width"], height=panel["height"]))
     for output in command("outputs"):
         assert command(f"test-scale {output['name']} 120 10000")["ok"]

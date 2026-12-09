@@ -255,6 +255,29 @@ static void shell_order(struct wl_client *client, struct wl_resource *resource,
   }
 }
 
+static void shell_set_wallpaper(struct wl_client *client, struct wl_resource *resource,
+    uint32_t id, struct wl_resource *image)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(resource);
+  struct nextspace_output *output = output_by_id(server, id);
+  if (!output || !server->background) return;
+  if (!image) {
+    if (output->wallpaper) wlr_scene_node_destroy(&output->wallpaper->node);
+    output->wallpaper = NULL;
+    return;
+  }
+  struct wlr_buffer *buffer = wlr_buffer_try_from_resource(image);
+  if (!buffer) return;
+  if (output->wallpaper) {
+    wlr_scene_buffer_set_buffer(output->wallpaper, buffer);
+  } else {
+    output->wallpaper = wlr_scene_buffer_create(server->desktop_tree, buffer);
+    if (output->wallpaper) wlr_scene_node_place_above(&output->wallpaper->node, &server->background->node);
+  }
+  position_wallpaper(output);
+  wlr_buffer_unlock(buffer);
+}
+
 static void shell_background_snapshot(struct wl_client *client, struct wl_resource *resource)
 {
   struct nextspace_server *server = wl_resource_get_user_data(resource);
@@ -382,7 +405,7 @@ static const struct nextspace_shell_v1_interface shell_impl = {
   .set_detached_menu_owner = shell_set_detached_menu_owner,
   .screenshot_command = shell_screenshot_command, .screenshot_window = shell_screenshot_window,
   .place_dock_tile = shell_place_dock_tile, .get_window_thumbnail = shell_get_window_thumbnail,
-  .set_dock_preview = shell_set_dock_preview,
+  .set_dock_preview = shell_set_dock_preview, .set_wallpaper = shell_set_wallpaper,
 };
 
 static void shell_resource_destroy(struct wl_resource *resource)
@@ -473,7 +496,13 @@ static int shell_broker_ready(int fd, uint32_t mask, void *data)
   }
   if (count == 1 && received == 0 && !(message.msg_flags & (MSG_TRUNC | MSG_CTRUNC))) {
     if (byte == 'P') { session_lock_prepare_for_sleep(server); return 0; }
-    if (byte == 'W') { server->sleep_guard = false; server->sleep_acknowledged = false; return 0; }
+    if (byte == 'W') {
+      server->sleep_guard = false;
+      server->sleep_acknowledged = false;
+      if (server->shell_resource && wl_resource_get_version(server->shell_resource) >= NEXTSPACE_SHELL_V1_RESUMED_SINCE_VERSION)
+        nextspace_shell_v1_send_resumed(server->shell_resource);
+      return 0;
+    }
   }
   int type = 0; socklen_t size = sizeof(type);
   struct sockaddr_un address; socklen_t length = sizeof(address);

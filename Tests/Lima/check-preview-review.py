@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix='nextspace-review-regression-') as tempo
     runtime.mkdir(parents=True)
     (runtime/'manifest.json').write_text('[]\n')
     capacity=package/'project/Tests/Lima/preview-capacity.sh';capacity.parent.mkdir(parents=True)
-    for name in ('preview-capacity.sh','preview-launch.sh'):
+    for name in ('preview-capacity.sh','preview-launch.sh','preview-app-runtime.sh'):
         shutil.copy2(repo/'Tests/Lima'/name,capacity.parent/name)
     remote=root/'remote';remote.mkdir();archive=remote/'nextspace-browser-controls-update.tar.gz'
     primary_revision='1'*40
@@ -71,6 +71,7 @@ if sys.argv[1:3]==['-f','%z'] and Path(sys.argv[3]).name=='disk':
 else:os.execv('/usr/bin/stat',['stat',*sys.argv[1:]])
 ''')
     executable(fake/'df','#!/bin/sh\nprintf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/fixture 16777216 0 8388608 0%% /fixture\\n"\n')
+    executable(fake/'hostname', '#!/bin/sh\necho macbook\n')
     executable(fake/'ssh','#!'+sys.executable+'''\nimport os,shutil,sys
 from pathlib import Path
 assert sys.argv[1]=='home',sys.argv
@@ -134,13 +135,16 @@ elif args[0]=='shell':
   assert '/usr/bin/passwd -S' in args[6],args
   print('preview-user P')
  else:
-  assert args[4:]==['sudo','-n','/usr/bin/setpriv','--reuid=501','--regid=44','--init-groups','--reset-env','--',
-                    'env','NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
-                    'NEXTSPACE_PREVIEW_APP=toolkit','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
-                    'python3','/workspace/.build/native-ui/macbook-preview.py'],args
+  assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
+                    '/workspace/Tests/Lima/preview-app-runtime.sh',
+                    'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
+                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_REPORT_DISPLAY=1',
+                    'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
+                    'python3','/workspace/Tests/Lima/preview-display.py','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
   if int(Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).read_text())<required_disk:
    sys.exit(75)
+  print('NEXTSPACE_PREVIEW_MODE 1600 900')
   sys.exit(int(os.environ.get('NXS_REVIEW_GUEST_EXIT','0')))
 else:raise AssertionError(args)
 '''
@@ -187,6 +191,8 @@ else:raise AssertionError(args)
         check(initial+'-capacity-growth-restarts-only-the-project-vm',operations.count('start')==1 and operations.count('stop')==int(initial=='Running'))
         check(initial+'-approved-capacity-is-applied-before-launch',Path(env['NXS_REVIEW_ACTUAL_DISK']).read_text()==str(28*1024**3))
         check(initial+'-existing-preview-entry-is-launched',calls[-1]['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py')
+        check(initial+'-guest-mode-reaches-the-preview-window',
+              (d/'nextspace-lima/nextspace-gui/preview-display-mode').read_text()=='1600 900\n')
         check(initial+'-launcher-announces-desktop', 'Starting the NEXTSPACE desktop.' in result.stdout)
         check(initial+'-disk-and-identity-are-preserved',all((d/rel).read_bytes()==value for rel,value in saved.items()))
         check(initial+'-unrelated-launcher-and-project-state-preserved','# Preserve this local customization.' in l.read_text() and (s/'project/unrelated.txt').read_text()=='preserve existing state\n' and stat.S_IMODE(l.stat().st_mode)==0o751)

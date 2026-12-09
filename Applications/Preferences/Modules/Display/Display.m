@@ -43,6 +43,9 @@
 
 #import "AppController.h"
 #import "Display.h"
+#import "Screen.h"
+#import <AppKit/NSTabView.h>
+#import <AppKit/NSTabViewItem.h>
 
 @implementation DisplayPrefs
 
@@ -77,6 +80,7 @@
 
   [image release];
 
+  [arrangement release];
   [view release];
   [systemScreen release];
   if (saveConfigTimer) {
@@ -115,13 +119,32 @@
     [rotationBtn setEnabled:NO]; [reflectionBtn setEnabled:NO];
   }
 
-  // Desktop background
-  CGFloat red, green, blue;
-  if ([systemScreen backgroundColorRed:&red green:&green blue:&blue] == YES) {
-    desktopBackground = [NSColor colorWithDeviceRed:red green:green blue:blue alpha:1.0];
-    [colorBtn setColor:desktopBackground];
-    [systemScreen setBackgroundColorRed:red green:green blue:blue];
-    [colorBtn setEnabled:YES];
+  NSView *colorGroup = [colorBtn superview];
+  while (colorGroup && ![colorGroup isKindOfClass:[NSBox class]]) colorGroup = [colorGroup superview];
+  if ([[(NSBox *)colorGroup title] isEqual:@"Background Color"]) [colorGroup removeFromSuperview];
+  else [colorBtn setHidden:YES];
+
+  arrangement = [ScreenPreferences new];
+  NSView *layout = [arrangement view];
+  if (layout) {
+    NSView *settings = view;
+    NSSize size = [settings frame].size;
+    size.width = MAX(size.width, NSWidth([layout frame])) + 20;
+    size.height = MAX(size.height, NSHeight([layout frame])) + 40;
+    tabs = [[NSTabView alloc] initWithFrame:NSMakeRect(0, 0, size.width, size.height)];
+    for (NSView *content in @[settings, layout]) {
+      NSString *name = content == settings ? @"Display" : @"Arrangement";
+      NSTabViewItem *tab = [[[NSTabViewItem alloc] initWithIdentifier:name] autorelease];
+      [tab setLabel:name];
+      NSView *page = [[[NSView alloc] initWithFrame:[tabs contentRect]] autorelease];
+      [content setFrameOrigin:NSMakePoint(floor((NSWidth([page bounds]) - NSWidth([content frame])) / 2),
+                                          floor((NSHeight([page bounds]) - NSHeight([content frame])) / 2))];
+      [page addSubview:content];
+      [tab setView:page];
+      [tabs addTabViewItem:tab];
+    }
+    view = tabs;
+    [settings release];
   }
 
   [[NSNotificationCenter defaultCenter] addObserver:self
@@ -160,6 +183,8 @@
 - (NSArray *)searchTargets
 {
   return @[
+    @{@"id": @"arrangement", @"title": @"Arrangement",
+      @"aliases": @[@"monitor position", @"main display", @"enable display", @"disable display"]},
     @{@"id": @"resolution", @"title": @"Resolution",
       @"aliases": @[@"screen size", @"monitor resolution", @"display mode", @"pixels"]},
     @{@"id": @"refreshRate", @"title": @"Refresh Rate",
@@ -169,6 +194,11 @@
 
 - (NSView *)revealSearchTarget:(NSString *)identifier
 {
+  if ([identifier isEqualToString:@"arrangement"]) {
+    [tabs selectTabViewItemWithIdentifier:@"Arrangement"];
+    return [arrangement view];
+  }
+  [tabs selectTabViewItemWithIdentifier:@"Display"];
   if ([identifier isEqualToString:@"resolution"]) {
     return resolutionBtn;
   }
@@ -214,7 +244,6 @@
   for (id button in [NSArray arrayWithObjects:rotationBtn, reflectionBtn, nil]) {
     [button setTarget:self]; [button setAction:@selector(nativeDisplayChanged:)];
   }
-  [colorBtn setEnabled:NO]; /* Native background control has a separate compositor contract. */
 }
 - (void)updateNativeControls
 {
@@ -448,28 +477,6 @@
     });
   } else {
     NSLog(@"Unknown slider moved");
-  }
-}
-
-- (IBAction)backgroundChanged:(id)sender
-{
-  NSColor *color = [sender color];
-  NSColor *rgbColor = [color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
-
-  // NSLog(@"Display: backgroundChanged: %@", [sender className]);
-  if ([systemScreen setBackgroundColorRed:[rgbColor redComponent]
-                                    green:[rgbColor greenComponent]
-                                     blue:[rgbColor blueComponent]] == YES) {
-    OSEDefaults *defs = [OSEDefaults globalUserDefaults];
-    NSDictionary *dBack;
-
-    dBack = @{
-      @"Red" : [NSNumber numberWithFloat:[color redComponent]],
-      @"Green" : [NSNumber numberWithFloat:[color greenComponent]],
-      @"Blue" : [NSNumber numberWithFloat:[color blueComponent]],
-      @"Alpha" : [NSNumber numberWithFloat:1.0]
-    };
-    [defs setObject:dBack forKey:OSEDesktopBackgroundColor];
   }
 }
 

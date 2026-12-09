@@ -2,6 +2,16 @@
 # Launch the existing preview after its guest storage preflight.
 set -eu
 vm_lima=${1:?Pass the bundled limactl path}
+vm_instance=${2:?Pass the existing Lima instance directory}
+
+sharing_interface=''
+if [ -f "$(dirname "$0")/preview-sharing.sh" ]; then
+  sharing_interface=$(/bin/sh "$(dirname "$0")/preview-sharing-network.sh" "$vm_lima" "$vm_instance") || sharing_interface=''
+  if ! "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-sharing.sh "$sharing_interface"; then
+    sharing_interface=''
+    echo 'Some Sharing services are unavailable in this preview.' >&2
+  fi
+fi
 
 preview_password_status() {
   "$vm_lima" shell --workdir / nextspace-gui /bin/sh -c '
@@ -32,7 +42,31 @@ if [ "${password_status#* }" = P ]; then
   preview_locker=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker
 fi
 
-exec "$vm_lima" shell --workdir / nextspace-gui \
-  sudo -n /usr/bin/setpriv --reuid=501 --regid=44 --init-groups --reset-env -- \
-  env NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
-  XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/.build/native-ui/macbook-preview.py
+set -o pipefail
+mode_file="$vm_instance/preview-display-mode"
+mode_stage=$(mktemp "$vm_instance/.preview-display-mode.XXXXXX")
+trap 'rm -f -- "$mode_stage"' EXIT
+carriage_return=$(printf '\r')
+
+# Keep an interactive SSH terminal while reading its display-mode updates.
+set -- "$vm_lima"
+if [ -t 0 ] && [ -t 1 ]; then
+  set -- /usr/bin/script -q /dev/null "$@"
+fi
+"$@" shell --workdir / nextspace-gui \
+  sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
+  NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
+  NEXTSPACE_PREVIEW_REPORT_DISPLAY=1 \
+  NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
+  XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \
+  /workspace/.build/native-ui/macbook-preview.py |
+while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%"$carriage_return"}
+  case "$line" in
+    'NEXTSPACE_PREVIEW_MODE '*)
+      printf '%s\n' "${line#NEXTSPACE_PREVIEW_MODE }" > "$mode_stage"
+      mv -f "$mode_stage" "$mode_file"
+      ;;
+    *) printf '%s\n' "$line" ;;
+  esac
+done
