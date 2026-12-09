@@ -150,7 +150,10 @@ static void viewport_scroll_impl(void *frame,struct PointI position,const void *
    * half-pixel alignment tolerance can retain a former zoom's fractional
    * phase, so supply its existing setter with the exact native point. */
   struct ViewportRect exact={position.x,position.y,0,0};
+  int check_scrollers=document_scrollers_exist();
+  struct PointI previous=check_scrollers?viewport_engine_position(frame):(struct PointI){0};
   original_viewport_scroll_impl(frame,position,native_position?&exact:range,origin,script);
+  if(check_scrollers)document_scroller_scrolled(frame,previous);
   bound=node&&viewport_data(frame,&data,0)&&data.node==node&&data.id==id;
   if(bound&&!viewport_syncing){viewport_data(frame,&data,1);viewport_invalidate(&data);}
   static __thread unsigned logged;
@@ -175,6 +178,8 @@ static struct Detour viewport_detours[]={
   {NXS_GECKO_VIEWPORT_REFLOW_OFFSET,gecko_viewport_reflow_bytes,viewport_reflow,(void **)&original_viewport_reflow},
   {NXS_GECKO_VIEWPORT_COMPUTE_RECT_OFFSET,gecko_viewport_compute_rect_bytes,viewport_compute_rect,&original_viewport_compute_rect},
   {NXS_GECKO_VIEWPORT_LAYOUT_RANGE_OFFSET,gecko_viewport_layout_range_bytes,viewport_layout_range,&original_viewport_layout_range},
-  {NXS_GECKO_VIEWPORT_SCROLL_IMPL_OFFSET,gecko_viewport_scroll_impl_bytes,viewport_scroll_impl,(void **)&original_viewport_scroll_impl},
   {NXS_GECKO_VIEWPORT_SELECTION_SCROLL_OFFSET,gecko_viewport_selection_scroll_bytes,viewport_selection_scroll,(void **)&original_viewport_selection_scroll}
+};
+static struct Detour viewport_scroll_detour={
+  NXS_GECKO_VIEWPORT_SCROLL_IMPL_OFFSET,gecko_viewport_scroll_impl_bytes,viewport_scroll_impl,(void **)&original_viewport_scroll_impl
 };
