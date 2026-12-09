@@ -24,8 +24,8 @@ the desktop in the same Terminal. Later launches reuse the verified package for
 that commit. The first build can take several minutes while Docker prepares the
 Linux toolchain.
 
-On macOS 14 and later, resize the Mac window to set the preview resolution.
-Use Displays → Scale in NEXTSPACE to change the size of text and controls.
+Choose the resolution in NEXTSPACE Displays. The Mac preview window fits the
+desktop's proportions and can be resized independently.
 The first launch with the window update restarts the existing VM once.
 
 The updater also repairs the existing `Start.command` launch block. A running

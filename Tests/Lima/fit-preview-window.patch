@@ -1,15 +1,82 @@
 --- a/virtualization_view.m
 +++ b/virtualization_view.m
-@@ -434,3 +433,0 @@
--        // setContentAspectRatio is used to maintain the aspect ratio when the user resizes the window.
--        [_window setContentAspectRatio:sizeInPixels];
--
-@@ -640,0 +638,3 @@
-+    NSScrollView *scrollView = (NSScrollView *)_window.contentView;
-+    scrollView.hasVerticalScroller = _isZoomEnabled;
-+    scrollView.hasHorizontalScroller = _isZoomEnabled;
-@@ -656,2 +656,2 @@
+@@ -181,0 +182,4 @@
++    NSString *_guestDisplayModePath;
++    NSTimer *_guestDisplayModeTimer;
++    NSSize _guestDisplaySize;
++    CGFloat _guestDisplayWindowWidth;
+@@ -228,0 +233,2 @@
++    [_guestDisplayModeTimer invalidate];
++    [_guestDisplayModePath release];
+@@ -399,0 +406,2 @@
++    [_guestDisplayModeTimer invalidate];
++    _guestDisplayModeTimer = nil;
+@@ -444,0 +453,8 @@
++    _guestDisplayWindowWidth = _window.contentView.frame.size.width;
++    NSString *limaHome = NSProcessInfo.processInfo.environment[@"LIMA_HOME"];
++    if (limaHome.length) {
++        _guestDisplayModePath = [[limaHome stringByAppendingPathComponent:@"nextspace-gui/preview-display-mode"] copy];
++        _guestDisplayModeTimer = [NSTimer timerWithTimeInterval:0.25
++            target:self selector:@selector(refreshGuestDisplayMode:) userInfo:nil repeats:YES];
++        [[NSRunLoop mainRunLoop] addTimer:_guestDisplayModeTimer forMode:NSRunLoopCommonModes];
++    }
+@@ -448,0 +465,54 @@
++}
++
++// Virtualization reports the requested size. Use the guest's active scanout
++// to fit the window when a user changes the resolution from inside Linux.
++- (void)refreshGuestDisplayMode:(NSTimer *)timer
++{
++    FILE *mode = fopen(_guestDisplayModePath.fileSystemRepresentation, "r");
++    if (!mode) return;
++    unsigned int width, height;
++    char extra;
++    int fields = fscanf(mode, "%4u %4u %c", &width, &height, &extra);
++    fclose(mode);
++    if (fields != 2 || width < 32 || width > 8192 || height < 32 || height > 8192) return;
++    NSSize size = NSMakeSize(width, height);
++    if (NSEqualSizes(size, _guestDisplaySize)) return;
++    _guestDisplaySize = size;
++#ifdef INCLUDE_TARGET_OSX_14
++    if (@available(macOS 14.0, *)) {
++        _virtualMachineView.automaticallyReconfiguresDisplay = NO;
++    }
++#endif
++    [self fitGuestDisplay];
++}
++
++- (void)fitGuestDisplay
++{
++    if (NSEqualSizes(_guestDisplaySize, NSZeroSize) || (_window.styleMask & NSWindowStyleMaskFullScreen)) return;
++    NSRect oldFrame = _window.frame;
++    NSSize oldContent = _window.contentView.frame.size;
++    CGFloat chromeWidth = oldFrame.size.width - oldContent.width;
++    CGFloat chromeHeight = oldFrame.size.height - oldContent.height;
++    NSRect available = (_window.screen ?: NSScreen.mainScreen).visibleFrame;
++    CGFloat ratio = _guestDisplaySize.width / _guestDisplaySize.height;
++    CGFloat width = MIN(_guestDisplayWindowWidth,
++        MIN(available.size.width - chromeWidth, (available.size.height - chromeHeight) * ratio));
++    if (width <= 0) return;
++    CGFloat frameWidth = width + chromeWidth;
++    CGFloat frameHeight = width / ratio + chromeHeight;
++    NSRect frame = NSMakeRect(
++        MAX(NSMinX(available), MIN(NSMinX(oldFrame), NSMaxX(available) - frameWidth)),
++        MAX(NSMinY(available), MIN(NSMaxY(oldFrame), NSMaxY(available)) - frameHeight),
++        frameWidth, frameHeight);
++    _window.contentAspectRatio = _guestDisplaySize;
++    if (!NSEqualRects(frame, oldFrame)) [_window setFrame:frame display:YES];
++}
++
++- (void)windowDidEndLiveResize:(NSNotification *)notification
++{
++    _guestDisplayWindowWidth = _window.contentView.frame.size.width;
++}
++
++- (void)windowDidExitFullScreen:(NSNotification *)notification
++{
++    [self fitGuestDisplay];
+@@ -656,2 +726,2 @@
 -    scrollView.hasVerticalScroller = YES;
 -    scrollView.hasHorizontalScroller = YES;
-+    scrollView.scrollerStyle = NSScrollerStyleOverlay;
-+    scrollView.autohidesScrollers = YES;
++    scrollView.hasVerticalScroller = NO;
++    scrollView.hasHorizontalScroller = NO;

@@ -23,7 +23,6 @@ p.add_argument('--output',required=True,type=Path)
 a=p.parse_args()
 repo=Path(__file__).resolve().parents[2]
 legacy=a.original_launcher.read_text()
-host_major=int(subprocess.check_output(['/usr/bin/sw_vers','-productVersion'],text=True).split('.')[0])
 rows=[]
 def check(case,passed):
     rows.append(dict(case=case,passed=bool(passed)))
@@ -139,12 +138,13 @@ elif args[0]=='shell':
   assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
                     'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
-                    'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_FIT_WINDOW='+os.environ['NXS_REVIEW_FIT_WINDOW'],
+                    'NEXTSPACE_PREVIEW_APP=toolkit',
                     'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
-                    'python3','/workspace/.build/native-ui/macbook-preview.py'],args
+                    'python3','/workspace/Tests/Lima/preview-display.py','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
   if int(Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).read_text())<required_disk:
    sys.exit(75)
+  print('NEXTSPACE_PREVIEW_MODE 1600 900')
   sys.exit(int(os.environ.get('NXS_REVIEW_GUEST_EXIT','0')))
 else:raise AssertionError(args)
 '''
@@ -173,7 +173,6 @@ else:raise AssertionError(args)
                  NXS_REVIEW_LOG=str(log),NXS_REVIEW_REMOTE=str(remote),
                  NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured),
                  NXS_REVIEW_REVISION=primary_revision,NXS_REVIEW_BRANCH='master',
-                 NXS_REVIEW_FIT_WINDOW=str(int(host_major>=14)),
                  NXS_REVIEW_BUILD_FIXTURE=str(pending),NXS_REVIEW_BUILD_LOG=str(folder/'builds.log'))
         saved={str(path.relative_to(downloads)):path.read_bytes() for path in [instance/'disk',keys/'user',keys/'user.pub',instance/'vz-identifier']}
         return downloads,support,launcher,review,status,log,env,saved
@@ -192,6 +191,8 @@ else:raise AssertionError(args)
         check(initial+'-capacity-growth-restarts-only-the-project-vm',operations.count('start')==1 and operations.count('stop')==int(initial=='Running'))
         check(initial+'-approved-capacity-is-applied-before-launch',Path(env['NXS_REVIEW_ACTUAL_DISK']).read_text()==str(28*1024**3))
         check(initial+'-existing-preview-entry-is-launched',calls[-1]['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py')
+        check(initial+'-guest-mode-reaches-the-preview-window',
+              (d/'nextspace-lima/nextspace-gui/preview-display-mode').read_text()=='1600 900\n')
         check(initial+'-launcher-announces-desktop', 'Starting the NEXTSPACE desktop.' in result.stdout)
         check(initial+'-disk-and-identity-are-preserved',all((d/rel).read_bytes()==value for rel,value in saved.items()))
         check(initial+'-unrelated-launcher-and-project-state-preserved','# Preserve this local customization.' in l.read_text() and (s/'project/unrelated.txt').read_text()=='preserve existing state\n' and stat.S_IMODE(l.stat().st_mode)==0o751)

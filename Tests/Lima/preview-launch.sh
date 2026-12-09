@@ -42,15 +42,23 @@ if [ "${password_status#* }" = P ]; then
   preview_locker=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker
 fi
 
-host_version=$(/usr/bin/sw_vers -productVersion)
-preview_fit_window=0
-if [ "${host_version%%.*}" -ge 14 ]; then
-  preview_fit_window=1
-fi
+set -o pipefail
+mode_file="$vm_instance/preview-display-mode"
+mode_stage=$(mktemp "$vm_instance/.preview-display-mode.XXXXXX")
+trap 'rm -f -- "$mode_stage"' EXIT
 
-exec "$vm_lima" shell --workdir / nextspace-gui \
+"$vm_lima" shell --workdir / nextspace-gui \
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
-  NEXTSPACE_PREVIEW_FIT_WINDOW="$preview_fit_window" \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
-  XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/.build/native-ui/macbook-preview.py
+  XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \
+  /workspace/.build/native-ui/macbook-preview.py |
+while IFS= read -r line || [ -n "$line" ]; do
+  case "$line" in
+    'NEXTSPACE_PREVIEW_MODE '*)
+      printf '%s\n' "${line#NEXTSPACE_PREVIEW_MODE }" > "$mode_stage"
+      mv -f "$mode_stage" "$mode_file"
+      ;;
+    *) printf '%s\n' "$line" ;;
+  esac
+done
