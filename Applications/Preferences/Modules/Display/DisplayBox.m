@@ -170,11 +170,13 @@
   NSSize  iSize = [owner.dockImage size];
   NSPoint iPoint = NSMakePoint(boxFrame.size.width-iSize.width-3,
                                boxFrame.size.height-iSize.height-3);
-  if (isMainDisplay)
+  if ([owner showsDockOnDisplay:displayName])
     {
       [owner.dockImage compositeToPoint:iPoint
                               operation:NSCompositeSourceOver];
-      
+    }
+  if (isMainDisplay)
+    {
       iSize = [owner.appIconYardImage size];
       iPoint = NSMakePoint(3,3);
       [owner.appIconYardImage compositeToPoint:iPoint

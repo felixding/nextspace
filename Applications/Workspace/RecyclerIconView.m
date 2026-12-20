@@ -22,6 +22,7 @@
 /* Shared Recycler artwork and file operations. SPDX-License-Identifier: GPL-2.0-or-later */
 #import <GNUstepGUI/GSDisplayServer.h>
 #import "RecyclerIconView.h"
+NSString *const WSRecyclerDockIconDidChangeNotification = @"WSRecyclerDockIconDidChange";
 #import "Recycler.h"
 #import "Processes/ProcessManager.h"
 
@@ -40,6 +41,30 @@
 - (BOOL)acceptsFirstMouse:(NSEvent *)theEvent
 {
   return YES;
+}
+
+- (void)dealloc
+{
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [super dealloc];
+}
+
+- (void)recyclerIconChanged:(NSNotification *)notification
+{
+  [self setImage:[recycler iconImage]];
+  NSInteger count = [recycler itemsCount];
+  [mirroredBadge setStringValue:count ? [NSString stringWithFormat:@"%ld", (long)count] : @""];
+}
+
+- (void)mirrorRecyclerIcon
+{
+  if (mirroredBadge) return;
+  mirroredBadge = [[[NXTIconBadge alloc] initWithPoint:NSMakePoint(2, 51) text:@""
+    font:[NSFont systemFontOfSize:9] textColor:[NSColor blackColor] shadowColor:[NSColor whiteColor]] autorelease];
+  [self addSubview:mirroredBadge];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(recyclerIconChanged:)
+    name:WSRecyclerDockIconDidChangeNotification object:recycler];
+  [self recyclerIconChanged:nil];
 }
 - (void)mouseDown:(NSEvent *)event { [recycler mouseDown:event]; }
 

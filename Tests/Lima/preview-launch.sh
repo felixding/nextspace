@@ -24,19 +24,18 @@ preview_password_status() {
 }
 
 password_status=$(preview_password_status) || password_status=''
-if [ -n "$password_status" ] && [ "${password_status#* }" != P ] && [ -t 0 ] && [ -t 1 ]; then
-  printf 'Set a password for Lock Screen in the NEXTSPACE preview VM? [y/N] '
-  read -r reply || reply=''
-  case "$reply" in
-    y|Y|yes|YES)
-      preview_user=${password_status%% *}
-      if "$vm_lima" --tty=true shell --workdir / nextspace-gui sudo -n /usr/bin/passwd "$preview_user"; then
-        password_status=$(preview_password_status) || password_status=''
-      fi
-      ;;
-  esac
+if [ "${NEXTSPACE_REVIEW_SET_PASSWORD:-false}" = true ]; then
+  if [ -z "$password_status" ]; then
+    echo 'Lock Screen password setup is unavailable in this preview.' >&2
+    exit 1
+  fi
+  echo 'Set the NEXTSPACE preview password in this Terminal window.'
+  preview_user=${password_status%% *}
+  "$vm_lima" --tty=true shell --workdir / nextspace-gui sudo -n /usr/bin/passwd "$preview_user"
+  password_status=$(preview_password_status)
 fi
 
+# A locked preview account must not stop an ordinary desktop launch.
 preview_locker=''
 if [ "${password_status#* }" = P ]; then
   preview_locker=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker
@@ -57,6 +56,7 @@ fi
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
   NEXTSPACE_PREVIEW_REPORT_DISPLAY=1 \
+  NEXTSPACE_PREVIEW_SCALE="${NEXTSPACE_REVIEW_SCALE:-}" \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
   XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \
   /workspace/.build/native-ui/macbook-preview.py |

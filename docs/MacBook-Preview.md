@@ -4,56 +4,46 @@ Use this same workflow whenever the user reviews or tests any NEXTSPACE change.
 The paths and commands stay the same across features and revisions. The
 historical browser wording in the archive filename covers all preview updates.
 
-The agent tests each update on the Mac mini (`home.local`) in its existing
-`nextspace-gui` VM using `bash ~/Downloads/Review.command`. For optional user
-review on the MacBook, copy the same script there once:
+The agent tests each update in this Mac's existing `nextspace-gui` VM. Run the
+launcher by double-clicking `Review.command` in the project folder, or from a
+Terminal:
 
 ```sh
-scp home:/Users/felixding/projects/nextspace/Tests/Lima/Review.command ~/Downloads/Review.command
+cd ~/projects/nextspace
+./Review.command
 ```
 
-For every subsequent review or test, run:
+It verifies and installs the package published from the local checkout, then
+launches the desktop in the same Terminal. Publish a fresh package before
+reviewing a new commit. The first build can take several minutes while the Linux toolchain is prepared.
+A local development package records the compiled source checksums in
+`REVIEW-WORKTREE.json`. Review launches the latest published and manifest-verified
+build for the active commit. Further source edits do not prevent reopening it.
 
-```sh
-bash ~/Downloads/Review.command
-```
-
-It verifies and installs the package for the commit checked out on the Mac
-mini. On a cache miss, it builds that commit on the Mac mini and then launches
-the desktop in the same Terminal. Later launches reuse the verified package for
-that commit. The first build can take several minutes while Docker prepares the
-Linux toolchain.
-
-Choose the resolution in NEXTSPACE Displays. The Mac preview window fits the
-desktop's proportions and can be resized independently.
-The first launch with the window update restarts the existing VM once.
+The preview opens full screen on the Mac's built-in display (or main display
+if there is no built-in display), using its backing-pixel resolution and scale.
+Use `./Review.command --scale=1.5` to override the scale for testing. The supported
+overrides are 1, 1.25, 1.5, 1.75 and 2. NEXTSPACE Displays can still change the
+guest resolution and scale during review. The VM restarts when the Mac display
+configuration changes.
 
 The updater also repairs the existing `Start.command` launch block. A running
 `nextspace-gui` instance is reused directly; configuration edits and VM startup
 run only when it is stopped. Updating the launcher preserves its other contents,
 the VM disk and its existing identity.
 
-The underlying manual steps remain available:
+The existing VM is stored at `.build/lima-home/nextspace-gui` and the preview
+support folder at `.build/preview-support`. Git ignores the entire `.build`
+directory. The launcher uses these paths directly and preserves the VM disk,
+SSH identity and installed user data. Existing Downloads symlinks may still
+point to these same directories.
 
-Close the running preview with Ctrl+C in its Terminal. On the MacBook, run:
+The desktop opens without waiting for password setup. To enable Lock Screen,
+run `./Review.command --set-password` in Terminal and set the preview account's
+password there.
 
-```sh
-scp home:/Users/felixding/projects/nextspace/.build/native-ui/nextspace-browser-controls-update.tar.gz ~/Downloads/
-tar -xzf ~/Downloads/nextspace-browser-controls-update.tar.gz -C ~/Downloads
-bash ~/Downloads/nextspace-browser-controls-update/Update.command
-```
-
-Then run the existing `~/Downloads/nextspace-preview-support/Start.command`.
-
-The support folder stays at `~/Downloads/nextspace-preview-support`. The existing
-VM stays at `~/Downloads/nextspace-lima/nextspace-gui`. Ordinary updates reuse
-that VM disk and the existing preview app and launcher.
-
-If the preview account has no password, the launcher offers to set one in Terminal.
-Lock Screen is available once that guest password is set.
-
-Before starting the desktop, the launcher checks space inside the VM for the
-runtime, private browser resources and profile growth. If needed, it removes
+Before starting the desktop, the launcher checks free bytes and file entries
+inside the VM for the runtime, icon themes, private browser resources and profile growth. If needed, it removes
 closed previews' disposable profiles and caches, verified unused runtime copies,
 and verified browser resource copies left behind by earlier launches. Live
 sessions, the current runtime, evidence and uncertain files stay intact. The Mac
@@ -86,7 +76,7 @@ Use the [app regression checks](App-Regression-Checks.md) for the installed-app 
 
 Publish the qualified archive with its build commit using
 `python3 Tests/Lima/publish-preview.py <archive> --revision <full-commit>` on the
-Mac mini. This registers the package for the active checkout lookup and
+local checkout. This registers the package for the active checkout lookup and
 refreshes the established archive and checksum for that checkout.
 
 Firefox and Chromium are available in Applications and open on demand.

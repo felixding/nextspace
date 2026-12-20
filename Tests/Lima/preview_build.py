@@ -27,13 +27,13 @@ def docker_command():
     search = os.pathsep.join((os.environ.get('PATH', ''), '/usr/local/bin', '/opt/homebrew/bin'))
     docker = shutil.which('docker', path=search)
     if docker is None:
-        raise RuntimeError('The Mac mini’s Docker builder is unavailable.')
+        raise RuntimeError('Docker is unavailable on this Mac.')
     host = None if os.environ.get('DOCKER_CONTEXT') else os.environ.get('DOCKER_HOST')
     if not host:
         host = subprocess.check_output([docker, 'context', 'inspect', '--format',
                                         '{{.Endpoints.docker.Host}}'], text=True).strip()
     if not host.startswith('unix://'):
-        raise RuntimeError('The preview builder requires the Mac mini’s local Docker socket.')
+        raise RuntimeError('The preview builder requires this Mac’s local Docker socket.')
     return docker
 
 
@@ -122,7 +122,8 @@ def build_preview_lima(repo, revision, source_dir):
                 raise ValueError(f'Preview app source failed checksum verification: {url}')
             subprocess.run(['/usr/bin/tar', '-xzf', str(archive), '-C', str(work)], check=True)
             archive.unlink()
-        subprocess.run(['/usr/bin/patch', '-p1'], input=patch.stdout, cwd=work / 'vz-3.7.1', check=True)
+        patch_root = work if b'--- a/lima-2.2.1/' in patch.stdout else work / 'vz-3.7.1'
+        subprocess.run(['/usr/bin/patch', '-p1'], input=patch.stdout, cwd=patch_root, check=True)
 
         scratch = work / 'tmp'
         scratch.mkdir()

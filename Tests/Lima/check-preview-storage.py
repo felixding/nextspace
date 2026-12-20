@@ -158,6 +158,22 @@ with tempfile.TemporaryDirectory(prefix='preview-storage-check-', dir=test_paren
         recovered = storage.ensure_preview_space(current, [current / 'library'], base)
     check('preflight-remeasures-space-after-scoped-cleanup', recovered['complete'] and
           not (recoverable / 'runtime/firefox-profile').exists())
+    inode_limited = closed(base, 'inode-limited')
+    with patch.object(storage, 'process_references', return_value=(set(), lambda p: False, False)), \
+            patch.object(storage, 'free_inodes', side_effect=[17_852, 17_852, 100_000]):
+        recovered = storage.ensure_preview_space(current, [current / 'library'], base)
+    check('inode-pressure-reclaims-closed-caches-even-with-enough-bytes', recovered['complete'] and
+          recovered['before_free_inodes'] == 17_852 and recovered['after_free_inodes'] == 100_000 and
+          not (inode_limited / 'runtime/cache').exists())
+    with patch.object(storage, 'process_references', return_value=(set(), lambda p: False, True)), \
+            patch.object(storage, 'free_inodes', return_value=17_852):
+        try:
+            storage.ensure_preview_space(current, [current / 'library'], base)
+        except storage.InsufficientPreviewSpace as error:
+            rejected = '17,852 free file entries' in str(error)
+        else:
+            rejected = False
+    check('insufficient-inodes-fails-before-desktop', rejected)
 
     original = closed(base, 'original-format')
     transitional = closed(base, 'reaper-format')

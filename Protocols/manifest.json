@@ -83,8 +83,8 @@
     },
     {
       "path": "Protocols/nextspace-shell-v1.xml",
-      "sha256": "ac2bbaeb0d2ae4ab37f71c6efa6305ccbe72d68cd8f1c3b3cbd07ca87dfd2c8b",
-      "source": "NEXTSPACE shell extension versions 1-27",
+      "sha256": "f840817ff157c7c0abff4bc999e9e399e4e739ae670736e3e83d4ce979197b6a",
+      "source": "NEXTSPACE shell extension versions 1-29",
       "license": "MIT"
     },
     {

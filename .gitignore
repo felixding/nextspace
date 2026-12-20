@@ -23,6 +23,7 @@
 *.dir
 *~
 .build
+.DS_Store
 __pycache__/
 /Libraries/gnustep/back/Source/wayland/generated/
 .wayland-generated/

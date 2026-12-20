@@ -48,6 +48,7 @@
   DisplayBox     *selectedBox;
   CGFloat scaleFactor;
   NSDictionary *nativePositions;
+  NSDictionary *dockDisplays;
 }
 
 @property (readonly) NSImage *dockImage;
@@ -56,6 +57,8 @@
 
 - (NSView *)view;
 - (void)updateDisplayBoxList;
+- (void)updateDockDisplays:(NSDictionary *)visibility;
+- (BOOL)showsDockOnDisplay:(NSString *)name;
 
 - (void)displayBoxClicked:(DisplayBox *)sender;
 

@@ -2,38 +2,73 @@
 # Stable MacBook entry point for reviewing any NEXTSPACE change.
 set -euo pipefail
 
-downloads="$HOME/Downloads"
-support_dir="$downloads/nextspace-preview-support"
-update_dir="$downloads/nextspace-browser-controls-update"
+checkout_dir=${NEXTSPACE_CHECKOUT:-$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)}
+export NEXTSPACE_CHECKOUT="$checkout_dir"
+support_dir="$checkout_dir/.build/preview-support"
 archive_name="nextspace-browser-controls-update.tar.gz"
-source_dir="home:/Users/felixding/projects/nextspace/.build/native-ui"
+source_dir="$checkout_dir/.build/native-ui"
 vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
-export LIMA_HOME="$downloads/nextspace-lima"
+export LIMA_HOME="$checkout_dir/.build/lima-home"
+
+units=''
+set_password=false
+for arg in "$@"; do
+  case "$arg" in
+    --scale=1) units=120 ;;
+    --scale=1.25) units=150 ;;
+    --scale=1.5) units=180 ;;
+    --scale=1.75) units=210 ;;
+    --scale=2) units=240 ;;
+    --set-password) set_password=true ;;
+    *) echo 'Usage: Review.command [--scale=1|1.25|1.5|1.75|2] [--set-password]' >&2; exit 2 ;;
+  esac
+done
+if [[ "$set_password" == true && (! -t 0 || ! -t 1) ]]; then
+  echo 'Run Review.command --set-password in Terminal.' >&2
+  exit 2
+fi
+export NEXTSPACE_REVIEW_SET_PASSWORD="$set_password"
 
 if [[ ! -x "$vm_lima" || ! -f "$support_dir/Start.command" ]]; then
   printf 'Existing preview installation not found at: %s\n' "$support_dir" >&2
   exit 1
 fi
 
-staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-review.XXXXXX")
+display=$(osascript -l JavaScript -e '
+    ObjC.import("AppKit");
+    ObjC.import("CoreGraphics");
+    const screens = $.NSScreen.screens;
+    const id = screen => Number(ObjC.unwrap(screen.deviceDescription.objectForKey("NSScreenNumber")));
+    let screen = $.NSScreen.mainScreen;
+    for (let i = 0; i < screens.count; i++) {
+        const candidate = screens.objectAtIndex(i);
+        if ($.CGDisplayIsBuiltin(id(candidate))) { screen = candidate; break; }
+    }
+    const scale = screen.backingScaleFactor;
+    const size = screen.frame.size;
+    [id(screen), Math.round(size.width * scale), Math.round(size.height * scale), Math.round(120 * scale)].join(" ");
+')
+if [[ ! "$display" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ (120|240)$ ]]; then
+  echo 'Could not determine the Mac display resolution and scaling.' >&2
+  exit 1
+fi
+read -r screen width height host_units <<< "$display"
+export NEXTSPACE_REVIEW_SCREEN="$screen"
+export NEXTSPACE_REVIEW_DISPLAY_MODE="${width}x${height}"
+export NEXTSPACE_REVIEW_SCALE="${units:-$host_units}"
+export NEXTSPACE_REVIEW_READY_PATH="$LIMA_HOME/nextspace-gui/preview-display-mode"
+display_stamp="$LIMA_HOME/nextspace-gui/review-host-display"
+
+staging_dir=$(mktemp -d "$checkout_dir/.build/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
 trap cleanup EXIT
 
 printf 'Getting the latest preview update…\n'
-if [[ "$(hostname -s)" == home ]]; then
-  local_dir=${source_dir#home:}
-  # The Mac mini already holds this archive. An APFS clone keeps the verified
-  # Downloads copy independent without allocating the whole package twice.
-  cp -c "$local_dir/$archive_name" "$staging_dir/$archive_name" 2>/dev/null ||
-    cp "$local_dir/$archive_name" "$staging_dir/$archive_name"
-  cp "$local_dir/$archive_name.sha256" "$staging_dir/"
-else
-  scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
-fi
+# Use the published package from this Mac's checkout.
+cp -c "$source_dir/$archive_name" "$staging_dir/$archive_name" 2>/dev/null ||
+  cp "$source_dir/$archive_name" "$staging_dir/$archive_name"
+cp "$source_dir/$archive_name.sha256" "$staging_dir/"
 (cd "$staging_dir" && shasum -a 256 -c "$archive_name.sha256")
-mv -f "$staging_dir/$archive_name" "$downloads/$archive_name"
-tar -xzf "$downloads/$archive_name" -C "$downloads"
-(cd "$update_dir" && shasum -a 256 -c MANIFEST.sha256 >/dev/null)
 
 vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
 case "$vm_state" in
@@ -82,7 +117,18 @@ PY
 esac
 
 printf 'Installing the preview update…\n'
-bash "$update_dir/Update.command" "$support_dir"
+NEXTSPACE_REVIEW_ARCHIVE="$staging_dir/$archive_name" \
+  bash "$checkout_dir/Tests/Lima/Update.command" "$support_dir"
+
+# The virtual GPU is configured when the VM starts. Reuse it only when the
+# host display is still the one it was started for.
+vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
+if [[ "$vm_state" == Running && (! -f "$display_stamp" || "$(cat "$display_stamp")" != "$display") ]]; then
+  printf 'Restarting the preview to match your Mac display…\n'
+  "$vm_lima" --tty=false stop nextspace-gui
+fi
+rm -f -- "$NEXTSPACE_REVIEW_READY_PATH"
+printf '%s\n' "$display" > "$display_stamp"
 cleanup
 trap - EXIT
 printf 'Launching the preview. Press Ctrl+C here to end it.\n'

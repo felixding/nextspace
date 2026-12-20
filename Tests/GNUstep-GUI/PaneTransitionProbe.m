@@ -95,16 +95,25 @@ int main(void)
     require([field currentEditor] && [host contentView] == peer, "An active editor could not veto navigation");
     [field setDelegate:nil];
     CGFloat beforeClose = NSHeight([window frame]);
-    [host setContentView:small animated:YES];
+    NSRect closedFrame = [window frame];
+    closedFrame.size.height = NSHeight(initial);
+    closedFrame.origin.y = NSMaxY([window frame]) - NSHeight(closedFrame);
+    __block NSUInteger completed = 0;
+    [host setContentView:small windowFrame:closedFrame animated:YES completion:^{
+      require([small superview] == host, "Completion ran before the selected pane was installed");
+      completed++;
+    }];
     waitFor(^BOOL{ return NSHeight([window frame]) < beforeClose; }, "Pane did not begin shrinking");
     require(![small window], "Expected to close the window during its transition");
     [window close];
     require([small superview] == host, "Closing mid-transition lost the selected pane");
+    require(completed == 1, "Closing mid-transition lost the selection completion");
     [window makeKeyAndOrderFront:nil];
     // Allow the compositor's activation configure to reach the reopened window.
     NSDate *settled = [NSDate dateWithTimeIntervalSinceNow:.25];
     waitFor(^BOOL{ return [settled timeIntervalSinceNow] <= 0; }, "Reopen did not settle");
     require(NSHeight([window frame]) == NSHeight(initial), "Reopening restored an intermediate pane height");
+    require(completed == 1, "Reopening repeated the selection completion");
   }
   return 0;
 }

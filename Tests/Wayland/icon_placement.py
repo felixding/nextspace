@@ -41,10 +41,20 @@ def check_layout(command, output, crowded=False):
 
 
 def click_tile(command, tile, count=1):
+    identifier = tile["id"]
+
+    def hittable():
+        current = next((w for w in command("windows") if w["id"] == identifier and w["visible"]), None)
+        if current is None:
+            return False
+        x, y = current["x"] + current["width"] - 1, current["y"] + current["height"] // 2
+        assert command(f"pointer {x} {y}")["ok"]
+        return command(f"hit {x} {y}")["id"] == identifier
+
+    # Layout can still move a visible tile after a window is hidden or restored.
     time.sleep(0.35)
-    assert command(f"pointer {tile['x'] + tile['width'] - 1} {tile['y'] + tile['height'] // 2}")["ok"]
-    for _ in range(count):
-        assert command("button 272")["ok"]
+    until(hittable, "the current Dock tile receives pointer input")
+    assert command("button 272" if count == 1 else f"clicks 272 {count}")["ok"]
 
 
 def track(command, icon, point, cancel=False, restart=None):
@@ -81,8 +91,11 @@ def check(command, query, pid, artifacts, restart=None):
         return next((w for w in dock_tiles(command) if w["pid"] == pid and w["style"] & 64), None)
 
     def at(point):
-        current = icon()
-        return current if current and (current["x"], current["y"]) == point else None
+        # While finishing a swap the dragged icon can occupy the requested
+        # slot before the existing pin has moved away.
+        occupants = [w for w in dock_tiles(command) if (w["x"], w["y"]) == point]
+        if len(occupants) == 1 and occupants[0]["pid"] == pid and occupants[0]["style"] & 64:
+            return occupants[0]
 
     def unpinned():
         return any(a["Name"] == "WaylandProbe.GNUstep" for a in query("--undocked"))
@@ -112,9 +125,9 @@ def check(command, query, pid, artifacts, restart=None):
         until(lambda: at(pinned) and not unpinned(), "drag inserts the pin at the selected row")
         second = pinned[0], pinned[1] + size
         track(command, icon, second)
-        until(lambda: at(second), "drag swaps two unlocked pins")
+        until(lambda: at(second) and not unpinned(), "drag swaps two unlocked pins")
         track(command, icon, pinned)
-        until(lambda: at(pinned), "drag restores both swapped pins")
+        until(lambda: at(pinned) and not unpinned(), "drag restores both swapped pins")
         records.append(dict(scale=scale, pinned=pinned, temporary=temporary, pid=pid))
 
     for name, scale in original.items():

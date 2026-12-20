@@ -81,6 +81,7 @@
 - (id)init;
 
 - (void)setIconImage:(NSImage *)image;
+- (NSImage *)iconImage;
 - (void)updateIconImage;
 - (void)updatePanel;
 - (void)mouseDown:(NSEvent *)event;

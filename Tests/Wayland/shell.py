@@ -151,6 +151,11 @@ def run(compositor, shell_probe, registry_probe, artifacts, gui_probe=None, work
                    WLR_HEADLESS_OUTPUTS="2", WLR_RENDERER="pixman")
         for key in ("DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"):
             env.pop(key, None)
+        data_home = Path(runtime) / "data"
+        (data_home / "applications").mkdir(parents=True)
+        (data_home / "applications/org.example.SwitcherFixture.desktop").write_text(
+            "[Desktop Entry]\nType=Application\nName=Switcher Fixture\nExec=/usr/bin/true\nStartupWMClass=SwitcherFixtureAlias\n")
+        env["XDG_DATA_HOME"] = str(data_home)
         control, control_child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         broker, broker_child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         control.settimeout(5)
@@ -275,6 +280,12 @@ def run(compositor, shell_probe, registry_probe, artifacts, gui_probe=None, work
             assert next(w for w in command("windows") if w["focused"])["id"] == first["id"]
             keys((56, 1), (15, 1), (15, 0), (15, 1), (15, 0), (56, 0))
             assert next(w for w in command("windows") if w["focused"])["id"] == first["id"]
+            keys((56, 1), (15, 1), (15, 0), (102, 1), (102, 0), (56, 0))
+            assert next(w for w in command("windows") if w["focused"])["id"] == first["id"], "Home selects the active app"
+            keys((56, 1), (15, 1), (15, 0), (107, 1), (107, 0), (56, 0))
+            shell.wait(lambda: shell.windows[floating["id"]]["flags"] & 1, "End selects the last app")
+            shell.send(f"activate {first['id']}")
+            shell.wait(lambda: shell.windows[first["id"]]["flags"] & 1, "Restore focus before hiding")
             keys((56, 1), (15, 1), (15, 0), (35, 1), (35, 0), (56, 0))
             shell.wait(lambda: shell.windows[floating["id"]]["flags"] & 32, "Hide selected app")
             assert next(w for w in command("windows") if w["focused"])["id"] == first["id"]
@@ -345,6 +356,38 @@ def run(compositor, shell_probe, registry_probe, artifacts, gui_probe=None, work
             replacement.process.kill(); replacement.process.wait(timeout=5)
             restarted = connect()
             assert restarted.snapshot() == recovered
+            grouped = []
+            for title, app_id in (("GroupedOne", "org.example.SwitcherFixture"),
+                                  ("GroupedTwo", "SwitcherFixtureAlias")):
+                with (artifacts / (title + ".log")).open("w") as log:
+                    member = subprocess.Popen([registry_probe, "--window", title, "0"],
+                        env=dict(env, NEXTSPACE_TEST_APP_ID=app_id), stdout=log, stderr=log)
+                processes.append(member)
+                grouped.append(member)
+                window = restarted.wait(lambda: next((w for w in restarted.windows.values()
+                    if w["title"] == title), None), "grouped member window")
+                restarted.send(f"activate {window['id']}")
+                restarted.wait(lambda: restarted.windows[window["id"]]["flags"] & 1, "group member focus")
+            restarted.send(f"activate {first['id']}")
+            restarted.wait(lambda: restarted.windows[first["id"]]["flags"] & 1, "group fixture focus return")
+            keys((56, 1), (15, 1), (15, 0), (15, 1), (15, 0), (56, 0))
+            restarted.wait(lambda: restarted.windows[floating["id"]]["flags"] & 1,
+                "two processes with one canonical desktop identity occupy one switcher position")
+            restarted.send(f"activate {first['id']}")
+            restarted.wait(lambda: restarted.windows[first["id"]]["flags"] & 1, "prepare grouped quit")
+            restarted.send(f"activate {window['id']}")
+            restarted.wait(lambda: restarted.windows[window["id"]]["flags"] & 1, "group recency")
+            restarted.send(f"activate {first['id']}")
+            restarted.wait(lambda: restarted.windows[first["id"]]["flags"] & 1, "prepare thumbnail selection")
+            keys((56, 1), (15, 1), (15, 0), (108, 1), (108, 0), (107, 1), (107, 0), (28, 1), (28, 0), (56, 0))
+            restarted.wait(lambda: any(w["title"] == "GroupedOne" and w["flags"] & 1 for w in restarted.windows.values()),
+                "End selects the last thumbnail within the application")
+            restarted.send(f"activate {first['id']}")
+            restarted.wait(lambda: restarted.windows[first["id"]]["flags"] & 1, "prepare group quit")
+            keys((56, 1), (15, 1), (15, 0), (16, 1), (16, 0), (56, 0))
+            assert all(member.wait(timeout=5) == 0 for member in grouped), "quit reaches each application process"
+            restarted.wait(lambda: not any(w["title"].startswith("Grouped") for w in restarted.windows.values()),
+                "all group windows close")
             with (artifacts / "switcher-quit.log").open("w") as log:
                 quitter = subprocess.Popen([registry_probe, "--window", "SwitcherQuit", "0"],
                     env=env, stdout=log, stderr=log)

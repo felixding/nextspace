@@ -8,7 +8,7 @@ import shutil
 import hashlib
 from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 from integration import until
 
 
@@ -51,7 +51,7 @@ def check_wallpaper_layout(controls, head):
 
 
 def check_pane_transitions(scale, command, query, window, captures, artifacts):
-    controls = query("--preferences-icon", "Sharing")
+    controls = query("--preferences-icon", "Sound")
     overview = until(lambda: panel if (panel := window("System Preferences")) and
                      panel["height"] == controls["target_height"] and panel["preferred_scale"] == scale else None,
                      "Preferences overview at its fitted size")
@@ -60,6 +60,20 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
     width = overview["width"]
     left, top, right, bottom = (overview["frame_" + side] for side in ("left", "top", "right", "bottom"))
     overview_size = (edge(width), edge(overview["height"]))
+    assert all(abs(logical - actual) <= 1 for logical, actual in zip(controls["logical"], controls["base"][2:])), (
+        scale, "pane icon was scaled to fit the screen", controls)
+
+    if controls["scrollable"]:
+        vx, vy, vw, vh = controls["viewport"]
+        assert command(f"pointer {round(overview['x'] + vx + vw / 2)} {round(overview['y'] + overview['height'] - vy - vh / 2)}")["ok"]
+        assert command("scroll -1000")["ok"]
+        initial = query("--preferences-icon-position", "Updates")["slot_center"][1]
+        assert command("scroll 1000")["ok"]
+        scrolled = until(lambda: pos if (pos := query("--preferences-icon-position", "Updates")["slot_center"][1]) > initial else None,
+                         "overview scrolls at natural icon size")
+        assert vy <= scrolled <= vy + vh, (scale, scrolled, controls["viewport"])
+        assert command("scroll -1000")["ok"]
+        controls = query("--preferences-icon", "Sound")
 
     def read_pixels():
         with Image.open(capture) as image:
@@ -67,12 +81,12 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
 
     until(lambda: capture.exists() and read_pixels().size == overview_size, "overview pixels at target scale")
     pixels = read_pixels()
-    # The last category's background spans the window even when height limits the grid.
-    band_y = edge(overview["height"] - bottom - 3)
-    band = pixels.getpixel((edge(width // 2), band_y))
-    assert all(pixels.getpixel((edge(x), band_y)) == band for x in (left + 2, width - right - 2)), (
+    # The category background spans the document, including when the overview scrolls.
+    vx, vy, vw, vh = controls["viewport"]
+    band_y = edge(overview["height"] - vy - 3)
+    assert pixels.getpixel((edge(vx + 2), band_y)) == pixels.getpixel((edge(vx + vw - 2), band_y)), (
         scale, "overview has side gutters")
-    for target, button in (("Sharing", "slot_center"), ("System Preferences", "show_all_center")):
+    for target, button in (("Sound", "slot_center"), ("System Preferences", "show_all_center")):
         x, y = controls[button]
         x, y = round(overview["x"] + x), round(overview["y"] + overview["height"] - y)
         assert command(f"hit {x} {y}")["id"] == overview["id"]
@@ -104,8 +118,8 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
         final = read_pixels()
         label = f"preferences-{target.replace(' ', '-')}-{scale}"
         final.save(artifacts / f"{label}-final.png")
-        assert heights == sorted(heights, reverse=target == "Sharing"), (target, heights)
-        assert final.height == edge(heights[-1]) and (final.height < pixels.height) == (target == "Sharing")
+        assert heights == sorted(heights, reverse=target == "Sound"), (target, heights)
+        assert final.height == edge(heights[-1]) and (final.height < pixels.height) == (target == "Sound")
         # Compare the live search field and separator, then the shared upper pane
         # at fixed pixel coordinates. A stretched snapshot fails the latter comparison.
         toolbar = (edge(width // 2), edge(top), edge(width - right - 4), edge(top + 36))
@@ -124,7 +138,13 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
                 image = image.convert("RGB")
             (artifacts / f"{label}-{height}.png").write_bytes(data)
             assert difference(image.crop(toolbar), pixels.crop(toolbar)) < 2, (target, scale, height, "toolbar")
-            assert difference(image.crop(pane), Image.blend(start, end, p)) < 5, (target, scale, height, "pane")
+            actual, expected = image.crop(pane), Image.blend(start, end, p)
+            # Fractional backing offsets resample one-pixel textures in the
+            # snapshots. Average adjacent pixels when comparing the crossfade.
+            if scale % 120:
+                actual = actual.filter(ImageFilter.BoxBlur(1))
+                expected = expected.filter(ImageFilter.BoxBlur(1))
+            assert difference(actual, expected) < 5, (target, scale, height, "pane")
             intermediate += 1
         assert intermediate, (target, scale, "no intermediate frame", heights)
         pixels = final
@@ -239,6 +259,25 @@ def run(executable, probe, env, command, query, processes, artifacts):
     assert "scaleBtn" in metadata["controls"] and "effectiveSize" in metadata["controls"]
     display_height = metadata["target_height"]
     until(lambda: (w := window("Displays")) and w["height"] == display_height, "Displays pane opens at its settled size")
+    output_names = [h["name"] for h in initial["heads"] if h["enabled"]]
+    assert input_request("dock-displays") == dict.fromkeys(output_names, True)
+    for output in output_names:
+        panel = query("--preferences-metadata", "Display", output)["controls"]
+        assert panel["output"] == output and panel["dockBtn"]["state"] == 1
+        assert panel["dockBtn"]["title"] == "Show Dock on this display"
+        assert "resolutionsList" in panel, "Each display has a resolution list"
+        dropdowns = [list(map(float, re.findall(r"-?\d+(?:\.\d+)?", panel[key]["frame"])))
+                     for key in ("colorsBtn", "rateBtn", "scaleBtn", "rotationBtn")]
+        assert all(a[1] > b[1] for a, b in zip(dropdowns, dropdowns[1:])), "Fractional scaling is the third dropdown"
+        display_window = until(lambda: next((w for w in command("windows") if w["pid"] == process.pid and
+            w["client_id"] == panel["windowNumber"] and w["visible"]), None), "its Displays pane is visible")
+        x, y, width, height = map(float, re.findall(r"-?\d+(?:\.\d+)?", panel["dockBtn"]["base"]))
+        point = (round(display_window["x"] + x + 10), round(display_window["y"] + display_window["height"] - y - height / 2))
+        for visible in (False, True):
+            assert command(f"pointer {point[0]} {point[1]}")["ok"]
+            assert command("button 272")["ok"]
+            until(lambda: input_request("dock-displays") == {
+                name: visible if name == output else True for name in output_names}, "Dock checkbox changes only its display")
     measurements = []
 
     def choose(control, tag, keep, module="Display"):
@@ -275,9 +314,6 @@ def run(executable, probe, env, command, query, processes, artifacts):
     choose("scaleBtn", 240, False)
     choose("rotationBtn", 1, True)
     assert any(h["transform"] == 1 for h in query("--display-state")["heads"])
-    choose("reflectionBtn", 4, True)
-    assert any(h["transform"] == 5 for h in query("--display-state")["heads"])
-    choose("reflectionBtn", 0, True)
     choose("rotationBtn", 0, True)
     choose("scaleBtn", 120, True)
     restored = query("--display-state")
@@ -407,8 +443,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
     if select(primary)["controls"]["setMainBtn"]["enabled"]:
         choose("setMainBtn", 0, True, "Arrangement")
 
-    # Drag the second monitor in the real flipped arrangement canvas. Revert
-    # first leaves hardware untouched; applying it uses the same confirmation.
+    # Like the reference pane, releasing a display commits its arrangement.
     def drag_monitor():
         screen = query("--preferences-metadata", "Arrangement")
         box = screen["controls"]["displays"][secondary]
@@ -422,17 +457,21 @@ def run(executable, probe, env, command, query, processes, artifacts):
         assert command(f"pointer {x} {y - 30}")["ok"]
         time.sleep(.10)
         assert command("button 272 0")["ok"]
-        until(lambda: query("--preferences-metadata", "Arrangement")["controls"]["applyBtn"]["enabled"],
-              "monitor arrangement drag")
+        until(lambda: query("--display-state")["heads"] != before_arrangement,
+              "monitor arrangement drag commits on release")
 
     before_arrangement = query("--display-state")["heads"]
     drag_monitor()
-    assert query("--display-state")["heads"] == before_arrangement
-    query("--preferences-action", "Arrangement", "revertBtn", "0")
-    assert query("--display-state")["heads"] == before_arrangement
-    drag_monitor()
-    choose("applyBtn", 0, True, "Arrangement")
     arranged = query("--display-state")["heads"]
+    arranged_boxes = query("--preferences-metadata", "Arrangement")["controls"]["displays"]
+    secondary_name = names[secondary]
+    assert not input_request("dock-displays", output=secondary_name, visible=False)[secondary_name]
+    until(lambda: any(h["name"] == secondary_name and h["work_width"] == h["logical_width"]
+                      for h in query("--display-state")["heads"]), "the Dock's work area changes")
+    time.sleep(.15)
+    assert query("--preferences-metadata", "Arrangement")["controls"]["displays"] == arranged_boxes, "Dock visibility preserves the arrangement"
+    assert input_request("dock-displays", output=secondary_name, visible=True)[secondary_name]
+    until(lambda: query("--display-state")["heads"] == arranged, "restore the arranged Dock work area")
     old = next(h for h in before_arrangement if h["name"] == names[secondary])
     moved = next(h for h in arranged if h["name"] == names[secondary])
     assert moved["y"] < old["y"], "Dragging upward must lower the logical top-left output Y"

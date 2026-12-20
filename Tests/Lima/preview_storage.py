@@ -160,6 +160,7 @@ def cleanup_closed_previews(storage=STORAGE, keep_runtime=None):
     if storage.is_symlink() or storage.stat().st_uid != os.getuid():
         raise ValueError('Preview storage has a different owner')
     before = shutil.disk_usage(storage).free
+    before_inodes = free_inodes(storage)
     device = storage.stat().st_dev
     live, in_use, uncertain = process_references(storage)
     deleted = []
@@ -204,8 +205,13 @@ def cleanup_closed_previews(storage=STORAGE, keep_runtime=None):
                 continue
     after = shutil.disk_usage(storage).free
     return dict(before_free_bytes=before, after_free_bytes=after,
+                before_free_inodes=before_inodes, after_free_inodes=free_inodes(storage),
                 reclaimed_bytes=max(0, after - before), deleted=deleted,
                 uncertain_process_access=uncertain)
+
+
+def free_inodes(storage):
+    return os.statvfs(storage).f_favail
 
 
 def ensure_preview_space(payload, resource_packs, storage=STORAGE):
@@ -217,19 +223,29 @@ def ensure_preview_space(payload, resource_packs, storage=STORAGE):
     # Patched resources can grow. Include both their private copies, a possible
     # new runtime install, and space for browser profiles/logs before any GUI.
     required = 512 * 1024**2 + 2 * sum(Path(p).stat().st_size for p in resource_packs)
+    # The two shipped icon themes alone unpack about 48,000 archive entries.
+    # Leave room for those files, browser caches, and other session resources.
+    required_inodes = 65_536
     if not keep.exists():
         required += sum(p.stat().st_size for p in payload.rglob('*') if p.is_file() and not p.is_symlink())
+        required_inodes += len(manifest_records(manifest))
     required = max(1024**3, required)
     before = shutil.disk_usage(storage).free
+    before_inodes = free_inodes(storage)
     receipt = dict(before_free_bytes=before, after_free_bytes=before,
+                   before_free_inodes=before_inodes, after_free_inodes=before_inodes,
                    reclaimed_bytes=0, deleted=[], uncertain_process_access=False)
-    if before < required:
+    if before < required or before_inodes < required_inodes:
         receipt = cleanup_closed_previews(storage, keep)
-    receipt.update(required_free_bytes=required, complete=receipt['after_free_bytes'] >= required)
+    receipt.update(required_free_bytes=required, required_free_inodes=required_inodes,
+                   complete=(receipt['after_free_bytes'] >= required and
+                             receipt['after_free_inodes'] >= required_inodes))
     if not receipt['complete']:
         raise InsufficientPreviewSpace('Not enough free space inside the preview VM: '
                                        f"{receipt['after_free_bytes'] / 1024**2:.0f} MiB free; "
-                                       f"{required / 1024**2:.0f} MiB required after safe cleanup. "
+                                       f"{required / 1024**2:.0f} MiB required; "
+                                       f"{receipt['after_free_inodes']:,} free file entries; "
+                                       f"{required_inodes:,} required after safe cleanup. "
                                        'The desktop was not started; uncertain files were preserved.')
     return receipt
 

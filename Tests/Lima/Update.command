@@ -2,12 +2,12 @@
 set -euo pipefail
 
 update_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-support_dir=${1:-"$HOME/Downloads/nextspace-preview-support"}
+checkout_dir=${NEXTSPACE_CHECKOUT:-"$HOME/projects/nextspace"}
+support_dir=${1:-"$checkout_dir/.build/preview-support"}
 vm_app="$support_dir/NEXTSPACE Preview.app"
 vm_lima="$vm_app/Contents/MacOS/limactl"
 archive_root=nextspace-browser-controls-update
 archive_name="$archive_root.tar.gz"
-checkout_dir=/Users/felixding/projects/nextspace
 runtime_path=.build/native-ui/runtime-update
 
 if [[ ! -f "$support_dir/Start.command" || ! -x "$vm_lima" || ! -d "$support_dir/project" ]]; then
@@ -16,14 +16,10 @@ if [[ ! -f "$support_dir/Start.command" || ! -x "$vm_lima" || ! -d "$support_dir
 fi
 
 active_checkout() {
-  if [[ "$(hostname -s)" == home ]]; then
-    git -C "$checkout_dir" rev-parse --verify HEAD && git -C "$checkout_dir" rev-parse --abbrev-ref HEAD
-    return
-  fi
-  ssh home "git -C $checkout_dir rev-parse --verify HEAD && git -C $checkout_dir rev-parse --abbrev-ref HEAD"
+  git -C "$checkout_dir" rev-parse --verify HEAD && git -C "$checkout_dir" rev-parse --abbrev-ref HEAD
 }
 
-staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-update.XXXXXX")
+staging_dir=$(mktemp -d "$checkout_dir/.build/nextspace-update.XXXXXX")
 runtime_dir="$support_dir/project/$runtime_path"
 runtime_stage=''
 install_lock=''
@@ -53,20 +49,15 @@ while :; do
   revision=${checkout%%$'\n'*}
   branch=${checkout#*$'\n'}
   if [[ ! "$revision" =~ ^[0-9a-f]{40}$ || -z "$branch" || "$branch" == "$checkout" ]]; then
-    echo 'Could not identify the active NEXTSPACE checkout on the Mac mini.' >&2
+    echo 'Could not identify the active local NEXTSPACE checkout.' >&2
     exit 1
   fi
   attempt=$(mktemp -d "$staging_dir/checkout.XXXXXX")
-  archive="$update_dir/../$archive_name"
+  archive="${NEXTSPACE_REVIEW_ARCHIVE:-$update_dir/../$archive_name}"
   if [[ "$(tar -xOf "$archive" "$archive_root/REVIEW-COMMIT" 2>/dev/null || true)" != "$revision" ]]; then
     source_dir="$checkout_dir/.build/native-ui/review-packages/$revision"
-    if [[ "$(hostname -s)" == home ]]; then
-      /usr/bin/python3 -B "$checkout_dir/Tests/Lima/publish-preview.py" --repo "$checkout_dir" --build --revision "$revision"
-      cp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$attempt/"
-    else
-      ssh home "/usr/bin/python3 -B $checkout_dir/.build/native-ui/review-builder/publish-preview.py --repo $checkout_dir --build --revision $revision"
-      scp "home:$source_dir/$archive_name" "home:$source_dir/$archive_name.sha256" "$attempt/"
-    fi
+    /usr/bin/python3 -B "$checkout_dir/Tests/Lima/publish-preview.py" --repo "$checkout_dir" --build --revision "$revision"
+    cp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$attempt/"
     (cd "$attempt" && shasum -a 256 -c "$archive_name.sha256")
     archive="$attempt/$archive_name"
   fi
@@ -92,7 +83,7 @@ if ! mkdir "$support_dir/.review-update"; then
 fi
 install_lock="$support_dir/.review-update"
 
-export LIMA_HOME=${LIMA_HOME:-"$HOME/Downloads/nextspace-lima"}
+export LIMA_HOME=${LIMA_HOME:-"$checkout_dir/.build/lima-home"}
 vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
 case "$vm_state" in
   Running)

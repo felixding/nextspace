@@ -1,82 +1,211 @@
---- a/virtualization_view.m
-+++ b/virtualization_view.m
-@@ -181,0 +182,4 @@
-+    NSString *_guestDisplayModePath;
-+    NSTimer *_guestDisplayModeTimer;
-+    NSSize _guestDisplaySize;
-+    CGFloat _guestDisplayWindowWidth;
-@@ -228,0 +233,2 @@
-+    [_guestDisplayModeTimer invalidate];
-+    [_guestDisplayModePath release];
-@@ -399,0 +406,2 @@
-+    [_guestDisplayModeTimer invalidate];
-+    _guestDisplayModeTimer = nil;
-@@ -444,0 +453,8 @@
-+    _guestDisplayWindowWidth = _window.contentView.frame.size.width;
-+    NSString *limaHome = NSProcessInfo.processInfo.environment[@"LIMA_HOME"];
-+    if (limaHome.length) {
-+        _guestDisplayModePath = [[limaHome stringByAppendingPathComponent:@"nextspace-gui/preview-display-mode"] copy];
-+        _guestDisplayModeTimer = [NSTimer timerWithTimeInterval:0.25
-+            target:self selector:@selector(refreshGuestDisplayMode:) userInfo:nil repeats:YES];
-+        [[NSRunLoop mainRunLoop] addTimer:_guestDisplayModeTimer forMode:NSRunLoopCommonModes];
+--- a/lima-2.2.1/pkg/driver/vz/vm_darwin.go
++++ b/lima-2.2.1/pkg/driver/vz/vm_darwin.go
+@@ -56,0 +57,10 @@
++
++func reviewDisplaySize() (int, int) {
++	var width, height int
++	var extra string
++	count, _ := fmt.Sscanf(os.Getenv("NEXTSPACE_REVIEW_DISPLAY_MODE"), "%dx%d%s", &width, &height, &extra)
++	if count == 2 && width >= 640 && width <= 8192 && height >= 480 && height <= 8192 {
++		return width, height
++	}
++	return 1920, 1200
++}
+@@ -646 +656,2 @@
+-			scanoutConfiguration, err := vz.NewVirtioGraphicsScanoutConfiguration(1920, 1200)
++			width, height := reviewDisplaySize()
++			scanoutConfiguration, err := vz.NewVirtioGraphicsScanoutConfiguration(int64(width), int64(height))
+--- a/lima-2.2.1/pkg/driver/vz/vz_driver_darwin.go
++++ b/lima-2.2.1/pkg/driver/vz/vz_driver_darwin.go
+@@ -482 +482,2 @@
+-		return l.machine.StartGraphicApplication(1920, 1200, vz.WithWindowTitle(title))
++		width, height := reviewDisplaySize()
++		return l.machine.StartGraphicApplication(float64(width), float64(height), vz.WithWindowTitle(title))
+--- a/vz-3.7.1/virtualization_view.m
++++ b/vz-3.7.1/virtualization_view.m
+@@ -174,0 +175,3 @@
++    NSSize _reviewDisplayPixels;
++    NSTimer *_reviewDisplayTimer;
++    BOOL _reviewReady;
+@@ -201,2 +204 @@
+-        // Configure the app to automatically respond to changes in the display size.
+-        view.automaticallyReconfiguresDisplay = YES;
++        view.automaticallyReconfiguresDisplay = NO;
+@@ -205,0 +208 @@
++    _reviewDisplayPixels = NSMakeSize(windowWidth, windowHeight);
+@@ -209 +212 @@
+-    _window = [self createMainWindowWithTitle:windowTitle width:windowWidth height:windowHeight];
++    _window = [self createMainWindowWithTitle:windowTitle width:MIN(windowWidth, 800) height:MIN(windowHeight, 500)];
+@@ -228,0 +232 @@
++    [_reviewDisplayTimer invalidate];
+@@ -350 +353,0 @@
+-    [toolbarItems addObject:ZoomToolbarIdentifier];
+@@ -395,0 +399,30 @@
++    if (NSProcessInfo.processInfo.environment[@"NEXTSPACE_REVIEW_READY_PATH"].length) {
++        _reviewDisplayTimer = [NSTimer timerWithTimeInterval:0.25 target:self
++                             selector:@selector(refreshReviewDisplay:) userInfo:nil repeats:YES];
++        [[NSRunLoop mainRunLoop] addTimer:_reviewDisplayTimer forMode:NSRunLoopCommonModes];
 +    }
-@@ -448,0 +465,54 @@
 +}
 +
-+// Virtualization reports the requested size. Use the guest's active scanout
-+// to fit the window when a user changes the resolution from inside Linux.
-+- (void)refreshGuestDisplayMode:(NSTimer *)timer
++- (void)refreshReviewDisplay:(NSTimer *)timer
 +{
-+    FILE *mode = fopen(_guestDisplayModePath.fileSystemRepresentation, "r");
-+    if (!mode) return;
++    NSString *ready = NSProcessInfo.processInfo.environment[@"NEXTSPACE_REVIEW_READY_PATH"];
++    FILE *mode = fopen(ready.fileSystemRepresentation, "r");
++    if (!mode) {
++        _reviewReady = NO;
++        return;
++    }
 +    unsigned int width, height;
 +    char extra;
 +    int fields = fscanf(mode, "%4u %4u %c", &width, &height, &extra);
 +    fclose(mode);
 +    if (fields != 2 || width < 32 || width > 8192 || height < 32 || height > 8192) return;
 +    NSSize size = NSMakeSize(width, height);
-+    if (NSEqualSizes(size, _guestDisplaySize)) return;
-+    _guestDisplaySize = size;
-+#ifdef INCLUDE_TARGET_OSX_14
-+    if (@available(macOS 14.0, *)) {
-+        _virtualMachineView.automaticallyReconfiguresDisplay = NO;
++    if (!NSEqualSizes(size, _reviewDisplayPixels)) {
++        _reviewDisplayPixels = size;
++        [self centerReviewDisplay];
 +    }
-+#endif
-+    [self fitGuestDisplay];
++    if (_reviewReady) return;
++    _reviewReady = YES;
++    [NSApp activateIgnoringOtherApps:YES];
++    [_window makeKeyAndOrderFront:nil];
++    if (!(_window.styleMask & NSWindowStyleMaskFullScreen)) [_window toggleFullScreen:nil];
+@@ -399,0 +433,2 @@
++    [_reviewDisplayTimer invalidate];
++    _reviewDisplayTimer = nil;
+@@ -405,39 +440,24 @@
+-    // Set custom title bar
+-    [_window setTitlebarAppearsTransparent:YES];
+-    [_window setToolbar:_toolbar];
+-    [_window setOpaque:NO];
+-    [_window center];
+-
+-    // Monitoring mouse movement events to control auto-scrolling behavior
+-    // within the virtual machine window when zoom mode is enabled.
+-    _mouseMovedMonitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskMouseMoved
+-                                                               handler:^NSEvent *(NSEvent *event) {
+-                                                                   [self handleMouseMovement:event];
+-                                                                   return event;
+-                                                               }];
+-
+-    // Create scroll view for the virtual machine view
+-    NSScrollView *scrollView = [self createScrollViewForVirtualMachineView:_virtualMachineView];
+-    [_window setContentView:scrollView];
+-
+-    // Configure Auto Layout constraints for VirtualMachineView to resize with the window
+-    [_virtualMachineView setTranslatesAutoresizingMaskIntoConstraints:NO];
+-    [NSLayoutConstraint activateConstraints:@[
+-        [_virtualMachineView.leadingAnchor constraintEqualToAnchor:_window.contentView.leadingAnchor],
+-        [_virtualMachineView.trailingAnchor constraintEqualToAnchor:_window.contentView.trailingAnchor],
+-        [_virtualMachineView.topAnchor constraintEqualToAnchor:_window.contentView.topAnchor],
+-        [_virtualMachineView.bottomAnchor constraintEqualToAnchor:_window.contentView.bottomAnchor]
+-    ]];
+-
+-    NSSize sizeInPixels = [self getVirtualMachineSizeInPixels];
+-    if (!NSEqualSizes(sizeInPixels, NSZeroSize)) {
+-        // setContentAspectRatio is used to maintain the aspect ratio when the user resizes the window.
+-        [_window setContentAspectRatio:sizeInPixels];
+-
+-        // setContentSize is used to set the initial window size based on the calculated aspect ratio.
+-        CGFloat windowWidth = _window.frame.size.width;
+-        CGFloat initialHeight = windowWidth * (sizeInPixels.height / sizeInPixels.width);
+-        [_window setContentSize:NSMakeSize(windowWidth, initialHeight)];
+-    }
+-
+-    [_window setDelegate:self];
++    _window.titlebarAppearsTransparent = YES;
++    _window.toolbar = _toolbar;
++    _window.backgroundColor = NSColor.blackColor;
++    _window.collectionBehavior |= NSWindowCollectionBehaviorFullScreenPrimary;
++    _window.delegate = self;
++    _window.releasedWhenClosed = NO;
++
++    NSView *content = [[[NSView alloc] initWithFrame:_window.contentView.bounds] autorelease];
++    _window.contentView = content;
++    [content addSubview:_virtualMachineView];
++    NSNumber *displayID = @([NSProcessInfo.processInfo.environment[@"NEXTSPACE_REVIEW_SCREEN"] integerValue]);
++    NSScreen *screen = NSScreen.mainScreen;
++    for (NSScreen *candidate in NSScreen.screens) {
++        if ([candidate.deviceDescription[@"NSScreenNumber"] isEqual:displayID]) {
++            screen = candidate;
++            break;
++        }
++    }
++    CGFloat scale = screen.backingScaleFactor;
++    NSRect visible = screen.visibleFrame;
++    [_window setContentSize:NSMakeSize(MIN(_reviewDisplayPixels.width / scale, NSWidth(visible) * 0.85),
++                                       MIN(_reviewDisplayPixels.height / scale, NSHeight(visible) * 0.85))];
++    [_window setFrameOrigin:NSMakePoint(NSMidX(visible) - NSWidth(_window.frame) / 2,
++                                        NSMidY(visible) - NSHeight(_window.frame) / 2)];
+@@ -445,27 +465,43 @@
+-
+-    // This code to prevent crash when called applicationShouldTerminateAfterLast_windowClosed.
+-    // https://stackoverflow.com/a/13470694
+-    [_window setReleasedWhenClosed:NO];
+-}
+-
+-// Adjust the window content aspect ratio to match the graphics device resolution
+-// configured for the virtual machine. This ensures that the display output from
+-// the virtual machine is rendered with the correct proportions, avoiding any
+-// distortion within the window.
+-- (NSSize)getVirtualMachineSizeInPixels
+-{
+-    __block NSSize sizeInPixels = NSZeroSize;
+-#ifdef INCLUDE_TARGET_OSX_14
+-    if (@available(macOS 14.0, *)) {
+-        dispatch_sync(_queue, ^{
+-            if (_virtualMachine.graphicsDevices.count > 0) {
+-                VZGraphicsDevice *graphicsDevice = _virtualMachine.graphicsDevices[0];
+-                if (graphicsDevice.displays.count > 0) {
+-                    VZGraphicsDisplay *displayConfig = graphicsDevice.displays[0];
+-                    sizeInPixels = displayConfig.sizeInPixels;
+-                }
+-            }
+-        });
+-    }
+-#endif
+-    return sizeInPixels;
++    [_window makeFirstResponder:_virtualMachineView];
++    [self centerReviewDisplay];
 +}
 +
-+- (void)fitGuestDisplay
++// Size and align the guest display in backing pixels, including on Retina screens.
++- (void)centerReviewDisplay
 +{
-+    if (NSEqualSizes(_guestDisplaySize, NSZeroSize) || (_window.styleMask & NSWindowStyleMaskFullScreen)) return;
-+    NSRect oldFrame = _window.frame;
-+    NSSize oldContent = _window.contentView.frame.size;
-+    CGFloat chromeWidth = oldFrame.size.width - oldContent.width;
-+    CGFloat chromeHeight = oldFrame.size.height - oldContent.height;
-+    NSRect available = (_window.screen ?: NSScreen.mainScreen).visibleFrame;
-+    CGFloat ratio = _guestDisplaySize.width / _guestDisplaySize.height;
-+    CGFloat width = MIN(_guestDisplayWindowWidth,
-+        MIN(available.size.width - chromeWidth, (available.size.height - chromeHeight) * ratio));
-+    if (width <= 0) return;
-+    CGFloat frameWidth = width + chromeWidth;
-+    CGFloat frameHeight = width / ratio + chromeHeight;
-+    NSRect frame = NSMakeRect(
-+        MAX(NSMinX(available), MIN(NSMinX(oldFrame), NSMaxX(available) - frameWidth)),
-+        MAX(NSMinY(available), MIN(NSMaxY(oldFrame), NSMaxY(available)) - frameHeight),
-+        frameWidth, frameHeight);
-+    _window.contentAspectRatio = _guestDisplaySize;
-+    if (!NSEqualRects(frame, oldFrame)) [_window setFrame:frame display:YES];
++    NSView *content = _window.contentView;
++    NSRect backing = [content convertRectToBacking:content.bounds];
++    CGFloat fit = MIN(1.0, MIN(NSWidth(backing) / _reviewDisplayPixels.width,
++                               NSHeight(backing) / _reviewDisplayPixels.height));
++    CGFloat width = floor(_reviewDisplayPixels.width * fit);
++    CGFloat height = floor(_reviewDisplayPixels.height * fit);
++    NSRect display = NSMakeRect(floor(NSMidX(backing) - width / 2),
++                                floor(NSMidY(backing) - height / 2), width, height);
++    _virtualMachineView.frame = [content convertRectFromBacking:display];
 +}
 +
-+- (void)windowDidEndLiveResize:(NSNotification *)notification
++- (void)windowDidResize:(NSNotification *)notification
 +{
-+    _guestDisplayWindowWidth = _window.contentView.frame.size.width;
++    [self centerReviewDisplay];
 +}
 +
-+- (void)windowDidExitFullScreen:(NSNotification *)notification
++- (void)windowDidChangeBackingProperties:(NSNotification *)notification
 +{
-+    [self fitGuestDisplay];
-@@ -656,2 +726,2 @@
--    scrollView.hasVerticalScroller = YES;
--    scrollView.hasHorizontalScroller = YES;
-+    scrollView.hasVerticalScroller = NO;
-+    scrollView.hasHorizontalScroller = NO;
++    [self centerReviewDisplay];
++}
++
++- (void)windowDidEnterFullScreen:(NSNotification *)notification
++{
++    [self centerReviewDisplay];
++    NSRect display = [_virtualMachineView convertRectToBacking:_virtualMachineView.bounds];
++    NSLog(@"NEXTSPACE review full screen: %.0fx%.0f backing pixels; toolbar auto-hide=%d",
++          display.size.width, display.size.height,
++          !!(NSApp.currentSystemPresentationOptions & NSApplicationPresentationAutoHideToolbar));
++}
++
++- (NSApplicationPresentationOptions)window:(NSWindow *)window
++       willUseFullScreenPresentationOptions:(NSApplicationPresentationOptions)options
++{
++    options &= ~(NSApplicationPresentationHideDock | NSApplicationPresentationHideMenuBar);
++    return options | NSApplicationPresentationFullScreen | NSApplicationPresentationAutoHideDock |
++           NSApplicationPresentationAutoHideMenuBar | NSApplicationPresentationAutoHideToolbar;

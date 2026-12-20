@@ -25,6 +25,7 @@
 #import <DesktopKit/NXTSearchField.h>
 #import <GNUstepGUI/GSTheme.h>
 #include <fts.h>
+#include <math.h>
 #include <objc/runtime.h>
 #include <string.h>
 
@@ -36,6 +37,9 @@ enum {
   toolbarHeight = 36,
   minimumContentHeight = 190,
   toolbarInset = 12,
+  toolbarControlGap = 10,
+  searchFieldWidth = 172,
+  minimumSearchWidth = 90,
   panesPerRow = 7,
   paneColumnWidth = 78,
   gridInset = 10,
@@ -85,8 +89,7 @@ static const struct {
   }},
 };
 enum {
-  categoryCount = sizeof(categories) / sizeof(categories[0]),
-  overviewHeight = categoryCount * rowHeight + overviewBottomInset
+  categoryCount = sizeof(categories) / sizeof(categories[0])
 };
 
 static NSTextField *label(NSRect frame, NSString *title)
@@ -128,15 +131,35 @@ static BOOL matchesSearchWords(NSString *terms, NSArray *words)
   return YES;
 }
 
+static NSUInteger searchRank(NSDictionary *entry, NSString *query, NSArray *words)
+{
+  NSString *name = [entry objectForKey:@"name"];
+  if ([name caseInsensitiveCompare:query] == NSOrderedSame) return 0;
+  if ([name rangeOfString:query options:NSCaseInsensitiveSearch | NSAnchoredSearch].location != NSNotFound) return 1;
+  if (matchesSearchWords(name, words)) return 2;
+  if (matchesSearchWords([entry objectForKey:@"aliases"], words)) return 3;
+  return 4;
+}
+
 static NSRect paneImageRect(NSRect bounds, BOOL flipped)
 {
   CGFloat y = flipped ? NSMinY(bounds) + paneIconInset : NSMaxY(bounds) - paneIconInset - paneIconSize;
   return NSMakeRect(NSMidX(bounds) - paneIconSize / 2, y, paneIconSize, paneIconSize);
 }
 
-static NSRect spotlightRect(NSValue *value)
+static NSUInteger overviewColumns(CGFloat width)
 {
-  CGFloat radius = paneColumnWidth / 2.0;
+  return MIN(panesPerRow, MAX(1, (NSUInteger)floor(MAX(0, width - 2 * gridInset) / 70)));
+}
+
+static CGFloat overviewGroupHeight(NSArray *titles, NSUInteger columns, BOOL alphabetical)
+{
+  CGFloat headingHeight = alphabetical ? 8 : paneTopInset;
+  return headingHeight + (rowHeight - paneTopInset) * (([titles count] + columns - 1) / columns);
+}
+
+static NSRect spotlightRect(NSValue *value, CGFloat radius)
+{
   NSPoint center = [value pointValue];
   center.y -= 8; // Let the light reach the pane caption.
   return NSMakeRect(center.x - radius, center.y - radius, 2 * radius, 2 * radius);
@@ -149,11 +172,6 @@ static void invalidateSpotlight(NSView *view, NSRect rect)
   if (content) {
     [content setNeedsDisplayInRect:[view convertRect:rect toView:content]];
   }
-}
-
-static void invalidateSpot(NSView *view, NSValue *center)
-{
-  invalidateSpotlight(view, NSInsetRect(spotlightRect(center), -1, -1));
 }
 
 @interface PrefsBundleLoader : NXTBundle
@@ -330,6 +348,80 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 @end
 
+@interface PrefsController (Navigation)
+- (void)rememberFocusedView:(NSView *)view;
+- (void)moveFromPane:(NSButton *)button direction:(unichar)direction;
+- (BOOL)isShowingOverview;
+- (void)displaySearchResults;
+@end
+
+@interface PrefsWindow : NSWindow
+@end
+
+@implementation PrefsWindow
+
+- (BOOL)makeFirstResponder:(NSResponder *)responder
+{
+  NSResponder *previous = [self firstResponder];
+  id focused = previous;
+  if ([previous isKindOfClass:[NSTextView class]] && [(NSTextView *)previous isFieldEditor]) {
+    focused = [(NSTextView *)previous delegate];
+    if ([focused isKindOfClass:[NSCell class]]) focused = [focused controlView];
+  }
+  [focused retain];
+  BOOL accepted = [super makeFirstResponder:responder];
+  if (accepted && previous != [self firstResponder] && [focused isKindOfClass:[NSView class]]) {
+    [(PrefsController *)[self delegate] rememberFocusedView:focused];
+  }
+  [focused release];
+  return accepted;
+}
+
+- (void)displayIfNeeded
+{
+  PrefsController *controller = (PrefsController *)[self delegate];
+  if (![self viewsNeedDisplay] || ![controller isShowingOverview]) {
+    [super displayIfNeeded];
+    return;
+  }
+  // Partial GNUstep redraws can paint individual buttons twice or above the
+  // spotlight. Paint the small overview in its normal subview order.
+  [self disableFlushWindow];
+  @try {
+    [super display];
+    [controller displaySearchResults];
+  } @finally {
+    [self enableFlushWindow];
+  }
+  [self flushWindowIfNeeded];
+}
+
+@end
+
+@interface PrefsPaneButton : NSButton
+@end
+
+@implementation PrefsPaneButton
+
+- (void)keyDown:(NSEvent *)event
+{
+  NSString *characters = [event charactersIgnoringModifiers];
+  if ([characters length] == 1 && !([event modifierFlags] & (NSCommandKeyMask | NSControlKeyMask | NSAlternateKeyMask))) {
+    unichar key = [characters characterAtIndex:0];
+    if (key >= NSUpArrowFunctionKey && key <= NSRightArrowFunctionKey) {
+      [(PrefsController *)[self target] moveFromPane:self direction:key];
+      return;
+    }
+    if (key == '\r' || key == '\n') {
+      [self performClick:self];
+      return;
+    }
+  }
+  [super keyDown:event];
+}
+
+@end
+
 @interface PrefsSearchTargetMarker : NSView
 @end
 
@@ -358,7 +450,7 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 - (id)initWithView:(NSView *)target
 {
-  self = [super initWithDuration:0.14 animationCurve:NSAnimationEaseInOut];
+  self = [super initWithDuration:0.20 animationCurve:NSAnimationEaseInOut];
   if (self) {
     view = target;
     [self setAnimationBlockingMode:NSAnimationNonblocking];
@@ -381,9 +473,11 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSUInteger selectedSpot;
   NSAnimation *fade;
   CGFloat fadeFrom;
+  CGFloat spotRadius;
   BOOL searching;
 }
 - (void)setSpotCenters:(NSArray *)centers selectedCenter:(NSValue *)selected;
+- (void)setSpotRadius:(CGFloat)radius;
 @end
 
 @implementation PrefsSpotlight
@@ -403,26 +497,18 @@ static NSSize paneArtworkOffset(NSImage *image)
   return fade ? fadeFrom + (target - fadeFrom) * [fade currentValue] : target;
 }
 
+- (void)setSpotRadius:(CGFloat)radius
+{
+  if (spotRadius == radius) return;
+  spotRadius = radius;
+  invalidateSpotlight(self, [self bounds]);
+}
+
 - (void)setSpotCenters:(NSArray *)centers selectedCenter:(NSValue *)selected
 {
   BOOL active = centers != nil;
   NSUInteger index = selected ? [centers indexOfObject:selected] : NSNotFound;
-  if (active == searching) {
-    if (!active || (index == selectedSpot && [centers isEqual:spotCenters])) {
-      return;
-    }
-    NSValue *previous = selectedSpot == NSNotFound ? nil : [spotCenters objectAtIndex:selectedSpot];
-    for (NSValue *center in spotCenters) {
-      if (![centers containsObject:center] || ([center isEqual:previous] && ![center isEqual:selected])) {
-        invalidateSpot(self, center);
-      }
-    }
-    for (NSValue *center in centers) {
-      if (![spotCenters containsObject:center] || ([center isEqual:selected] && ![center isEqual:previous])) {
-        invalidateSpot(self, center);
-      }
-    }
-  }
+  if (active == searching && (!active || (index == selectedSpot && [centers isEqual:spotCenters]))) return;
   if (active) {
     [spotCenters release];
     spotCenters = [centers copy];
@@ -440,8 +526,9 @@ static NSSize paneArtworkOffset(NSImage *image)
     [fade setDelegate:self];
     [self setHidden:NO];
     [fade startAnimation];
-    invalidateSpotlight(self, [self bounds]);
   }
+  // Redraw the grid and overlay together, including any previously lit icons.
+  invalidateSpotlight(self, [self bounds]);
 }
 
 - (void)animationDidEnd:(NSAnimation *)animation
@@ -457,7 +544,7 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 - (void)drawRect:(NSRect)dirtyRect
 {
-  const CGFloat radius = paneColumnWidth / 2.0;
+  const CGFloat radius = spotRadius;
   const CGFloat dimAmount = 0.19 * [self shadeLevel];
   if (dimAmount <= 0) {
     return;
@@ -468,7 +555,7 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSBezierPath *selectedPath = nil;
   [outsideSpots setWindingRule:NSEvenOddWindingRule];
   for (NSUInteger index = 0; index < [spotCenters count]; index++) {
-    NSRect bounds = spotlightRect([spotCenters objectAtIndex:index]);
+    NSRect bounds = spotlightRect([spotCenters objectAtIndex:index], radius);
     if (![self needsToDrawRect:bounds]) {
       continue;
     }
@@ -495,7 +582,8 @@ static NSSize paneArtworkOffset(NSImage *image)
   for (NSBezierPath *spot in spots) {
     NSRect bounds = [spot bounds];
     NSPoint center = NSMakePoint(NSMidX(bounds), NSMidY(bounds));
-    CGFloat coreRadius = spot == selectedPath ? radius - 4 : 14;
+    CGFloat coreRadius = MAX(0, radius - 4);
+    if (spot != selectedPath) coreRadius = MIN(coreRadius, 14);
     [NSGraphicsContext saveGraphicsState];
     [spot addClip];
     [edge drawFromCenter:center radius:coreRadius toCenter:center radius:radius options:0];
@@ -505,14 +593,19 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 @end
 
-@interface PrefsController () <NSTextFieldDelegate, NSMenuValidation>
+@interface PrefsController () <NSTextFieldDelegate, NSMenuValidation, NSWindowDelegate>
 {
   NSWindow *window;
   NXTPaneView *paneHost;
   NSView *page;
+  NSScrollView *pageScroll;
   NSView *overview;
   PrefsSpotlight *spotlight;
   NSMutableDictionary *paneCenters;
+  NSMutableDictionary *paneButtons;
+  NSArray *overviewGroups;
+  BOOL alphabetical;
+  NSMutableDictionary *paneFocus;
   NSButton *backButton;
   NSButton *forwardButton;
   NSButton *showAllButton;
@@ -561,15 +654,14 @@ static NSSize paneArtworkOffset(NSImage *image)
   arrowFrame = NSOffsetRect(arrowFrame, NSWidth(arrowFrame), 0);
   forwardButton = [self button:@"Forward" frame:arrowFrame action:@selector(goForward:)
                          inView:toolbar cell:[PrefsToolbarButtonCell cellWithDirection:1]];
-  showAllButton = [self button:@"Show All" frame:NSMakeRect(NSMaxX(arrowFrame) + 10, controlY, 76, controlHeight)
+  showAllButton = [self button:@"Show All" frame:NSMakeRect(NSMaxX(arrowFrame) + toolbarControlGap, controlY, 76, controlHeight)
                        action:@selector(showAll:)
                        inView:toolbar cell:[PrefsToolbarButtonCell cellWithDirection:0]];
   [showAllButton setFont:toolbarFont];
   [backButton setToolTip:@"Back"];
   [forwardButton setToolTip:@"Forward"];
 
-  const CGFloat searchWidth = 172;
-  NSRect searchFrame = NSMakeRect(NSWidth([toolbar bounds]) - toolbarInset - searchWidth, controlY, searchWidth, controlHeight);
+  NSRect searchFrame = NSMakeRect(0, controlY, searchFieldWidth, controlHeight);
   searchField = [[[NXTSearchField alloc] initWithFrame:searchFrame] autorelease];
   [searchField setAutoresizingMask:NSViewMinXMargin];
   [searchField setFont:toolbarFont];
@@ -579,14 +671,31 @@ static NSSize paneArtworkOffset(NSImage *image)
   [searchField setResultSelectionAction:@selector(searchSelectionChanged:)];
   [(NSSearchFieldCell *)[searchField cell] setSendsWholeSearchString:YES];
   [toolbar addSubview:searchField];
+  [self layoutSearchField];
   NSColor *rule = [[NSColor controlShadowColor] blendedColorWithFraction:0.62 ofColor:toolbarColor];
   addFill(toolbar, NSMakeRect(0, 0, NSWidth([toolbar bounds]), 1), rule);
+}
+
+- (void)layoutSearchField
+{
+  if (!searchField) return;
+  NSRect frame = [searchField frame];
+  CGFloat right = NSWidth([[searchField superview] bounds]) - toolbarInset;
+  frame.size.width = MIN(searchFieldWidth, MAX(0, right - NSMaxX([showAllButton frame]) - toolbarControlGap));
+  frame.origin.x = right - frame.size.width;
+  if (!NSEqualRects(frame, [searchField frame])) [searchField setFrame:frame];
+}
+
+- (void)windowDidResize:(NSNotification *)notification
+{
+  [self layoutSearchField];
 }
 
 - (void)indexSearchPane:(NSString *)title keywords:(NSString *)keywords
 {
   NSString *terms = keywords ? [NSString stringWithFormat:@"%@ %@", title, keywords] : title;
-  NSMutableArray *entries = [NSMutableArray arrayWithObject:@{@"pane": title, @"label": title, @"terms": terms}];
+  NSMutableArray *entries = [NSMutableArray arrayWithObject:@{@"pane": title, @"name": title,
+    @"label": title, @"terms": terms, @"aliases": keywords ?: @""}];
   id<PrefsModule> module = [modules objectForKey:title];
   if ([module respondsToSelector:@selector(searchTargets)] && [module respondsToSelector:@selector(revealSearchTarget:)]) {
     for (NSDictionary *target in [module searchTargets]) {
@@ -596,7 +705,7 @@ static NSSize paneArtworkOffset(NSImage *image)
         continue;
       }
       NSString *aliases = [[target objectForKey:@"aliases"] componentsJoinedByString:@" "] ?: @"";
-      [entries addObject:@{@"pane": title, @"id": identifier,
+      [entries addObject:@{@"pane": title, @"id": identifier, @"name": name, @"aliases": aliases,
         @"label": [NSString stringWithFormat:@"%@ — %@", name, title],
         @"terms": [NSString stringWithFormat:@"%@ %@ %@", name, title, aliases]}];
     }
@@ -611,13 +720,6 @@ static NSSize paneArtworkOffset(NSImage *image)
     [byClass setObject:module forKey:NSStringFromClass([module class])];
   }
 
-  overview = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, overviewWidth, overviewHeight)];
-  [overview setAutoresizingMask:NSViewWidthSizable];
-  NSColor *background = overviewBackground();
-  NSColor *alternate = [background blendedColorWithFraction:0.12 ofColor:[NSColor windowBackgroundColor]];
-  NSColor *rule = [background blendedColorWithFraction:0.28 ofColor:[NSColor windowBackgroundColor]];
-  NSColor *headingColor = [[NSColor controlTextColor] blendedColorWithFraction:0.16 ofColor:background];
-  NSFont *headingFont = [NSFont boldSystemFontOfSize:12];
   NSFont *captionFont = [NSFont labelFontOfSize:11];
   NSMutableParagraphStyle *captionStyle = [[[NSMutableParagraphStyle alloc] init] autorelease];
   [captionStyle setAlignment:NSCenterTextAlignment];
@@ -629,38 +731,18 @@ static NSSize paneArtworkOffset(NSImage *image)
     NSParagraphStyleAttributeName: captionStyle
   };
   NSBundle *bundle = [NSBundle mainBundle];
+  NSMutableArray *groups = [NSMutableArray array];
   for (NSUInteger group = 0; group < categoryCount; group++) {
-    CGFloat bottomInset = group == categoryCount - 1 ? overviewBottomInset : 0;
-    CGFloat height = rowHeight + bottomInset;
-    CGFloat y = overviewHeight - (group + 1) * rowHeight - bottomInset;
-    NSView *row = [[[NSView alloc] initWithFrame:NSMakeRect(0, y, overviewWidth, height)] autorelease];
-    [row setAutoresizingMask:NSViewWidthSizable];
-    [overview addSubview:row];
-    if (group % 2) {
-      addFill(row, [row bounds], alternate);
-    }
-    if (group > 0) {
-      addFill(row, NSMakeRect(0, height - 1, overviewWidth, 1), rule);
-    }
-    NSTextField *heading = label(NSMakeRect(headingInset, height - paneTopInset, overviewWidth - 2 * headingInset, 18),
-                                 categories[group].title);
-    [heading setFont:headingFont];
-    [heading setTextColor:headingColor];
-    [row addSubview:heading];
-
+    NSMutableArray *titles = [NSMutableArray array];
     for (NSUInteger column = 0; column < panesPerRow && categories[group].panes[column].title; column++) {
       NSString *title = categories[group].panes[column].title;
       NSString *className = categories[group].panes[column].moduleClass;
       id<PrefsModule> module = className ? [byClass objectForKey:className] : nil;
-      if (module) {
-        [modules setObject:module forKey:title];
-      }
+      if (module) [modules setObject:module forKey:title];
 
       NSString *path = [bundle pathForResource:title ofType:@"tiff" inDirectory:@"PaneIcons"];
       NSImage *icon = path ? [[[NSImage alloc] initWithContentsOfFile:path] autorelease] : nil;
-      if (!icon) {
-        icon = [[[module buttonImage] copy] autorelease];
-      }
+      if (!icon) icon = [[[module buttonImage] copy] autorelease];
       if (!icon) {
         path = [bundle pathForResource:title ofType:@"png" inDirectory:@"PaneIcons"];
         icon = path ? [[[NSImage alloc] initWithContentsOfFile:path] autorelease] : nil;
@@ -672,35 +754,94 @@ static NSSize paneArtworkOffset(NSImage *image)
       }
 
       PrefsPaneCell *cell = [[[PrefsPaneCell alloc] initTextCell:title] autorelease];
-      CGFloat x = gridInset + column * paneColumnWidth;
-      NSButton *button = [self button:title frame:NSMakeRect(x, bottomInset, paneColumnWidth, rowHeight - paneTopInset)
-                              action:@selector(openPane:) inView:row cell:cell];
-      [button setAutoresizingMask:NSViewMinXMargin | NSViewWidthSizable | NSViewMaxXMargin];
+      PrefsPaneButton *button = [[[PrefsPaneButton alloc] initWithFrame:NSZeroRect] autorelease];
+      [button setCell:cell];
+      [button setTitle:title];
+      [button setTarget:self];
+      [button setAction:@selector(openPane:)];
+      [button setBezelStyle:NSRegularSquareBezelStyle];
       [cell setAttributedTitle:[[[NSAttributedString alloc] initWithString:title attributes:captionAttributes] autorelease]];
       [button setImage:icon];
       [button setImagePosition:icon ? NSImageAbove : NSNoImage];
       [button setShowsBorderOnlyWhileMouseInside:YES];
+      [paneButtons setObject:button forKey:title];
+      [titles addObject:title];
     }
+    [groups addObject:titles];
   }
-
-  spotlight = [[[PrefsSpotlight alloc] initWithFrame:[overview bounds]] autorelease];
-  [spotlight setAutoresizingMask:NSViewWidthSizable];
+  overviewGroups = [groups copy];
+  overview = [[NSView alloc] initWithFrame:NSZeroRect];
+  spotlight = [[PrefsSpotlight alloc] initWithFrame:NSZeroRect];
   [spotlight setHidden:YES];
-  [overview addSubview:spotlight];
-  [self fitOverviewWidth:overviewWidth];
+  [self layoutOverviewWidth:overviewWidth];
 }
 
-- (void)fitOverviewWidth:(CGFloat)width
+- (NSArray *)orderedOverviewGroups
 {
-  [overview setFrameSize:NSMakeSize(width, overviewHeight)];
-  for (NSView *row in [overview subviews]) {
-    for (NSButton *button in [row subviews]) {
-      if (![button isKindOfClass:[NSButton class]]) continue;
+  return alphabetical ? @[[[paneButtons allKeys] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]] : overviewGroups;
+}
+
+- (CGFloat)overviewHeightForWidth:(CGFloat)width
+{
+  CGFloat height = overviewBottomInset;
+  NSUInteger columns = overviewColumns(width);
+  for (NSArray *titles in [self orderedOverviewGroups]) height += overviewGroupHeight(titles, columns, alphabetical);
+  return height;
+}
+
+- (void)layoutOverviewWidth:(CGFloat)width
+{
+  NSUInteger columns = overviewColumns(width);
+  CGFloat columnWidth = (width - 2 * gridInset) / columns;
+  const CGFloat iconRowHeight = rowHeight - paneTopInset;
+  CGFloat headingHeight = alphabetical ? 8 : paneTopInset;
+  NSArray *groups = [self orderedOverviewGroups];
+  CGFloat totalHeight = [self overviewHeightForWidth:width];
+
+  for (NSView *row in [[[overview subviews] copy] autorelease]) [row removeFromSuperview];
+  [overview setFrameSize:NSMakeSize(width, totalHeight)];
+  [paneCenters removeAllObjects];
+  NSColor *background = overviewBackground();
+  NSColor *alternate = [background blendedColorWithFraction:0.12 ofColor:[NSColor windowBackgroundColor]];
+  NSColor *rule = [background blendedColorWithFraction:0.28 ofColor:[NSColor windowBackgroundColor]];
+  NSColor *headingColor = [[NSColor controlTextColor] blendedColorWithFraction:0.16 ofColor:background];
+  NSFont *headingFont = [NSFont boldSystemFontOfSize:13];
+  CGFloat top = totalHeight;
+  CGFloat spotDiameter = MIN(paneColumnWidth, columnWidth);
+  for (NSUInteger group = 0; group < [groups count]; group++) {
+    NSArray *titles = [groups objectAtIndex:group];
+    if ([titles count] > columns) spotDiameter = MIN(spotDiameter, iconRowHeight);
+    CGFloat bottomInset = group + 1 == [groups count] ? overviewBottomInset : 0;
+    CGFloat height = overviewGroupHeight(titles, columns, alphabetical) + bottomInset;
+    top -= height;
+    NSView *row = [[[NSView alloc] initWithFrame:NSMakeRect(0, top, width, height)] autorelease];
+    [overview addSubview:row];
+    addFill(row, [row bounds], group % 2 ? alternate : background);
+    if (group > 0) addFill(row, NSMakeRect(0, height - 1, width, 1), rule);
+    if (!alphabetical) {
+      NSTextField *heading = label(NSMakeRect(headingInset, height - headingHeight, width - 2 * headingInset, 18),
+                                   categories[group].title);
+      [heading setFont:headingFont];
+      [heading setTextColor:headingColor];
+      [row addSubview:heading];
+    }
+    for (NSUInteger index = 0; index < [titles count]; index++) {
+      NSString *title = [titles objectAtIndex:index];
+      NSButton *button = [paneButtons objectForKey:title];
+      CGFloat x = gridInset + (index % columns) * columnWidth;
+      CGFloat y = height - headingHeight - (index / columns + 1) * iconRowHeight;
+      [button setFrame:NSMakeRect(x, y, columnWidth, iconRowHeight)];
+      [row addSubview:button];
       NSRect icon = paneImageRect([button bounds], [button isFlipped]);
       NSPoint center = [overview convertPoint:NSMakePoint(NSMidX(icon), NSMidY(icon)) fromView:button];
-      [paneCenters setObject:[NSValue valueWithPoint:center] forKey:[button title]];
+      [paneCenters setObject:[NSValue valueWithPoint:center] forKey:title];
     }
   }
+  [spotlight setFrame:[overview bounds]];
+  // Wrapped rows and narrower grids bring lights closer together. Keep their
+  // circles disjoint so the even-odd shade path doesn't darken their overlap.
+  [spotlight setSpotRadius:spotDiameter / 2];
+  [overview addSubview:spotlight];
   if (searchResults) [self searchSelectionChanged:searchField];
 }
 
@@ -711,6 +852,13 @@ static NSSize paneArtworkOffset(NSImage *image)
   [[menu addItemWithTitle:@"Back" action:@selector(goBack:) keyEquivalent:@"["] setTarget:self];
   [[menu addItemWithTitle:@"Forward" action:@selector(goForward:) keyEquivalent:@"]"] setTarget:self];
   [[menu addItemWithTitle:@"Search" action:@selector(focusSearch:) keyEquivalent:@"f"] setTarget:self];
+  [menu addItem:[NSMenuItem separatorItem]];
+  id<NSMenuItem> categoriesItem = [menu addItemWithTitle:@"Organize by Categories" action:@selector(changeOverviewOrder:) keyEquivalent:@""];
+  [categoriesItem setTarget:self];
+  [categoriesItem setTag:0];
+  id<NSMenuItem> alphabeticalItem = [menu addItemWithTitle:@"Organize Alphabetically" action:@selector(changeOverviewOrder:) keyEquivalent:@""];
+  [alphabeticalItem setTarget:self];
+  [alphabeticalItem setTag:1];
 
   NSMutableSet *indexedClasses = [NSMutableSet set];
   for (id<PrefsModule> module in [modules allValues]) {
@@ -759,18 +907,22 @@ static NSSize paneArtworkOffset(NSImage *image)
 
   modules = [[NSMutableDictionary alloc] init];
   paneCenters = [[NSMutableDictionary alloc] init];
+  paneButtons = [[NSMutableDictionary alloc] init];
+  paneFocus = [[NSMutableDictionary alloc] init];
   searchIndex = [[NSMutableArray alloc] init];
   history = [[NSMutableArray alloc] initWithObjects:@"", nil];
+  alphabetical = [[NSUserDefaults standardUserDefaults] boolForKey:@"PreferencesShowAlphabetically"];
   NXTBundle *loader = [[[PrefsBundleLoader alloc] init] autorelease];
   NSDictionary *registry = [loader registerBundlesOfType:@"preferences" atPath:nil];
   NSArray *installedModules = [loader loadRegisteredBundles:registry type:@"Preferences" protocol:@protocol(PrefsModule)];
   [registry release];
 
   [self buildOverviewWithModules:installedModules];
-  NSRect frame = NSMakeRect(0, 0, overviewWidth, overviewHeight + toolbarHeight);
-  window = [[NSWindow alloc] initWithContentRect:frame
+  NSRect frame = NSMakeRect(0, 0, overviewWidth, NSHeight([overview frame]) + toolbarHeight);
+  window = [[PrefsWindow alloc] initWithContentRect:frame
                                       styleMask:NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
                                         backing:NSBackingStoreBuffered defer:NO];
+  [window setDelegate:self];
   [window setReleasedWhenClosed:NO];
   [window setAutorecalculatesKeyViewLoop:YES];
   [window center];
@@ -800,10 +952,15 @@ static NSSize paneArtworkOffset(NSImage *image)
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
+  [window setDelegate:nil];
   [window close];
   [window release];
+  [spotlight release];
   [overview release];
+  [overviewGroups release];
   [paneCenters release];
+  [paneButtons release];
+  [paneFocus release];
   [searchIndex release];
   [lastSearchQuery release];
   [searchResults release];
@@ -819,21 +976,33 @@ static NSSize paneArtworkOffset(NSImage *image)
 
 - (NSArray *)matchesForQuery:(NSString *)query
 {
-  NSArray *words = [query componentsSeparatedByCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  NSMutableArray *words = [NSMutableArray arrayWithArray:[query componentsSeparatedByCharactersInSet:
+    [NSCharacterSet whitespaceAndNewlineCharacterSet]]];
+  [words removeObject:@""];
+  NSString *phrase = [words componentsJoinedByString:@" "];
   NSMutableArray *matches = [NSMutableArray array];
   for (NSArray *entries in searchIndex) {
+    NSDictionary *pane = [entries firstObject];
+    BOOL matchesPaneName = matchesSearchWords([pane objectForKey:@"name"], words);
     NSUInteger previousCount = [matches count];
     for (NSUInteger index = 1; index < [entries count]; index++) {
       NSDictionary *target = [entries objectAtIndex:index];
-      if (matchesSearchWords([target objectForKey:@"terms"], words)) {
+      if (matchesSearchWords([target objectForKey:@"terms"], words) &&
+          (!matchesPaneName || searchRank(target, phrase, words) < 4)) {
         [matches addObject:target];
       }
     }
-    NSDictionary *pane = [entries firstObject];
-    if ([matches count] == previousCount && matchesSearchWords([pane objectForKey:@"terms"], words)) {
+    if (matchesPaneName || ([matches count] == previousCount && matchesSearchWords([pane objectForKey:@"terms"], words))) {
       [matches addObject:pane];
     }
   }
+  [matches sortUsingComparator:^NSComparisonResult(NSDictionary *left, NSDictionary *right) {
+    NSUInteger a = searchRank(left, phrase, words), b = searchRank(right, phrase, words);
+    if (a != b) return a < b ? NSOrderedAscending : NSOrderedDescending;
+    BOOL leftIsPane = [left objectForKey:@"id"] == nil, rightIsPane = [right objectForKey:@"id"] == nil;
+    if (leftIsPane != rightIsPane) return leftIsPane ? NSOrderedAscending : NSOrderedDescending;
+    return [[left objectForKey:@"label"] localizedCaseInsensitiveCompare:[right objectForKey:@"label"]];
+  }];
   return matches;
 }
 
@@ -853,6 +1022,10 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSString *selectedPane = [[self selectedSearchResult] objectForKey:@"pane"];
   NSValue *selectedCenter = selectedPane ? [paneCenters objectForKey:selectedPane] : nil;
   [spotlight setSpotCenters:centers selectedCenter:selectedCenter];
+  NSButton *selectedButton = selectedPane ? [paneButtons objectForKey:selectedPane] : nil;
+  if ([selectedButton window] == window) {
+    [selectedButton scrollRectToVisible:[selectedButton bounds]];
+  }
 }
 
 - (void)showSearchResults:(NSArray *)matches
@@ -866,10 +1039,24 @@ static NSSize paneArtworkOffset(NSImage *image)
   [self searchSelectionChanged:searchField];
 }
 
+- (void)updateSearchResults
+{
+  if (lastSearchQuery && [overview window] == window) {
+    [self showSearchResults:[self matchesForQuery:lastSearchQuery]];
+  }
+}
+
+- (BOOL)isShowingOverview { return [overview window] == window; }
+- (void)displaySearchResults { [searchField displayResultOverlay]; }
+
+- (void)paneScrolled:(NSNotification *)notification
+{
+  if ([self isShowingOverview]) [[window contentView] setNeedsDisplay:YES];
+}
+
 - (void)fitView:(NSView *)view animated:(BOOL)animated completion:(void (^)(void))completion
 {
-  NSSize layout = [view frame].size;
-  layout.width = view == overview ? overviewWidth : MAX(overviewWidth, layout.width);
+  if (!view) return;
   NSScreen *screen = [window screen] ?: [NSScreen mainScreen];
   NSRect visible = [screen visibleFrame];
   NSRect menuFrame = [[[[NSApp mainMenu] menuRepresentation] window] frame];
@@ -877,57 +1064,96 @@ static NSSize paneArtworkOffset(NSImage *image)
   if (nextToMenu < NSMaxX(visible) && NSIntersectsRect(visible, menuFrame)) {
     NSRect besideMenu = NSMakeRect(nextToMenu, NSMinY(visible), NSMaxX(visible) - nextToMenu, NSHeight(visible));
     CGFloat besideWidth = NSWidth([window contentRectForFrameRect:besideMenu]);
-    CGFloat toolbarWidth = NSMaxX([showAllButton frame]) + NSWidth([searchField frame]) + 2 * toolbarInset;
-    // Keep the toolbar reachable even when a narrow display needs the pane scaled down.
-    if (besideWidth >= toolbarWidth && besideWidth < overviewWidth) {
-      visible = besideMenu;
-    }
+    CGFloat toolbarWidth = NSMaxX([showAllButton frame]) + toolbarControlGap + minimumSearchWidth + toolbarInset;
+    if (besideWidth >= toolbarWidth && besideWidth < overviewWidth) visible = besideMenu;
   }
   NSRect oldFrame = [window frame];
   CGFloat top = MIN(NSMaxY(oldFrame), NSMaxY(visible));
   NSSize available = [window contentRectForFrameRect:visible].size;
+  NSRect roomBelowTop = visible;
+  roomBelowTop.size.height = MAX(0, top - NSMinY(visible));
+  CGFloat anchoredHeight = NSHeight([window contentRectForFrameRect:roomBelowTop]);
+  // A screen or density change can relocate the window to use the new work area.
+  // Ordinary pane navigation keeps its existing top edge when there is room.
+  CGFloat maxHeight = animated && [window isVisible] ?
+    MIN(available.height, MAX(minimumContentHeight, anchoredHeight)) : available.height;
   CGFloat width = MIN(available.width, overviewWidth);
-  CGFloat scale = MIN(1, MIN(width / layout.width,
-                            MAX(1, available.height - toolbarHeight) / MAX(1, layout.height)));
-  NSSize fitted = NSMakeSize(layout.width * scale, layout.height * scale);
-  if (view != overview && fitted.width < width) {
-    CGFloat toolbarWidth = NSMaxX([showAllButton frame]) + NSWidth([searchField frame]) + 2 * toolbarInset;
-    width = MIN(width, MAX(ceil(fitted.width), toolbarWidth));
-  } else if (view == overview && scale > 0) {
-    // Fit the icons uniformly and give their columns the full width of the window.
-    fitted.width = width;
-    layout.width = width / scale;
-    if (NSWidth([overview frame]) != layout.width) [self fitOverviewWidth:layout.width];
+  CGFloat paneLimit = MAX(1, maxHeight - toolbarHeight);
+
+  // Fit the viewport to the work area, leaving the pane's controls at their natural size.
+  BOOL isOverview = view == overview;
+  NSResponder *focused = [window firstResponder];
+  // Reflow removes and reattaches the same buttons, which can clear focus.
+  NSButton *focusedPane = isOverview && [focused isKindOfClass:[PrefsPaneButton class]] ? (NSButton *)focused : nil;
+  NSSize naturalSize = [view frame].size;
+  if (isOverview) naturalSize = NSMakeSize(width, [self overviewHeightForWidth:width]);
+  BOOL vertical = naturalSize.height > paneLimit;
+  BOOL horizontal = !isOverview && naturalSize.width > width;
+  NSSize limit = NSMakeSize(width, paneLimit);
+  NSSize clip = [NSScrollView contentSizeForFrameSize:limit hasHorizontalScroller:horizontal
+    hasVerticalScroller:vertical borderType:NSNoBorder];
+  vertical |= naturalSize.height > clip.height;
+  horizontal |= !isOverview && naturalSize.width > clip.width;
+  clip = [NSScrollView contentSizeForFrameSize:limit hasHorizontalScroller:horizontal
+    hasVerticalScroller:vertical borderType:NSNoBorder];
+  if (isOverview) {
+    if (NSWidth([overview frame]) != clip.width) [self layoutOverviewWidth:clip.width];
+    naturalSize = [view frame].size;
   }
-  CGFloat height = MIN(available.height, MAX(minimumContentHeight, ceil(fitted.height) + toolbarHeight));
+  CGFloat height = MIN(maxHeight, MAX(minimumContentHeight,
+    ceil(naturalSize.height + paneLimit - clip.height) + toolbarHeight));
   NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, width, height)];
   frame.origin.x = MAX(NSMinX(visible), MIN(NSMinX(oldFrame), NSMaxX(visible) - NSWidth(frame)));
   frame.origin.y = MAX(NSMinY(visible), top - NSHeight(frame));
-  if (NSIntersectsRect(frame, menuFrame) && nextToMenu + NSWidth(frame) <= NSMaxX(visible)) {
-    frame.origin.x = nextToMenu;
-  }
+  if (NSIntersectsRect(frame, menuFrame) && nextToMenu + NSWidth(frame) <= NSMaxX(visible)) frame.origin.x = nextToMenu;
+
   NSRect paneFrame = NSMakeRect(0, 0, width, height - toolbarHeight);
-  NSBox *box = (NSBox *)[paneHost contentView];
+  CGFloat scrollFromTop = 0, scrollX = 0;
   if (view != [[page subviews] firstObject]) {
-    box = addFill(nil, paneFrame, view == overview ? overviewBackground() : [window backgroundColor]);
-    [box setContentViewMargins:NSZeroSize];
+    if (pageScroll) [[NSNotificationCenter defaultCenter] removeObserver:self
+      name:NSViewBoundsDidChangeNotification object:[pageScroll contentView]];
+    NSColor *background = isOverview ? overviewBackground() : [window backgroundColor];
+    pageScroll = [[[NSScrollView alloc] initWithFrame:paneFrame] autorelease];
+    [pageScroll setBorderType:NSNoBorder];
+    [pageScroll setBackgroundColor:background];
+    [[pageScroll contentView] setCopiesOnScroll:NO];
+    [[pageScroll contentView] setPostsBoundsChangedNotifications:YES];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(paneScrolled:)
+      name:NSViewBoundsDidChangeNotification object:[pageScroll contentView]];
     page = [[[NSView alloc] initWithFrame:NSZeroRect] autorelease];
     [page setAutoresizesSubviews:NO];
-    [[box contentView] addSubview:page];
-    [view setFrameOrigin:NSMakePoint(floor((layout.width - NSWidth([view frame])) / 2), 0)];
+    [pageScroll setDocumentView:page];
     [page addSubview:view];
   } else {
-    [box setFrame:paneFrame];
+    NSRect oldClip = [[pageScroll contentView] bounds];
+    scrollFromTop = MAX(0, NSHeight([page bounds]) - NSMaxY(oldClip));
+    scrollX = NSMinX(oldClip);
+    [pageScroll setFrame:paneFrame];
   }
-  [page setFrame:NSMakeRect(floor((width - fitted.width) / 2), height - toolbarHeight - fitted.height,
-                           fitted.width, fitted.height)];
-  [page setBounds:NSMakeRect(0, 0, layout.width, layout.height)];
-  [paneHost setContentView:box windowFrame:frame animated:animated completion:completion];
+  [pageScroll setHasVerticalScroller:vertical];
+  [pageScroll setHasHorizontalScroller:horizontal];
+  clip = [pageScroll contentSize];
+  NSSize documentSize = NSMakeSize(MAX(naturalSize.width, clip.width), MAX(naturalSize.height, clip.height));
+  [page setFrame:NSMakeRect(0, 0, documentSize.width, documentSize.height)];
+  [view setFrameOrigin:NSMakePoint(floor((documentSize.width - naturalSize.width) / 2), documentSize.height - naturalSize.height)];
+  NSClipView *clipView = [pageScroll contentView];
+  [clipView scrollToPoint:NSMakePoint(MIN(scrollX, MAX(0, documentSize.width - clip.width)),
+    MAX(0, documentSize.height - clip.height - scrollFromTop))];
+  [pageScroll reflectScrolledClipView:clipView];
+  [paneHost setContentView:pageScroll windowFrame:frame animated:animated completion:completion];
+  if ([focusedPane window] == window) {
+    [focusedPane scrollRectToVisible:[focusedPane bounds]];
+    [window makeFirstResponder:focusedPane];
+  }
 }
 
 - (void)screenParametersChanged:(NSNotification *)notification
 {
   [self fitView:[[page subviews] firstObject] animated:NO completion:nil];
+  if (lastSearchQuery && [overview window] == window) {
+    [self updateSearchResults];
+    [self searchSelectionChanged:searchField];
+  }
 }
 
 - (void)revealTarget:(NSString *)identifier inPane:(NSString *)title
@@ -944,15 +1170,57 @@ static NSSize paneArtworkOffset(NSImage *image)
   }
 }
 
-- (void)showView:(NSView *)view title:(NSString *)title revealTarget:(NSString *)identifier
+- (void)rememberFocusedView:(NSView *)view
+{
+  if (page && [view window] == window && [view isDescendantOf:page]) {
+    NSString *title = [view isDescendantOf:overview] ? @"" : [history objectAtIndex:historyIndex];
+    [paneFocus setObject:view forKey:title];
+  }
+}
+
+- (void)restoreFocusInView:(NSView *)view title:(NSString *)title
+{
+  if ([searchField currentEditor]) return;
+  NSView *focus = [paneFocus objectForKey:title];
+  if ([focus window] == window && [focus isDescendantOf:view] && ![focus isHiddenOrHasHiddenAncestor] &&
+      (![focus isKindOfClass:[NSControl class]] || [(NSControl *)focus isEnabled])) {
+    [focus scrollRectToVisible:[focus bounds]];
+    [window makeFirstResponder:focus];
+  }
+}
+
+- (void)moveFromPane:(NSButton *)button direction:(unichar)direction
+{
+  NSPoint from = [[paneCenters objectForKey:[button title]] pointValue];
+  BOOL horizontal = direction == NSLeftArrowFunctionKey || direction == NSRightArrowFunctionKey;
+  NSInteger sign = direction == NSRightArrowFunctionKey || direction == NSUpArrowFunctionKey ? 1 : -1;
+  NSButton *nearest = nil;
+  CGFloat bestDistance = CGFLOAT_MAX;
+  for (NSString *title in paneCenters) {
+    NSPoint to = [[paneCenters objectForKey:title] pointValue];
+    CGFloat along = sign * (horizontal ? to.x - from.x : to.y - from.y);
+    CGFloat across = fabs(horizontal ? to.y - from.y : to.x - from.x);
+    if (along <= 0 || (horizontal && across > 1)) continue;
+    CGFloat distance = along * 10 + across;
+    if (distance < bestDistance) {
+      nearest = [paneButtons objectForKey:title];
+      bestDistance = distance;
+    }
+  }
+  if (nearest) {
+    [nearest scrollRectToVisible:[nearest bounds]];
+    [window makeFirstResponder:nearest];
+  }
+}
+
+- (void)showView:(NSView *)view title:(NSString *)title completion:(void (^)(void))completion
 {
   [searchTargetMarker removeFromSuperview];
   searchTargetMarker = nil;
   if (![[window title] isEqualToString:title]) {
     [window setTitle:title];
   }
-  [self fitView:view animated:![searchField currentEditor]
-     completion:identifier ? ^{ [self revealTarget:identifier inPane:title]; } : NULL];
+  [self fitView:view animated:YES completion:completion];
 }
 
 - (void)showCurrentPageRevealing:(NSString *)identifier
@@ -960,17 +1228,24 @@ static NSSize paneArtworkOffset(NSImage *image)
   if ([[searchField stringValue] length]) [searchField setStringValue:@""];
   [lastSearchQuery release];
   lastSearchQuery = nil;
+  BOOL hadResults = [searchResults count] > 0;
   [self showSearchResults:nil];
+  // A results list overlaps the pane. Remove it from the backing before capturing a transition.
+  if (hadResults) [window displayIfNeeded];
   [backButton setEnabled:historyIndex > 0];
   [forwardButton setEnabled:historyIndex + 1 < [history count]];
   NSString *title = [history objectAtIndex:historyIndex];
+  // Remember the pane that actually opened, including menu and search visits.
+  // Resigning the previous responder must not overwrite this selection.
+  NSButton *visitedPane = [paneButtons objectForKey:title];
+  if (visitedPane) [paneFocus setObject:visitedPane forKey:@""];
   id<PrefsModule> module = [modules objectForKey:title];
   if (currentModule != module && [currentModule respondsToSelector:@selector(setPaneWindow:)])
     [currentModule setPaneWindow:nil];
   currentModule = module;
   [showAllButton setEnabled:[title length] > 0];
   if (![title length]) {
-    [self showView:overview title:overviewTitle revealTarget:nil];
+    [self showView:overview title:overviewTitle completion:^{ [self restoreFocusInView:overview title:@""]; }];
     return;
   }
 
@@ -988,15 +1263,20 @@ static NSSize paneArtworkOffset(NSImage *image)
     [notice setAlignment:NSCenterTextAlignment];
     [view addSubview:notice];
   }
-  [self showView:view title:title revealTarget:identifier];
+  [self showView:view title:title completion:^{
+    if (identifier) [self revealTarget:identifier inPane:title];
+    else [self restoreFocusInView:view title:title];
+  }];
   if ([module respondsToSelector:@selector(setPaneWindow:)]) [module setPaneWindow:window];
 }
 
-- (void)visit:(NSString *)title revealTarget:(NSString *)identifier
+- (BOOL)acceptNavigation
 {
-  if (![window makeFirstResponder:nil]) {
-    return;
-  }
+  return ![window attachedSheet] && [window makeFirstResponder:nil];
+}
+
+- (void)visitAccepted:(NSString *)title revealTarget:(NSString *)identifier
+{
   if (![title isEqualToString:[history objectAtIndex:historyIndex]]) {
     NSUInteger next = historyIndex + 1;
     [history removeObjectsInRange:NSMakeRange(next, [history count] - next)];
@@ -1004,6 +1284,11 @@ static NSSize paneArtworkOffset(NSImage *image)
     historyIndex = next;
   }
   [self showCurrentPageRevealing:identifier];
+}
+
+- (void)visit:(NSString *)title revealTarget:(NSString *)identifier
+{
+  if ([self acceptNavigation]) [self visitAccepted:title revealTarget:identifier];
 }
 
 - (void)visit:(NSString *)title
@@ -1023,10 +1308,23 @@ static NSSize paneArtworkOffset(NSImage *image)
   }
 }
 
+- (void)changeOverviewOrder:(id)sender
+{
+  BOOL enabled = [sender tag] != 0;
+  if (enabled == alphabetical && [overview window] == window && !lastSearchQuery) return;
+  if (![self acceptNavigation]) return;
+  if (alphabetical != enabled) {
+    alphabetical = enabled;
+    [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:@"PreferencesShowAlphabetically"];
+    [self layoutOverviewWidth:NSWidth([overview frame])];
+  }
+  [self visitAccepted:@"" revealTarget:nil];
+}
+
 - (void)moveInHistory:(NSInteger)offset
 {
   NSInteger index = (NSInteger)historyIndex + offset;
-  if (index >= 0 && (NSUInteger)index < [history count] && [window makeFirstResponder:nil]) {
+  if (index >= 0 && (NSUInteger)index < [history count] && [self acceptNavigation]) {
     historyIndex = index;
     [self showCurrentPageRevealing:nil];
   }
@@ -1053,6 +1351,9 @@ static NSSize paneArtworkOffset(NSImage *image)
   if (sel_isEqual([item action], @selector(showAll:))) {
     return [showAllButton isEnabled];
   }
+  if (sel_isEqual([item action], @selector(changeOverviewOrder:))) {
+    [(NSMenuItem *)item setState:(alphabetical == ([item tag] != 0)) ? NSOnState : NSOffState];
+  }
   return YES;
 }
 
@@ -1078,13 +1379,19 @@ static NSSize paneArtworkOffset(NSImage *image)
   if ([query isEqualToString:lastSearchQuery]) {
     return;
   }
-  if (!lastSearchQuery) {
-    [showAllButton setEnabled:YES];
-    [self showView:overview title:overviewTitle revealTarget:nil];
-  }
+  BOOL starting = lastSearchQuery == nil;
   [lastSearchQuery release];
   lastSearchQuery = [query copy];
-  [self showSearchResults:[self matchesForQuery:query]];
+  if (starting) {
+    if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
+    currentModule = nil;
+    [showAllButton setEnabled:YES];
+    if ([overview window] != window) {
+      [self showView:overview title:overviewTitle completion:^{ [self updateSearchResults]; }];
+      return;
+    }
+  }
+  [self updateSearchResults];
 }
 
 - (void)submitSearch:(id)sender
@@ -1096,7 +1403,7 @@ static NSSize paneArtworkOffset(NSImage *image)
     return;
   }
 
-  NSDictionary *match = [self selectedSearchResult];
+  NSDictionary *match = searchResults ? [self selectedSearchResult] : [[self matchesForQuery:query] firstObject];
   if (match) {
     [self visit:[match objectForKey:@"pane"] revealTarget:[match objectForKey:@"id"]];
   } else {
