@@ -245,10 +245,6 @@ static void running_client_destroy(struct wl_listener *listener, void *data)
   struct running_application *app = member->app;
   struct nextspace_server *server = app->server;
   pid_t representative = ((struct running_client *)g_ptr_array_index(app->clients, 0))->pid;
-  struct nextspace_toplevel *view;
-  wl_list_for_each(view, &server->toplevels, link)
-    if (view->running_app == app && wl_resource_get_client(view_surface(view)->resource) == member->client)
-      view->running_app = NULL;
   wl_list_remove(&member->destroy.link);
   g_ptr_array_remove_fast(app->clients, member);
   free(member);
@@ -338,7 +334,9 @@ static void switcher_track(struct nextspace_toplevel *view)
   member->client = client;
   member->pid = pid;
   member->destroy.notify = running_client_destroy;
-  wl_client_add_destroy_listener(client, &member->destroy);
+  /* Toplevel destruction can move focus to another window of the same client.
+   * Keep its application registered until all of its resources are gone. */
+  wl_client_add_destroy_late_listener(client, &member->destroy);
   g_ptr_array_add(app->clients, member);
   view->running_app = app;
   bool published = (app->clients->len == 1 || identity_changed) && running_application_send(app);
