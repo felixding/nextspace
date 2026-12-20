@@ -23,8 +23,8 @@
 #import <AppKit/NSColorWell.h>
 #import <Preferences.h>
 
-@class OSEScreen, NSPopUpButton, NSTextField;
-@class OSEDisplay, NSTabView, ScreenPreferences;
+@class OSEScreen, NSPopUpButton, NSTextField, NSButton, NSBrowser;
+@class OSEDisplay, NSTabView, NSTabViewItem, NSSegmentedControl, ScreenPreferences;
 
 @interface DisplayPrefs : NSObject <PrefsModule>
 {
@@ -42,15 +42,25 @@
   id rotationBtn;
   id reflectionBtn;
   NSColorWell *colorBtn;
-  NSPopUpButton *scaleBtn;
-  NSTextField *effectiveSize;
+  NSBrowser *resolutionsList;
+  NSPopUpButton *colorsBtn, *scaleBtn;
+  NSButton *dockBtn, *gatherBtn;
+  NSTextField *effectiveSize, *displayNameLabel;
 
   NSImage *image;
   OSEScreen *systemScreen;
   OSEDisplay *selectedDisplay;
   NSString *selectedDisplayName;
   NSTabView *tabs;
+  NSTabViewItem *arrangementTab;
+  NSSegmentedControl *tabSelector;
   ScreenPreferences *arrangement;
+  BOOL isCompanion;
+  DisplayPrefs *owner;
+  NSWindow *hostWindow, *displayWindow;
+  NSMutableDictionary *companions;
+  NSString *hostDisplayName, *gatheredDisplayName;
+  NSRect displayFrame, hostDisplayFrame;
 
   // "Display output name" = {<Resolution disctonary>}
   NSMutableDictionary *lastGoodResolution;

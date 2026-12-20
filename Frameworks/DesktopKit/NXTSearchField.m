@@ -304,6 +304,13 @@ static CGFloat accessoryWidth(NSRect bounds)
   }
 }
 
+- (void)setFrame:(NSRect)frame
+{
+  BOOL widthChanged = NSWidth([self frame]) != NSWidth(frame);
+  [super setFrame:frame];
+  if (widthChanged && [_resultTitles count] && [_resultsView superview]) [self layoutResults];
+}
+
 - (void)setResultTitles:(NSArray<NSString *> *)titles
 {
   if (_resultTitles == titles || [_resultTitles isEqual:titles]) {
@@ -334,6 +341,13 @@ static CGFloat accessoryWidth(NSRect bounds)
 - (NSInteger)selectedResultIndex
 {
   return [_resultTitles count] ? [_resultsTable selectedRow] : -1;
+}
+
+- (void)displayResultOverlay
+{
+  if ([_resultTitles count] && [_resultsView window] && ![_resultsView isHidden]) {
+    [_resultsView displayRectIgnoringOpacity:[_resultsView bounds]];
+  }
 }
 
 - (void)setResultSelectionAction:(SEL)action

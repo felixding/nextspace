@@ -10,5 +10,7 @@
 - (NSInteger)selectedResultIndex;
 // User selection changes are sent to the field's target. A click or Return sends its action.
 - (void)setResultSelectionAction:(SEL)action;
+// Repaint the attached results above any overlapping window content.
+- (void)displayResultOverlay;
 
 @end

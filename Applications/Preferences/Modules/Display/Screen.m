@@ -35,6 +35,7 @@
 #import <AppKit/NSPanel.h>
 
 #import <SystemKit/OSEDisplay.h>
+#import <SystemKit/OSESessionSettings.h>
 #import <DesktopKit/NXTDisplayConfiguration.h>
 
 #import "ScreenCanvas.h"
@@ -75,7 +76,7 @@
   [appIconYardImage release];
   [iconYardImage release];
 
-  [displayBoxList release]; [nativePositions release];
+  [displayBoxList release]; [nativePositions release]; [dockDisplays release];
   [systemScreen release];
   [view release];
 
@@ -90,6 +91,19 @@
   systemScreen = [OSEScreen sharedScreen];
   [systemScreen retain];
   [systemScreen setUseAutosave:YES];
+  if ([systemScreen isNativeDisplay]) {
+    [applyBtn setHidden:YES];
+    [revertBtn setHidden:YES];
+    [view setFrameSize:NSMakeSize(540, 272)];
+    NSTextField *instruction = [[[NSTextField alloc] initWithFrame:NSMakeRect(12, 234, 516, 24)] autorelease];
+    [instruction setStringValue:@"Drag the displays to arrange them."];
+    [instruction setEditable:NO]; [instruction setSelectable:NO];
+    [instruction setBezeled:NO]; [instruction setDrawsBackground:NO];
+    [view addSubview:instruction];
+    [canvas setFrame:NSMakeRect(12, 48, 516, 178)];
+    [setMainBtn setFrameOrigin:NSMakePoint(12, 12)];
+    [setStateBtn setFrameOrigin:NSMakePoint(88, 12)];
+  }
 
   // Get info about monitors and layout
   displayBoxList = [[NSMutableArray alloc] init];
@@ -136,7 +150,7 @@
       [db setSelected:NO];
   }
 
-  BOOL configurable = [systemScreen supportsDisplayConfiguration];
+  BOOL configurable = sender && [systemScreen supportsDisplayConfiguration];
   [setMainBtn setEnabled:(configurable && ![sender isMain] && [sender isActive])];
 
   [setStateBtn setTitle:[sender isActive] ? @"Disable" : @"Enable"];
@@ -234,14 +248,29 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
       NSMutableDictionary *changed = [[entry mutableCopy] autorelease];
       for (DisplayBox *box in displayBoxList) if ([[entry objectForKey:OSEDisplayIDKey] isEqual:[box.display uniqueID]]) {
         NSPoint original = [[nativePositions objectForKey:box.displayName] pointValue];
+        if (NSEqualPoints([box frame].origin, original)) break;
         NSRect frame = NSRectFromString([entry objectForKey:OSEDisplayFrameKey]);
         frame.origin.x += round(([box frame].origin.x - original.x) / scaleFactor);
         frame.origin.y += round(([box frame].origin.y - original.y) / scaleFactor);
+        NSRect positioned = [box frame];
+        for (DisplayBox *other in displayBoxList) {
+          if (other == box || ![other isActive]) continue;
+          NSRect peer = [other frame], logical = other.displayFrame;
+          if (NSMinY(positioned) < NSMaxY(peer) && NSMaxY(positioned) > NSMinY(peer)) {
+            if (NSMaxX(positioned) == NSMinX(peer)) frame.origin.x = NSMinX(logical) - NSWidth(frame);
+            if (NSMinX(positioned) == NSMaxX(peer)) frame.origin.x = NSMaxX(logical);
+          }
+          if (NSMinX(positioned) < NSMaxX(peer) && NSMaxX(positioned) > NSMinX(peer)) {
+            if (NSMaxY(positioned) == NSMinY(peer)) frame.origin.y = NSMinY(logical) - NSHeight(frame);
+            if (NSMinY(positioned) == NSMaxY(peer)) frame.origin.y = NSMaxY(logical);
+          }
+        }
         [changed setObject:NSStringFromRect(frame) forKey:OSEDisplayFrameKey];
       }
       [layout addObject:changed];
     }
-    NXTConfirmDisplayLayout(systemScreen, layout);
+    if (![layout isEqualToArray:[systemScreen currentLayout]])
+      [systemScreen applyDisplayLayout:layout];
     [self updateDisplayBoxList]; [revertBtn setEnabled:NO]; [applyBtn setEnabled:NO]; return;
   }
   NSLog(@"Convert DisplayBox positions and set to OSEDisplay.");
@@ -328,30 +357,45 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
 
 - (void)selectFirstEnabledMonitor
 {
-  DisplayBox *db = nil;
-
-  for (db in displayBoxList) {
+  for (DisplayBox *db in displayBoxList) {
     if ([[systemScreen displayWithName:db.displayName] isActive]) {
-      [db setSelected:YES];
-      break;
+      [self displayBoxClicked:db];
+      return;
     }
   }
+  [self displayBoxClicked:nil];
+}
 
-  [self displayBoxClicked:db];
+- (BOOL)showsDockOnDisplay:(NSString *)name
+{
+  if (![systemScreen isNativeDisplay]) return [[systemScreen displayWithName:name] isMain];
+  NSNumber *visible = [dockDisplays objectForKey:name];
+  return !visible || [visible boolValue];
+}
+
+- (void)updateDockDisplays:(NSDictionary *)visibility
+{
+  ASSIGNCOPY(dockDisplays, visibility);
+  for (DisplayBox *box in displayBoxList) [box setNeedsDisplay:YES];
 }
 
 // Translates OSEDisplay coordinates into ScreenCanvas coordinates
 - (void)updateDisplayBoxList
 {
+  if ([systemScreen isNativeDisplay])
+    [self updateDockDisplays:OSERequestSessionSettings(@{@"action": @"dock-displays"})];
   NSArray *displays;
   NSRect canvasRect = [[canvas contentView] frame];
   NSRect displayRect, dBoxRect;
+  NSRect group = NSZeroRect;
   CGFloat dMaxWidth = 0.0, dMaxHeight = 0.0;
   CGFloat scaleWidth, scaleHeight;
   DisplayBox *dBox;
 
   // NSLog(@"Screen: update display box list.");
 
+  NSString *selection = [[selectedBox.displayName copy] autorelease];
+  selectedBox = nil;
   // Clear view and array
   for (dBox in displayBoxList) {
     [dBox removeFromSuperview];
@@ -362,12 +406,17 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
 
   // Calculate scale factor
   for (OSEDisplay *d in displays) {
-    displayRect = [d frame];
+    displayRect = [d isActive] ? d.frame : d.hiddenFrame;
     dMaxWidth = MAX(dMaxWidth, displayRect.size.width);
     dMaxHeight = MAX(dMaxHeight, displayRect.size.height);
+    if (!NSIsEmptyRect(displayRect)) group = NSIsEmptyRect(group) ? displayRect : NSUnionRect(group, displayRect);
   }
   scaleWidth = (canvasRect.size.width / MAX(1, dMaxWidth)) / 3;
   scaleHeight = (canvasRect.size.height / MAX(1, dMaxHeight)) / 3;
+  if ([systemScreen isNativeDisplay]) {
+    scaleWidth = MAX(1, NSWidth(canvasRect) * 0.70) / MAX(1, NSWidth(group));
+    scaleHeight = MAX(1, NSHeight(canvasRect) * 0.66) / MAX(1, NSHeight(group));
+  }
   scaleFactor = (scaleWidth < scaleHeight) ? scaleWidth : scaleHeight;
 
   // Create and add display boxes
@@ -380,8 +429,8 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
     dBoxRect.origin.x = floor(displayRect.origin.x * scaleFactor);
     /* The canvas content view and output coordinates both grow downward. */
     dBoxRect.origin.y = floor(displayRect.origin.y * scaleFactor);
-    dBoxRect.size.width = floor(displayRect.size.width * scaleFactor);
-    dBoxRect.size.height = floor(displayRect.size.height * scaleFactor);
+    dBoxRect.size.width = MAX(1, floor(displayRect.size.width * scaleFactor));
+    dBoxRect.size.height = MAX(1, floor(displayRect.size.height * scaleFactor));
 
     dBox = [[DisplayBox alloc] initWithFrame:dBoxRect display:d owner:self];
     dBox.displayFrame = displayRect;
@@ -402,6 +451,13 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
   for (DisplayBox *box in displayBoxList) [positions setObject:[NSValue valueWithPoint:[box frame].origin]
     forKey:box.displayName];
   [nativePositions release]; nativePositions = [positions copy];
+  [applyBtn setEnabled:NO]; [revertBtn setEnabled:NO];
+  for (DisplayBox *box in displayBoxList) {
+    if ([box.displayName isEqual:selection]) {
+      [self displayBoxClicked:box];
+      return;
+    }
+  }
   [self selectFirstEnabledMonitor];
 }
 
@@ -411,6 +467,24 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
 - (void)screenDidUpdate:(NSNotification *)aNotif
 {
   NSLog(@"Screen: display configuration changed, refreshing...");
+  if ([systemScreen isNativeDisplay] && [displayBoxList count] == [[systemScreen connectedDisplays] count]) {
+    BOOL sameGeometry = YES;
+    for (DisplayBox *box in displayBoxList) {
+      OSEDisplay *display = [systemScreen displayWithName:box.displayName];
+      if (!display) { sameGeometry = NO; break; }
+      NSRect frame = [display isActive] ? [display frame] : [display hiddenFrame];
+      if (![[display uniqueID] isEqual:[box.display uniqueID]] ||
+          [display isActive] != [box isActive] || [display isMain] != [box isMain] ||
+          !NSEqualRects(frame, box.displayFrame)) {
+        sameGeometry = NO;
+        break;
+      }
+    }
+    if (sameGeometry) {
+      [self updateDockDisplays:OSERequestSessionSettings(@{@"action": @"dock-displays"})];
+      return;
+    }
+  }
   [self updateDisplayBoxList];
 }
 
@@ -439,6 +513,11 @@ NSComparisonResult compareDisplayBoxes(DisplayBox *displayA, DisplayBox *display
 
 - (void)displayBoxPositionDidChange:(NSNotification *)aNotif
 {
+  if ([systemScreen isNativeDisplay]) {
+    if ([displayBoxList containsObject:[aNotif object]])
+      [self performSelector:@selector(applyArrangement:) withObject:nil afterDelay:0];
+    return;
+  }
   [revertBtn setEnabled:YES];
   [applyBtn setEnabled:YES];
 }

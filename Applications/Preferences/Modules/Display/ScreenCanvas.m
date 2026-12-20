@@ -23,6 +23,7 @@
 
 #import <SystemKit/OSEMouse.h>
 #import <GNUstepGUI/GSDisplayServer.h>
+#include <math.h>
 
 #import "ScreenCanvas.h"
 #import "DisplayBox.h"
@@ -132,6 +133,45 @@ NSString *DisplayBoxPositionDidChangeNotification = @"DisplayBoxPositionDidChang
 
 - (void)slideBox:(DisplayBox *)box initialOrigin:(NSPoint)origin
 {
+  if ([[OSEScreen sharedScreen] isNativeDisplay]) {
+    if (![box isActive]) { [box setFrameOrigin:origin]; return; }
+    NSRect dragged = [box frame], best = NSMakeRect(origin.x, origin.y, NSWidth(dragged), NSHeight(dragged));
+    CGFloat bestDistance = CGFLOAT_MAX;
+    for (DisplayBox *other in [[self contentView] subviews]) {
+      if (other == box || ![other isActive]) continue;
+      NSRect peer = [other frame];
+      NSRect candidates[] = {dragged, dragged, dragged, dragged};
+      CGFloat x = MAX(NSMinX(peer) - NSWidth(dragged) + 1,
+                      MIN(NSMinX(dragged), NSMaxX(peer) - 1));
+      CGFloat y = MAX(NSMinY(peer) - NSHeight(dragged) + 1,
+                      MIN(NSMinY(dragged), NSMaxY(peer) - 1));
+      candidates[0].origin = NSMakePoint(NSMinX(peer) - NSWidth(dragged), y);
+      candidates[1].origin = NSMakePoint(NSMaxX(peer), y);
+      candidates[2].origin = NSMakePoint(x, NSMinY(peer) - NSHeight(dragged));
+      candidates[3].origin = NSMakePoint(x, NSMaxY(peer));
+      for (NSUInteger i = 0; i < 4; i++) {
+        NSRect candidate = candidates[i];
+        BOOL free = YES;
+        for (DisplayBox *test in [[self contentView] subviews]) {
+          if (test != box && [test isActive] && NSIntersectsRect(candidate, [test frame])) {
+            free = NO;
+            break;
+          }
+        }
+        if (!free) continue;
+        CGFloat distance = hypot(NSMinX(candidate) - NSMinX(dragged),
+                                 NSMinY(candidate) - NSMinY(dragged));
+        if (distance < bestDistance) {
+          best = candidate;
+          bestDistance = distance;
+        }
+      }
+    }
+    [box setFrameOrigin:best.origin];
+    if (!NSEqualPoints(origin, best.origin))
+      [[NSNotificationCenter defaultCenter] postNotificationName:DisplayBoxPositionDidChangeNotification object:box];
+    return;
+  }
   DisplayBox *closestBox = [self closestBoxForBox:box];
   NSPoint initialOrigin = origin;
 
@@ -237,16 +277,18 @@ NSString *DisplayBoxPositionDidChangeNotification = @"DisplayBoxPositionDidChang
   NSPoint location, initialLocation, lastLocation;
 
   NSPoint initialOrigin, boxOrigin;
-  NSUInteger eventMask = (NSLeftMouseDownMask | NSLeftMouseUpMask | NSPeriodicMask |
+  NSUInteger eventMask = (NSLeftMouseDownMask | NSLeftMouseUpMask | NSLeftMouseDraggedMask | NSPeriodicMask |
                           NSOtherMouseUpMask | NSRightMouseUpMask);
   NSDate *theDistantFuture = [NSDate distantFuture];
   BOOL done = NO;
   NSInteger moveThreshold;
+  BOOL native = [[OSEScreen sharedScreen] isNativeDisplay];
 
   initialOrigin = boxOrigin = boxFrame.origin;
   location = initialLocation = lastLocation = [theEvent locationInWindow];
 
   moveThreshold = [[[OSEMouse new] autorelease] accelerationThreshold];
+  if (native) [owner displayBoxClicked:box];
   [[NSCursor closedHandCursor] push];
 
   [NSEvent startPeriodicEventsAfterDelay:0.02 withPeriod:0.02];
@@ -262,9 +304,9 @@ NSString *DisplayBoxPositionDidChangeNotification = @"DisplayBoxPositionDidChang
       case NSOtherMouseUp:
       case NSLeftMouseUp:
         // NSLog(@"Mouse UP.");
-        if (NSEqualPoints(initialLocation, location) == NO) {
+        if (NSEqualPoints(initialOrigin, boxOrigin) == NO) {
           [self slideBox:box initialOrigin:initialOrigin];
-          if (![[OSEScreen sharedScreen] isNativeDisplay]) [self centerBoxes];
+          if (!native) [self centerBoxes];
         }
         // Reset mouse cursor to cursor befor mouse down - openHandCursor.
         // TODO: on momentary mouse down/up (without drag) cursor turns
@@ -275,10 +317,10 @@ NSString *DisplayBoxPositionDidChangeNotification = @"DisplayBoxPositionDidChang
         [self setNeedsDisplay:YES];
         done = YES;
         break;
+      case NSLeftMouseDragged:
       case NSPeriodic:
-        location = [window mouseLocationOutsideOfEventStream];
-
-        if (!NSPointInRect(location, [self frame]))
+        location = [theEvent type] == NSLeftMouseDragged ? [theEvent locationInWindow] : [window mouseLocationOutsideOfEventStream];
+        if (!native && !NSPointInRect([self convertPoint:location fromView:nil], [self bounds]))
           break;
 
         if (NSEqualPoints(location, lastLocation) == NO &&

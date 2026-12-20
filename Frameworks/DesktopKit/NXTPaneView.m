@@ -135,12 +135,16 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
   if (completion && selected == _contentView && !_animation) completion();
 }
 
+- (void)finishAnimation
+{
+  void (^completion)(void) = [[_completion retain] autorelease];
+  [self discardAnimation];
+  [self finishAtFrame:_targetFrame completion:completion];
+}
+
 - (void)windowWillClose:(NSNotification *)notification
 {
-  if (_animation) {
-    [self discardAnimation];
-    [self finishAtFrame:_targetFrame completion:nil];
-  }
+  if (_animation) [self finishAnimation];
 }
 
 - (void)viewWillMoveToWindow:(NSWindow *)newWindow
@@ -202,9 +206,10 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
 
   [view retain];
   NSCachedImageRep *from = nil, *to = nil;
-  const NSTimeInterval fadeTime = 0.14;
-  NSTimeInterval duration = NSEqualSizes(frame.size, current.size) ? fadeTime : [window animationResizeTime:frame];
-  if (animated && duration > 0 && [window isVisible] && _contentView && view) {
+  // Keep short fades visible and give large changes diminishing additional time.
+  CGFloat travel = fabs(NSHeight(frame) - NSHeight(current));
+  NSTimeInterval duration = .000777 * MAX(250.0, floor(80.0 * log1p(.25 * travel)));
+  if (animated && [window isVisible] && _contentView && view) {
     NSSize size = [self bounds].size;
     size.width += MAX(0, NSWidth(frame) - NSWidth(current));
     size.height += MAX(0, NSHeight(frame) - NSHeight(current));
@@ -229,8 +234,7 @@ static NSCachedImageRep *snapshot(NSView *view, NSWindow *window, NSSize size, B
   _completion = [completion copy];
   _startFrame = current;
   _blend = 0;
-  // A few points of travel can take less than one display frame.
-  _animation = [[NXTPaneAnimation alloc] initWithDuration:MAX(fadeTime, duration) animationCurve:NSAnimationLinear];
+  _animation = [[NXTPaneAnimation alloc] initWithDuration:duration animationCurve:NSAnimationLinear];
   [_animation setDelegate:self];
   [_animation setAnimationBlockingMode:NSAnimationNonblocking];
   [_animation setFrameRate:60];
@@ -246,9 +250,7 @@ static CGFloat interpolate(CGFloat start, CGFloat end, CGFloat blend)
 {
   NSWindow *window = [self window];
   if (progress >= 1) {
-    void (^completion)(void) = [[_completion retain] autorelease];
-    [self discardAnimation];
-    [self finishAtFrame:_targetFrame completion:completion];
+    [self finishAnimation];
   } else {
     _blend = (1 - cos(M_PI * progress)) / 2;
     CGFloat height = interpolate(NSHeight(_startFrame), NSHeight(_targetFrame), _blend);

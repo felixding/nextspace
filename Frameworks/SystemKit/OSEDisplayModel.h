@@ -1,5 +1,5 @@
 /* Private native display model conversions. GPL-2.0-or-later. */
-#import "OSEScreen.h"
+#import <SystemKit/OSEScreen.h>
 #include <math.h>
 
 static NSDictionary *resolution(NSDictionary *mode)
@@ -22,6 +22,15 @@ static NSArray *hardwareIdentity(NSDictionary *head, BOOL connector)
 {
   return [NSArray arrayWithObjects:[head objectForKey:@"make"] ?: @"", [head objectForKey:@"model"] ?: @"",
     [head objectForKey:@"serial"] ?: @"", connector ? ([head objectForKey:@"name"] ?: @"") : @"", nil];
+}
+
+static inline NSString *displayPreferenceKey(NSDictionary *head, NSArray *heads)
+{
+  NSArray *identity = hardwareIdentity(head, NO);
+  NSUInteger matches = 0;
+  for (NSDictionary *other in heads)
+    if ([hardwareIdentity(other, NO) isEqual:identity]) matches++;
+  return [hardwareIdentity(head, matches > 1 || ![[head objectForKey:@"serial"] length]) description];
 }
 
 static NSDictionary *nativeGammaSettings(NSDictionary *description)
