@@ -2,7 +2,7 @@
 set -eu
 
 vm_support_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-vm_home="$HOME/Downloads/nextspace-lima"
+vm_home=${LIMA_HOME:-"$HOME/projects/nextspace/.build/lima-home"}
 vm_instance="$vm_home/nextspace-gui"
 vm_lima="$vm_support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
 

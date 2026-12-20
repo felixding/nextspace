@@ -2,38 +2,29 @@
 # Stable MacBook entry point for reviewing any NEXTSPACE change.
 set -euo pipefail
 
-downloads="$HOME/Downloads"
-support_dir="$downloads/nextspace-preview-support"
-update_dir="$downloads/nextspace-browser-controls-update"
+checkout_dir=${NEXTSPACE_CHECKOUT:-$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd -P)}
+export NEXTSPACE_CHECKOUT="$checkout_dir"
+support_dir="$checkout_dir/.build/preview-support"
 archive_name="nextspace-browser-controls-update.tar.gz"
-source_dir="home:/Users/felixding/projects/nextspace/.build/native-ui"
+source_dir="$checkout_dir/.build/native-ui"
 vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
-export LIMA_HOME="$downloads/nextspace-lima"
+export LIMA_HOME="$checkout_dir/.build/lima-home"
 
 if [[ ! -x "$vm_lima" || ! -f "$support_dir/Start.command" ]]; then
   printf 'Existing preview installation not found at: %s\n' "$support_dir" >&2
   exit 1
 fi
 
-staging_dir=$(mktemp -d "${TMPDIR:-/tmp}/nextspace-review.XXXXXX")
+staging_dir=$(mktemp -d "$checkout_dir/.build/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
 trap cleanup EXIT
 
 printf 'Getting the latest preview update…\n'
-if [[ "$(hostname -s)" == home ]]; then
-  local_dir=${source_dir#home:}
-  # The Mac mini already holds this archive. An APFS clone keeps the verified
-  # Downloads copy independent without allocating the whole package twice.
-  cp -c "$local_dir/$archive_name" "$staging_dir/$archive_name" 2>/dev/null ||
-    cp "$local_dir/$archive_name" "$staging_dir/$archive_name"
-  cp "$local_dir/$archive_name.sha256" "$staging_dir/"
-else
-  scp "$source_dir/$archive_name" "$source_dir/$archive_name.sha256" "$staging_dir/"
-fi
+# Use the published package from this Mac's checkout.
+cp -c "$source_dir/$archive_name" "$staging_dir/$archive_name" 2>/dev/null ||
+  cp "$source_dir/$archive_name" "$staging_dir/$archive_name"
+cp "$source_dir/$archive_name.sha256" "$staging_dir/"
 (cd "$staging_dir" && shasum -a 256 -c "$archive_name.sha256")
-mv -f "$staging_dir/$archive_name" "$downloads/$archive_name"
-tar -xzf "$downloads/$archive_name" -C "$downloads"
-(cd "$update_dir" && shasum -a 256 -c MANIFEST.sha256 >/dev/null)
 
 vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
 case "$vm_state" in
@@ -82,7 +73,8 @@ PY
 esac
 
 printf 'Installing the preview update…\n'
-bash "$update_dir/Update.command" "$support_dir"
+NEXTSPACE_REVIEW_ARCHIVE="$staging_dir/$archive_name" \
+  bash "$checkout_dir/Tests/Lima/Update.command" "$support_dir"
 cleanup
 trap - EXIT
 printf 'Launching the preview. Press Ctrl+C here to end it.\n'

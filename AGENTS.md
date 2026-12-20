@@ -17,16 +17,16 @@ change across all components and features.
 - Review the VM as a normal NEXTSPACE installation. Use the same interface,
   wording, and workflows a Linux user sees. Keep host and VM details in the
   preview tooling.
-- Use the Mac mini’s existing `nextspace-gui` Lima VM for all agent integration
-  and regression testing. The user can review the tested package on the MacBook.
+- Use this Mac’s existing `nextspace-gui` Lima VM for agent integration,
+  regression testing and user review.
   Consolidate changes from every component into one preview package. Do not
   create, clone or maintain a second test VM for another feature, toolkit,
   renderer or benchmark.
 - Keep the user's commands, public filenames, installation paths and VM identity
   stable across features and revisions.
 - Do not report NEXTSPACE work as done or ready until you personally test the
-  exact delivered build in that VM on the Mac mini (`home.local`). Run
-  `bash ~/Downloads/Review.command`, confirm the storage check passes and the
+  exact delivered build in the local preview VM. Run
+  `./Review.command`, confirm the storage check passes and the
   desktop opens, then exercise the requested change. If you cannot access that
   VM or complete any of these checks, report the blocker and leave the result
   unverified.
@@ -60,9 +60,11 @@ The current operational paths and exact commands are recorded in
 historical; it does not restrict this project-wide review/testing rule or
 justify a new handoff procedure for the next feature.
 
-The user-requested automation wrapper is `Tests/Lima/Review.command`, installed
-once at `~/Downloads/Review.command`. The recurring user command is
-`bash ~/Downloads/Review.command`. Preserve this entry point for all future
+The user-requested launcher is `Review.command` at the project root. Double-click
+it in Finder or run `./Review.command` from the checkout. It delegates to
+`Tests/Lima/Review.command`. The existing VM and
+preview support directory are stored under the ignored `.build/lima-home` and
+`.build/preview-support` paths. Preserve this entry point for all future
 review/test handoffs and refresh the existing archive and SHA-256 sidecar.
 
 Before each handoff, verify that the established delivery artifact contains the

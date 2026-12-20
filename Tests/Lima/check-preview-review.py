@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the existing review/update/launch chain with a strict Lima stand-in.
 
-Only temporary Downloads/VM paths are substituted; HOME is never overridden.
+Only a temporary project checkout and its ignored build directory are used; HOME is never overridden.
 The stand-in rejects edits of running instances exactly as the real CLI does.
 """
 import argparse
@@ -72,36 +72,31 @@ else:os.execv('/usr/bin/stat',['stat',*sys.argv[1:]])
 ''')
     executable(fake/'df','#!/bin/sh\nprintf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/fixture 16777216 0 8388608 0%% /fixture\\n"\n')
     executable(fake/'hostname', '#!/bin/sh\necho macbook\n')
-    executable(fake/'ssh','#!'+sys.executable+'''\nimport os,shutil,sys
+    executable(fake/'git','#!'+sys.executable+'''\nimport os,sys
 from pathlib import Path
-assert sys.argv[1]=='home',sys.argv
-revision=os.environ['NXS_REVIEW_REVISION']
-command=sys.argv[2]
+args=sys.argv[1:]
+assert args[:1]==['-C'] and args[2]=='rev-parse',args
 changed=Path(os.environ['NXS_REVIEW_STATE']).with_name('checkout-changed')
-if 'rev-parse' in command:
-    print(os.environ['NXS_REVIEW_NEXT_REVISION'] if changed.exists() else revision)
+if '--abbrev-ref' in args:
     print(os.environ['NXS_REVIEW_BRANCH'])
 else:
-    assert command.endswith('--build --revision '+revision),command
-    cache=Path(os.environ['NXS_REVIEW_REMOTE'])/'review-packages'/revision
-    if not cache.exists():
-        fixture=Path(os.environ['NXS_REVIEW_BUILD_FIXTURE'])/revision
-        if not fixture.is_dir():
-            sys.exit('Preview build failed')
-        shutil.copytree(fixture,cache)
-        with Path(os.environ['NXS_REVIEW_BUILD_LOG']).open('a') as log:
-            log.write(revision+'\\n')
-    if 'NXS_REVIEW_NEXT_REVISION' in os.environ:
-        changed.touch()
+    print(os.environ['NXS_REVIEW_NEXT_REVISION'] if changed.exists() else os.environ['NXS_REVIEW_REVISION'])
 ''')
-    executable(fake/'scp','#!'+sys.executable+'''\nimport os,sys,shutil
+    publisher='''import os,shutil,sys
 from pathlib import Path
-assert len(sys.argv)==4,sys.argv
-for source in sys.argv[1:3]:
- prefix='home:/Users/felixding/projects/nextspace/.build/native-ui/'
- assert source.startswith(prefix),source
- shutil.copy2(Path(os.environ['NXS_REVIEW_REMOTE'])/source[len(prefix):],sys.argv[3])
-''')
+revision=sys.argv[-1]
+checkout=Path(os.environ['NEXTSPACE_CHECKOUT'])
+cache=checkout/'.build/native-ui/review-packages'/revision
+if not cache.exists():
+    fixture=Path(os.environ['NXS_REVIEW_BUILD_FIXTURE'])/revision
+    if not fixture.is_dir():
+        sys.exit('Preview build failed')
+    shutil.copytree(fixture,cache)
+    with Path(os.environ['NXS_REVIEW_BUILD_LOG']).open('a') as log:
+        log.write(revision+'\\n')
+if 'NXS_REVIEW_NEXT_REVISION' in os.environ:
+    Path(os.environ['NXS_REVIEW_STATE']).with_name('checkout-changed').touch()
+'''
     lima='#!'+sys.executable+'''\nimport json,os,sys
 from pathlib import Path
 args=sys.argv[1:]
@@ -149,8 +144,8 @@ elif args[0]=='shell':
 else:raise AssertionError(args)
 '''
     def fixture(name,state,source=legacy):
-        folder=root/name;downloads=folder/'Downloads';support=downloads/'nextspace-preview-support'
-        instance=downloads/'nextspace-lima/nextspace-gui';keys=downloads/'nextspace-lima/_config'
+        folder=root/name;checkout=folder/'checkout';downloads=checkout/'.build';support=downloads/'preview-support'
+        instance=downloads/'lima-home/nextspace-gui';keys=downloads/'lima-home/_config'
         instance.mkdir(parents=True);keys.mkdir();support.mkdir(parents=True)
         (support/'project').mkdir();(support/'project/unrelated.txt').write_text('preserve existing state\n')
         disk=b'preserve this existing VM disk\n';(instance/'disk').write_bytes(disk)
@@ -161,16 +156,22 @@ else:raise AssertionError(args)
             destination=support/'vm-state/_config'/part;destination.parent.mkdir(parents=True,exist_ok=True)
             destination.write_text('fixture identity '+part+'\n');shutil.copy2(destination,keys/part)
         launcher=support/'Start.command'
-        launcher.write_text(source.replace('vm_home="$HOME/Downloads/nextspace-lima"','vm_home='+json.dumps(str(downloads/'nextspace-lima')))+'\n# Preserve this local customization.\n')
+        launcher.write_text(source.replace('vm_home="$HOME/Downloads/nextspace-lima"','vm_home='+json.dumps(str(downloads/'lima-home')))+'\n# Preserve this local customization.\n')
         launcher.chmod(0o751)
         executable(support/'NEXTSPACE Preview.app/Contents/MacOS/limactl',lima)
-        review=folder/'Review.command'
-        review.write_text((repo/'Tests/Lima/Review.command').read_text().replace('downloads="$HOME/Downloads"','downloads='+json.dumps(str(downloads))))
+        review=checkout/'Tests/Lima/Review.command'
+        review.parent.mkdir(parents=True)
+        shutil.copy2(repo/'Tests/Lima/Review.command',review)
+        shutil.copy2(repo/'Tests/Lima/Update.command',review.with_name('Update.command'))
+        review.with_name('publish-preview.py').write_text(publisher)
+        source_dir=downloads/'native-ui';source_dir.mkdir()
+        shutil.copy2(archive,source_dir/archive.name)
+        shutil.copy2(archive.with_suffix('.gz.sha256'),source_dir/archive.with_suffix('.gz.sha256').name)
         status=folder/'state';status.write_text(state);log=folder/'calls.jsonl'
         actual=folder/'actual-disk';actual.write_text(str(24*1024**3))
         configured=folder/'configured-disk';configured.write_text(str(24*1024**3))
         env=dict(os.environ,PATH=str(fake)+':'+os.environ['PATH'],NXS_REVIEW_STATE=str(status),
-                 NXS_REVIEW_LOG=str(log),NXS_REVIEW_REMOTE=str(remote),
+                 NXS_REVIEW_LOG=str(log),NEXTSPACE_CHECKOUT=str(checkout),
                  NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured),
                  NXS_REVIEW_REVISION=primary_revision,NXS_REVIEW_BRANCH='master',
                  NXS_REVIEW_BUILD_FIXTURE=str(pending),NXS_REVIEW_BUILD_LOG=str(folder/'builds.log'))
@@ -181,7 +182,7 @@ else:raise AssertionError(args)
     check('original-launcher-reproduces-running-instance-error',failed.returncode!=0 and 'cannot edit a running instance' in failed.stderr)
     for initial in ['Running','Stopped']:
         d,s,l,r,status,log,env,saved=fixture(initial.lower(),initial)
-        if initial=='Stopped':(d/'nextspace-lima/nextspace-gui/.preview-disk-verified').unlink()
+        if initial=='Stopped':(d/'lima-home/nextspace-gui/.preview-disk-verified').unlink()
         result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
         (root/(initial+'.stdout')).write_text(result.stdout);(root/(initial+'.stderr')).write_text(result.stderr)
         check(initial+'-existing-review-command-completes',result.returncode==0)
@@ -192,7 +193,7 @@ else:raise AssertionError(args)
         check(initial+'-approved-capacity-is-applied-before-launch',Path(env['NXS_REVIEW_ACTUAL_DISK']).read_text()==str(28*1024**3))
         check(initial+'-existing-preview-entry-is-launched',calls[-1]['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py')
         check(initial+'-guest-mode-reaches-the-preview-window',
-              (d/'nextspace-lima/nextspace-gui/preview-display-mode').read_text()=='1600 900\n')
+              (d/'lima-home/nextspace-gui/preview-display-mode').read_text()=='1600 900\n')
         check(initial+'-launcher-announces-desktop', 'Starting the NEXTSPACE desktop.' in result.stdout)
         check(initial+'-disk-and-identity-are-preserved',all((d/rel).read_bytes()==value for rel,value in saved.items()))
         check(initial+'-unrelated-launcher-and-project-state-preserved','# Preserve this local customization.' in l.read_text() and (s/'project/unrelated.txt').read_text()=='preserve existing state\n' and stat.S_IMODE(l.stat().st_mode)==0o751)
@@ -261,6 +262,28 @@ else:raise AssertionError(args)
         check(label+'-launch-does-not-resize',result.returncode==expected and len(launches)==1 and
               all(c['arguments'][0] not in ('edit','stop','start') for c in calls) and
               all((d/rel).read_bytes()==value for rel,value in saved.items()))
+    d,s,l,r,status,log,env,saved=fixture('local-worktree','Running')
+    checkout=Path(env['NEXTSPACE_CHECKOUT']); source=checkout/'source.c'
+    source.write_text('built source\n')
+    (package/'REVIEW-WORKTREE.json').write_text(json.dumps({'source.c': hashlib.sha256(source.read_bytes()).hexdigest()}))
+    pack(d/'native-ui'/archive.name,primary_revision,'qualified local worktree')
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    check('matching-local-worktree-launches',result.returncode==0)
+    source.write_text('different source\n');calls_before=len(log.read_text().splitlines())
+    result=subprocess.run(['/bin/bash',str(r)],env=env,capture_output=True,text=True,timeout=30)
+    check('verified-local-preview-reopens-while-source-is-being-edited',result.returncode==0 and
+          (s/'project/review-payload.txt').read_text()=='qualified local worktree\n' and
+          any(json.loads(line)['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py'
+              for line in log.read_text().splitlines()[calls_before:]))
+    (package/'REVIEW-WORKTREE.json').unlink()
+    d,s,l,r,status,log,env,saved=fixture('Finder launch with spaces','Stopped')
+    checkout=Path(env.pop('NEXTSPACE_CHECKOUT'))
+    launcher=checkout/'Review.command'
+    shutil.copy2(repo/'Review.command',launcher)
+    result=subprocess.run([str(launcher)],cwd=root,env=env,capture_output=True,text=True,timeout=30)
+    check('double-click-command-finds-checkout-from-unrelated-directory',
+          result.returncode==0 and os.access(launcher,os.X_OK) and
+          (s/'project/review-payload.txt').read_text()=='qualified fixture payload\n')
     unknown=root/'unknown.command';unknown.write_text('#!/bin/sh\necho custom launcher\n');before=unknown.read_bytes()
     result=subprocess.run(['/bin/sh',str(repo/'Tests/Lima/repair-preview-launcher.sh'),str(unknown)],capture_output=True,text=True)
     check('unrecognized-launcher-is-preserved',result.returncode!=0 and unknown.read_bytes()==before)

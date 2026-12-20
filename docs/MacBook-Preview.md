@@ -4,25 +4,21 @@ Use this same workflow whenever the user reviews or tests any NEXTSPACE change.
 The paths and commands stay the same across features and revisions. The
 historical browser wording in the archive filename covers all preview updates.
 
-The agent tests each update on the Mac mini (`home.local`) in its existing
-`nextspace-gui` VM using `bash ~/Downloads/Review.command`. For optional user
-review on the MacBook, copy the same script there once:
+The agent tests each update in this Mac's existing `nextspace-gui` VM. Run the
+launcher by double-clicking `Review.command` in the project folder, or from a
+Terminal:
 
 ```sh
-scp home:/Users/felixding/projects/nextspace/Tests/Lima/Review.command ~/Downloads/Review.command
+cd ~/projects/nextspace
+./Review.command
 ```
 
-For every subsequent review or test, run:
-
-```sh
-bash ~/Downloads/Review.command
-```
-
-It verifies and installs the package for the commit checked out on the Mac
-mini. On a cache miss, it builds that commit on the Mac mini and then launches
-the desktop in the same Terminal. Later launches reuse the verified package for
-that commit. The first build can take several minutes while Docker prepares the
-Linux toolchain.
+It verifies and installs the package published from the local checkout, then
+launches the desktop in the same Terminal. Publish a fresh package before
+reviewing a new commit. The first build can take several minutes while the Linux toolchain is prepared.
+A local development package records the compiled source checksums in
+`REVIEW-WORKTREE.json`. Review launches the latest published and manifest-verified
+build for the active commit. Further source edits do not prevent reopening it.
 
 Choose the resolution in NEXTSPACE Displays. The Mac preview window fits the
 desktop's proportions and can be resized independently.
@@ -33,21 +29,11 @@ The updater also repairs the existing `Start.command` launch block. A running
 run only when it is stopped. Updating the launcher preserves its other contents,
 the VM disk and its existing identity.
 
-The underlying manual steps remain available:
-
-Close the running preview with Ctrl+C in its Terminal. On the MacBook, run:
-
-```sh
-scp home:/Users/felixding/projects/nextspace/.build/native-ui/nextspace-browser-controls-update.tar.gz ~/Downloads/
-tar -xzf ~/Downloads/nextspace-browser-controls-update.tar.gz -C ~/Downloads
-bash ~/Downloads/nextspace-browser-controls-update/Update.command
-```
-
-Then run the existing `~/Downloads/nextspace-preview-support/Start.command`.
-
-The support folder stays at `~/Downloads/nextspace-preview-support`. The existing
-VM stays at `~/Downloads/nextspace-lima/nextspace-gui`. Ordinary updates reuse
-that VM disk and the existing preview app and launcher.
+The existing VM is stored at `.build/lima-home/nextspace-gui` and the preview
+support folder at `.build/preview-support`. Git ignores the entire `.build`
+directory. The launcher uses these paths directly and preserves the VM disk,
+SSH identity and installed user data. Existing Downloads symlinks may still
+point to these same directories.
 
 If the preview account has no password, the launcher offers to set one in Terminal.
 Lock Screen is available once that guest password is set.
@@ -86,7 +72,7 @@ Use the [app regression checks](App-Regression-Checks.md) for the installed-app 
 
 Publish the qualified archive with its build commit using
 `python3 Tests/Lima/publish-preview.py <archive> --revision <full-commit>` on the
-Mac mini. This registers the package for the active checkout lookup and
+local checkout. This registers the package for the active checkout lookup and
 refreshes the established archive and checksum for that checkout.
 
 Firefox and Chromium are available in Applications and open on demand.
