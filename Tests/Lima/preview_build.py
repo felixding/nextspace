@@ -122,7 +122,8 @@ def build_preview_lima(repo, revision, source_dir):
                 raise ValueError(f'Preview app source failed checksum verification: {url}')
             subprocess.run(['/usr/bin/tar', '-xzf', str(archive), '-C', str(work)], check=True)
             archive.unlink()
-        subprocess.run(['/usr/bin/patch', '-p1'], input=patch.stdout, cwd=work / 'vz-3.7.1', check=True)
+        patch_root = work if b'--- a/lima-2.2.1/' in patch.stdout else work / 'vz-3.7.1'
+        subprocess.run(['/usr/bin/patch', '-p1'], input=patch.stdout, cwd=patch_root, check=True)
 
         scratch = work / 'tmp'
         scratch.mkdir()

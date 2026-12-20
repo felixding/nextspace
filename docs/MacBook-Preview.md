@@ -20,9 +20,12 @@ A local development package records the compiled source checksums in
 `REVIEW-WORKTREE.json`. Review launches the latest published and manifest-verified
 build for the active commit. Further source edits do not prevent reopening it.
 
-Choose the resolution in NEXTSPACE Displays. The Mac preview window fits the
-desktop's proportions and can be resized independently.
-The first launch with the window update restarts the existing VM once.
+The preview opens full screen on the Mac's built-in display (or main display
+if there is no built-in display), using its backing-pixel resolution and scale.
+Use `./Review.command --scale=1.5` to override the scale for testing. The supported
+overrides are 1, 1.25, 1.5, 1.75 and 2. NEXTSPACE Displays can still change the
+guest resolution and scale during review. The VM restarts when the Mac display
+configuration changes.
 
 The updater also repairs the existing `Start.command` launch block. A running
 `nextspace-gui` instance is reused directly; configuration edits and VM startup

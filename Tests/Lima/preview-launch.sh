@@ -57,6 +57,7 @@ fi
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
   NEXTSPACE_PREVIEW_REPORT_DISPLAY=1 \
+  NEXTSPACE_PREVIEW_SCALE="${NEXTSPACE_REVIEW_SCALE:-}" \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
   XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \
   /workspace/.build/native-ui/macbook-preview.py |

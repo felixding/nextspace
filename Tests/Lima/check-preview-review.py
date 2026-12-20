@@ -72,6 +72,7 @@ else:os.execv('/usr/bin/stat',['stat',*sys.argv[1:]])
 ''')
     executable(fake/'df','#!/bin/sh\nprintf "Filesystem 1024-blocks Used Available Capacity Mounted\\n/dev/fixture 16777216 0 8388608 0%% /fixture\\n"\n')
     executable(fake/'hostname', '#!/bin/sh\necho macbook\n')
+    executable(fake/'osascript', '#!/bin/sh\nprintf "%s\\n" "$NXS_REVIEW_MAC_DISPLAY"\n')
     executable(fake/'git','#!'+sys.executable+'''\nimport os,sys
 from pathlib import Path
 args=sys.argv[1:]
@@ -119,6 +120,10 @@ elif args[0]=='edit':
   assert '"mountPoint": "/workspace"' in args[3] and '"/home/felixding.guest"' in args[3]
 elif args[0]=='start':
  assert current=='Stopped' and args[1:]==['nextspace-gui'];state.write_text('Running')
+ if 'NEXTSPACE_REVIEW_DISPLAY_MODE' in os.environ:
+  screen,width,height,scale=os.environ['NXS_REVIEW_MAC_DISPLAY'].split()
+  assert os.environ['NEXTSPACE_REVIEW_DISPLAY_MODE']==f'{width}x{height}'
+  assert os.environ['NEXTSPACE_REVIEW_SCREEN']==screen
  Path(os.environ['NXS_REVIEW_ACTUAL_DISK']).write_text(Path(os.environ['NXS_REVIEW_CONFIGURED_DISK']).read_text())
 elif args[0]=='stop':
  assert current=='Running' and args[1:]==['nextspace-gui'];state.write_text('Stopped')
@@ -134,6 +139,7 @@ elif args[0]=='shell':
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
                     'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
                     'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_REPORT_DISPLAY=1',
+                    'NEXTSPACE_PREVIEW_SCALE='+os.environ.get('NXS_REVIEW_EXPECT_SCALE','240'),
                     'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
                     'python3','/workspace/Tests/Lima/preview-display.py','/workspace/.build/native-ui/macbook-preview.py'],args
   required_disk=int(os.environ.get('NXS_REVIEW_RECOVER_SPACE','0'))*1024**3
@@ -168,11 +174,13 @@ else:raise AssertionError(args)
         shutil.copy2(archive,source_dir/archive.name)
         shutil.copy2(archive.with_suffix('.gz.sha256'),source_dir/archive.with_suffix('.gz.sha256').name)
         status=folder/'state';status.write_text(state);log=folder/'calls.jsonl'
+        (instance/'review-host-display').write_text('1 2880 1800 240\n')
         actual=folder/'actual-disk';actual.write_text(str(24*1024**3))
         configured=folder/'configured-disk';configured.write_text(str(24*1024**3))
         env=dict(os.environ,PATH=str(fake)+':'+os.environ['PATH'],NXS_REVIEW_STATE=str(status),
                  NXS_REVIEW_LOG=str(log),NEXTSPACE_CHECKOUT=str(checkout),
                  NXS_REVIEW_ACTUAL_DISK=str(actual),NXS_REVIEW_CONFIGURED_DISK=str(configured),
+                 NXS_REVIEW_MAC_DISPLAY='1 2880 1800 240',
                  NXS_REVIEW_REVISION=primary_revision,NXS_REVIEW_BRANCH='master',
                  NXS_REVIEW_BUILD_FIXTURE=str(pending),NXS_REVIEW_BUILD_LOG=str(folder/'builds.log'))
         saved={str(path.relative_to(downloads)):path.read_bytes() for path in [instance/'disk',keys/'user',keys/'user.pub',instance/'vz-identifier']}
@@ -202,6 +210,16 @@ else:raise AssertionError(args)
         check(initial+'-repeat-review-is-idempotent',repeat.returncode==0 and l.read_bytes()==prior)
         repeated=[json.loads(line) for line in log.read_text().splitlines()][len(calls):]
         check(initial+'-repeat-review-does-not-resize-or-restart-again',all(c['arguments'][0] not in ('edit','stop','start') for c in repeated))
+    d,s,l,r,status,log,env,saved=fixture('changed-mac-display','Running')
+    for field in ('NXS_REVIEW_ACTUAL_DISK','NXS_REVIEW_CONFIGURED_DISK'):
+        Path(env[field]).write_text(str(28*1024**3))
+    env.update(NXS_REVIEW_MAC_DISPLAY='2 2560 1600 240',NXS_REVIEW_EXPECT_SCALE='180')
+    result=subprocess.run(['/bin/bash',str(r),'--scale=1.5'],env=env,capture_output=True,text=True,timeout=30)
+    calls=[json.loads(line) for line in log.read_text().splitlines()]
+    check('changed-host-display-restarts-existing-vm-and-applies-scale-override',
+          result.returncode==0 and [c['arguments'][0] for c in calls].count('stop')==1 and
+          [c['arguments'][0] for c in calls].count('start')==1 and
+          (d/'lima-home/nextspace-gui/review-host-display').read_text()=='2 2560 1600 240\n')
     d,s,l,r,status,log,env,saved=fixture('active-branch','Running')
     stale_download=d/package.name/'project'/runtime_path/'removed-resource'
     stale_install=s/'project'/runtime_path/'removed-resource'

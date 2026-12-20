@@ -10,10 +10,47 @@ source_dir="$checkout_dir/.build/native-ui"
 vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
 export LIMA_HOME="$checkout_dir/.build/lima-home"
 
+units=''
+for arg in "$@"; do
+  case "$arg" in
+    --scale=1) units=120 ;;
+    --scale=1.25) units=150 ;;
+    --scale=1.5) units=180 ;;
+    --scale=1.75) units=210 ;;
+    --scale=2) units=240 ;;
+    *) echo 'Usage: Review.command [--scale=1|1.25|1.5|1.75|2]' >&2; exit 2 ;;
+  esac
+done
+
 if [[ ! -x "$vm_lima" || ! -f "$support_dir/Start.command" ]]; then
   printf 'Existing preview installation not found at: %s\n' "$support_dir" >&2
   exit 1
 fi
+
+display=$(osascript -l JavaScript -e '
+    ObjC.import("AppKit");
+    ObjC.import("CoreGraphics");
+    const screens = $.NSScreen.screens;
+    const id = screen => Number(ObjC.unwrap(screen.deviceDescription.objectForKey("NSScreenNumber")));
+    let screen = $.NSScreen.mainScreen;
+    for (let i = 0; i < screens.count; i++) {
+        const candidate = screens.objectAtIndex(i);
+        if ($.CGDisplayIsBuiltin(id(candidate))) { screen = candidate; break; }
+    }
+    const scale = screen.backingScaleFactor;
+    const size = screen.frame.size;
+    [id(screen), Math.round(size.width * scale), Math.round(size.height * scale), Math.round(120 * scale)].join(" ");
+')
+if [[ ! "$display" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ (120|240)$ ]]; then
+  echo 'Could not determine the Mac display resolution and scaling.' >&2
+  exit 1
+fi
+read -r screen width height host_units <<< "$display"
+export NEXTSPACE_REVIEW_SCREEN="$screen"
+export NEXTSPACE_REVIEW_DISPLAY_MODE="${width}x${height}"
+export NEXTSPACE_REVIEW_SCALE="${units:-$host_units}"
+export NEXTSPACE_REVIEW_READY_PATH="$LIMA_HOME/nextspace-gui/preview-display-mode"
+display_stamp="$LIMA_HOME/nextspace-gui/review-host-display"
 
 staging_dir=$(mktemp -d "$checkout_dir/.build/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
@@ -75,6 +112,16 @@ esac
 printf 'Installing the preview update…\n'
 NEXTSPACE_REVIEW_ARCHIVE="$staging_dir/$archive_name" \
   bash "$checkout_dir/Tests/Lima/Update.command" "$support_dir"
+
+# The virtual GPU is configured when the VM starts. Reuse it only when the
+# host display is still the one it was started for.
+vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
+if [[ "$vm_state" == Running && (! -f "$display_stamp" || "$(cat "$display_stamp")" != "$display") ]]; then
+  printf 'Restarting the preview to match your Mac display…\n'
+  "$vm_lima" --tty=false stop nextspace-gui
+fi
+rm -f -- "$NEXTSPACE_REVIEW_READY_PATH"
+printf '%s\n' "$display" > "$display_stamp"
 cleanup
 trap - EXIT
 printf 'Launching the preview. Press Ctrl+C here to end it.\n'
