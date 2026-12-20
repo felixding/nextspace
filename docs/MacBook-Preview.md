@@ -38,11 +38,12 @@ directory. The launcher uses these paths directly and preserves the VM disk,
 SSH identity and installed user data. Existing Downloads symlinks may still
 point to these same directories.
 
-If the preview account has no password, the launcher offers to set one in Terminal.
-Lock Screen is available once that guest password is set.
+The desktop opens without waiting for password setup. To enable Lock Screen,
+run `./Review.command --set-password` in Terminal and set the preview account's
+password there.
 
-Before starting the desktop, the launcher checks space inside the VM for the
-runtime, private browser resources and profile growth. If needed, it removes
+Before starting the desktop, the launcher checks free bytes and file entries
+inside the VM for the runtime, icon themes, private browser resources and profile growth. If needed, it removes
 closed previews' disposable profiles and caches, verified unused runtime copies,
 and verified browser resource copies left behind by earlier launches. Live
 sessions, the current runtime, evidence and uncertain files stay intact. The Mac

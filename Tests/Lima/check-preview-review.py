@@ -9,12 +9,16 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pty
+import select
+import signal
 import shutil
 import stat
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--original-launcher',required=True,type=Path)
@@ -133,11 +137,12 @@ elif args[0]=='shell':
   script=sys.stdin.read();assert 'preview_identity' in script or 'End the preview' in script
  elif args[4:6]==['/bin/sh','-c']:
   assert '/usr/bin/passwd -S' in args[6],args
-  print('preview-user P')
+  print('preview-user '+os.environ.get('NXS_REVIEW_PASSWORD_STATUS','P'))
  else:
+  locker='/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker' if os.environ.get('NXS_REVIEW_PASSWORD_STATUS','P')=='P' else ''
   assert args[4:]==['sudo','-n','/usr/bin/unshare','--mount','--propagation','private','--','/bin/sh',
                     '/workspace/Tests/Lima/preview-app-runtime.sh',
-                    'NEXTSPACE_PREVIEW_LOCKER=/workspace/OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
+                    'NEXTSPACE_PREVIEW_LOCKER='+locker,
                     'NEXTSPACE_PREVIEW_APP=toolkit','NEXTSPACE_PREVIEW_REPORT_DISPLAY=1',
                     'NEXTSPACE_PREVIEW_SCALE='+os.environ.get('NXS_REVIEW_EXPECT_SCALE','240'),
                     'NEXTSPACE_PREVIEW_SHARING_INTERFACE=','XKB_DEFAULT_OPTIONS=altwin:swap_alt_win',
@@ -220,6 +225,35 @@ else:raise AssertionError(args)
           result.returncode==0 and [c['arguments'][0] for c in calls].count('stop')==1 and
           [c['arguments'][0] for c in calls].count('start')==1 and
           (d/'lima-home/nextspace-gui/review-host-display').read_text()=='2 2560 1600 240\n')
+    d,s,l,r,status,log,env,saved=fixture('locked-preview-account-terminal','Stopped')
+    env['NXS_REVIEW_PASSWORD_STATUS']='L'
+    pid,master=pty.fork()
+    if pid==0:
+        os.execve('/bin/bash',['/bin/bash',str(r)],env)
+    terminal_output=bytearray()
+    deadline=time.monotonic()+30
+    try:
+        # A real interactive terminal with no input must reach the desktop.
+        while True:
+            if select.select([master],[],[],.1)[0]:
+                try:
+                    data=os.read(master,4096)
+                    terminal_output.extend(data)
+                except OSError:
+                    pass  # PTY closes when its foreground process exits.
+            finished,exit_status=os.waitpid(pid,os.WNOHANG)
+            if finished:
+                break
+            if time.monotonic()>=deadline:
+                os.killpg(pid,signal.SIGKILL)
+                os.waitpid(pid,0)
+                raise AssertionError('Terminal launch timed out: '+terminal_output.decode(errors='replace'))
+    finally:
+        os.close(master)
+    calls=[json.loads(line) for line in log.read_text().splitlines()]
+    check('locked-preview-account-launches-without-terminal-input',os.waitstatus_to_exitcode(exit_status)==0 and
+          calls[-1]['arguments'][-1]=='/workspace/.build/native-ui/macbook-preview.py' and
+          'NEXTSPACE_PREVIEW_LOCKER=' in calls[-1]['arguments'])
     d,s,l,r,status,log,env,saved=fixture('active-branch','Running')
     stale_download=d/package.name/'project'/runtime_path/'removed-resource'
     stale_install=s/'project'/runtime_path/'removed-resource'

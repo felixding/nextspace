@@ -11,6 +11,7 @@ vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
 export LIMA_HOME="$checkout_dir/.build/lima-home"
 
 units=''
+set_password=false
 for arg in "$@"; do
   case "$arg" in
     --scale=1) units=120 ;;
@@ -18,9 +19,15 @@ for arg in "$@"; do
     --scale=1.5) units=180 ;;
     --scale=1.75) units=210 ;;
     --scale=2) units=240 ;;
-    *) echo 'Usage: Review.command [--scale=1|1.25|1.5|1.75|2]' >&2; exit 2 ;;
+    --set-password) set_password=true ;;
+    *) echo 'Usage: Review.command [--scale=1|1.25|1.5|1.75|2] [--set-password]' >&2; exit 2 ;;
   esac
 done
+if [[ "$set_password" == true && (! -t 0 || ! -t 1) ]]; then
+  echo 'Run Review.command --set-password in Terminal.' >&2
+  exit 2
+fi
+export NEXTSPACE_REVIEW_SET_PASSWORD="$set_password"
 
 if [[ ! -x "$vm_lima" || ! -f "$support_dir/Start.command" ]]; then
   printf 'Existing preview installation not found at: %s\n' "$support_dir" >&2
