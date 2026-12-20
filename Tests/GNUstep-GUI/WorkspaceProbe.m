@@ -876,7 +876,9 @@ int main(int argc, char **argv)
             if ([control respondsToSelector:@selector(isEnabled)])
               [value setObject:[NSNumber numberWithBool:[control isEnabled]] forKey:@"enabled"];
             if ([key isEqual:@"dockBtn"]) {
-              value[@"state"] = @([control state]);
+              // Box the scalar on the application side; distributed objects
+              // cannot infer the type of the unqualified state selector.
+              value[@"state"] = @([[control valueForKey:@"state"] integerValue]);
               value[@"title"] = [control title];
             }
             if ([name isEqual:@"Screen"]) {

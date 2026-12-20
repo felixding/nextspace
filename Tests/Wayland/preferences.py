@@ -8,7 +8,7 @@ import shutil
 import hashlib
 from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageFilter, ImageStat
 from integration import until
 
 
@@ -138,7 +138,13 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
                 image = image.convert("RGB")
             (artifacts / f"{label}-{height}.png").write_bytes(data)
             assert difference(image.crop(toolbar), pixels.crop(toolbar)) < 2, (target, scale, height, "toolbar")
-            assert difference(image.crop(pane), Image.blend(start, end, p)) < 5, (target, scale, height, "pane")
+            actual, expected = image.crop(pane), Image.blend(start, end, p)
+            # Fractional backing offsets resample one-pixel textures in the
+            # snapshots. Average adjacent pixels when comparing the crossfade.
+            if scale % 120:
+                actual = actual.filter(ImageFilter.BoxBlur(1))
+                expected = expected.filter(ImageFilter.BoxBlur(1))
+            assert difference(actual, expected) < 5, (target, scale, height, "pane")
             intermediate += 1
         assert intermediate, (target, scale, "no intermediate frame", heights)
         pixels = final
