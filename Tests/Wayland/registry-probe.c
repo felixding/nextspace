@@ -864,7 +864,8 @@ int main(int argc, char **argv)
     struct test_window window = {0};
     if (!create_window(&globals, &window, argv[2])) return 1;
     /* A familiar application name must never confer shell authority. */
-    xdg_toplevel_set_app_id(window.top, "Workspace");
+    const char *app_id = getenv("NEXTSPACE_TEST_APP_ID");
+    xdg_toplevel_set_app_id(window.top, app_id ?: "Workspace");
     if (strcmp(argv[1], "--small-fullscreen") == 0) {
       for (int i = 0; i < 64 * 64; i++) ((uint32_t *)window.pixels)[i] = 0x80808080;
       xdg_toplevel_set_fullscreen(window.top, NULL);

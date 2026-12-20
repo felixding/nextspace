@@ -3,6 +3,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <assert.h>
 #include <cairo.h>
+#include <glib.h>
 #include <errno.h>
 #include <drm_fourcc.h>
 #include <fcntl.h>
@@ -89,6 +90,7 @@ struct nextspace_drag_context;
 struct output_configuration;
 struct nextspace_decoration;
 struct nextspace_switcher;
+struct running_application;
 enum screenshot_mode { SCREENSHOT_IDLE, SCREENSHOT_TOOLBAR, SCREENSHOT_AREA, SCREENSHOT_WINDOW };
 enum screenshot_action { CAPTURE_SCREEN, CAPTURE_WINDOW, CAPTURE_AREA, RECORD_SCREEN, RECORD_AREA };
 enum screenshot_axis { SCREENSHOT_BOTH_AXES, SCREENSHOT_HORIZONTAL, SCREENSHOT_VERTICAL };
@@ -175,6 +177,7 @@ struct nextspace_server {
   struct wl_listener layout_change;
   struct wlr_compositor *compositor;
   struct wl_listener dock_preview_new_surface;
+  GArray *dock_departures;
   struct wlr_xdg_output_manager_v1 *xdg_output_manager;
 	int control_fd;
 	struct wl_event_source *control_source, *rollback_timer;
@@ -193,6 +196,8 @@ struct nextspace_server {
   unsigned input_delay, input_rate;
   uint32_t shortcuts[18][2];
   struct nextspace_switcher *switcher;
+  GPtrArray *running_apps;
+  struct running_application *active_application;
   bool switcher_click, switcher_solid_background;
   bool input_numlock;
   double pointer_speed;
@@ -316,11 +321,17 @@ struct nextspace_output {
 
 struct dock_animation {
   struct wlr_scene_buffer *snapshot;
-  struct wl_event_source *timer;
   struct wlr_box frame, dock;
   int64_t started_at;
   unsigned desktop;
+  uint32_t target_tile;
   bool restoring;
+};
+
+struct dock_tile_motion {
+  struct wlr_box from, target;
+  int64_t started_at;
+  bool active;
 };
 
 struct nextspace_toplevel {
@@ -348,10 +359,12 @@ struct nextspace_toplevel {
   bool selected;
   bool minimized;
   struct dock_animation dock_animation;
+  struct dock_tile_motion dock_tile_motion;
   uint32_t dock_tile_size;
   uint32_t dock_preview_source, dock_preview_dialog;
   bool dock_preview_dirty;
   float dock_preview_scale;
+  int dock_preview_width, dock_preview_height;
   struct wlr_scene_buffer *dock_preview;
   struct wlr_swapchain *dock_preview_swapchain;
   struct wl_listener dock_preview_frame_done;
@@ -363,7 +376,7 @@ struct nextspace_toplevel {
     struct wlr_box box;
     pid_t pid;
     uint32_t flags;
-    uint32_t client_id, style, title_height, parent_id;
+    uint32_t client_id, style, title_height, parent_id, application_id;
     int level;
     unsigned desktop;
     bool sticky;
@@ -374,7 +387,7 @@ struct nextspace_toplevel {
   bool xdg_modal;
   struct wl_list geometry_observers;
   bool mapped;
-  bool switcher_seen;
+  struct running_application *running_app;
   bool automatically_placed;
   bool compact_menu;
   bool menu_revealed;
@@ -446,6 +459,9 @@ static void focus_toplevel(struct nextspace_toplevel *view, struct wlr_surface *
 static void activate_toplevel(struct nextspace_toplevel *view);
 static bool request_application_close(struct nextspace_toplevel *view);
 static void switcher_cancel(struct nextspace_server *server);
+static void switcher_track(struct nextspace_toplevel *view);
+static uint32_t running_application_id(struct nextspace_toplevel *view);
+static void running_applications_snapshot(struct nextspace_server *server);
 static void screenshot_cancel(struct nextspace_server *server);
 static void screenshot_stop_recording(struct nextspace_server *server);
 static void shell_screenshot_command(struct wl_client *, struct wl_resource *, uint32_t, uint32_t, uint32_t);
@@ -454,7 +470,7 @@ static struct nextspace_toplevel *desktop_toplevel_at(struct nextspace_server *s
   double lx, double ly, struct wlr_surface **surface, double *sx, double *sy);
 static void shell_window_changed(struct nextspace_toplevel *view);
 static void shell_window_closed(struct nextspace_toplevel *view);
-static void shell_focus_changed(struct nextspace_server *server);
+static void shell_publish_windows(struct nextspace_server *server, bool changed);
 static void policy_update_popups(struct nextspace_server *server);
 static struct wlr_scene_tree *policy_layer(struct nextspace_server *server, int level);
 static void policy_set_level(struct nextspace_toplevel *view, int level);
@@ -488,9 +504,13 @@ static struct nextspace_toplevel *shell_view(struct nextspace_server *server, ui
 static void shell_get_window_thumbnail(struct wl_client *, struct wl_resource *, uint32_t);
 static void dock_preview_changed(struct nextspace_toplevel *view);
 static void dock_preview_set_source(struct nextspace_toplevel *tile, uint32_t source);
-static bool dock_animation_restore_origin(struct nextspace_toplevel *view, struct wlr_box *origin);
+static bool dock_animation_restore_origin(struct nextspace_toplevel *view,
+    struct nextspace_output *output, struct wlr_box *origin);
 static void dock_animation_start(struct nextspace_toplevel *view, const struct wlr_box *restore_from);
 static bool dock_animation_finish(struct nextspace_toplevel *view);
+static void dock_tile_place(struct nextspace_toplevel *view, int x, int y, uint32_t size);
+static void dock_tile_depart(struct nextspace_toplevel *view);
+static void dock_tile_stop(struct nextspace_toplevel *view);
 static void decoration_set_title_appearance(struct nextspace_server *server,
   const char *font, uint32_t antialiased, uint32_t justification);
 static void decoration_update_all(struct nextspace_server *server);
@@ -718,7 +738,7 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
 			if (seat->keyboard_state.focused_surface == view_surface(requested)) {
 				view_activate(requested, false);
 				wlr_seat_keyboard_notify_clear_focus(seat);
-				shell_focus_changed(server);
+				shell_publish_windows(server, false);
 				decoration_update_all(server);
 			}
 			return;
@@ -731,6 +751,7 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
   }
 	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
 	if (prev_surface == surface) {
+    switcher_focus(toplevel);
 		/* Don't re-focus an already focused surface. */
     policy_focus_layers(server, toplevel);
     policy_order(toplevel, true, NULL);
@@ -766,6 +787,7 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
 	}
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
   policy_focus_layers(server, toplevel);
+  switcher_focus(toplevel);
 	/* Move the toplevel to the front */
 	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
 	wl_list_remove(&toplevel->link);
@@ -783,7 +805,7 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
 			keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
 	}
 	if (requested != toplevel) wlr_scene_node_raise_to_top(&requested->scene_tree->node);
-  shell_focus_changed(server);
+  shell_publish_windows(server, false);
   policy_update_menu_clips(server);
   decoration_update_all(server);
 }
@@ -844,22 +866,21 @@ static bool text_input_owns_navigation(struct nextspace_server *server, xkb_keys
 static bool request_application_close(struct nextspace_toplevel *target)
 {
   struct nextspace_server *server = target->server;
-  struct wl_client *owner = wl_resource_get_client(view_surface(target)->resource);
-  const char *app_id = view_app_id(target);
-  if (target->application_window) {
-    if (!strcmp(app_id, "org.nextspace.Workspace")) return false;
-    struct wl_resource *resource = target->application_window->resource;
-    if (wl_resource_get_version(resource) >= NEXTSPACE_WINDOW_V1_QUIT_REQUESTED_SINCE_VERSION) {
-      nextspace_window_v1_send_quit_requested(resource);
-      return true;
-    }
-  }
-  bool sent = false;
+  if (!strcmp(view_app_id(target), "org.nextspace.Workspace")) return false;
+  g_autoptr(GHashTable) native = g_hash_table_new(g_direct_hash, g_direct_equal);
   struct nextspace_toplevel *view;
   wl_list_for_each(view, &server->toplevels, link) {
-    if (!switcher_document(view) || wl_resource_get_client(view_surface(view)->resource) != owner ||
-        strcmp(view_app_id(view), app_id) != 0)
-      continue;
+    if ((!switcher_document(view) && !switcher_menu(view)) || !switcher_same_app(view, target) ||
+        !view->application_window) continue;
+    struct wl_resource *resource = view->application_window->resource;
+    if (wl_resource_get_version(resource) < NEXTSPACE_WINDOW_V1_QUIT_REQUESTED_SINCE_VERSION) continue;
+    struct wl_client *client = wl_resource_get_client(resource);
+    if (g_hash_table_add(native, client)) nextspace_window_v1_send_quit_requested(resource);
+  }
+  bool sent = g_hash_table_size(native) > 0;
+  wl_list_for_each(view, &server->toplevels, link) {
+    if (!switcher_document(view) || !switcher_same_app(view, target) ||
+        g_hash_table_contains(native, wl_resource_get_client(view_surface(view)->resource))) continue;
     /* The client handles its own save prompts and may decline the request. */
     wlr_xdg_toplevel_send_close(view->xdg_toplevel);
     sent = true;
@@ -1633,7 +1654,7 @@ static void output_frame(struct wl_listener *listener, void *data) {
 	struct wlr_scene_output *scene_output = wlr_scene_get_scene_output(
 		scene, output->wlr_output);
 
-	dock_previews_update(output->server, scene_output);
+	dock_frame_update(output->server, scene_output);
 	/* Render the scene if needed and commit the output */
 	if (wlr_scene_output_commit(scene_output, NULL)) color_pick_frame(output);
 
@@ -1899,6 +1920,8 @@ static void xdg_toplevel_map(struct wl_listener *listener, void *data) {
   contain_native_modal(toplevel);
 	wl_list_insert(&toplevel->server->toplevels, &toplevel->link);
   wlr_scene_node_set_enabled(&toplevel->scene_tree->node, policy_visible(toplevel));
+  if (switcher_document(toplevel) || (switcher_menu(toplevel) && policy_visible(toplevel)))
+    switcher_track(toplevel);
   screenshot_accessory_focus(toplevel);
   if (toplevel->lock_panel) session_lock_panel_changed(toplevel->server);
 
@@ -1931,6 +1954,8 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
   if (focused && !owner && toplevel->focus_return_id)
     owner = shell_view(toplevel->server, toplevel->focus_return_id);
   toplevel->focus_return_id = 0;
+  dock_tile_depart(toplevel);
+  toplevel->dock_tile_motion = (struct dock_tile_motion){0};
 	toplevel->mapped = false;
   dock_animation_finish(toplevel);
   dock_preview_set_source(toplevel, 0);
@@ -2087,6 +2112,7 @@ static void begin_interactive(struct nextspace_toplevel *toplevel,
 		return;
 	}
 	if (mode == NEXTSPACE_CURSOR_MOVE) {
+    dock_tile_stop(toplevel);
     view_geometry(toplevel, &server->grab_geobox);
     server->grab_geobox.x = toplevel->scene_tree->node.x;
     server->grab_geobox.y = toplevel->scene_tree->node.y;
@@ -2675,8 +2701,10 @@ shutdown:
 
   color_pick_finish(&server, NEXTSPACE_WINDOW_V1_COLOR_PICK_PHASE_CANCELLED, 0);
   switcher_cancel(&server);
+  g_clear_pointer(&server.dock_departures, g_array_unref);
   wl_protocol_logger_destroy(server.input_method_requests);
 	wl_display_destroy_clients(server.wl_display);
+  g_clear_pointer(&server.running_apps, g_ptr_array_unref);
   /* Client unmap callbacks still hit-test the locked scene during shutdown. */
   session_lock_finish(&server);
   wl_list_remove(&server.new_text_input.link);

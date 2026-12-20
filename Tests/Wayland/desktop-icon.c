@@ -81,9 +81,33 @@ static void desktop_icons(void)
   OSEClearDesktopIconThemes(&themes);
 }
 
+static void desktop_identity(void)
+{
+  const char *root = g_get_user_data_dir();
+  write_fixture(root, "applications/org.example.Editor.desktop",
+    "[Desktop Entry]\nType=Application\nName=Editor\nExec=/bin/true\nStartupWMClass=EditorWindow\n");
+  write_fixture(root, "applications/org.example.true.desktop",
+    "[Desktop Entry]\nType=Application\nName=True\nExec=/bin/true\n");
+  write_fixture(root, "applications/org.example.Preferences.desktop",
+    "[Desktop Entry]\nType=Application\nName=Preferences\nExec=/bin/true\nStartupWMClass=Ambiguous\n");
+  write_fixture(root, "applications/org.example.Other.desktop",
+    "[Desktop Entry]\nType=Application\nName=Other\nExec=/bin/true\nStartupWMClass=Ambiguous\n");
+  GList *apps = g_app_info_get_all();
+  OSEDesktopAppIndex index;
+  OSEBuildDesktopAppIndex(&index, apps);
+  g_assert_cmpstr(OSEDesktopAppID(&index, "org.example.Editor"), ==, "org.example.Editor.desktop");
+  g_assert_cmpstr(OSEDesktopAppID(&index, "editorwindow"), ==, "org.example.Editor.desktop");
+  g_assert_cmpstr(OSEDesktopAppID(&index, "ORG.EXAMPLE.EDITOR"), ==, "org.example.Editor.desktop");
+  g_assert_cmpstr(OSEDesktopAppID(&index, "true"), ==, "org.example.true.desktop");
+  g_assert_null(OSEDesktopAppID(&index, "Ambiguous"));
+  OSEClearDesktopAppIndex(&index);
+  g_list_free_full(apps, g_object_unref);
+}
+
 int main(int argc, char **argv)
 {
   g_test_init(&argc, &argv, G_TEST_OPTION_ISOLATE_DIRS, NULL);
   g_test_add_func("/desktop-icon/theme-order", desktop_icons);
+  g_test_add_func("/desktop-icon/application-identity", desktop_identity);
   return g_test_run();
 }

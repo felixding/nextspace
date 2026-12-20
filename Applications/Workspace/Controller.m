@@ -962,6 +962,7 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
 
   currentWorkspace = [NSString stringWithFormat:@"%ld", (long)[WSCurrentWindowManager() desktopIndex] + 1];
   [workspaceBadge setStringValue:currentWorkspace];
+  [WSCurrentWindowManager() updateScreenParameters];
 }
 
 - (void)destroyWorkspaceBadge
@@ -969,6 +970,7 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
   if (workspaceBadge) {
     [workspaceBadge removeFromSuperview];
     workspaceBadge = nil;
+    [WSCurrentWindowManager() updateScreenParameters];
   }
 }
 

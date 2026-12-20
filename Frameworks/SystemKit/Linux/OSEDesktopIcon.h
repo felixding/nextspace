@@ -7,6 +7,76 @@
 #include <librsvg/rsvg.h>
 #include <string.h>
 
+/* Resolve toolkit window IDs to the same installed application in the Dock
+   and compositor. Ambiguous aliases deliberately resolve to no application. */
+typedef struct {
+  GHashTable *ids, *folded, *classes, *executables;
+} OSEDesktopAppIndex;
+
+static inline GHashTable *OSEDesktopAppAliases(void)
+{
+  return g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+}
+
+static inline void OSEIndexDesktopAlias(GHashTable *aliases, const char *name, const char *id)
+{
+  if (!name || !*name) return;
+  char *key = g_utf8_casefold(name, -1);
+  const char *previous = g_hash_table_lookup(aliases, key);
+  g_hash_table_replace(aliases, key, g_strdup(previous && strcmp(previous, id) ? "" : id));
+}
+
+static inline void OSEBuildDesktopAppIndex(OSEDesktopAppIndex *index, GList *apps)
+{
+  index->ids = OSEDesktopAppAliases();
+  index->folded = OSEDesktopAppAliases();
+  index->classes = OSEDesktopAppAliases();
+  index->executables = OSEDesktopAppAliases();
+  for (GList *entry = apps; entry; entry = entry->next) {
+    GDesktopAppInfo *info = G_DESKTOP_APP_INFO(entry->data);
+    const char *id = g_app_info_get_id(G_APP_INFO(info));
+    if (!id || !*id || g_desktop_app_info_get_is_hidden(info)) continue;
+    g_hash_table_replace(index->ids, g_strdup(id), g_strdup(id));
+    OSEIndexDesktopAlias(index->folded, id, id);
+    OSEIndexDesktopAlias(index->classes, g_desktop_app_info_get_startup_wm_class(info), id);
+    const char *command = g_app_info_get_executable(G_APP_INFO(info));
+    if (!command || !g_str_has_suffix(id, ".desktop")) continue;
+    g_autofree char *base = g_path_get_basename(command);
+    g_autofree char *stem = g_strndup(id, strlen(id) - strlen(".desktop"));
+    const char *last = strrchr(stem, '.');
+    if (!g_ascii_strcasecmp(last ? last + 1 : stem, base))
+      OSEIndexDesktopAlias(index->executables, base, id);
+  }
+}
+
+static inline void OSEClearDesktopAppIndex(OSEDesktopAppIndex *index)
+{
+  g_clear_pointer(&index->ids, g_hash_table_unref);
+  g_clear_pointer(&index->folded, g_hash_table_unref);
+  g_clear_pointer(&index->classes, g_hash_table_unref);
+  g_clear_pointer(&index->executables, g_hash_table_unref);
+}
+
+static inline const char *OSEDesktopAlias(GHashTable *aliases, const char *key)
+{
+  const char *id = g_hash_table_lookup(aliases, key);
+  return id && *id ? id : NULL;
+}
+
+static inline const char *OSEDesktopAppID(const OSEDesktopAppIndex *index, const char *window_id)
+{
+  if (!window_id || !*window_id || g_str_has_prefix(window_id, "org.nextspace.")) return NULL;
+  g_autofree char *id = g_str_has_suffix(window_id, ".desktop") ?
+    g_strdup(window_id) : g_strconcat(window_id, ".desktop", NULL);
+  g_autofree char *key = g_utf8_casefold(window_id, -1);
+  g_autofree char *folded = g_utf8_casefold(id, -1);
+  const char *result = OSEDesktopAlias(index->ids, id);
+  if (!result) result = OSEDesktopAlias(index->classes, key);
+  if (!result) result = OSEDesktopAlias(index->folded, folded);
+  if (!result) result = OSEDesktopAlias(index->executables, key);
+  return result;
+}
+
 typedef struct {
   GtkIconTheme *desktop, *packaged, *breeze, *mate;
   gboolean explicit_choice, changed;

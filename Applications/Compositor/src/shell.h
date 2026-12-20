@@ -11,7 +11,9 @@ static void shell_interactive_move(struct nextspace_toplevel *view, uint32_t pha
 {
   struct wl_resource *resource = view->server->shell_resource;
   if (!resource || wl_resource_get_version(resource) < 11 || !(view->style & (64 | 128))) return;
-  struct nextspace_output *output = output_by_id(view->server, view->server->primary_output_id);
+  struct wlr_output *under_cursor = wlr_output_layout_output_at(view->server->output_layout,
+      view->server->cursor->x, view->server->cursor->y);
+  struct nextspace_output *output = policy_size_output(view, 0, under_cursor);
   struct wlr_box box;
   wlr_output_layout_get_box(view->server->output_layout, output ? output->wlr_output : NULL, &box);
   nextspace_shell_v1_send_interactive_move(resource, view->id, phase,
@@ -29,31 +31,35 @@ static bool shell_send_window(struct nextspace_toplevel *view, bool force)
 {
   struct nextspace_server *server = view->server;
   if (!server->shell_resource || !view->mapped || view->lock_panel) return false;
+  uint32_t version = wl_resource_get_version(server->shell_resource);
   const char *app_id = view_app_id(view);
   const char *title = view_title(view);
   if (!title) title = "";
   pid_t pid = view_pid(view);
   struct nextspace_toplevel *parent = policy_parent(view);
   uint32_t parent_id = parent ? parent->id : 0;
+  uint32_t application_id = version >= NEXTSPACE_SHELL_V1_WINDOW_APPLICATION_SINCE_VERSION ?
+    running_application_id(view) : 0;
   struct wlr_box geometry;
   view_geometry(view, &geometry);
   uint32_t flags = (server->seat->keyboard_state.focused_surface == view_surface(view) ?
     NEXTSPACE_SHELL_V1_FLAGS_FOCUSED : 0) |
     (!view->application_window || view->application_window->accepts_focus ?
       NEXTSPACE_SHELL_V1_FLAGS_ACCEPTS_FOCUS : 0);
-  if (wl_resource_get_version(server->shell_resource) >= 2 && view->minimized)
+  if (version >= 2 && view->minimized)
     flags |= NEXTSPACE_SHELL_V1_FLAGS_MINIMIZED;
-  if (wl_resource_get_version(server->shell_resource) >= 3 && view->shaded)
+  if (version >= 3 && view->shaded)
     flags |= NEXTSPACE_SHELL_V1_FLAGS_SHADED;
-  if (wl_resource_get_version(server->shell_resource) >= 4 && view->shell_hidden)
+  if (version >= 4 && view->shell_hidden)
     flags |= NEXTSPACE_SHELL_V1_FLAGS_NOT_PRESENTED;
-  if (wl_resource_get_version(server->shell_resource) >= 23 && view->client_hidden)
+  if (version >= 23 && view->client_hidden)
     flags |= NEXTSPACE_SHELL_V1_FLAGS_CLIENT_HIDDEN;
   geometry.x = view->scene_tree->node.x; geometry.y = view->scene_tree->node.y;
+  if (view->dock_tile_motion.active) geometry = view->dock_tile_motion.target;
   if (!force && view->shell_state.valid && view->shell_state.flags == flags &&
       view->shell_state.pid == pid && view->shell_state.client_id == view->client_id &&
       view->shell_state.style == view->style && view->shell_state.title_height == view->title_height &&
-      view->shell_state.parent_id == parent_id &&
+      view->shell_state.parent_id == parent_id && view->shell_state.application_id == application_id &&
       view->shell_state.level == view->level && view->shell_state.desktop == view->desktop &&
       view->shell_state.sticky == view->sticky && view->shell_state.box.x == geometry.x &&
       view->shell_state.box.y == geometry.y && view->shell_state.box.width == geometry.width &&
@@ -65,23 +71,26 @@ static bool shell_send_window(struct nextspace_toplevel *view, bool force)
   view->shell_state.box = geometry; view->shell_state.flags = flags; view->shell_state.pid = pid;
   view->shell_state.client_id = view->client_id; view->shell_state.style = view->style;
   view->shell_state.parent_id = parent_id;
+  view->shell_state.application_id = application_id;
   view->shell_state.title_height = view->title_height; view->shell_state.level = view->level;
   view->shell_state.desktop = view->desktop; view->shell_state.sticky = view->sticky;
   view->shell_state.valid = app_copy && title_copy;
   nextspace_shell_v1_send_window(server->shell_resource, view->id, app_id, title, pid, flags,
     geometry.x, geometry.y, geometry.width, geometry.height);
-  if (wl_resource_get_version(server->shell_resource) >= 3)
+  if (version >= 3)
     nextspace_shell_v1_send_window_info(server->shell_resource, view->id, view->client_id,
       view->style, view->title_height, view->level);
-  if (wl_resource_get_version(server->shell_resource) >= 10)
+  if (version >= 10)
     nextspace_shell_v1_send_window_desktop(server->shell_resource, view->id, view->desktop, view->sticky);
-  if (wl_resource_get_version(server->shell_resource) >= 19) {
+  if (version >= 19) {
     struct nextspace_appmenu *menu = appmenu_for_surface(server, view_surface(view));
     nextspace_shell_v1_send_window_appmenu(server->shell_resource, view->id,
       menu && menu->service ? menu->service : "", menu && menu->path ? menu->path : "");
   }
-  if (wl_resource_get_version(server->shell_resource) >= 20)
+  if (version >= 20)
     nextspace_shell_v1_send_window_parent(server->shell_resource, view->id, parent_id);
+  if (version >= NEXTSPACE_SHELL_V1_WINDOW_APPLICATION_SINCE_VERSION)
+    nextspace_shell_v1_send_window_application(server->shell_resource, view->id, application_id);
   return true;
 }
 
@@ -103,11 +112,10 @@ static void shell_window_closed(struct nextspace_toplevel *view)
   nextspace_shell_v1_send_done(view->server->shell_resource);
 }
 
-static void shell_focus_changed(struct nextspace_server *server)
+static void shell_publish_windows(struct nextspace_server *server, bool changed)
 {
   if (!server->shell_resource) return;
   struct nextspace_toplevel *view;
-  bool changed = false;
   wl_list_for_each(view, &server->toplevels, link) changed |= shell_send_window(view, false);
   if (changed) nextspace_shell_v1_send_done(server->shell_resource);
 }
@@ -146,6 +154,7 @@ static void shell_snapshot(struct wl_client *client, struct wl_resource *resourc
 {
   struct nextspace_server *server = wl_resource_get_user_data(resource);
   nextspace_shell_v1_send_reset(resource);
+  running_applications_snapshot(server);
   struct nextspace_toplevel *view;
   wl_list_for_each(view, &server->toplevels, link) shell_send_window(view, true);
   if (server->grabbed_toplevel && server->cursor_mode == NEXTSPACE_CURSOR_MOVE)
@@ -158,20 +167,70 @@ static void shell_snapshot(struct wl_client *client, struct wl_resource *resourc
   desktop_snapshot(server);
 }
 
+static void restore_on_output(struct nextspace_toplevel *view, struct nextspace_output *output)
+{
+  struct nextspace_output *source = policy_size_output(view,
+      view->fullscreen ? view->fullscreen_output : (view->maximized ? view->maximized_output : 0), NULL);
+  if (!output || !source || source == output || !output->wlr_output->enabled) return;
+  struct wlr_box old_work, work, geometry;
+  output_work_area(source, &old_work);
+  output_work_area(output, &work);
+  if (wlr_box_empty(&work)) return;
+  view_geometry(view, &geometry);
+  int old_x = view->scene_tree->node.x, old_y = view->scene_tree->node.y;
+  int x = work.x + CLAMP(old_x - old_work.x, 0, MAX(0, work.width - geometry.width));
+  int y = work.y + CLAMP(old_y - old_work.y, 0, MAX(0, work.height - geometry.height));
+  view->automatically_placed = false;
+  if (view->maximized || view->fullscreen) {
+    struct wlr_box *normal = &view->normal_geometry;
+    normal->x = work.x + CLAMP(normal->x - old_work.x, 0, MAX(0, work.width - normal->width));
+    normal->y = work.y + CLAMP(normal->y - old_work.y, 0, MAX(0, work.height - normal->height));
+    view->maximized_output = output->id;
+    view->fullscreen_output = output->id;
+    view->maximized_dx = view->maximized_dy = 0;
+    policy_size_geometry(view);
+    x = view->scene_tree->node.x;
+    y = view->scene_tree->node.y;
+  } else view_move(view, x, y);
+  struct nextspace_toplevel *child;
+  wl_list_for_each(child, &view->server->toplevels, link) {
+    if (child == view || !child->mapped || !policy_descendant(child, view)) continue;
+    struct wlr_box child_geometry;
+    view_geometry(child, &child_geometry);
+    int child_x = CLAMP(child->scene_tree->node.x + x - old_x, work.x,
+        work.x + MAX(0, work.width - child_geometry.width));
+    int child_y = CLAMP(child->scene_tree->node.y + y - old_y, work.y,
+        work.y + MAX(0, work.height - child_geometry.height));
+    view_move(child, child_x, child_y);
+  }
+}
+
+static void activate_shell_window(struct nextspace_toplevel *view, struct nextspace_output *output)
+{
+  if (!view) return;
+  if (!view->sticky) desktop_switch(view->server, view->desktop);
+  policy_set_presented(view, true);
+  policy_set_shaded(view, false);
+  /* Workspace removes every copy of the tile as soon as state is restored. */
+  struct wlr_box origin;
+  bool animate = dock_animation_restore_origin(view, output, &origin);
+  if (view->minimized && output) restore_on_output(view, output);
+  policy_set_minimized(view, false);
+  activate_toplevel(view);
+  if (animate) dock_animation_start(view, &origin);
+}
+
 static void shell_activate(struct wl_client *client, struct wl_resource *resource, uint32_t id)
 {
-  struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
-  if (view) {
-    if (!view->sticky) desktop_switch(view->server, view->desktop);
-    policy_set_presented(view, true);
-    policy_set_shaded(view, false);
-    /* Workspace removes the tile in response to the restored window state. */
-    struct wlr_box origin;
-    bool animate = dock_animation_restore_origin(view, &origin);
-    policy_set_minimized(view, false);
-    activate_toplevel(view);
-    if (animate) dock_animation_start(view, &origin);
-  }
+  activate_shell_window(shell_view(wl_resource_get_user_data(resource), id), NULL);
+}
+
+static void shell_activate_dock_window(struct wl_client *client, struct wl_resource *resource,
+    uint32_t id, uint32_t output_id)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(resource);
+  struct nextspace_output *output = output_by_id(server, output_id);
+  activate_shell_window(shell_view(server, id), output && output->wlr_output->enabled ? output : NULL);
 }
 
 static void shell_close(struct wl_client *client, struct wl_resource *resource, uint32_t id)
@@ -206,11 +265,7 @@ static void shell_place_dock_tile(struct wl_client *client, struct wl_resource *
   struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
   if (!view || !(view->style & (64 | 128)) || !size || size > 64 ||
       view == view->server->grabbed_toplevel) return;
-  bool first_preview_placement = (view->style & 128) && !view->dock_tile_size;
-  view->dock_tile_size = size;
-  apply_dock_tile_size(view);
-  shell_move(client, resource, id, x, y);
-  if (first_preview_placement) policy_apply_visibility(view);
+  dock_tile_place(view, x, y, size);
 }
 
 static void shell_set_dock_preview(struct wl_client *client, struct wl_resource *resource,
@@ -235,7 +290,10 @@ static void shell_set_presented(struct wl_client *client, struct wl_resource *re
     uint32_t id, uint32_t presented)
 {
   struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
-  if (view) policy_set_presented(view, presented != 0);
+  if (view) {
+    if (!presented) dock_tile_depart(view);
+    policy_set_presented(view, presented != 0);
+  }
 }
 
 static void shell_set_level(struct wl_client *client, struct wl_resource *resource,
@@ -406,6 +464,7 @@ static const struct nextspace_shell_v1_interface shell_impl = {
   .screenshot_command = shell_screenshot_command, .screenshot_window = shell_screenshot_window,
   .place_dock_tile = shell_place_dock_tile, .get_window_thumbnail = shell_get_window_thumbnail,
   .set_dock_preview = shell_set_dock_preview, .set_wallpaper = shell_set_wallpaper,
+  .activate_dock_window = shell_activate_dock_window,
 };
 
 static void shell_resource_destroy(struct wl_resource *resource)

@@ -128,24 +128,11 @@ static void desktopApplicationActivated(GObject *source, GAsyncResult *result, g
 }
 @end
 
-static void indexAlias(NSMutableDictionary *aliases, NSString *name, WSDesktopApplication *app)
-{
-  if (![name length]) return;
-  NSString *key = [name lowercaseString];
-  id existing = [aliases objectForKey:key];
-  [aliases setObject:existing && existing != app ? (id)[NSNull null] : app forKey:key];
-}
-
-static WSDesktopApplication *uniqueAlias(NSDictionary *aliases, NSString *key)
-{
-  id result = [aliases objectForKey:key];
-  return result == [NSNull null] ? nil : result;
-}
-
 @interface WSDesktopApplicationCatalog : NSObject
 {
 @public
-  NSDictionary *entries, *caseInsensitiveIDs, *startupClasses, *executables;
+  NSDictionary *entries;
+  OSEDesktopAppIndex appIndex;
   NSArray *visible;
 }
 - (void)reload;
@@ -188,11 +175,10 @@ static void desktopApplicationsChanged(GAppInfoMonitor *monitor, gpointer data)
 - (void)reload
 {
   NSMutableDictionary *byID = [NSMutableDictionary dictionary];
-  NSMutableDictionary *byFoldedID = [NSMutableDictionary dictionary];
-  NSMutableDictionary *byClass = [NSMutableDictionary dictionary];
-  NSMutableDictionary *byExecutable = [NSMutableDictionary dictionary];
   NSMutableArray *shown = [NSMutableArray array];
   GList *apps = g_app_info_get_all();
+  OSEDesktopAppIndex index;
+  OSEBuildDesktopAppIndex(&index, apps);
   for (GList *entry = apps; entry; entry = entry->next) {
     GDesktopAppInfo *info = G_DESKTOP_APP_INFO(entry->data);
     if (g_desktop_app_info_get_is_hidden(info)) continue;
@@ -200,22 +186,13 @@ static void desktopApplicationsChanged(GAppInfoMonitor *monitor, gpointer data)
     NSString *identifier = [app identifier];
     if (![identifier length]) continue;
     [byID setObject:app forKey:identifier];
-    indexAlias(byFoldedID, identifier, app);
-    indexAlias(byClass, desktopString(g_desktop_app_info_get_startup_wm_class(info)), app);
-    // GTK may set the executable basename as app_id. Limit this fallback to the
-    // main desktop entry, so entries such as Mousepad Preferences cannot take its place.
-    NSString *executable = [desktopString(g_app_info_get_executable(G_APP_INFO(info))) lastPathComponent];
-    NSString *stem = [[identifier stringByDeletingPathExtension] componentsSeparatedByString:@"."].lastObject;
-    if (executable && [stem caseInsensitiveCompare:executable] == NSOrderedSame)
-      indexAlias(byExecutable, executable, app);
     if ([app isVisible]) [shown addObject:app];
   }
   g_list_free_full(apps, g_object_unref);
   @synchronized (self) {
     [entries release]; entries = [byID copy];
-    [caseInsensitiveIDs release]; caseInsensitiveIDs = [byFoldedID copy];
-    [startupClasses release]; startupClasses = [byClass copy];
-    [executables release]; executables = [byExecutable copy];
+    OSEClearDesktopAppIndex(&appIndex);
+    appIndex = index;
     [visible release]; visible = [shown copy];
   }
 }
@@ -257,14 +234,9 @@ WSDesktopApplication *WSDesktopApplicationForWindowID(NSString *identifier)
 {
   if (![identifier length] || [identifier hasPrefix:@"org.nextspace."]) return nil;
   WSDesktopApplicationCatalog *catalog = desktopCatalog();
-  NSString *desktopID = [identifier hasSuffix:@".desktop"] ?
-    identifier : [identifier stringByAppendingPathExtension:@"desktop"];
-  NSString *key = [identifier lowercaseString];
   @synchronized (catalog) {
-    WSDesktopApplication *app = [catalog->entries objectForKey:desktopID] ?:
-      uniqueAlias(catalog->startupClasses, key) ?:
-      uniqueAlias(catalog->caseInsensitiveIDs, [desktopID lowercaseString]) ?:
-      uniqueAlias(catalog->executables, key);
+    const char *id = OSEDesktopAppID(&catalog->appIndex, [identifier UTF8String]);
+    WSDesktopApplication *app = id ? [catalog->entries objectForKey:desktopString(id)] : nil;
     return [[app retain] autorelease];
   }
 }

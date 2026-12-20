@@ -306,6 +306,7 @@ static NSMutableArray *fileList = nil;
   }
 
   [appIconView setImage:iconImage];
+  [[NSNotificationCenter defaultCenter] postNotificationName:WSRecyclerDockIconDidChangeNotification object:self];
 }
 
 - (void)updatePanel
@@ -339,7 +340,7 @@ static NSMutableArray *fileList = nil;
   [operationQ addOperation:itemsLoader];
 }
 
-- (void)showPanel
+- (void)showPanelOnScreen:(NSScreen *)screen
 {
   if (panel == nil) {
     if (![NSBundle loadNibNamed:@"Recycler" owner:self]) {
@@ -350,11 +351,16 @@ static NSMutableArray *fileList = nil;
   [self updateIconImage];
   [self updatePanel];
 
-  NSScreen *screen = [_appIcon screen] ?: [NSScreen mainScreen];
+  screen = screen ?: [_appIcon screen] ?: [NSScreen mainScreen];
   NSRect frame = [panel constrainFrameRect:[panel frame] toScreen:screen];
   if (!NSEqualRects(frame, [panel frame])) [panel setFrame:frame display:[panel isVisible]];
   [panel makeFirstResponder:filesView];
   [panel makeKeyAndOrderFront:self];
+}
+
+- (void)showPanel
+{
+  [self showPanelOnScreen:nil];
 }
 
 - (void)mouseDown:(NSEvent *)theEvent
@@ -362,7 +368,7 @@ static NSMutableArray *fileList = nil;
   NSDebugLLog(@"Recycler", @"Recycler: mouse down!");
 
   if ([theEvent clickCount] >= 2) {
-    [self showPanel];
+    [self showPanelOnScreen:[[theEvent window] screen]];
   }
 }
 

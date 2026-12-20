@@ -209,6 +209,62 @@ def run(compositor, workspace, probe, artifacts, client=None, gui_probe=None, di
                 shell.kill(); shell.wait(timeout=5); start_workspace()
                 assert all(h["scale"] == 180 for h in query("--display-state")["heads"]), "shell restart overwrote the live layout"
                 apply_heads(original)
+
+            primary_head, secondary_head = sorted(original, key=lambda head: not head["primary"])
+            names = [head["name"] for head in (primary_head, secondary_head)]
+            assert display_request("dock-displays") == dict.fromkeys(names, True)
+
+            def on_display(window, head):
+                return (head["x"] <= window["x"] + window["width"] / 2 < head["x"] + head["logical_width"] and
+                        head["y"] <= window["y"] + window["height"] / 2 < head["y"] + head["logical_height"])
+
+            def tiles_on(head, previews=False):
+                return [w for w in command("windows") if w["visible"] and
+                        w["style"] & (128 if previews else 192) and on_display(w, head)]
+
+            def dock_on(head):
+                return any(w["title"] == "Recycler" for w in tiles_on(head))
+
+            def dock_work_areas(shown):
+                heads = query("--display-state")["heads"]
+                return all(h["work_width"] == h["logical_width"] - (67 if h["name"] in shown else 0)
+                           for h in heads if h["enabled"])
+
+            until(lambda: dock_on(primary_head) and dock_on(secondary_head) and
+                  len(tiles_on(primary_head)) == len(tiles_on(secondary_head)) >= 2,
+                  "A complete Dock appears on both displays")
+            secondary_tiles = {w["id"] for w in tiles_on(secondary_head)}
+            until(lambda: dock_work_areas(names), "both Dock areas reserve space")
+            assert display_request("dock-displays", output=names[0], visible=False) == {names[0]: False, names[1]: True}
+            until(lambda: not tiles_on(primary_head) and
+                  {w["id"] for w in tiles_on(secondary_head)} == secondary_tiles,
+                  "Hiding the primary Dock leaves the other Dock's existing tiles in place")
+            until(lambda: dock_work_areas([names[1]]), "hiding the primary Dock releases only its work area")
+            assert display_request("dock-displays", output=names[0], visible=True) == dict.fromkeys(names, True)
+            until(lambda: dock_on(primary_head) and dock_on(secondary_head), "Both Docks can be restored")
+
+            assert query("--open", "/tmp")["opened"]
+            document = until(lambda: next((w for w in command("windows") if w["pid"] == shell.pid and
+                w["title"].endswith("/tmp") and w["visible"]), None), "a document to restore across displays")
+            identifier = document["id"]
+            assert command(f"move {identifier} {primary_head['x'] + 40} {primary_head['y'] + 40}")["ok"]
+            for destination in (secondary_head, primary_head):
+                assert command(f"minimize {identifier} 1")["ok"]
+                tile = until(lambda: (tiles_on(destination, previews=True) or [None])[0], "the same miniwindow is on the destination Dock")
+                until(lambda: tiles_on(primary_head, previews=True) and tiles_on(secondary_head, previews=True),
+                      "both Docks show the minimized window")
+                time.sleep(.35)
+                tile = next(w for w in tiles_on(destination, previews=True) if w["id"] == tile["id"])
+                assert command(f"pointer {tile['x'] + tile['width'] // 2} {tile['y'] + tile['height'] // 2}")["ok"]
+                assert command("button 272")["ok"]
+                until(lambda: any(w["id"] == identifier and not w["minimized"] and w["focused"] and on_display(w, destination)
+                                  for w in command("windows")) and not tiles_on(primary_head, previews=True) and
+                      not tiles_on(secondary_head, previews=True), "restoring from either Dock moves the document to that display")
+
+            # The following established placement, drag and crowded-Dock tests
+            # exercise the user's explicitly selected single-Dock layout.
+            assert display_request("dock-displays", output=names[1], visible=False) == {names[0]: True, names[1]: False}
+            until(lambda: dock_on(primary_head) and not tiles_on(secondary_head), "only the selected Dock remains")
             def initial_windows():
                 current = command("windows")
                 return current if any(w["title"] == "Recycler" for w in current) else None

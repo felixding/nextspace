@@ -32,6 +32,16 @@ int main(int argc, char **argv)
     NSData *attributesBefore = [NSData dataWithContentsOfFile:attributesPath];
     [defaults setPersistentDomain:[NSDictionary dictionaryWithObject:@"Keep" forKey:@"Unrelated"] forName:domain];
     WSDockSettings *settings = [[WSDockSettings alloc] initWithDefaults:defaults domain:domain legacyDirectory:directory];
+    require([settings showsDockOnDisplay:@"display-1"] && [settings showsDockOnDisplay:@"display-2"],
+      @"A new or previously unconfigured display shows the Dock");
+    require([settings setShowsDock:NO onDisplay:@"display-1"] && ![settings showsDockOnDisplay:@"display-1"] &&
+      [settings showsDockOnDisplay:@"display-2"], @"Hiding one display leaves the other Dock visible");
+    WSDockSettings *reopened = [[WSDockSettings alloc] initWithDefaults:defaults domain:domain legacyDirectory:directory];
+    require(![reopened showsDockOnDisplay:@"display-1"] && [reopened showsDockOnDisplay:@"display-2"],
+      @"Display-specific visibility survives creation of a replacement Workspace settings object");
+    require([reopened setShowsDock:YES onDisplay:@"display-1"] && [settings showsDockOnDisplay:@"display-1"],
+      @"Re-enabling one display persists independently");
+    [reopened release];
     require([[[[settings applicationsForHeight:1200] objectAtIndex:0] objectForKey:@"Name"] isEqual:@"Terminal.GNUstep"], @"Import current legacy applications");
     require([[[[settings applicationsForHeight:600] objectAtIndex:0] objectForKey:@"Name"] isEqual:@"TextEdit.GNUstep"], @"Keep height-specific layouts");
     require([settings migrateApplicationsForHeight:1200], @"Save the current layout for the unified Dock");

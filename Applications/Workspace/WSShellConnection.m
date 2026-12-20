@@ -89,6 +89,8 @@ int WSConsumeShellDescriptor(void)
 - (void)recordWindowThumbnail:(NSData *)png identifier:(NSNumber *)identifier;
 - (void)recordGammaResult:(NSDictionary *)result;
 - (void)recordWindowInfo:(NSDictionary *)info identifier:(NSNumber *)identifier;
+- (void)recordRunningApplication:(NSDictionary *)application;
+- (void)removeRunningApplication:(NSNumber *)identifier;
 - (void)removeWindow:(NSNumber *)identifier;
 - (void)publishWindows;
 - (void)bindRegistry:(struct wl_registry *)registry name:(uint32_t)name version:(uint32_t)version;
@@ -286,6 +288,21 @@ static void shellWindowThumbnail(void *data, struct nextspace_shell_v1 *shell, u
 }
 static void shellResumed(void *data, struct nextspace_shell_v1 *shell)
 { [(WSShellConnection *)data recordResume]; }
+static void shellRunningApplication(void *data, struct nextspace_shell_v1 *shell, uint32_t identifier,
+    const char *appID, const char *identity, const char *name, int32_t pid)
+{
+  [(WSShellConnection *)data recordRunningApplication:@{@"id": shellNumber(identifier),
+    @"app_id": shellString(appID), @"identity": shellString(identity),
+    @"title": shellString(name), @"pid": shellNumber(pid)}];
+}
+static void shellApplicationClosed(void *data, struct nextspace_shell_v1 *shell, uint32_t identifier)
+{ [(WSShellConnection *)data removeRunningApplication:shellNumber(identifier)]; }
+static void shellWindowApplication(void *data, struct nextspace_shell_v1 *shell,
+    uint32_t window, uint32_t application)
+{
+  [(WSShellConnection *)data recordWindowInfo:@{@"application_id": shellNumber(application)}
+    identifier:shellNumber(window)];
+}
 
 static const struct nextspace_shell_v1_listener shellListener = {
   .reset = shellReset, .window = shellWindow, .closed = shellClosed,
@@ -299,6 +316,8 @@ static const struct nextspace_shell_v1_listener shellListener = {
   .window_parent = shellWindowParent,
   .screenshot_palette = shellScreenshotPalette, .screenshot_feedback = shellScreenshotFeedback,
   .window_thumbnail = shellWindowThumbnail,
+  .running_application = shellRunningApplication, .application_closed = shellApplicationClosed,
+  .window_application = shellWindowApplication,
 };
 static void registryGlobal(void *data, struct wl_registry *registry, uint32_t name,
     const char *interface, uint32_t version)
@@ -354,6 +373,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
 {
   if (!(self = [super init])) { if (descriptor >= 0) close(descriptor); return nil; }
   _windows = [NSMutableDictionary new];
+  _runningApplications = [NSMutableDictionary new];
   _moveEvents = [NSMutableArray new];
   _pendingOutputs = [NSMutableDictionary new];
   _outputs = [NSDictionary new];
@@ -383,6 +403,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
 {
   [self invalidate];
   [_windows release]; [_modes release]; [_runLoop release];
+  [_runningApplications release];
   [_moveEvents release]; [_movingWindow release];
   [_outputs release]; [_pendingOutputs release]; [_outputResult release];
   [_outputReply release];
@@ -494,6 +515,12 @@ static BOOL shellRoundtrip(struct wl_display *display)
   [self flush];
 }
 - (NSArray *)windows { return orderedValues(_windows); }
+- (NSArray *)runningApplications { return orderedValues(_runningApplications); }
+- (NSDictionary *)runningApplicationForWindow:(NSDictionary *)window
+{
+  NSNumber *identifier = [window objectForKey:@"application_id"];
+  return identifier ? [[[_runningApplications objectForKey:identifier] retain] autorelease] : nil;
+}
 - (NSDictionary *)windowForID:(NSNumber *)identifier
 {
   /* Callers can dispatch nested loops while inspecting this immutable state. */
@@ -616,7 +643,14 @@ static BOOL shellRoundtrip(struct wl_display *display)
   if (_pointerWindow != identifier) { _pointerWindow = identifier; _changed = YES; }
 }
 - (void)resetWindows
-{ [_windows removeAllObjects]; [_movingWindow release]; _movingWindow = nil; [_moveEvents removeAllObjects]; }
+{
+  [_windows removeAllObjects]; [_runningApplications removeAllObjects];
+  [_movingWindow release]; _movingWindow = nil; [_moveEvents removeAllObjects];
+}
+- (void)recordRunningApplication:(NSDictionary *)application
+{ [_runningApplications setObject:application forKey:[application objectForKey:@"id"]]; }
+- (void)removeRunningApplication:(NSNumber *)identifier
+{ [_runningApplications removeObjectForKey:identifier]; }
 - (void)recordWindow:(NSDictionary *)window
 {
   NSNumber *identifier = [window objectForKey:@"id"];
@@ -726,6 +760,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
   if (_registry) { wl_registry_destroy(_registry); _registry = NULL; }
   wl_display_disconnect(_display); _display = NULL;
   [_windows removeAllObjects];
+  [_runningApplications removeAllObjects];
   [_movingWindow release]; _movingWindow = nil; [_moveEvents removeAllObjects];
   [_outputs release]; _outputs = [NSDictionary new];
   [_pendingOutputs removeAllObjects];
@@ -1075,6 +1110,13 @@ static BOOL shellRoundtrip(struct wl_display *display)
 {
   if (_shell) { nextspace_shell_v1_activate(_shell, [identifier unsignedIntValue]); [self flush]; }
 }
+- (void)activateDockWindow:(NSNumber *)identifier onOutput:(NSNumber *)output
+{
+  if (_shell && output && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_ACTIVATE_DOCK_WINDOW_SINCE_VERSION) {
+    nextspace_shell_v1_activate_dock_window(_shell, [identifier unsignedIntValue], [output unsignedIntValue]);
+    [self flush];
+  } else [self activateWindow:identifier];
+}
 - (void)closeWindow:(NSNumber *)identifier
 {
   if (_shell) { nextspace_shell_v1_close(_shell, [identifier unsignedIntValue]); [self flush]; }
@@ -1085,27 +1127,27 @@ static BOOL shellRoundtrip(struct wl_display *display)
   nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y);
   [self flush];
 }
-- (void)placeDockTile:(NSNumber *)identifier atPoint:(NSPoint)point size:(NSUInteger)size
+- (void)updateDockTiles:(NSDictionary *)placements previews:(NSDictionary *)previews
 {
-  if (!_shell) return;
-  if (nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
-    [self moveWindow:identifier toPoint:point];
-  else if (shellPointIsValid(point)) {
-    nextspace_shell_v1_place_dock_tile(_shell, [identifier unsignedIntValue], point.x, point.y, size);
-    [self flush];
+  if (!_shell || (![placements count] && ![previews count])) return;
+  if ([self supportsDockPreviews])
+    for (NSNumber *tile in previews)
+      nextspace_shell_v1_set_dock_preview(_shell, [tile unsignedIntValue],
+        [[previews objectForKey:tile] unsignedIntValue]);
+  for (NSNumber *identifier in placements) {
+    NSDictionary *placement = [placements objectForKey:identifier];
+    NSPoint point = [[placement objectForKey:@"point"] pointValue];
+    if (!shellPointIsValid(point)) continue;
+    if (nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_PLACE_DOCK_TILE_SINCE_VERSION)
+      nextspace_shell_v1_move(_shell, [identifier unsignedIntValue], point.x, point.y);
+    else nextspace_shell_v1_place_dock_tile(_shell, [identifier unsignedIntValue], point.x, point.y,
+      [[placement objectForKey:@"size"] unsignedIntValue]);
   }
+  [self flush];
 }
 - (BOOL)supportsDockPreviews
 {
   return _shell && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_SET_DOCK_PREVIEW_SINCE_VERSION;
-}
-
-- (void)setDockPreview:(NSNumber *)source inTile:(NSNumber *)tile
-{
-  if ([self supportsDockPreviews]) {
-    nextspace_shell_v1_set_dock_preview(_shell, [tile unsignedIntValue], [source unsignedIntValue]);
-    [self flush];
-  }
 }
 
 - (void)requestThumbnailForWindow:(NSNumber *)identifier

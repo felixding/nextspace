@@ -14,6 +14,8 @@ NSInteger WSDockSlot(NSDictionary *entry);
 - (id)initWithDefaults:(NSUserDefaults *)defaults domain:(NSString *)domain
       legacyDirectory:(NSString *)directory;
 - (NSDictionary *)dock;
+- (BOOL)showsDockOnDisplay:(NSString *)key;
+- (BOOL)setShowsDock:(BOOL)visible onDisplay:(NSString *)key;
 - (NSTimeInterval)delayForRaising:(BOOL)raising;
 - (NSArray *)windowInsetsForDockWidth:(NSInteger)width;
 - (NSUInteger)maximizedDragMode;

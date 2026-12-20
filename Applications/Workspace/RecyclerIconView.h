@@ -23,12 +23,17 @@
 #import "WSIconTileView.h"
 
 @class Recycler;
+@class NXTIconBadge;
+
+extern NSString *const WSRecyclerDockIconDidChangeNotification;
 
 @interface RecyclerIconView : WSIconTileView
 {
   Recycler *recycler;
   NSTimer *timer;
   unsigned int draggingMask;
+  NXTIconBadge *mirroredBadge;
 }
 - (id)initWithFrame:(NSRect)frame recycler:(Recycler *)owner;
+- (void)mirrorRecyclerIcon;
 @end

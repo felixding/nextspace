@@ -71,6 +71,22 @@ NSInteger WSDockSlot(NSDictionary *entry)
 }
 - (NSDictionary *)legacyPreferences
 { return [NSDictionary dictionaryWithContentsOfFile:[_legacyDirectory stringByAppendingPathComponent:@"WM.plist"]]; }
+- (BOOL)showsDockOnDisplay:(NSString *)key
+{
+  if (![key length]) return YES;
+  id settings = [self storedValue:@"WaylandDockDisplays"];
+  id value = [settings isKindOfClass:[NSDictionary class]] ? [settings objectForKey:key] : nil;
+  return ![value isKindOfClass:[NSNumber class]] || [value boolValue];
+}
+- (BOOL)setShowsDock:(BOOL)visible onDisplay:(NSString *)key
+{
+  if (![key length]) return NO;
+  id stored = [self storedValue:@"WaylandDockDisplays"];
+  NSMutableDictionary *settings = [stored isKindOfClass:[NSDictionary class]] ?
+    [[stored mutableCopy] autorelease] : [NSMutableDictionary dictionary];
+  [settings setObject:@(visible) forKey:key];
+  return [self store:settings forKey:@"WaylandDockDisplays"];
+}
 - (NSTimeInterval)delayForRaising:(BOOL)raising
 {
   NSDictionary *preferences = [self legacyPreferences];

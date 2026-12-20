@@ -19,7 +19,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
   </copyright>
-  <interface name="nextspace_shell_v1" version="27">
+  <interface name="nextspace_shell_v1" version="29">
     <description summary="session-authorized desktop window control">
       Only the Wayland connection supplied by the session supervisor can see or
       bind this global. An application ID, PID or same-user public connection
@@ -493,6 +493,33 @@
     <event name="resumed" since="27">
       <description summary="the session resumed from sleep"/>
     </event>
+    <event name="running_application" since="28">
+      <description summary="application tracked by the compositor's switcher">
+        The ID remains stable until the last member client disconnects.
+        The desktop identity may be empty for an unregistered application.
+        A reset clears both the application and window inventories.
+      </description>
+      <arg name="id" type="uint"/><arg name="app_id" type="string"/>
+      <arg name="identity" type="string"/><arg name="name" type="string"/>
+      <arg name="pid" type="int"/>
+    </event>
+    <event name="application_closed" since="28">
+      <arg name="id" type="uint"/>
+    </event>
+    <event name="window_application" since="28">
+      <description summary="application membership of a window">
+        An application of zero means the compositor does not track this window
+        as an application member.
+      </description>
+      <arg name="window" type="uint"/><arg name="application" type="uint"/>
+    </event>
+    <request name="activate_dock_window" since="29">
+      <description summary="activate a window from the Dock on an output">
+        A minimized window is restored to the specified enabled output. A
+        window that is already open retains its existing position.
+      </description>
+      <arg name="id" type="uint"/><arg name="output" type="uint"/>
+    </request>
   </interface>
   <interface name="nextspace_output_configuration_v1" version="1">
     <description summary="compositor-owned test, apply, confirm and rollback">

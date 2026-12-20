@@ -11,10 +11,7 @@ static NSString *const defaultsKey = @"DesktopPicturesByDisplay";
 
 static NSString *displayKey(NSDictionary *head, NSArray *heads)
 {
-  NSArray *identity = hardwareIdentity(head, NO);
-  NSUInteger matches = 0;
-  for (NSDictionary *other in heads) if ([hardwareIdentity(other, NO) isEqual:identity]) matches++;
-  return [hardwareIdentity(head, matches > 1 || ![[head objectForKey:@"serial"] length]) description];
+  return displayPreferenceKey(head, heads);
 }
 
 static NSDictionary *initialSettings(void)

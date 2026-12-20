@@ -651,7 +651,7 @@ int main(int argc, char **argv)
         [NSArray arrayWithObjects:[NSNumber numberWithDouble:rect.origin.x],[NSNumber numberWithDouble:rect.origin.y],
           [NSNumber numberWithDouble:rect.size.width],[NSNumber numberWithDouble:rect.size.height],nil],@"base",
         [NSNumber numberWithInteger:[[view window] windowNumber]],@"window",nil];
-    } else if ([mode isEqual:@"--preferences-icon"] && argc > 2) {
+    } else if (([mode isEqual:@"--preferences-icon"] || [mode isEqual:@"--preferences-icon-position"]) && argc > 2) {
       NSConnection *connection = [NSConnection connectionWithRegisteredName:GSSessionServiceName(@"Preferences") host:@""];
       [connection setRequestTimeout:10]; [connection setReplyTimeout:10];
       id controller = [(id)[connection rootProxy] delegate];
@@ -683,22 +683,31 @@ int main(int argc, char **argv)
         if (![sizes count]) { [pool drain]; return 1; }
         output = @{@"caption": caption, @"representations": sizes, @"window": @([[overview window] windowNumber])};
       } else {
+        // Artwork inspection needs the whole icon; the position query lets the
+        // real-seat regression verify scrolling independently.
+        BOOL revealIcon = [mode isEqual:@"--preferences-icon"];
+        if (revealIcon) [button scrollRectToVisible:[button bounds]];
         id cell = [button cell];
         NSSize logical = [[cell valueForKeyPath:@"image.size"] sizeValue];
         NSRect frame = [cell imageRectForBounds:[button bounds]];
         // NSButtonCell centers the padded image without clamping it to the button's origin.
         NSRect imageFrame = NSMakeRect(NSMidX(frame) - logical.width / 2, NSMidY(frame) - logical.height / 2,
                                       logical.width, logical.height);
-        NSRect rect = focusedBackingRect(button, imageFrame);
+        NSRect rect = revealIcon ? focusedBackingRect(button, imageFrame) : [button convertRect:imageFrame toView:nil];
         NSPoint center = [[[preferences valueForKey:@"paneCenters"] objectForKey:caption] pointValue];
         center = [overview convertPoint:center toView:nil];
         id showAll = [preferences valueForKey:@"showAllButton"];
         NSRect allRect = [showAll convertRect:[showAll bounds] toView:nil];
+        id scroll = [preferences valueForKey:@"pageScroll"];
+        id clip = [scroll contentView];
+        NSRect viewport = [clip convertRect:[clip bounds] toView:nil];
         [[button window] display]; [[button window] flushWindow];
         output = @{@"caption": caption, @"representations": bitmapSizes(cell, @"image"),
           @"logical": @[@(logical.width), @(logical.height)],
           @"base": @[@(rect.origin.x), @(rect.origin.y), @(rect.size.width), @(rect.size.height)],
           @"slot_center": @[@(center.x), @(center.y)],
+          @"viewport": @[@(NSMinX(viewport)), @(NSMinY(viewport)), @(NSWidth(viewport)), @(NSHeight(viewport))],
+          @"scrollable": @([scroll hasVerticalScroller]),
           @"show_all_center": @[@(NSMidX(allRect)), @(NSMidY(allRect))],
           @"target_height": @(NSHeight([[button window] frame])),
           @"column": @(column),
@@ -725,6 +734,12 @@ int main(int argc, char **argv)
         BOOL arrange = [name isEqual:@"Arrangement"];
         [[module valueForKey:@"tabs"] selectTabViewItemWithIdentifier:arrange ? @"Arrangement" : @"Display"];
         if (arrange) module = [module valueForKey:@"arrangement"];
+        else if ([mode isEqual:@"--preferences-metadata"] && argc > 3 && argv[3][0] != '-') {
+          NSString *output = [NSString stringWithUTF8String:argv[3]];
+          id companion = [[module valueForKey:@"companions"] objectForKey:output];
+          if (companion) module = companion;
+          else [module performSelector:@selector(selectMonitorNamed:) withObject:output];
+        }
       }
       if ([name isEqual:@"Screen"]) {
         int arg = [mode isEqual:@"--preferences-action"] ? 4 : 3;
@@ -785,8 +800,8 @@ int main(int argc, char **argv)
           } else { [pool drain]; return 1; }
         } else { [pool drain]; return 1; }
       }
-      NSArray *keys = [NSArray arrayWithObjects:@"view", @"resolutionBtn", @"rateBtn", @"rotationBtn", @"reflectionBtn",
-        @"brightnessBox", @"monitorsScroll", @"scaleBtn", @"effectiveSize", nil];
+      NSArray *keys = [NSArray arrayWithObjects:@"view", @"resolutionsList", @"colorsBtn", @"resolutionBtn", @"rateBtn", @"rotationBtn", @"reflectionBtn",
+        @"brightnessBox", @"monitorsScroll", @"monitorsList", @"scaleBtn", @"effectiveSize", @"dockBtn", nil];
       if (![caption isEqual:@"Display Preferences"]) keys = [NSArray arrayWithObject:@"view"];
       if ([caption isEqual:@"Arrangement Preferences"]) keys = [NSArray arrayWithObjects:@"view", @"canvas",
         @"setMainBtn", @"setStateBtn", @"applyBtn", @"revertBtn", nil];
@@ -860,6 +875,10 @@ int main(int argc, char **argv)
               NSStringFromRect([control convertRect:[control bounds] toView:nil]), @"base", nil];
             if ([control respondsToSelector:@selector(isEnabled)])
               [value setObject:[NSNumber numberWithBool:[control isEnabled]] forKey:@"enabled"];
+            if ([key isEqual:@"dockBtn"]) {
+              value[@"state"] = @([control state]);
+              value[@"title"] = [control title];
+            }
             if ([name isEqual:@"Screen"]) {
               [value setObject:@([control isHidden]) forKey:@"hidden"];
               NSView *pane = [module valueForKey:@"view"];
@@ -898,6 +917,11 @@ int main(int argc, char **argv)
         [controls setObject:boxes forKey:@"displays"];
       }
       id panel = [preferences valueForKey:@"window"];
+      if ([name isEqual:@"Display"]) {
+        panel = [module valueForKey:@"displayWindow"] ?: panel;
+        [controls setObject:[module valueForKey:@"selectedDisplayName"] ?: @"" forKey:@"output"];
+        [controls setObject:@([panel windowNumber]) forKey:@"windowNumber"];
+      }
       if ([name isEqual:@"Screen"]) {
         panel = [module valueForKey:@"displayWindow"] ?: panel;
         [controls setObject:[module valueForKeyPath:@"targetHead.name"] ?: @"" forKey:@"output"];
