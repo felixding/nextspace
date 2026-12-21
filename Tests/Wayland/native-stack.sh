@@ -9,6 +9,9 @@ mkdir -p "$build"
 build=$(CDPATH= cd -- "$build" && pwd)
 . "$repo/Packaging/Sources/native-foundation.sh"
 sh "$repo/Tests/Wayland/build.sh"
+clang $(gnustep-config --objc-flags) "$repo/Tests/GNUstep-GUI/LanguageTextProbe.m" \
+  -o "$build/language-text-probe" $(gnustep-config --base-libs)
+"$build/language-text-probe" > "$build/results/language-text-formatters.log"
 python3 "$repo/Tests/Wayland/process_failure.py" --artifacts "$build/results/process-failure"
 python3 "$repo/Tests/Wayland/name_server_lock.py" --probe "$build/fixture/obj/NameServerLockProbe" \
   --artifacts "$build/results/name-server-lock"
@@ -116,3 +119,10 @@ python3 "$repo/Tests/Wayland/fcitx5.py" --compositor "$build/compositor/nextspac
   --probe "$build/fixture/obj/WaylandProbe" --nested --engine hangul --replace-selection --no-wire-trace \
   --terminal "$build/apps/Terminal/Terminal.app/Terminal" --workspace-probe "$build/fixture/obj/WorkspaceProbe" \
   --artifacts "$build/results/fcitx5-hangul-terminal"
+python3 "$repo/Packaging/Sources/stage-rime-ice.py" "$build/rime-ice.zip"
+for engine in rime mozc; do
+  python3 "$repo/Tests/Wayland/fcitx5.py" --compositor "$build/compositor/nextspace-compositor" \
+    --probe "$build/fixture/obj/WaylandProbe" --engine "$engine" --nested --rime-archive "$build/rime-ice.zip" \
+    --terminal "$build/apps/Terminal/Terminal.app/Terminal" --workspace-probe "$build/fixture/obj/WorkspaceProbe" \
+    --artifacts "$build/results/fcitx5-$engine-terminal"
+done

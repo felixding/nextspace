@@ -63,6 +63,8 @@
   BOOL isTrackDefaults;
   BOOL isColonBlinking, isColonVisible;
   BOOL isMorning;
+  BOOL clockVisible, analogClock, showSeconds, showAMPM, showDate, showDay;
+  id analogCell;
 
   NSImage *clockBits;
   NSImage *tileImage;

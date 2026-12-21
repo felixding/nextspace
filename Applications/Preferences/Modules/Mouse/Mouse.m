@@ -19,214 +19,129 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
-#import <AppKit/NSApplication.h>
-#import <AppKit/NSNibLoading.h>
-#import <AppKit/NSScrollView.h>
-#import <AppKit/NSScroller.h>
-#import <AppKit/NSButton.h>
-#import <AppKit/NSEvent.h>
-#import <AppKit/NSPopUpButton.h>
-
-#import <SystemKit/OSEMouse.h>
-#import <DesktopKit/NXTNumericField.h>
-
+#import "PrefsControls.h"
 #import "Mouse.h"
+#import <SystemKit/OSEMouse.h>
 #include <math.h>
-
-static NSBundle                 *bundle = nil;
-static NSUserDefaults           *defaults = nil;
-static NSMutableDictionary      *domain = nil;
 
 @implementation Mouse
 
-- (id)init
-{
-  self = [super init];
-  
-  defaults = [NSUserDefaults standardUserDefaults];
-  domain = [[defaults persistentDomainForName:NSGlobalDomain] mutableCopy];
-
-  bundle = [NSBundle bundleForClass:[self class]];
-  NSString *imagePath = [bundle pathForResource:@"Mouse" ofType:@"tiff"];
-  image = [[NSImage alloc] initWithContentsOfFile:imagePath];
-
-  mouse = [OSEMouse new];
-
-  return self;
-}
-
 - (void)dealloc
 {
-  NSLog(@"Mouse -dealloc");
-
-  [domain release];
-  [image release];
   [mouse release];
-
-  if (view) {
-    [view release];
-  }
-  
+  [image release];
+  [view release];
   [super dealloc];
 }
 
-- (void)awakeFromNib
+- (NSString *)buttonCaption { return @"Mouse Preferences"; }
+
+- (NSImage *)buttonImage
 {
-  [view retain];
-  [window release];
+  if (!image) {
+    NSString *path = [[NSBundle bundleForClass:[self class]] pathForResource:@"Mouse" ofType:@"tiff"];
+    image = [[NSImage alloc] initWithContentsOfFile:path];
+  }
+  return image;
+}
 
-  for (id c in [speedMtrx cells])
-    [c setRefusesFirstResponder:YES];
-  for (id c in [doubleClickMtrx cells])
-    [c setRefusesFirstResponder:YES];
-
-  // NSLog(@"[Mouse] current acceleration = %li times, threshold = %li pixels",
-  //       [mouse acceleration], [mouse accelerationThreshold]);
-
-  // Mouse speed
-  if ([mouse usesNativeInputSettings]) {
-    NSArray *cells = [speedMtrx cells];
-    NSUInteger index = (NSUInteger)lround(([mouse normalizedAcceleration] + 1) * ([cells count] - 1) / 2);
-    if (index < [cells count]) [speedMtrx selectCellWithTag:[[cells objectAtIndex:index] tag]];
-    [speedMtrx setToolTip:@"Pointer speed uses libinput acceleration. Existing X11 ratios are kept separately."];
-    [tresholdSlider setToolTip:@"Movement in logical points before a drag begins."];
-    [tresholdField setToolTip:@"Movement in logical points before a drag begins."];
-  } else [speedMtrx selectCellWithTag:[mouse acceleration]];
-
-  // Double-Click Delay
-  [doubleClickMtrx selectCellWithTag:[mouse doubleClickTime]];
-
-  // Threshold
-  [tresholdSlider setIntegerValue:[mouse accelerationThreshold]];
-  [tresholdField setMinimumValue:1];
-  [tresholdField setMaximumValue:7];
-  [tresholdField setIntegerValue:[mouse accelerationThreshold]];
-
-  // Mouse Wheel Scrolls
-  [wheelScrollField setMinimumValue:1];
-  [wheelScrollField setIntegerValue:[mouse wheelScrollLines]];
-  [wheelControlScrollField setMinimumValue:1];
-  [wheelControlScrollField setIntegerValue:[mouse wheelControlScrollLines]];
-
-  // Menu Button
-  for (id c in [menuMtrx cells])
-    [c setRefusesFirstResponder:YES];
-  
-  [menuMtrx selectCellWithTag:[mouse isMenuButtonEnabled]];
-  if ([mouse menuButton] == NSLeftMouseDown)
-    [self setMenuButtonHand:menuLeftBtn];
-  else
-    [self setMenuButtonHand:menuRightBtn];
-
-  // Cursors
-  // [cursorsBtn removeAllItems];
-  // [cursorsBtn addItemsWithTitles:[mouse availableCursorThemes]];
-  // NSLog(@"Current cursor theme name: %@", [mouse cursorTheme]);
+- (void)refreshSettings
+{
+  [mouse release];
+  [[NSUserDefaults standardUserDefaults] synchronize];
+  mouse = [OSEMouse new];
+  [trackingSlider setIntegerValue:lround(4.5 * ([mouse normalizedAcceleration] + 1))];
+  [doubleClickSlider setIntegerValue:[mouse doubleClickSpeed]];
+  [scrollingSlider setIntegerValue:MAX(0, MIN(7, [mouse wheelScrollLines] - 1))];
+  [primaryButtonMatrix selectCellWithTag:[mouse primaryButtonOnRight]];
 }
 
 - (NSView *)view
 {
-  if (view == nil)
-    {
-      if (![NSBundle loadNibNamed:@"Mouse" owner:self])
-        {
-          NSLog (@"Mouse.preferences: Could not load NIB, aborting.");
-          return nil;
-        }
-    }
-  
+  if (view) return view;
+  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, PrefsPaneWidth, 255)];
+  // RegularMouse.nib places the two columns 240 points apart.
+  trackingSlider = PrefsSpeedSlider(view, 137, 182, 153, @"Tracking Speed", 10, nil, self, @selector(changeTracking:));
+  scrollingSlider = PrefsSpeedSlider(view, 137, 100, 153, @"Scrolling Speed", 8, nil, self, @selector(changeScrolling:));
+  doubleClickSlider = PrefsSpeedSlider(view, 377, 182, 153, @"Double-Click Speed",
+    [[OSEMouse doubleClickIntervals] count], nil, self, @selector(changeDoubleClick:));
+
+  NSBox *separator = [[[NSBox alloc] initWithFrame:NSMakeRect(333, 60, 1, 170)] autorelease];
+  [separator setBoxType:NSBoxSeparator];
+  [view addSubview:separator];
+  PrefsLabel(view, NSMakeRect(376, 135, 200, 20), @"Primary mouse button:", NSLeftTextAlignment);
+  NSButtonCell *radio = [[[NSButtonCell alloc] initTextCell:@""] autorelease];
+  [radio setButtonType:NSRadioButton];
+  primaryButtonMatrix = [[[NSMatrix alloc] initWithFrame:NSMakeRect(377, 82, 130, 48)
+    mode:NSRadioModeMatrix prototype:radio numberOfRows:2 numberOfColumns:1] autorelease];
+  [primaryButtonMatrix setCellSize:NSMakeSize(130, 23)];
+  [primaryButtonMatrix setIntercellSpacing:NSMakeSize(0, 2)];
+  for (NSInteger i = 0; i < 2; i++) {
+    NSButtonCell *cell = [primaryButtonMatrix cellAtRow:i column:0];
+    [cell setTitle:i == 0 ? @"Left" : @"Right"];
+    [cell setTag:i];
+  }
+  [primaryButtonMatrix setTarget:self];
+  [primaryButtonMatrix setAction:@selector(changePrimaryButton:)];
+  [view addSubview:primaryButtonMatrix];
+
+  bluetoothButton = PrefsButton(view, NSMakeRect(230, 14, 208, 28), @"Set Up Bluetooth Mouse…", nil, @selector(openBluetoothSetup:));
   return view;
 }
 
-- (NSString *)buttonCaption
+- (void)setPaneWindow:(NSWindow *)window
 {
-  return @"Mouse Preferences";
+  if (window) {
+    [self refreshSettings];
+    [bluetoothButton setEnabled:NSClassFromString(@"BluetoothPrefs") != Nil];
+  }
 }
 
-- (NSImage *)buttonImage
+- (NSArray *)searchTargets
 {
-  return image;
+  return @[@{@"id":@"tracking", @"title":@"Tracking Speed", @"aliases":@[@"mouse speed", @"pointer", @"cursor", @"sensitivity"]},
+           @{@"id":@"doubleClick", @"title":@"Double-Click Speed", @"aliases":@[@"double click", @"click delay"]},
+           @{@"id":@"scrolling", @"title":@"Scrolling Speed", @"aliases":@[@"wheel", @"scroll speed"]},
+           @{@"id":@"primary", @"title":@"Primary mouse button", @"aliases":@[@"left handed", @"right handed", @"swap mouse buttons"]}];
 }
 
-//
-// Action methods
-//
-- (void)speedMtrxClicked:(id)sender
+- (NSView *)revealSearchTarget:(NSString *)identifier
 {
-  if ([mouse usesNativeInputSettings]) {
-    NSArray *cells = [speedMtrx cells];
-    NSUInteger index = [cells indexOfObject:[sender selectedCell]];
-    if (index == NSNotFound) return;
-    double speed = [cells count] > 1 ? 2.0 * index / ([cells count] - 1) - 1 : 0;
-    if (![mouse setNormalizedAcceleration:speed profile:[mouse accelerationProfile]]) NSBeep();
-  } else [mouse setAcceleration:[[sender selectedCell] tag] threshold:0];
-  [mouse saveToDefaults];
-}
-- (void)doubleClickMtrxClicked:(id)sender
-{
-  [mouse setDoubleClickTime:[[doubleClickMtrx selectedCell] tag]];
-  [mouse saveToDefaults];
-}
-- (void)setTreshold:(id)sender
-{
-  if (sender == tresholdSlider)
-    {
-      [tresholdField setIntValue:[tresholdSlider integerValue]];
-    }
-  else if (sender == tresholdField)
-    {
-      [tresholdSlider setIntValue:[tresholdField integerValue]];
-      [tresholdField setIntValue:[tresholdSlider integerValue]];
-    }
-  
-  [mouse setAcceleration:0 threshold:[tresholdField integerValue]];
-  [mouse saveToDefaults];
-}
-- (void)setWheelScroll:(id)sender
-{
-  [mouse setWheelScrollLines:[wheelScrollField integerValue]];
-  [mouse setWheelControlScrollLines:[wheelControlScrollField integerValue]];
-  [mouse saveToDefaults];
+  if ([identifier isEqual:@"tracking"]) return trackingSlider;
+  if ([identifier isEqual:@"doubleClick"]) return doubleClickSlider;
+  if ([identifier isEqual:@"scrolling"]) return scrollingSlider;
+  if ([identifier isEqual:@"primary"]) return primaryButtonMatrix;
+  return nil;
 }
 
-- (void)setMenuButtonHand:(id)sender
+- (void)changeTracking:(NSSlider *)sender
 {
-  NSEventType button;
-  NSLog(@"Button sender state %li", [sender state]);
-  NSString *name = sender == menuLeftBtn ? @"lefthand" : @"righthand";
-  // Use the original Gorm artwork for both hands; repeated selection is stable.
-  NSString *directory = [bundle pathForResource:@"Mouse" ofType:@"gorm"];
-  NSString *path = [directory stringByAppendingPathComponent:[name stringByAppendingPathExtension:@"tiff"]];
-  NSImage *hand = path ? [[[NSImage alloc] initWithContentsOfFile:path] autorelease] : nil;
-  if (hand) [handImageView setImage:hand];
-  [sender setState:NSOnState];
-  [(sender == menuLeftBtn) ? menuRightBtn : menuLeftBtn setState:NSOffState];
-
-  button = (sender == menuLeftBtn) ? NSLeftMouseDown : NSRightMouseDown;
-  [mouse setMenuButtonEnabled:YES menuButton:button];
-  [mouse saveToDefaults];
+  double speed = 2.0 * [sender integerValue] / 9 - 1;
+  if (![mouse setNormalizedAcceleration:speed profile:[mouse accelerationProfile]]) {
+    [trackingSlider setIntegerValue:lround(4.5 * ([mouse normalizedAcceleration] + 1))];
+    NSBeep();
+  }
 }
-- (void)setMenuButtonEnabled:(id)sender
+
+- (NSArray *)doubleClickIntervals
 {
-  NSInteger  state = [[sender selectedCell] tag];
-  NSUInteger button;
-  BOOL       isEnabled;
+  return [OSEMouse doubleClickIntervals];
+}
 
-  [handImageView setEnabled:state];
-  [menuRightBtn setEnabled:state];
-  [menuLeftBtn setEnabled:state];
+- (void)changeDoubleClick:(NSSlider *)sender
+{
+  [mouse setDoubleClickSpeed:[sender integerValue]];
+}
 
-  button = [menuLeftBtn state] ? NSLeftMouseDown : NSRightMouseDown;
-  isEnabled = [[sender selectedCell] tag] ? YES : NO;
-  
-  [mouse setMenuButtonEnabled:isEnabled menuButton:button];  
+- (void)changeScrolling:(NSSlider *)sender
+{
+  [mouse setWheelScrollLines:[sender integerValue] + 1];
   [mouse saveToDefaults];
 }
 
-- (void)setCursorTheme:(id)sender
+- (void)changePrimaryButton:(NSMatrix *)sender
 {
-  // [mouse setCursorTheme:[cursorsBtn titleOfSelectedItem]];
-  // NSLog(@"Current cursor theme name: %@", [mouse cursorTheme]);
+  [mouse setPrimaryButtonOnRight:[[sender selectedCell] tag] == 1];
 }
 
 @end

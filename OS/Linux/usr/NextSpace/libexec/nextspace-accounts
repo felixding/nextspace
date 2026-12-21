@@ -1,0 +1,358 @@
+#!/usr/bin/python3 -I
+"""System Preferences account operations, using AccountsService and shadow-utils."""
+from contextlib import suppress
+import fcntl
+import grp
+import json
+import os
+from pathlib import Path
+import pwd
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+import dbus
+
+SERVICE = 'org.freedesktop.Accounts'
+ACCOUNT = SERVICE + '.User'
+LOGIN_OPTIONS = Path('/etc/nextspace/login-options.json')
+CHANGE_LOCK = '/run/nextspace-accounts.lock'
+GREETD = Path('/etc/greetd/config.toml')
+SESSION = '/usr/NextSpace/bin/nextspace-wayland-session'
+SMB_CONFIG = '/usr/NextSpace/share/nextspace-sharing/smb.conf'
+SMB_PASSWORD = '/usr/bin/smbpasswd'
+DEFAULTS = {'ListUsers': True, 'ShowPowerButtons': True, 'ShowPasswordHints': False,
+            'FastUserSwitching': True}
+
+
+def bounds(prefix):
+    values = {'MIN': 1000, 'MAX': 60000}
+    for line in Path('/etc/login.defs').read_text().splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] in (prefix + '_MIN', prefix + '_MAX'):
+            values[fields[0].split('_')[-1]] = int(fields[1])
+    return values['MIN'], values['MAX']
+
+
+def local_users():
+    minimum, maximum = bounds('UID')
+    names = {line.split(':', 1)[0] for line in Path('/etc/passwd').read_text().splitlines()}
+    return [user for user in pwd.getpwall() if user.pw_name in names and
+            0 < user.pw_uid <= maximum and (user.pw_uid >= minimum or
+            user.pw_dir.startswith('/home/'))]
+
+
+def local_groups(users):
+    minimum, maximum = bounds('GID')
+    private = {user.pw_name: user.pw_gid for user in users}
+    names = {line.split(':', 1)[0] for line in Path('/etc/group').read_text().splitlines()}
+    return [group for group in grp.getgrall() if group.gr_name in names and
+            minimum <= group.gr_gid <= maximum and private.get(group.gr_name) != group.gr_gid]
+
+
+def logged_in_uids(bus):
+    manager = dbus.Interface(bus.get_object('org.freedesktop.login1', '/org/freedesktop/login1'),
+                             'org.freedesktop.login1.Manager')
+    return {int(session[1]) for session in manager.ListSessions()}
+
+
+def valid_name(name):
+    if not isinstance(name, str) or not re.fullmatch(r'[a-z_][a-z0-9_-]{0,31}', name):
+        raise ValueError('Use a short name with lowercase letters, numbers, underscores or hyphens.')
+    return name
+
+
+def full_name(name):
+    if not isinstance(name, str) or not name.strip() or len(name) > 128 or any(char in name for char in ':,\r\n\0'):
+        raise ValueError('Enter a full name without commas, colons or line breaks.')
+    return name.strip()
+
+
+def sharing_only(user):
+    return user.pw_dir == '/nonexistent' and user.pw_shell.endswith(('/nologin', '/false'))
+
+def password_hash(password):
+    if not isinstance(password, str) or not password or len(password.encode()) > 256 or any(c in password for c in '\r\n\0'):
+        raise ValueError('Enter a nonempty password of up to 256 bytes without line breaks.')
+    return subprocess.run(['/usr/bin/openssl', 'passwd', '-6', '-stdin'], input=password + '\n',
+                          text=True, check=True, capture_output=True).stdout.strip()
+
+
+def smb_password(name, password):
+    if not isinstance(password, str) or not 8 <= len(password) <= 128 or any(c in password for c in '\r\n\0'):
+        raise ValueError('Use a sharing password with 8–128 characters.')
+    subprocess.run(['/usr/bin/systemd-tmpfiles', '--create', 'nextspace-sharing.conf'], check=True, capture_output=True)
+    subprocess.run([SMB_PASSWORD, '-c', SMB_CONFIG, '-s', '-a', name],
+                   input=password + '\n' + password + '\n', text=True, check=True, capture_output=True)
+
+
+def read_options():
+    options = DEFAULTS.copy()
+    try:
+        saved = json.loads(LOGIN_OPTIONS.read_text())
+        if isinstance(saved, dict):
+            options.update({key: value for key, value in saved.items() if key in DEFAULTS and isinstance(value, bool)})
+    except (OSError, ValueError):
+        pass
+    return options
+
+
+def replace_file(path, content, mode):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path == LOGIN_OPTIONS:
+        parent = path.parent
+        status = parent.stat()
+        if parent.is_symlink() or status.st_uid != 0 or status.st_mode & 0o022:
+            raise ValueError('The NEXTSPACE login settings directory is not secure.')
+        # pkexec uses a restrictive umask; greeter and desktop must read these public settings.
+        os.chmod(parent, (status.st_mode & 0o777) | 0o055)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as output:
+        temporary = Path(output.name)
+        try:
+            os.fchmod(output.fileno(), mode)
+            output.write(content.encode())
+            output.flush()
+            os.fsync(output.fileno())
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def greetd_config():
+    if not GREETD.is_file() or GREETD.is_symlink():
+        return None, ''
+    try:
+        config = GREETD.read_text()
+        parsed = tomllib.loads(config)
+    except (OSError, tomllib.TOMLDecodeError):
+        return None, ''
+    default = parsed.get('default_session', {})
+    if not isinstance(default, dict) or 'nextspace-wayland-greeter' not in default.get('command', ''):
+        return None, ''
+    initial = parsed.get('initial_session', {})
+    if not isinstance(initial, dict) or (initial and initial.get('command') != SESSION):
+        return None, ''
+    return config, initial.get('user', '')
+
+
+def automatic_login(name):
+    config, _ = greetd_config()
+    if config is None:
+        raise ValueError('Automatic login requires a NEXTSPACE greetd login configuration.')
+    if name:
+        user = next((u for u in local_users() if u.pw_name == name), None)
+        if not user or user.pw_shell.endswith(('/nologin', '/false')):
+            raise ValueError('Choose a local login account.')
+    # Replace only the dedicated initial_session table. Preserve all other sections.
+    config = re.sub(r'(?ms)^[ \t]*\[initial_session\][ \t]*(?:#[^\n]*)?\n.*?(?=^[ \t]*\[|\Z)', '', config)
+    if name:
+        config = config.rstrip() + f'\n\n[initial_session]\ncommand = "{SESSION}"\nuser = {json.dumps(name, ensure_ascii=False)}\n'
+    tomllib.loads(config)
+    replace_file(GREETD, config, GREETD.stat().st_mode & 0o777)
+
+
+def main(request):
+    action = request['action']
+    if action == 'unlock':
+        if os.geteuid() != 0:
+            raise PermissionError('Administrator authentication is required.')
+        return {}
+    if action == 'options':
+        if os.geteuid() != 0:
+            raise PermissionError('Administrator authentication is required.')
+        key, value = request['key'], request['value']
+        if key not in DEFAULTS or not isinstance(value, bool):
+            raise ValueError('Invalid login option.')
+        options = read_options()
+        options[key] = value
+        replace_file(LOGIN_OPTIONS, json.dumps(options) + '\n', 0o644)
+        return {}
+    if action == 'automatic':
+        if os.geteuid() != 0:
+            raise PermissionError('Administrator authentication is required.')
+        automatic_login(request['name'])
+        return {}
+
+    bus = dbus.SystemBus()
+    manager = dbus.Interface(bus.get_object(SERVICE, '/org/freedesktop/Accounts'), SERVICE)
+
+    def account(uid):
+        obj = bus.get_object(SERVICE, manager.FindUserById(dbus.Int64(uid)))
+        return dbus.Interface(obj, ACCOUNT), dbus.Interface(obj, 'org.freedesktop.DBus.Properties')
+
+    users = local_users()
+    groups = local_groups(users)
+
+    def other_admin(user):
+        return any(u.pw_uid != user.pw_uid and
+                   not u.pw_shell.endswith(('/nologin', '/false')) and
+                   account(u.pw_uid)[1].Get(ACCOUNT, 'AccountType') == 1 for u in users)
+    if action == 'list':
+        logged_in = logged_in_uids(bus)
+        result = []
+        for user in users:
+            record = account(user.pw_uid)[1].GetAll(ACCOUNT)
+            result.append({'name': user.pw_name, 'uid': user.pw_uid, 'fullName': str(record['RealName']) or user.pw_name,
+                           'admin': int(record['AccountType']) == 1, 'picture': str(record['IconFile']),
+                           'loggedIn': user.pw_uid in logged_in,
+                           'sharing': sharing_only(user), 'loginDisabled': user.pw_shell.endswith(('/nologin', '/false')), 'home': user.pw_dir})
+        config, automatic = greetd_config()
+        memberships = [{'name': g.gr_name, 'members': sorted(u.pw_name for u in users if
+                        u.pw_name in g.gr_mem or u.pw_gid == g.gr_gid)} for g in groups]
+        return {'users': sorted(result, key=lambda u: u['fullName'].casefold()),
+                'groups': sorted(memberships, key=lambda g: g['name'].casefold()), 'options': read_options(),
+                'automaticAvailable': config is not None, 'automatic': automatic,
+                'sharingAvailable': os.access(SMB_PASSWORD, os.X_OK) and Path(SMB_CONFIG).is_file()}
+
+    if action == 'create':
+        if os.geteuid() != 0:
+            raise PermissionError('Administrator authentication is required.')
+        name = valid_name(request['name'])
+        name_full = full_name(request['fullName'])
+        kind = request['kind']
+        if kind not in ('Standard', 'Administrator', 'Sharing Only'):
+            raise ValueError('Invalid account type.')
+        if request['password'] == request['hint']:
+            raise ValueError('The hint must be different from the password.')
+        if kind == 'Sharing Only':
+            if not os.access(SMB_PASSWORD, os.X_OK) or not Path(SMB_CONFIG).is_file():
+                raise ValueError('Sharing-only accounts require the Samba file sharing service.')
+            # The account has no home, login shell, or usable Unix password.
+            subprocess.run(['/usr/sbin/useradd', '-M', '-d', '/nonexistent', '-s', '/usr/sbin/nologin',
+                            '-c', name_full, '--', name], check=True, capture_output=True)
+            try:
+                iface = account(pwd.getpwnam(name).pw_uid)[0]
+                iface.SetPasswordHint(request['hint'])
+                smb_password(name, request['password'])
+            except Exception:
+                with suppress(subprocess.SubprocessError):
+                    subprocess.run([SMB_PASSWORD, '-c', SMB_CONFIG, '-x', name], check=True, capture_output=True)
+                manager.DeleteUser(dbus.Int64(pwd.getpwnam(name).pw_uid), False, timeout=120)
+                raise
+        else:
+            hashed = password_hash(request['password'])
+            obj = manager.CreateUser(name, name_full, dbus.Int32(kind == 'Administrator'), timeout=120)
+            try:
+                dbus.Interface(bus.get_object(SERVICE, obj), ACCOUNT).SetPassword(hashed, request['hint'])
+            except Exception:
+                manager.DeleteUser(dbus.Int64(pwd.getpwnam(name).pw_uid), False, timeout=120)
+                raise
+        return {}
+
+    if action in ('create-group', 'delete-group', 'membership'):
+        if os.geteuid() != 0:
+            raise PermissionError('Administrator authentication is required.')
+        name = valid_name(request['name'])
+        if action == 'create-group':
+            subprocess.run(['/usr/sbin/groupadd', '--', name], check=True, capture_output=True)
+        else:
+            if not any(g.gr_name == name for g in groups):
+                raise ValueError('Only user-created groups may be changed.')
+            if action == 'delete-group':
+                subprocess.run(['/usr/sbin/groupdel', '--', name], check=True, capture_output=True)
+            else:
+                user = next((u for u in users if u.pw_name == request['user']), None)
+                if not user or (user.pw_gid == grp.getgrnam(name).gr_gid and not request['member']):
+                    raise ValueError('A primary group cannot be removed.')
+                subprocess.run(['/usr/bin/gpasswd', '-a' if request['member'] else '-d', user.pw_name, name], check=True, capture_output=True)
+        return {}
+
+    user = next((u for u in users if u.pw_uid == request['uid']), None)
+    if not user or user.pw_name != request.get('name'):
+        raise ValueError('This account no longer exists.')
+    iface, properties = account(user.pw_uid)
+    if action == 'hint':
+        return {'hint': str(properties.Get(ACCOUNT, 'PasswordHint'))}
+    # Unprivileged callers may edit only their own profile. The service also checks authorization.
+    if os.geteuid() != 0 and (user.pw_uid != os.getuid() or action not in ('name', 'picture', 'change-password')):
+        raise PermissionError('Administrator authentication is required.')
+    caller = int(os.environ.get('PKEXEC_UID', os.getuid()))
+    if action == 'name':
+        iface.SetRealName(full_name(request['fullName']))
+    elif action == 'picture':
+        # AccountsService validates and stores the image under the account's record.
+        iface.SetIconFile(request['path'])
+    elif action == 'change-password':
+        # passwd is the distribution's privileged PAM frontend. Run it as the
+        # account owner, with credentials supplied only on its private stdin.
+        if os.getuid() != user.pw_uid or os.geteuid() != user.pw_uid:
+            raise PermissionError('Change your own password from your login session.')
+        old, new, hint = request['old'], request['password'], request['hint']
+        if not isinstance(old, str) or not isinstance(new, str) or not new or any(c in old + new for c in '\r\n\0'):
+            raise ValueError('Enter a password without line breaks.')
+        if new == hint:
+            raise ValueError('The hint must be different from the password.')
+        credentials = f'{old}\n{new}\n{new}\n'
+        if not old and properties.Get(ACCOUNT, 'PasswordMode') == 2:
+            credentials = f'{new}\n{new}\n'
+        result = subprocess.run(['/usr/bin/passwd'], input=credentials, text=True,
+                                capture_output=True, timeout=60, start_new_session=True)
+        if result.returncode:
+            raise ValueError('The password could not be changed. Check your old password and the password requirements.')
+        try:
+            iface.SetPasswordHint(hint)
+        except dbus.DBusException:
+            return {'warning': 'Your password was changed, but the hint could not be saved.'}
+    elif action == 'password':
+        if request['password'] == request['hint']:
+            raise ValueError('The hint must be different from the password.')
+        if sharing_only(user):
+            smb_password(user.pw_name, request['password'])
+            iface.SetPasswordHint(request['hint'])
+        else:
+            iface.SetPassword(password_hash(request['password']), request['hint'])
+    elif action == 'admin':
+        if user.pw_uid == caller:
+            raise ValueError('You cannot change your own administrator status.')
+        if not request['admin'] and properties.Get(ACCOUNT, 'AccountType') and not other_admin(user):
+            raise ValueError('At least one administrator account is required.')
+        iface.SetAccountType(dbus.Int32(bool(request['admin'])))
+    elif action == 'delete':
+        if user.pw_uid == caller or user.pw_uid in logged_in_uids(bus):
+            raise ValueError('A logged-in account cannot be deleted.')
+        if properties.Get(ACCOUNT, 'AccountType') and not other_admin(user):
+            raise ValueError('At least one administrator account is required.')
+        if greetd_config()[1] == user.pw_name:
+            raise ValueError('Turn off automatic login for this account first.')
+        mode = request['mode']
+        if mode not in ('keep', 'remove', 'archive'):
+            raise ValueError('Invalid home folder option.')
+        if mode == 'archive':
+            home = Path(user.pw_dir)
+            if home.parent != Path('/home') or not home.is_dir() or home.is_symlink():
+                raise ValueError('Only a local home directory can be archived.')
+            archive = Path('/home/Deleted Users')
+            archive.mkdir(mode=0o700, exist_ok=True)
+            if archive.is_symlink() or archive.stat().st_uid != 0 or archive.stat().st_mode & 0o077:
+                raise ValueError('The Deleted Users directory is not secure.')
+            with tempfile.NamedTemporaryFile(prefix=user.pw_name + '-', suffix='.tar.gz', dir=archive, delete=False) as stream:
+                try:
+                    subprocess.run(['/usr/bin/tar', '-czf', '-', '--one-file-system', '-C', str(home.parent), '--', home.name],
+                                   stdout=stream, check=True)
+                except Exception:
+                    Path(stream.name).unlink(missing_ok=True)
+                    raise
+        manager.DeleteUser(dbus.Int64(user.pw_uid), mode != 'keep', timeout=120)
+        if sharing_only(user) and os.access(SMB_PASSWORD, os.X_OK):
+            subprocess.run([SMB_PASSWORD, '-c', SMB_CONFIG, '-x', user.pw_name], check=True, capture_output=True)
+    else:
+        raise ValueError('Unknown account operation.')
+    return {}
+
+
+if __name__ == '__main__':
+    try:
+        request = json.load(sys.stdin)
+        if os.geteuid() == 0 and request.get('action') not in ('list', 'hint', 'unlock'):
+            fd = os.open(CHANGE_LOCK, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+            with os.fdopen(fd, 'r+') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                result = main(request)
+        else:
+            result = main(request)
+        print(json.dumps(result))
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError, dbus.DBusException) as error:
+        print(json.dumps({'error': str(error)}))
+        sys.exit(1)

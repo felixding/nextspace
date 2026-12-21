@@ -29,12 +29,28 @@
   
   id window;
   id view;
+  NSView *legacyView;
   id sectionBox;
   id sectionsBtn;
+  NSTabView *tabs;
+  NSSlider *delaySlider, *rateSlider;
+  NSButton *modifierButton, *typeButton, *layoutButton, *keypadButton;
+  NSPanel *advancedPanel;
+  NSTableView *categoryTable, *shortcutTable;
+  NSTableColumn *shortcutEnabledColumn;
+  NSMatrix *fullAccessMatrix;
+  NSButton *restoreShortcutsButton;
+  NSButton *addAppShortcut, *removeAppShortcut;
+  NSTextField *shortcutNotice;
+  NSDictionary *shortcutSettings;
+  NSArray *applicationShortcuts;
+  NSDictionary *registeredServices;
+  NSArray *serviceTitles;
+  NSPopUpButton *mainModifierPopup, *capsPopup, *composePopup;
 
   // Model
   id modelBox;
-  id modelBrowser;
+  NSBrowser *modelBrowser;
   id modelDescription;
 
   // Key Repeat
@@ -81,6 +97,8 @@
 }
 
 - (void)sectionButtonClicked:(id)sender;
+- (void)editShortcut:(id)sender;
+- (void)recordShortcut:(NSEvent *)event;
 
 @end
 

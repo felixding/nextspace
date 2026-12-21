@@ -1,143 +1,449 @@
-/* -*- mode: objc -*- */
-//
-// Project: Preferences
-//
-// Copyright (C) 2014-2019 Sergii Stoian
-// Copyright (C) 2022-2023 Andres Morales
-//
-// This application is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public
-// License as published by the Free Software Foundation; either
-// version 2 of the License, or (at your option) any later version.
-//
-// This application is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-// Library General Public License for more details.
-//
-// You should have received a copy of the GNU General Public
-// License along with this library; if not, write to the Free
-// Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
-//
-
+#import "PrefsControls.h"
 #import "Date.h"
+#import "TimeView.h"
+#import <DesktopKit/NXTClockView.h>
+#import <SystemKit/OSEDefaults.h>
+
+static NSString *const DateAdmin = @"/usr/NextSpace/libexec/nextspace-date-time";
+static NSString *const DefaultServer = @"System default";
+
+static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
+{
+  NSTask *task = [[[NSTask alloc] init] autorelease];
+  NSPipe *pipe = [NSPipe pipe];
+  [task setLaunchPath:path];
+  [task setArguments:arguments];
+  [task setStandardOutput:pipe];
+  [task setStandardError:pipe];
+  @try {
+    [task launch];
+    NSData *data = [[pipe fileHandleForReading] readDataToEndOfFile];
+    [task waitUntilExit];
+    *succeeded = [task terminationStatus] == 0;
+    return [[[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] autorelease]
+        stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] ?: @"";
+  } @catch (NSException *exception) {
+    *succeeded = NO;
+    return [exception reason];
+  }
+}
+
+@interface Date () <NSTabViewDelegate, NSComboBoxDelegate>
+{
+  NSView *view;
+  NSImage *image;
+  NSWindow *paneWindow;
+  NSTabView *tabs;
+  PrefsLockButton *lock;
+  NSButton *automatic, *save, *revert;
+  NSTextField *zoneLabel;
+  NSComboBox *server, *city;
+  NSMatrix *clockStyle;
+  TimeView *map;
+  NSArray *pickers, *zones;
+  NSMutableDictionary *clockControls;
+  NSTimer *timer;
+  NSDate *pending;
+  NSString *systemZone, *configuredServer;
+  BOOL unlocked, available, networkTime, serverAvailable, refreshing, popupOpen;
+}
+@end
 
 @implementation Date
 
-- (id)init
+- (instancetype)init
 {
-  NSString *imagePath;
-  NSBundle *bundle;
-
-  self = [super init];
-
-  bundle = [NSBundle bundleForClass:[self class]];
-  imagePath = [bundle pathForResource:@"Date" ofType:@"tiff"];
-  image = [[NSImage alloc] initWithContentsOfFile:imagePath];
-
-  defaults = [OSEDefaults globalUserDefaults];
-
+  if ((self = [super init])) {
+    image = [[NSImage alloc] initWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"Date" ofType:@"tiff"]];
+  }
   return self;
 }
 
 - (void)dealloc
 {
-  NSLog(@"Date -dealloc");
-  [image release];
-
-  if (view) {
-    [view release];
-  }
-
+  [timer invalidate];
+  [image release]; [view release]; [pickers release]; [zones release];
+  [clockControls release]; [pending release]; [systemZone release]; [configuredServer release];
   [super dealloc];
 }
 
-- (void)awakeFromNib
+- (NSString *)buttonCaption { return @"Date & Time Preferences"; }
+- (NSImage *)buttonImage { return image; }
+
+- (NSDatePicker *)picker:(NSView *)parent frame:(NSRect)frame style:(NSDatePickerStyle)style elements:(NSDatePickerElementFlags)elements
 {
-  NSDictionary *cvdisplayRects;
-  NSCalendarDate *nowDate = [NSCalendarDate now];
+  NSDatePicker *picker = [[[NSDatePicker alloc] initWithFrame:frame] autorelease];
+  [picker setDatePickerStyle:style]; [picker setDatePickerElements:elements];
+  [picker setDateValue:[NSDate date]];
+  if (style == NSClockAndCalendarDatePickerStyle && elements == NSYearMonthDayDatePickerElementFlag) {
+    [picker setFont:[NSFont systemFontOfSize:11]];
+    NSSize size = [[picker cell] cellSize];
+    [picker setFrame:NSMakeRect(NSMidX(frame) - size.width / 2, NSMaxY(frame) - size.height, size.width, size.height)];
+  }
+  [picker setTarget:self]; [picker setAction:@selector(dateChanged:)];
+  [parent addSubview:picker];
+  return picker;
+}
 
-  [view retain];
-  [window release];
+- (NSComboBox *)combo:(NSView *)parent frame:(NSRect)frame action:(SEL)action
+{
+  NSComboBox *combo = [[[NSComboBox alloc] initWithFrame:frame] autorelease];
+  [combo setCompletes:YES]; [combo setTarget:self]; [combo setAction:action]; [combo setDelegate:self];
+  [parent addSubview:combo];
+  return combo;
+}
 
-  // Clock view
-  cvdisplayRects = @{
-    @"DayOfWeek" : NSStringFromRect(NSMakeRect(14, 33, 33, 6)),
-    @"Day" : NSStringFromRect(NSMakeRect(14, 15, 33, 17)),
-    @"Month" : NSStringFromRect(NSMakeRect(14, 9, 31, 6)),
-    @"Time" : NSStringFromRect(NSMakeRect(5, 46, 53, 11))
-  };
-  [clockView setTileImage:[NSImage imageNamed:@"ClockViewTile"]];
-  [clockView setDisplayRects:cvdisplayRects];
-  [clockView setYearVisible:NO];
-  [clockView setCalendarDate:nowDate];
+- (void)buildDatePage:(NSView *)page
+{
+  automatic = PrefsCheckbox(page, NSMakeRect(52, 379, 235, 24), @"Set date and time automatically:", self, @selector(changeAutomatic:));
+  server = [self combo:page frame:NSMakeRect(291, 378, 279, 26) action:@selector(changeServer:)];
+  [server addItemsWithObjectValues:@[DefaultServer, @"pool.ntp.org", @"time.cloudflare.com", @"time.google.com"]];
+  PrefsLabel(page, NSMakeRect(101, 350, 208, 20), @"Today’s Date", NSCenterTextAlignment);
+  PrefsLabel(page, NSMakeRect(337, 350, 180, 20), @"Current Time", NSCenterTextAlignment);
+  pickers = [@[
+    [self picker:page frame:NSMakeRect(129, 322, 152, 24) style:NSTextFieldAndStepperDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
+    [self picker:page frame:NSMakeRect(351, 322, 152, 24) style:NSTextFieldAndStepperDatePickerStyle elements:NSHourMinuteSecondDatePickerElementFlag],
+    [self picker:page frame:NSMakeRect(106, 131, 198, 182) style:NSClockAndCalendarDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
+    [self picker:page frame:NSMakeRect(363, 185, 128, 128) style:NSClockAndCalendarDatePickerStyle elements:NSHourMinuteSecondDatePickerElementFlag]
+  ] retain];
+  revert = PrefsButton(page, NSMakeRect(227, 92, 84, 28), @"Revert", self, @selector(revertTime:));
+  save = PrefsButton(page, NSMakeRect(315, 92, 84, 28), @"Save", self, @selector(saveTime:));
+  NSTextField *formats = PrefsLabel(page, NSMakeRect(26, 56, 389, 20),
+      @"To set date and time formats, use Language & Text preferences.", NSRightTextAlignment);
+  [formats setFont:[NSFont systemFontOfSize:11]];
+  PrefsButton(page, NSMakeRect(421, 52, 184, 28), @"Open Language & Text…", nil, @selector(openLanguageAndText:));
+}
 
-  [hour24Button setIntValue:[clockView is24HourFormat] ? 1 : 0];
+- (NSString *)cityTitle:(NSString *)identifier
+{
+  if (!identifier) return @"";
+  if ([identifier isEqual:@"UTC"] || [identifier isEqual:@"Etc/UTC"]) return @"UTC";
+  return [NSString stringWithFormat:@"%@ — %@", [[identifier lastPathComponent] stringByReplacingOccurrencesOfString:@"_" withString:@" "], identifier];
+}
 
-  [timeField
-      setStringValue:[NSString stringWithFormat:@"%lu:%lu:%lu", nowDate.hourOfDay,
-                                                nowDate.minuteOfHour, nowDate.secondOfMinute]];
-  [monthField setStringValue:[nowDate descriptionWithCalendarFormat:@"%B"]];
-  [yearField setStringValue:[nowDate descriptionWithCalendarFormat:@"%Y"]];
+- (void)buildZonePage:(NSView *)page
+{
+  NSTextField *hint = PrefsLabel(page, NSMakeRect(12, 384, 604, 34),
+      @"To select a time zone, click the map near your location and choose a city from the Closest City menu.", NSCenterTextAlignment);
+  [hint setFont:[NSFont systemFontOfSize:11]];
+  [[hint cell] setWraps:YES];
+  NSButton *location = PrefsCheckbox(page, NSMakeRect(140, 346, 380, 24),
+      @"Set time zone automatically using current location", nil, NULL);
+  [location setEnabled:NO]; [location setToolTip:@"A system location service is unavailable."];
+  map = [[[TimeView alloc] initWithFrame:NSMakeRect(26, 84, 581, 244) owner:self] autorelease];
+  [page addSubview:map];
+  NSMutableArray *allZones = [NSMutableArray arrayWithArray:[map timeZones]];
+  [allZones addObject:@"UTC"];
+  zones = [[allZones sortedArrayUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+    return [[self cityTitle:a] localizedCaseInsensitiveCompare:[self cityTitle:b]];
+  }] retain];
+  PrefsLabel(page, NSMakeRect(127, 50, 110, 23), @"Time Zone:", NSRightTextAlignment);
+  zoneLabel = PrefsLabel(page, NSMakeRect(245, 50, 363, 23), @"", NSLeftTextAlignment);
+  PrefsLabel(page, NSMakeRect(127, 20, 110, 24), @"Closest City:", NSRightTextAlignment);
+  city = [self combo:page frame:NSMakeRect(245, 20, 290, 25) action:@selector(changeCity:)];
+  for (NSString *zone in zones) [city addItemWithObjectValue:[self cityTitle:zone]];
+}
 
-  [calendarView setDate:nowDate];
+- (void)buildClockPage:(NSView *)page
+{
+  clockControls = [[NSMutableDictionary alloc] init];
+  NSArray *options = @[
+    @[@"ClockViewVisible", @"Show date and time in the Dock"],
+    @[@"ClockViewShowSeconds", @"Display the time with seconds"],
+    @[@"ClockViewFlashSeparators", @"Flash the time separators"],
+    @[NXTClockView24HourFormat, @"Use a 24-hour clock"],
+    @[@"ClockViewShowAMPM", @"Show AM/PM"],
+    @[@"ClockViewShowDay", @"Show the day of the week"],
+    @[@"ClockViewShowDate", @"Show date"]
+  ];
+  PrefsLabel(page, NSMakeRect(89, 348, 105, 22), @"Time options:", NSRightTextAlignment);
+  PrefsLabel(page, NSMakeRect(89, 224, 105, 22), @"Date options:", NSRightTextAlignment);
+  NSButtonCell *radio = [[[NSButtonCell alloc] initTextCell:@""] autorelease];
+  [radio setButtonType:NSRadioButton];
+  clockStyle = [[[NSMatrix alloc] initWithFrame:NSMakeRect(202, 348, 184, 22) mode:NSRadioModeMatrix
+                                     prototype:radio numberOfRows:1 numberOfColumns:2] autorelease];
+  [[clockStyle cellAtRow:0 column:0] setTitle:@"Digital"];
+  [[clockStyle cellAtRow:0 column:1] setTitle:@"Analog"];
+  [clockStyle setTarget:self]; [clockStyle setAction:@selector(changeClockStyle:)];
+  [page addSubview:clockStyle];
+  NSInteger i = 0;
+  for (NSArray *option in options) {
+    CGFloat y = i == 0 ? 379 : (i < 5 ? 348 - i * 22 : 224 - (i - 5) * 22);
+    NSButton *button = PrefsCheckbox(page, NSMakeRect(i == 0 ? 52 : 202, y, 310, 22), [option lastObject], self, @selector(changeClock:));
+    [clockControls setObject:button forKey:[option firstObject]];
+    i++;
+  }
 }
 
 - (NSView *)view
 {
-  if (view == nil) {
-    if (![NSBundle loadNibNamed:@"Date" owner:self]) {
-      NSLog(@"Date.preferences: Could not load NIB, aborting.");
-      return nil;
-    }
-  }
+  if (view) return view;
+  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, PrefsPaneWidth, 530)];
+  tabs = PrefsTabs(view, 60);
+  [self buildDatePage:PrefsTab(tabs, @"Date & Time")];
+  [self buildZonePage:PrefsTab(tabs, @"Time Zone")];
+  [self buildClockPage:PrefsTab(tabs, @"Clock")];
+  lock = [PrefsLockButton lockInView:view target:self action:@selector(changeLock:)];
+  NSString *selected = [[NSUserDefaults standardUserDefaults] stringForKey:@"DateTimeSelectedTab"];
+  if (selected && [tabs indexOfTabViewItemWithIdentifier:selected] != NSNotFound)
+    [tabs selectTabViewItemWithIdentifier:selected];
+  [tabs setDelegate:self];
   return view;
 }
 
-- (NSString *)buttonCaption
+- (void)setPaneWindow:(NSWindow *)window
 {
-  return @"Date & Time Preferences";
-}
-
-- (NSImage *)buttonImage
-{
-  return image;
-}
-
-- (void)change24Hour:(id)sender
-{
-  BOOL flag = [sender integerValue] ? YES : NO;
-
-  [defaults setBool:flag forKey:NXTClockView24HourFormat];
-}
-
-- (void)changeCalendarDate:(id)sender
-{
-  NSCalendarDate *now = [calendarView date];
-  NSCalendarDate *then;
-
-  switch ([sender tag]) {
-    case 0:
-      then = [now dateByAddingYears:0 months:-1 days:0 hours:0 minutes:0 seconds:0];
-      break;
-    case 1:
-      then = [now dateByAddingYears:-1 months:0 days:0 hours:0 minutes:0 seconds:0];
-      break;
-    case 2:
-      then = [now dateByAddingYears:0 months:1 days:0 hours:0 minutes:0 seconds:0];
-      break;
-    case 3:
-      then = [now dateByAddingYears:1 months:0 days:0 hours:0 minutes:0 seconds:0];
-      break;
+  if (paneWindow == window) return;
+  paneWindow = window;
+  if (window) {
+    [self refreshSystem];
+    [self updateClockControls];
+    timer = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
+  } else {
+    [timer invalidate]; timer = nil;
+    unlocked = NO;
+    DESTROY(pending);
   }
-  
-  [monthField setStringValue:[then descriptionWithCalendarFormat:@"%B"]];
-  [yearField setStringValue:[then descriptionWithCalendarFormat:@"%Y"]];
-  [calendarView setDate:then];
 }
 
-- (void)selectRegionAction:(id)sender
+- (NSString *)admin:(NSArray *)arguments
 {
+  BOOL ok;
+  NSString *output = Run(@"/usr/bin/pkexec", [@[DateAdmin] arrayByAddingObjectsFromArray:arguments], &ok);
+  if (ok) return nil;
+  return [output length] ? output : @"The change was not authorized or could not be applied.";
 }
 
+- (void)refreshSystem
+{
+  BOOL ok;
+  NSString *info = Run(@"/usr/bin/timedatectl", @[@"show", @"--property=Timezone", @"--property=NTP"], &ok);
+  available = ok && [[NSFileManager defaultManager] isExecutableFileAtPath:DateAdmin];
+  for (NSString *line in [info componentsSeparatedByString:@"\n"]) {
+    if ([line hasPrefix:@"Timezone="]) {
+      NSString *zone = [line substringFromIndex:9];
+      if (![zone isEqual:systemZone]) {
+        ASSIGN(systemZone, zone);
+        NSTimeZone *selectedZone = [NSTimeZone timeZoneWithName:zone];
+        [NSTimeZone resetSystemTimeZone];
+        [NSTimeZone setDefaultTimeZone:selectedZone];
+        for (NSDatePicker *picker in pickers) [picker setTimeZone:selectedZone];
+      }
+    } else if ([line hasPrefix:@"NTP="]) networkTime = [line hasSuffix:@"yes"];
+  }
+  NSString *enabled = Run(@"/usr/bin/systemctl", @[@"show", @"-p", @"LoadState", @"--value", @"systemd-timesyncd.service"], &ok);
+  serverAvailable = ok && [enabled isEqual:@"loaded"];
+  NSString *configuration = [NSString stringWithContentsOfFile:@"/etc/systemd/timesyncd.conf.d/90-nextspace.conf" encoding:NSUTF8StringEncoding error:NULL];
+  NSString *value = DefaultServer;
+  for (NSString *line in [configuration componentsSeparatedByString:@"\n"]) {
+    if ([line hasPrefix:@"NTP="] && [line length] > 4) value = [line substringFromIndex:4];
+  }
+  ASSIGN(configuredServer, value);
+  refreshing = YES;
+  NSString *cityName = [self cityTitle:systemZone];
+  for (NSComboBox *combo in @[server, city]) {
+    NSString *title = combo == server ? value : cityName;
+    NSInteger index = [combo indexOfItemWithObjectValue:title];
+    if (index >= 0 && index < [combo numberOfItems]) [combo selectItemAtIndex:index];
+    else if ([combo indexOfSelectedItem] >= 0) [combo deselectItemAtIndex:[combo indexOfSelectedItem]];
+    [combo setStringValue:title];
+  }
+  [map setSelectedZone:systemZone];
+  refreshing = NO;
+  [self updateControls];
+  [self tick:nil];
+}
+
+- (void)updateControls
+{
+  BOOL editable = available && unlocked;
+  BOOL manual = editable && !networkTime;
+  BOOL clockPage = [[[tabs selectedTabViewItem] identifier] isEqual:@"Clock"];
+  [lock setHidden:clockPage];
+  [lock setEnabled:available];
+  [lock setUnlocked:unlocked message:available ? nil : @"System time settings are unavailable."];
+  [automatic setEnabled:editable];
+  [automatic setState:networkTime ? NSOnState : NSOffState];
+  [server setEnabled:editable && networkTime && serverAvailable];
+  for (NSDatePicker *picker in pickers) [picker setEnabled:manual];
+  [save setEnabled:manual && pending != nil]; [revert setEnabled:manual && pending != nil];
+  [map setEnabled:editable]; [city setEnabled:editable];
+}
+
+- (void)tick:(NSTimer *)ignored
+{
+  if (!pending) {
+    NSDate *now = [NSDate date];
+    for (NSDatePicker *picker in pickers) [picker setDateValue:now];
+  }
+  NSTimeZone *zone = systemZone ? [NSTimeZone timeZoneWithName:systemZone] : nil;
+  if (zone) {
+    NSString *title = [zone name];
+    NSString *abbreviation = [zone abbreviation];
+    if ([abbreviation length]) title = [NSString stringWithFormat:@"%@ (%@)", title, abbreviation];
+    if (![[zoneLabel stringValue] isEqual:title]) [zoneLabel setStringValue:title];
+  }
+}
+
+- (void)dateChanged:(NSDatePicker *)sender
+{
+  if (!unlocked || networkTime || ![sender dateValue]) return;
+  ASSIGN(pending, [sender dateValue]);
+  for (NSDatePicker *picker in pickers) if (picker != sender) [picker setDateValue:pending];
+  [self updateControls];
+}
+
+- (BOOL)applyPending
+{
+  if (!pending) return YES;
+  NSString *seconds = [NSString stringWithFormat:@"%lld", (long long)[pending timeIntervalSince1970]];
+  NSString *error = [self admin:@[@"time", seconds]];
+  if (error) { [lock setMessage:error]; return NO; }
+  DESTROY(pending);
+  [self refreshSystem];
+  return YES;
+}
+
+- (void)saveTime:(id)sender { [self applyPending]; }
+- (void)revertTime:(id)sender { DESTROY(pending); [self tick:nil]; [self updateControls]; }
+
+- (BOOL)shouldUnselect
+{
+  if (!pending) return YES;
+  NSInteger result = NSRunAlertPanel(@"Save changes to the date and time?", @"The date and time have been changed.", @"Save", @"Revert", @"Cancel");
+  if (result == NSAlertDefaultReturn) return [self applyPending];
+  if (result == NSAlertAlternateReturn) { [self revertTime:nil]; return YES; }
+  return NO;
+}
+
+- (void)changeLock:(id)sender
+{
+  if (unlocked) {
+    if (![self shouldUnselect]) return;
+    unlocked = NO;
+  } else {
+    NSString *error = [self admin:@[@"unlock"]];
+    if (error) { [lock setMessage:error]; return; }
+    unlocked = YES;
+  }
+  [self refreshSystem];
+}
+
+- (void)changeAutomatic:(id)sender
+{
+  BOOL enable = [automatic state] == NSOnState;
+  if (![self shouldUnselect]) {
+    [automatic setState:networkTime ? NSOnState : NSOffState];
+    return;
+  }
+  NSString *error = [self admin:@[@"ntp", enable ? @"on" : @"off"]];
+  [self refreshSystem];
+  if (error) [lock setMessage:error];
+}
+
+- (void)changeServer:(id)sender
+{
+  if (refreshing || ![server isEnabled]) return;
+  NSString *value = [[server stringValue] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if (![value length]) value = DefaultServer;
+  if ([value isEqual:configuredServer]) return;
+  NSString *error = [self admin:@[@"server", [value isEqual:DefaultServer] ? @"" : value]];
+  [self refreshSystem];
+  if (error) [lock setMessage:error];
+}
+
+- (void)selectTimeZone:(NSString *)identifier
+{
+  if (!unlocked || [identifier isEqual:systemZone]) return;
+  NSString *error = [self admin:@[@"zone", identifier]];
+  [self refreshSystem];
+  if (error) [lock setMessage:error];
+  else [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTSystemTimeZoneDidChange" object:systemZone];
+}
+
+- (void)changeCity:(id)sender
+{
+  if (refreshing || ![city isEnabled]) return;
+  NSString *value = [city stringValue];
+  for (NSString *identifier in zones) {
+    if ([value caseInsensitiveCompare:[self cityTitle:identifier]] == NSOrderedSame ||
+        [value caseInsensitiveCompare:identifier] == NSOrderedSame ||
+        [value caseInsensitiveCompare:[[identifier lastPathComponent] stringByReplacingOccurrencesOfString:@"_" withString:@" "]] == NSOrderedSame) {
+      [self selectTimeZone:identifier];
+      [city setStringValue:[self cityTitle:systemZone]];
+      return;
+    }
+  }
+  [city setStringValue:[self cityTitle:systemZone]];
+  [lock setMessage:@"Choose a city from the list or the map."];
+}
+
+- (void)comboBoxWillPopUp:(NSNotification *)notification { popupOpen = YES; }
+- (void)comboBoxWillDismiss:(NSNotification *)notification { popupOpen = NO; }
+
+- (void)controlTextDidEndEditing:(NSNotification *)notification
+{
+  if (popupOpen) return;
+  if ([notification object] == server) [self changeServer:server];
+  else if ([notification object] == city) [self changeCity:city];
+}
+
+- (BOOL)tabView:(NSTabView *)sender shouldSelectTabViewItem:(NSTabViewItem *)item { return [self shouldUnselect]; }
+- (void)tabView:(NSTabView *)sender didSelectTabViewItem:(NSTabViewItem *)item
+{
+  [[NSUserDefaults standardUserDefaults] setObject:[item identifier] forKey:@"DateTimeSelectedTab"];
+  if (paneWindow) [self refreshSystem];
+}
+
+- (void)updateClockControls
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  for (NSString *key in clockControls) {
+    BOOL fallback = [@[@"ClockViewVisible", @"ClockViewFlashSeparators", @"ClockViewShowDay", @"ClockViewShowDate", @"ClockViewShowAMPM"] containsObject:key];
+    BOOL flag = [defaults objectForKey:key] ? [defaults boolForKey:key] : fallback;
+    [[clockControls objectForKey:key] setState:flag ? NSOnState : NSOffState];
+  }
+  BOOL visible = [[clockControls objectForKey:@"ClockViewVisible"] state] == NSOnState;
+  BOOL digital = ![defaults boolForKey:@"ClockViewAnalog"];
+  [clockStyle selectCellAtRow:0 column:digital ? 0 : 1];
+  [clockStyle setEnabled:visible];
+  for (NSString *key in clockControls) {
+    BOOL enabled = [key isEqual:@"ClockViewVisible"] || (visible && digital);
+    if ([key isEqual:@"ClockViewShowAMPM"] && [[clockControls objectForKey:NXTClockView24HourFormat] state] == NSOnState) enabled = NO;
+    [[clockControls objectForKey:key] setEnabled:enabled];
+  }
+}
+
+- (void)changeClockStyle:(id)sender
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  [defaults setBool:[clockStyle selectedColumn] == 1 forKey:@"ClockViewAnalog"];
+  [defaults synchronize];
+  [self updateClockControls];
+}
+
+- (void)changeClock:(id)sender
+{
+  NSString *key = [[clockControls allKeysForObject:sender] firstObject];
+  if (!key) return;
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  [defaults setBool:[sender state] == NSOnState forKey:key];
+  [defaults synchronize];
+  [self updateClockControls];
+}
+
+- (NSArray *)searchTargets
+{
+  return @[@{@"id":@"date", @"title":@"Set date and time", @"aliases":@[@"calendar", @"network time", @"NTP"]},
+           @{@"id":@"zone", @"title":@"Time Zone", @"aliases":@[@"city", @"timezone"]},
+           @{@"id":@"clock", @"title":@"Clock", @"aliases":@[@"24-hour", @"seconds", @"date and time in Dock"]}];
+}
+
+- (NSView *)revealSearchTarget:(NSString *)identifier
+{
+  if ([identifier isEqual:@"zone"]) { [tabs selectTabViewItemWithIdentifier:@"Time Zone"]; return city; }
+  if ([identifier isEqual:@"clock"]) { [tabs selectTabViewItemWithIdentifier:@"Clock"]; return [clockControls objectForKey:@"ClockViewVisible"]; }
+  [tabs selectTabViewItemWithIdentifier:@"Date & Time"];
+  return automatic;
+}
 @end

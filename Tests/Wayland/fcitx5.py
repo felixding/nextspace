@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real Fcitx5 engines through the authorized Wayland relay and native AppKit."""
 from pathlib import Path
-import argparse,array,hashlib,json,os,select,shlex,socket,subprocess,tempfile
+import argparse,array,hashlib,json,os,select,shlex,socket,subprocess,tempfile,zipfile
 from integration import read_json_lines,until
 from gnustep import private_defaults
 from text_input import stop_process
@@ -9,11 +9,14 @@ from alerts import assert_on_output
 
 ENGINES = {
     'pinyin': dict(label='Pinyin',keys=(49,23,35,30,24),text='你好',candidates=True,partial='',preedit=None),
+    'rime': dict(label='Rime Ice',keys=(49,23,35,30,24),text='你好',candidates=True,partial='',preedit=None),
+    'mozc': dict(label='Mozc',keys=(49,23,35,24,49),text='日本',candidates=True,partial='',preedit=None,convert=57,commit=28),
     'hangul': dict(label='Hangul',keys=(34,37,31,19,50,33),text='한글 ',candidates=False,partial='한',preedit='글'),
 }
 
 def run(compositor,probe,artifacts,nested=False,terminal=None,workspace_probe=None,
-        engine_name='pinyin',replace_selection=False,wire_trace=True,pasteboard_server=None,pasteboard_probe=None):
+        engine_name='pinyin',replace_selection=False,wire_trace=True,pasteboard_server=None,pasteboard_probe=None,
+        rime_archive=None):
     method=ENGINES[engine_name]
     artifacts.mkdir(parents=True)
     home=artifacts/'home';home.mkdir();config=home/'.config/fcitx5';config.mkdir(parents=True)
@@ -33,6 +36,12 @@ Layout=
 [GroupOrder]
 0=Default
 '''.replace('pinyin',engine_name))
+    if engine_name == 'rime':
+        if rime_archive is None:
+            raise ValueError('Pass the packaged Rime Ice archive')
+        data = home/'.local/share/fcitx5/rime';data.mkdir(parents=True)
+        with zipfile.ZipFile(rime_archive) as archive: archive.extractall(data)
+        (data/'default.custom.yaml').write_text('patch:\n  schema_list:\n    - schema: rime_ice\n')
     with tempfile.TemporaryDirectory(prefix='nextspace-real-ime-') as runtime:
         env=dict(os.environ,HOME=str(home),XDG_CONFIG_HOME=str(home/'.config'),XDG_DATA_HOME=str(home/'.local/share'),
             XDG_CACHE_HOME=str(home/'.cache'),XDG_RUNTIME_DIR=runtime,WLR_BACKENDS='headless',WLR_HEADLESS_OUTPUTS='2',
@@ -58,7 +67,7 @@ Layout=
                     return result.returncode==0
                 # Loading the dictionary can exceed fcitx5-remote's own call
                 # deadline. Selecting an engine is idempotent; typing is not.
-                until(ready,'real '+method['label']+' engine activated',timeout=20)
+                until(ready,'real '+method['label']+' engine activated',timeout=120 if engine_name=='rime' else 20)
         def events():return read_json_lines(log_path,'{')
         def runtime_record(executable,path):
             libraries=sorted({line.split()[-1] for line in Path(f'/proc/{client.pid}/maps').read_text().splitlines()
@@ -144,10 +153,11 @@ Layout=
                     assert command(f"focus {w['id']}")['ok']
                     for code in method['keys']:key(code)
                     marked=state(lambda row:row['marked'] and row['text'].startswith(expected))
+                    if method.get('convert'): key(method['convert'])
                     popups=until(lambda: [popup for popup in command('input-popups') if popup['width']>0 and popup['height']>0],
                         'real engine candidate popup') if method['candidates'] else []
                     for popup in popups:assert_on_output(popup,[output])
-                    key(57);expected+=method['text']
+                    key(method.get('commit',57));expected+=method['text']
                     committed=state(lambda row:row['text']==expected and not row['marked'])
                     assert committed['cursor']==len(expected),committed
                     records.append(dict(mode=mode,scale=scale,marked=marked,committed=committed,popups=popups,window=window()))
@@ -204,10 +214,11 @@ Layout=
                     # Hangul commits the completed syllable while composing the next one.
                     partial=expected+method['partial'].encode()
                     until(lambda: typed.read_bytes()==partial,'committed prefix without preedit leakage')
+                    if method.get('convert'): key(method['convert'])
                     popups=until(lambda: [popup for popup in command('input-popups') if popup['width']>0 and popup['height']>0],
                         'Terminal candidate popup') if method['candidates'] else []
                     for popup in popups:assert_on_output(popup,[output])
-                    key(57);expected+=method['text'].encode()
+                    key(method.get('commit',57));expected+=method['text'].encode()
                     until(lambda: typed.read_bytes()==expected,'exact committed '+method['label']+' PTY bytes')
                     until(lambda: (row:=terminal_state()) and not row['marked'],'Terminal clears preedit')
                     terminal_records.append(dict(scale=scale,marked=marked,bytes=len(expected),popups=popups,window=terminal_window()))
@@ -256,6 +267,7 @@ if __name__=='__main__':
     for name in ('compositor','probe','artifacts'):parser.add_argument('--'+name,required=True,type=Path)
     parser.add_argument('--nested',action='store_true')
     parser.add_argument('--engine',choices=ENGINES,default='pinyin')
+    parser.add_argument('--rime-archive',type=Path)
     parser.add_argument('--replace-selection',action='store_true')
     parser.add_argument('--no-wire-trace',action='store_true')
     parser.add_argument('--pasteboard-server',type=Path);parser.add_argument('--pasteboard-probe',type=Path)
@@ -265,4 +277,4 @@ if __name__=='__main__':
     if bool(args.pasteboard_server)!=bool(args.pasteboard_probe):parser.error('--pasteboard-server and --pasteboard-probe are required together')
     run(args.compositor.resolve(),args.probe.resolve(),args.artifacts.resolve(),args.nested,
         args.terminal.resolve() if args.terminal else None,args.workspace_probe.resolve() if args.workspace_probe else None,
-        args.engine,args.replace_selection,not args.no_wire_trace,args.pasteboard_server,args.pasteboard_probe)
+        args.engine,args.replace_selection,not args.no_wire_trace,args.pasteboard_server,args.pasteboard_probe,args.rime_archive)

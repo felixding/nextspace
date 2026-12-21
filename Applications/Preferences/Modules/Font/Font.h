@@ -21,6 +21,7 @@
 
 #import <AppKit/NSNibDeclarations.h>
 #import <AppKit/NSPopUpButton.h>
+#import <AppKit/NSSegmentedControl.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSScrollView.h>
 #import <AppKit/NSTextField.h>
@@ -41,6 +42,12 @@
 
   IBOutlet NSWindow *window;
   IBOutlet id view;
+
+  NSSegmentedControl *shellSelector;
+  NSPopUpButton *themeSelector;
+  NSTextField *shellNotice;
+  NSDictionary *shellSelection;
+  BOOL paneOpen;
 
   NSDictionary *defaultValues;
   NSDictionary *fontCategories;

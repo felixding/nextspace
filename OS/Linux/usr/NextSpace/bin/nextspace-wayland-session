@@ -18,6 +18,9 @@ fi
 if [ "${NEXTSPACE_TOSHY:-off}" = on ] && [ -x "$bindir/nextspace-toshy" ]; then
   set -- --shortcut-mapper "$bindir/nextspace-toshy" "$@"
 fi
+if [ -x /usr/bin/fcitx5 ] && [ -x "$bindir/nextspace-input-method" ]; then
+  set -- --input-method "$bindir/nextspace-input-method" "$@"
+fi
 if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
   set -- --authentication-agent /usr/libexec/polkit-mate-authentication-agent-1 "$@"
 fi

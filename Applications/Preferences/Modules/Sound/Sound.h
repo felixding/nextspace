@@ -19,42 +19,35 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
-#import <AppKit/NSImage.h>
-#import <SystemKit/OSEDefaults.h>
-#import <SoundKit/SoundKit.h>
-
+#import <AppKit/AppKit.h>
+#import <pulse/pulseaudio.h>
 #import <Preferences.h>
 
-@interface Sound: NSObject <PrefsModule>
+@class OSEDefaults;
+
+@interface Sound : NSObject <PrefsModule, NSTableViewDataSource, NSTableViewDelegate, NSTabViewDelegate>
 {
-  OSEDefaults	*defaults;
-  NSImage	*image;
-  SNDServer	*soundServer;
-  SNDOut	*soundOut;
-  SNDIn		*soundIn;
-  NSString	*defaultSound;
-  NSDictionary	*soundsList;
-  NSInteger	defSoundRow;
-  
-  id view;
-  id window;
-  
-  id muteButton;
-  id volumeBalance;
-  id volumeLevel;
-  
-  id beepBrowser;
-  id beepAudioRadio;
-  
-  id muteMicButton;
-  id micLevel;
-  id micBalance;
-
-  id soundInfo;
-
-  id mixer;
+  OSEDefaults *defaults;
+  NSImage *image;
+  NSView *view;
+  NSTabView *tabs;
+  NSTableView *alerts, *outputs, *inputs;
+  NSPopUpButton *effectsDevice;
+  NSSlider *alertVolume, *outputVolume, *balance, *inputVolume;
+  NSButton *mute, *uiEffects, *volumeFeedback;
+  NSView *inputMeter;
+  NSTextField *outputNotice, *inputNotice;
+  NSArray *sounds, *outputRows, *inputRows;
+  NSMutableArray *newOutputs, *newInputs;
+  NSString *defaultOutput, *defaultInput;
+  NSString *meterSource;
+  NSTimer *audioTimer;
+  NSTask *previewSound;
+  pa_mainloop *audioLoop;
+  pa_context *audioContext;
+  pa_stream *meterStream;
+  NSUInteger pendingRequests;
+  NSTimeInterval nextReconnect;
+  BOOL refreshPending, updatingControls, paneVisible;
 }
-
-- (NSDictionary *)loadSoundList;
-
 @end

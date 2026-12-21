@@ -1,0 +1,6 @@
+{
+  type = Preferences;
+  mode = Bluetooth;
+  class = BluetoothPrefs;
+  priority = 8;
+}

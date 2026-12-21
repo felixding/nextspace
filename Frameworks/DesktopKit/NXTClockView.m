@@ -31,6 +31,11 @@
 
 NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 
+static BOOL ClockOption(OSEDefaults *defaults, NSString *key, BOOL fallback)
+{
+  return [defaults objectForKey:key] ? [defaults boolForKey:key] : fallback;
+}
+
 @implementation NXTClockView
 
 //-----------------------------------------------------------------------------
@@ -108,8 +113,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   // cause drawing because 'is24HourFormat' was not changed
   is24HourFormat = [[OSEDefaults globalUserDefaults]
                          boolForKey:NXTClockView24HourFormat];
-  [self set24HourFormat:is24HourFormat];
-  
+  [self loadClockPreferences];
   [self setCalendarDate:[NSCalendarDate dateWithYear:1970
                                                month:1
                                                  day:1
@@ -212,6 +216,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
     [updateTimer release];
   }
   [date release];
+  [analogCell release];
 
   // if (tileImage) {
   //   [tileImage release];
@@ -265,8 +270,9 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 
 - (void)update:(NSTimer *)timer
 {
-  isColonVisible = !isColonVisible;
+  isColonVisible = !isColonBlinking || !isColonVisible;
   [self setCalendarDate:[NSCalendarDate calendarDate]];
+  if (analogClock || showSeconds) [self setNeedsDisplay:YES];
 }
 
 - (void)_drawColon
@@ -293,10 +299,28 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   NSPoint   elPoint;
   NSInteger ampm_offset;
 
+  if (!clockVisible) {
+    NSImage *icon = [NSApp applicationIconImage];
+    [icon drawInRect:[self bounds] fromRect:NSZeroRect operation:NSCompositeCopy fraction:1];
+    return;
+  }
+  if (analogClock) {
+    if (!analogCell) {
+      analogCell = [[NSDatePickerCell alloc] init];
+      [analogCell setDatePickerStyle:NSClockAndCalendarDatePickerStyle];
+      [analogCell setDatePickerElements:NSHourMinuteDatePickerElementFlag];
+    }
+    [[NSColor controlBackgroundColor] set];
+    NSRectFill([self bounds]);
+    [analogCell setDateValue:date];
+    [analogCell drawInteriorWithFrame:NSInsetRect([self bounds], 3, 3) inView:self];
+    return;
+  }
+
   // if (dateChanged == NO && !NSEqualRects(_bounds, r))
   // If rect that needs to be update is rect for colon drawing
   // do not update the rest of view.
-  if (NSEqualRects(r, colonDisplayRect) == YES) {
+  if (!showSeconds && NSEqualRects(r, colonDisplayRect) == YES) {
     [self _drawColon];
     return;
   }
@@ -318,7 +342,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   
   // Day of week
   // dayOfWeek = [date dayOfWeek];
-  if (NSIntersectsRect(r, dowDisplayRect) == YES) {
+  if (showDay && NSIntersectsRect(r, dowDisplayRect) == YES) {
     // NSLog(@"NXTClockView: draw DAY OF WEEK");
     elRect = mondayRect;
     elRect.origin.y -= (dayOfWeek > 0 ? dayOfWeek : 7) * mondayRect.size.height;
@@ -332,7 +356,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 
   // Day of month
   // dayOfMonth = [date dayOfMonth];
-  if (NSIntersectsRect(r, dayDisplayRect) == YES) {
+  if (showDate && NSIntersectsRect(r, dayDisplayRect) == YES) {
     // NSLog(@"NXTClockView: draw DAY OF MONTH");
     rectCenter = dayDisplayRect.origin.x + ceilf(dayDisplayRect.size.width/2);
     if (dayOfMonth > 9) {
@@ -370,7 +394,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 
   // Month
   // monthOfYear = [date monthOfYear];
-  if (NSIntersectsRect(r, monthDisplayRect) == YES) {
+  if (showDate && NSIntersectsRect(r, monthDisplayRect) == YES) {
     // NSLog(@"NXTClockView: draw MONTH");
     elRect = januaryRect;
     elRect.origin.y -= monthOfYear * januaryRect.size.height;
@@ -386,7 +410,16 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   
   // Hours
   // second digit of hour
-  if (NSIntersectsRect(r, timeDisplayRect) == YES) {
+  if (showSeconds && NSIntersectsRect(r, timeDisplayRect) == YES) {
+    NSString *format = is24HourFormat ? @"%H:%M:%S" : (showAMPM ? @"%I:%M:%S %p" : @"%I:%M:%S");
+    NSString *value = [date descriptionWithCalendarFormat:format];
+    if (!isColonVisible) value = [value stringByReplacingOccurrencesOfString:@":" withString:@" "];
+    NSDictionary *attributes = @{NSFontAttributeName:[NSFont userFixedPitchFontOfSize:showAMPM && !is24HourFormat ? 8 : 10],
+        NSForegroundColorAttributeName:[NSColor colorWithCalibratedRed:0.18 green:0.96 blue:0.24 alpha:1]};
+    NSSize size = [value sizeWithAttributes:attributes];
+    [value drawAtPoint:NSMakePoint(NSMidX(timeDisplayRect) - size.width / 2, NSMidY(timeDisplayRect) - size.height / 2)
+        withAttributes:attributes];
+  } else if (NSIntersectsRect(r, timeDisplayRect) == YES) {
     rectCenter = ceilf(timeDisplayRect.size.width/2 - colonRect.size.width/2)
       + timeOffset;
       // NSLog(@"NXTClockView: draw TIME");
@@ -421,7 +454,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
                         operation:NSCompositeSourceOver];
 
       // am/pm
-      if (is24HourFormat == NO) {
+      if (!is24HourFormat && showAMPM) {
         hoffset = (timeDisplayRect.origin.x + timeDisplayRect.size.width) - 3;
         ampm_offset = timeDisplayRect.origin.y +
           (timeDisplayRect.size.height-amRect.size.height)/2;
@@ -508,7 +541,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 {
   CGFloat rectCenter;
   
-  if (flag == NO)
+  if (!flag && showAMPM)
     timeOffset = -4;
   else
     timeOffset = 3;
@@ -518,9 +551,9 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
                                 colonRect.size.width, colonRect.size.height);
   if (is24HourFormat != flag) {
     is24HourFormat = flag;
-    if (clockBits != nil) {
-      [self displayRect:timeDisplayRect];
-    }
+    lastHOD = -1;
+    if (date) [self setCalendarDate:date];
+    [self setNeedsDisplay:YES];
   }
 }
 
@@ -570,21 +603,12 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   monthOfYear = [date monthOfYear];
   yearOfCommonEra = [date yearOfCommonEra];
 
-  // Draw updated time
-  if (minuteOfHour != lastMOH || hourOfDay != lastHOD) {
-    if (is24HourFormat == NO) {
-      isMorning = NO;
-      if (hourOfDay == 0) {
-        hourOfDay = 12;
-        isMorning = YES;
-      }
-      else if (hourOfDay < 12) {
-        isMorning = YES;
-      }
-      else if (hourOfDay > 12) {
-        hourOfDay -= 12;
-      }
-    }
+  BOOL wasMorning = isMorning;
+  isMorning = hourOfDay < 12;
+  if (!is24HourFormat) hourOfDay = (hourOfDay % 12) ?: 12;
+
+  // Draw updated time, including transitions between AM and PM.
+  if (minuteOfHour != lastMOH || hourOfDay != lastHOD || wasMorning != isMorning) {
     // NSLog(@"setCalendarDate: TIME changed");
     dateChanged = YES;
     [self setNeedsDisplayInRect:timeDisplayRect];
@@ -673,6 +697,28 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
   return isTrackDefaults;
 }
 
+- (void)loadClockPreferences
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  clockVisible = ClockOption(defaults, @"ClockViewVisible", YES);
+  analogClock = ClockOption(defaults, @"ClockViewAnalog", NO);
+  showSeconds = ClockOption(defaults, @"ClockViewShowSeconds", NO);
+  isColonBlinking = ClockOption(defaults, @"ClockViewFlashSeparators", YES);
+  showAMPM = ClockOption(defaults, @"ClockViewShowAMPM", YES);
+  showDay = ClockOption(defaults, @"ClockViewShowDay", YES);
+  showDate = ClockOption(defaults, @"ClockViewShowDate", YES);
+  if (!isColonBlinking) isColonVisible = YES;
+  [self set24HourFormat:[defaults boolForKey:NXTClockView24HourFormat]];
+  [self setNeedsDisplay:YES];
+}
+
+- (void)timeZoneChanged:(NSNotification *)notification
+{
+  [NSTimeZone resetSystemTimeZone];
+  [NSTimeZone setDefaultTimeZone:[NSTimeZone timeZoneWithName:[notification object]]];
+  [self update:nil];
+}
+
 - (void)defaultsChanged:(NSNotification *)notif
 {
   id notifObject = [notif object];
@@ -682,8 +728,7 @@ NSString *NXTClockView24HourFormat = @"ClockView24HourFormat";
 
   if ([notifObject isKindOfClass:[NSString class]]) {
     // NextSpace's NXGlobalDomain was changed
-    [self set24HourFormat:[[OSEDefaults globalUserDefaults]
-                            boolForKey:NXTClockView24HourFormat]];
+    [self loadClockPreferences];
   }
   else if ([notifObject isKindOfClass:[NSUserDefaults class]]) {
     [self setLanguage:nil];

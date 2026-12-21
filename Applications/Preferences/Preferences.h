@@ -39,6 +39,9 @@
 - (NSView *)view;
 
 @optional
+// Return NO to cancel navigation while a pane has an uncommitted edit.
+- (BOOL)shouldUnselect;
+
 // The Preferences window hosting this pane, or nil when the user leaves it.
 - (void)setPaneWindow:(NSWindow *)window;
 

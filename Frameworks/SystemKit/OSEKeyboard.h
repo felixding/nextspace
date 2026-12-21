@@ -70,6 +70,8 @@
 - (NSInteger)repeatRate;
 - (void)setRepeatRate:(NSInteger)rate;
 - (void)setInitialRepeat:(NSInteger)delay rate:(NSInteger)rate;
+// Zero delay disables repeat while retaining the selected interval.
+- (BOOL)applyRepeatDelay:(NSInteger)delay interval:(NSInteger)interval;
 
 @end
 

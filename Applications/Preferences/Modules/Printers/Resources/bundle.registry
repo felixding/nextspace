@@ -1,0 +1,6 @@
+{
+  type = Preferences;
+  mode = Printers;
+  class = PrintersPrefs;
+  priority = 9;
+}

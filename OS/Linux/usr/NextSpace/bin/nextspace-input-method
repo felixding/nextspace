@@ -1,0 +1,61 @@
+#!/bin/sh
+# The session supervisor supplies the privileged Wayland connection.
+set -eu
+config=${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5
+mkdir -p "$config"
+if [ ! -e "$config/profile" ]; then
+  (umask 077; set -C; cat > "$config/profile" <<'EOF'
+[Groups/0]
+Name=Default
+Default Layout=us
+DefaultIM=keyboard-us
+
+[Groups/0/Items/0]
+Name=keyboard-us
+Layout=
+
+[GroupOrder]
+0=Default
+EOF
+  ) || [ -f "$config/profile" ]
+fi
+if [ ! -e "$config/config" ]; then
+  (umask 077; set -C; cat > "$config/config" <<'EOF'
+[Hotkey/TriggerKeys]
+0=Alt+space
+
+[Hotkey/EnumerateForwardKeys]
+0=Alt+Super+space
+
+[Hotkey/EnumerateGroupForwardKeys]
+
+[Behavior]
+ShareInputState=All
+OverrideXkbOption=False
+EOF
+  ) || [ -f "$config/config" ]
+fi
+# Install the packaged schema for a fresh Rime profile. Preserve every
+# existing user's personal dictionary and configuration.
+bindir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+rime=${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime
+archive=${NEXTSPACE_RIME_ICE_ARCHIVE:-$bindir/../share/nextspace-input-method/rime-ice.zip}
+if [ ! -d "$rime" ]; then
+  [ -r "$archive" ] || { echo 'Rime Ice data is unavailable.' >&2; exit 1; }
+  mkdir -p "$(dirname "$rime")"
+  pending=$(mktemp -d "$(dirname "$rime")/.rime-ice.XXXXXX")
+  trap 'rm -rf -- "$pending"' EXIT
+  unzip -q "$archive" -d "$pending"
+  cat > "$pending/default.custom.yaml" <<'EOF'
+patch:
+  schema_list:
+    - schema: rime_ice
+EOF
+  # Do not replace a concurrently created profile.
+  mv -T -n "$pending" "$rime"
+  rm -rf -- "$pending"
+  trap - EXIT
+fi
+# One framework and two conversion engines. Native Wayland clients use the
+# existing text-input relay; no XIM or separate GTK/Qt daemon is necessary.
+exec /usr/bin/fcitx5 -D --disable all --enable wayland,waylandim,dbus,keyboard,rime,mozc,punctuation,classicui

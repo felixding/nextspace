@@ -31,6 +31,7 @@
 
 #import "Preferences.h"
 #import "PrefsController.h"
+#import "PrefsControls.h"
 
 static NSString * const overviewTitle = @"System Preferences";
 enum {
@@ -40,14 +41,12 @@ enum {
   toolbarControlGap = 10,
   searchFieldWidth = 172,
   minimumSearchWidth = 90,
-  panesPerRow = 7,
-  paneColumnWidth = 78,
-  gridInset = 10,
-  headingInset = 13,
-  overviewWidth = panesPerRow * paneColumnWidth + 2 * gridInset,
-  rowHeight = 96,
-  overviewBottomInset = 6,
-  paneTopInset = 24,
+  panesPerRow = 8,
+  gridInset = 6,
+  headingInset = 12,
+  iconRowHeight = 75,
+  overviewBottomInset = 1,
+  paneTopInset = 26,
   paneIconSize = 36,
   paneIconInset = 4,
   paneCaptionGap = 2
@@ -62,7 +61,7 @@ static const struct {
   } panes[panesPerRow];
 } categories[] = {
   {@"Personal", {
-    {@"Appearance", @"Font", @"fonts typography"},
+    {@"Appearance", @"Font", @"fonts typography shell theme desktop appearance NEXTSTEP Aqua Tiger"},
     {@"Desktop", @"DesktopPrefs", @"background wallpaper pictures solid colors folders slideshow"},
     {@"Dock", nil, nil},
     {@"Workspaces", nil, @"desktops"},
@@ -73,17 +72,17 @@ static const struct {
     {@"Power", @"Power", @"battery sleep energy"},
     {@"Keyboard", @"Keyboard", @"shortcuts layouts key repeat"},
     {@"Mouse", @"Mouse", @"pointer buttons clicks"},
-    {@"Trackpad", nil, @"touchpad gestures"},
-    {@"Printers", nil, @"printing"},
+    {@"Trackpad", @"Trackpad", @"touchpad gestures"},
+    {@"Printers", @"PrintersPrefs", @"printing print queue paper printer sharing"},
     {@"Sound", @"Sound", @"audio volume speakers microphone"},
   }},
   {@"Connectivity", {
     {@"Network", @"NetworkPrefs", @"wifi wi-fi ethernet"},
-    {@"Bluetooth", nil, nil},
+    {@"Bluetooth", @"BluetoothPrefs", @"wireless devices pairing discoverable"},
     {@"Sharing", @"SharingPrefs", @"remote access vnc smb ssh"},
   }},
   {@"System", {
-    {@"Users & Login", @"Login", @"accounts password"},
+    {@"Accounts", @"AccountsPrefs", @"users login password administrator"},
     {@"Date & Time", @"Date", @"clock calendar time zone"},
     {@"Updates", nil, @"software update"},
   }},
@@ -91,18 +90,6 @@ static const struct {
 enum {
   categoryCount = sizeof(categories) / sizeof(categories[0])
 };
-
-static NSTextField *label(NSRect frame, NSString *title)
-{
-  NSTextField *field = [[[NSTextField alloc] initWithFrame:frame] autorelease];
-  [field setStringValue:title];
-  [field setEditable:NO];
-  [field setSelectable:NO];
-  [field setBordered:NO];
-  [field setBezeled:NO];
-  [field setDrawsBackground:NO];
-  return field;
-}
 
 static NSColor *overviewBackground(void)
 {
@@ -155,7 +142,7 @@ static NSUInteger overviewColumns(CGFloat width)
 static CGFloat overviewGroupHeight(NSArray *titles, NSUInteger columns, BOOL alphabetical)
 {
   CGFloat headingHeight = alphabetical ? 8 : paneTopInset;
-  return headingHeight + (rowHeight - paneTopInset) * (([titles count] + columns - 1) / columns);
+  return headingHeight + iconRowHeight * (([titles count] + columns - 1) / columns);
 }
 
 static NSRect spotlightRect(NSValue *value, CGFloat radius)
@@ -773,7 +760,7 @@ static NSSize paneArtworkOffset(NSImage *image)
   overview = [[NSView alloc] initWithFrame:NSZeroRect];
   spotlight = [[PrefsSpotlight alloc] initWithFrame:NSZeroRect];
   [spotlight setHidden:YES];
-  [self layoutOverviewWidth:overviewWidth];
+  [self layoutOverviewWidth:PrefsPaneWidth];
 }
 
 - (NSArray *)orderedOverviewGroups
@@ -792,8 +779,8 @@ static NSSize paneArtworkOffset(NSImage *image)
 - (void)layoutOverviewWidth:(CGFloat)width
 {
   NSUInteger columns = overviewColumns(width);
-  CGFloat columnWidth = (width - 2 * gridInset) / columns;
-  const CGFloat iconRowHeight = rowHeight - paneTopInset;
+  // Snow Leopard's NSPPLayoutManager fits eight columns into 647 points.
+  CGFloat columnWidth = MIN(647.0 / panesPerRow, (width - 2 * gridInset) / columns);
   CGFloat headingHeight = alphabetical ? 8 : paneTopInset;
   NSArray *groups = [self orderedOverviewGroups];
   CGFloat totalHeight = [self overviewHeightForWidth:width];
@@ -807,10 +794,9 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSColor *headingColor = [[NSColor controlTextColor] blendedColorWithFraction:0.16 ofColor:background];
   NSFont *headingFont = [NSFont boldSystemFontOfSize:13];
   CGFloat top = totalHeight;
-  CGFloat spotDiameter = MIN(paneColumnWidth, columnWidth);
+  CGFloat spotDiameter = MIN(iconRowHeight, columnWidth);
   for (NSUInteger group = 0; group < [groups count]; group++) {
     NSArray *titles = [groups objectAtIndex:group];
-    if ([titles count] > columns) spotDiameter = MIN(spotDiameter, iconRowHeight);
     CGFloat bottomInset = group + 1 == [groups count] ? overviewBottomInset : 0;
     CGFloat height = overviewGroupHeight(titles, columns, alphabetical) + bottomInset;
     top -= height;
@@ -819,11 +805,10 @@ static NSSize paneArtworkOffset(NSImage *image)
     addFill(row, [row bounds], group % 2 ? alternate : background);
     if (group > 0) addFill(row, NSMakeRect(0, height - 1, width, 1), rule);
     if (!alphabetical) {
-      NSTextField *heading = label(NSMakeRect(headingInset, height - headingHeight, width - 2 * headingInset, 18),
-                                   categories[group].title);
+      NSTextField *heading = PrefsLabel(row, NSMakeRect(headingInset, height - 22, width - 2 * headingInset, 17),
+                                        categories[group].title, NSLeftTextAlignment);
       [heading setFont:headingFont];
       [heading setTextColor:headingColor];
-      [row addSubview:heading];
     }
     for (NSUInteger index = 0; index < [titles count]; index++) {
       NSString *title = [titles objectAtIndex:index];
@@ -918,7 +903,7 @@ static NSSize paneArtworkOffset(NSImage *image)
   [registry release];
 
   [self buildOverviewWithModules:installedModules];
-  NSRect frame = NSMakeRect(0, 0, overviewWidth, NSHeight([overview frame]) + toolbarHeight);
+  NSRect frame = NSMakeRect(0, 0, PrefsPaneWidth, NSHeight([overview frame]) + toolbarHeight);
   window = [[PrefsWindow alloc] initWithContentRect:frame
                                       styleMask:NSTitledWindowMask | NSClosableWindowMask | NSMiniaturizableWindowMask
                                         backing:NSBackingStoreBuffered defer:NO];
@@ -942,16 +927,21 @@ static NSSize paneArtworkOffset(NSImage *image)
 
   [self buildViewMenuWithModules:installedModules];
   [self buildSearchIndex];
-  [self showCurrentPageRevealing:nil];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenParametersChanged:)
     name:NSApplicationDidChangeScreenParametersNotification object:NSApp];
   return self;
 }
 
+- (void)unselectPane
+{
+  if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
+  currentModule = nil;
+}
+
 - (void)dealloc
 {
   [[NSNotificationCenter defaultCenter] removeObserver:self];
-  if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
+  [self unselectPane];
   [window setDelegate:nil];
   [window close];
   [window release];
@@ -972,6 +962,21 @@ static NSSize paneArtworkOffset(NSImage *image)
 - (NSWindow *)window
 {
   return window;
+}
+
+- (void)showWindow
+{
+  if (![window isVisible] && ![window isMiniaturized]) [self showCurrentPageRevealing:nil];
+  if (![window isKeyWindow] || ![window isVisible]) [window makeKeyAndOrderFront:self];
+}
+
+- (void)windowWillClose:(NSNotification *)notification
+{
+  // The Dock clock keeps Preferences alive after the window closes.
+  [self unselectPane];
+  [history setArray:@[@""]];
+  historyIndex = 0;
+  [paneFocus removeAllObjects];
 }
 
 - (NSArray *)matchesForQuery:(NSString *)query
@@ -1060,28 +1065,24 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSScreen *screen = [window screen] ?: [NSScreen mainScreen];
   NSRect visible = [screen visibleFrame];
   NSRect menuFrame = [[[[NSApp mainMenu] menuRepresentation] window] frame];
+  BOOL isOverview = view == overview;
+  CGFloat targetWidth = isOverview ? PrefsPaneWidth : MAX(PrefsPaneWidth, NSWidth([view frame]));
   CGFloat nextToMenu = NSMaxX(menuFrame) + 4;
   if (nextToMenu < NSMaxX(visible) && NSIntersectsRect(visible, menuFrame)) {
     NSRect besideMenu = NSMakeRect(nextToMenu, NSMinY(visible), NSMaxX(visible) - nextToMenu, NSHeight(visible));
     CGFloat besideWidth = NSWidth([window contentRectForFrameRect:besideMenu]);
     CGFloat toolbarWidth = NSMaxX([showAllButton frame]) + toolbarControlGap + minimumSearchWidth + toolbarInset;
-    if (besideWidth >= toolbarWidth && besideWidth < overviewWidth) visible = besideMenu;
+    if (besideWidth >= toolbarWidth && besideWidth < targetWidth) visible = besideMenu;
   }
   NSRect oldFrame = [window frame];
   CGFloat top = MIN(NSMaxY(oldFrame), NSMaxY(visible));
   NSSize available = [window contentRectForFrameRect:visible].size;
-  NSRect roomBelowTop = visible;
-  roomBelowTop.size.height = MAX(0, top - NSMinY(visible));
-  CGFloat anchoredHeight = NSHeight([window contentRectForFrameRect:roomBelowTop]);
-  // A screen or density change can relocate the window to use the new work area.
-  // Ordinary pane navigation keeps its existing top edge when there is room.
-  CGFloat maxHeight = animated && [window isVisible] ?
-    MIN(available.height, MAX(minimumContentHeight, anchoredHeight)) : available.height;
-  CGFloat width = MIN(available.width, overviewWidth);
-  CGFloat paneLimit = MAX(1, maxHeight - toolbarHeight);
+  // Fit the entire work area first. The final frame moves up when necessary
+  // to make room for a larger pane.
+  CGFloat width = MIN(available.width, targetWidth);
+  CGFloat paneLimit = MAX(1, available.height - toolbarHeight);
 
   // Fit the viewport to the work area, leaving the pane's controls at their natural size.
-  BOOL isOverview = view == overview;
   NSResponder *focused = [window firstResponder];
   // Reflow removes and reattaches the same buttons, which can clear focus.
   NSButton *focusedPane = isOverview && [focused isKindOfClass:[PrefsPaneButton class]] ? (NSButton *)focused : nil;
@@ -1100,7 +1101,7 @@ static NSSize paneArtworkOffset(NSImage *image)
     if (NSWidth([overview frame]) != clip.width) [self layoutOverviewWidth:clip.width];
     naturalSize = [view frame].size;
   }
-  CGFloat height = MIN(maxHeight, MAX(minimumContentHeight,
+  CGFloat height = MIN(available.height, MAX(minimumContentHeight,
     ceil(naturalSize.height + paneLimit - clip.height) + toolbarHeight));
   NSRect frame = [window frameRectForContentRect:NSMakeRect(0, 0, width, height)];
   frame.origin.x = MAX(NSMinX(visible), MIN(NSMinX(oldFrame), NSMaxX(visible) - NSWidth(frame)));
@@ -1240,8 +1241,7 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSButton *visitedPane = [paneButtons objectForKey:title];
   if (visitedPane) [paneFocus setObject:visitedPane forKey:@""];
   id<PrefsModule> module = [modules objectForKey:title];
-  if (currentModule != module && [currentModule respondsToSelector:@selector(setPaneWindow:)])
-    [currentModule setPaneWindow:nil];
+  if (currentModule != module) [self unselectPane];
   currentModule = module;
   [showAllButton setEnabled:[title length] > 0];
   if (![title length]) {
@@ -1252,27 +1252,35 @@ static NSSize paneArtworkOffset(NSImage *image)
   NSView *view = [module view];
   if (!view && [[window title] isEqual:title]) view = [[page subviews] firstObject];
   if (!view) {
-    view = [[[NSView alloc] initWithFrame:NSMakeRect(0, 0, overviewWidth, 142)] autorelease];
+    view = [[[NSView alloc] initWithFrame:NSMakeRect(0, 0, PrefsPaneWidth, 142)] autorelease];
     NSString *message = @"These preferences aren’t available yet.";
     if ([title isEqualToString:@"Dock"] || [title isEqualToString:@"Workspaces"]) {
       message = @"Open Preferences from Workspace’s Info menu to change these settings.";
     } else if (module) {
       message = @"Couldn’t open these preferences.";
     }
-    NSTextField *notice = label(NSMakeRect(12, 60, overviewWidth - 24, 22), message);
-    [notice setAlignment:NSCenterTextAlignment];
-    [view addSubview:notice];
+    PrefsLabel(view, NSMakeRect(12, 60, PrefsPaneWidth - 24, 22), message, NSCenterTextAlignment);
   }
+  if ([module respondsToSelector:@selector(setPaneWindow:)]) [module setPaneWindow:window];
   [self showView:view title:title completion:^{
     if (identifier) [self revealTarget:identifier inPane:title];
     else [self restoreFocusInView:view title:title];
   }];
-  if ([module respondsToSelector:@selector(setPaneWindow:)]) [module setPaneWindow:window];
+}
+
+- (BOOL)canUnselectPane
+{
+  return ![currentModule respondsToSelector:@selector(shouldUnselect)] || [currentModule shouldUnselect];
 }
 
 - (BOOL)acceptNavigation
 {
-  return ![window attachedSheet] && [window makeFirstResponder:nil];
+  return ![window attachedSheet] && [window makeFirstResponder:nil] && [self canUnselectPane];
+}
+
+- (BOOL)windowShouldClose:(id)sender
+{
+  return [self acceptNavigation];
 }
 
 - (void)visitAccepted:(NSString *)title revealTarget:(NSString *)identifier
@@ -1299,6 +1307,26 @@ static NSSize paneArtworkOffset(NSImage *image)
 - (void)openPane:(id)sender
 {
   [self visit:[sender title]];
+}
+
+- (void)openBluetooth:(id)sender
+{
+  [self visit:@"Bluetooth" revealTarget:@"setup"];
+}
+
+- (void)openBluetoothSetup:(id)sender
+{
+  [self visit:@"Bluetooth" revealTarget:@"pair"];
+}
+
+- (void)openInputSources:(id)sender
+{
+  [self visit:@"Language & Text" revealTarget:@"Input Sources"];
+}
+
+- (void)openLanguageAndText:(id)sender
+{
+  [self visit:@"Language & Text"];
 }
 
 - (void)showAll:(id)sender
@@ -1380,11 +1408,14 @@ static NSSize paneArtworkOffset(NSImage *image)
     return;
   }
   BOOL starting = lastSearchQuery == nil;
+  if (starting && ![self canUnselectPane]) {
+    [searchField setStringValue:@""];
+    return;
+  }
   [lastSearchQuery release];
   lastSearchQuery = [query copy];
   if (starting) {
-    if ([currentModule respondsToSelector:@selector(setPaneWindow:)]) [currentModule setPaneWindow:nil];
-    currentModule = nil;
+    [self unselectPane];
     [showAllButton setEnabled:YES];
     if ([overview window] != window) {
       [self showView:overview title:overviewTitle completion:^{ [self updateSearchResults]; }];

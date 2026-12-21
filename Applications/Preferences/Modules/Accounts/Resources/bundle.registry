@@ -1,0 +1,6 @@
+{
+  type = Preferences;
+  mode = Accounts;
+  class = AccountsPrefs;
+  priority = 10;
+}

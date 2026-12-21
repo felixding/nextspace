@@ -14,7 +14,7 @@ ADDITIONAL_OBJCFLAGS += -W -Wall -Wno-import -Wno-unused \
 ADDITIONAL_CFLAGS +=
 
 ### Additional include directories the compiler should search
-ADDITIONAL_INCLUDE_DIRS += -I./derived_src
+ADDITIONAL_INCLUDE_DIRS += -I./derived_src -I../SystemKit/derived_src
 
 # ifeq ($(findstring freebsd, $(GNUSTEP_TARGET_OS)), freebsd)
 #   ADDITIONAL_INCLUDE_DIRS += `pkg-config --cflags hal`
@@ -31,7 +31,7 @@ endif
 
 ifeq ($(findstring gnu, $(GNUSTEP_TARGET_OS)), gnu)
   ADDITIONAL_LDFLAGS += `pkg-config --libs libpulse`
-  ADDITIONAL_LDFLAGS += -ldispatch
+  ADDITIONAL_LDFLAGS += -ldispatch -L../SystemKit/SystemKit.framework -lSystemKit
 endif
 
 ### Additional library directories the linker should search

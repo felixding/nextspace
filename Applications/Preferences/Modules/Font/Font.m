@@ -19,6 +19,7 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
+#import "PrefsControls.h"
 #import <math.h>
 
 #import <Foundation/NSUserDefaults.h>
@@ -28,6 +29,7 @@
 #import <Foundation/NSDistributedNotificationCenter.h>
 
 #import <AppKit/NSImage.h>
+#import <AppKit/NSEvent.h>
 #import <AppKit/NSPopUpButton.h>
 #import <AppKit/NSButton.h>
 #import <AppKit/NSTextField.h>
@@ -41,8 +43,43 @@
 #import <AppKit/NSAttributedString.h>
 
 #import <DesktopKit/NXTWorkspace.h>
+#import <SystemKit/OSESessionSettings.h>
+#import <GNUstepGUI/GSPasteboardServer.h>
 
 #import "Font.h"
+
+@interface NXTShellSelector : NSSegmentedControl
+@end
+@implementation NXTShellSelector
+- (BOOL)acceptsFirstMouse:(NSEvent *)event { return YES; }
+- (BOOL)acceptsFirstResponder { return [self isEnabled]; }
+- (void)mouseDown:(NSEvent *)event
+{
+  if ([self isEnabled]) [[self window] makeFirstResponder:self];
+  [super mouseDown:event];
+}
+- (void)keyDown:(NSEvent *)event
+{
+  NSString *characters = [event charactersIgnoringModifiers];
+  if ([self isEnabled] && [characters length] == 1) {
+    unichar key = [characters characterAtIndex:0];
+    NSInteger segment = [self selectedSegment];
+    if (key == NSLeftArrowFunctionKey || key == NSRightArrowFunctionKey) {
+      segment = key == NSLeftArrowFunctionKey ? 0 : 1;
+      if ([self isEnabledForSegment:segment]) {
+        [self setSelectedSegment:segment];
+        [self sendAction:[self action] to:[self target]];
+      }
+      return;
+    }
+    if (key == ' ' && segment >= 0 && [self isEnabledForSegment:segment]) {
+      [self sendAction:[self action] to:[self target]];
+      return;
+    }
+  }
+  [super keyDown:event];
+}
+@end
 
 @interface Font (Defaults)
 
@@ -193,6 +230,10 @@ static NSPanel *fontPanel = nil;
   [image release];
   [defaultValues release];
   [fontCategories release];
+  [shellSelection release];
+  [view release];
+  [NSObject cancelPreviousPerformRequestsWithTarget:self];
+  [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
 
   // if (view) {
   //   [normalExampleString release];
@@ -269,6 +310,7 @@ static NSPanel *fontPanel = nil;
   exampleString = NSLocalizedStringFromTableInBundle(@"Example Text", @"Localizable", bundle, @"");
   [fontExampleTextView setText:exampleString];
 
+  [self installShellControls];
   [self updateUI];
 }
 
@@ -281,6 +323,144 @@ static NSPanel *fontPanel = nil;
     }
   }
   return view;
+}
+
+- (void)installShellControls
+{
+  NSView *fonts = view;
+  NSSize size = [fonts frame].size;
+  view = [[NSView alloc] initWithFrame:NSMakeRect(0,0,size.width,size.height+105)];
+  [fonts setFrameOrigin:NSZeroPoint];
+  [view addSubview:fonts];
+  [fonts release];
+  CGFloat left = 20, control = 110, top = size.height;
+  PrefsLabel(view, NSMakeRect(left,top+72,82,22), @"Shell:", NSRightTextAlignment);
+  shellSelector = [[[NXTShellSelector alloc] initWithFrame:NSMakeRect(control,top+70,210,26)] autorelease];
+  [shellSelector setSegmentCount:2];
+  [shellSelector setLabel:@"NEXTSTEP" forSegment:0];
+  [shellSelector setLabel:@"Aqua" forSegment:1];
+  [shellSelector setWidth:110 forSegment:0];
+  [shellSelector setWidth:100 forSegment:1];
+  [shellSelector setSelectedSegment:0];
+  [shellSelector setEnabled:NO];
+  [shellSelector setTarget:self];
+  [shellSelector setAction:@selector(changeShell:)];
+  [shellSelector setToolTip:@"Select the desktop shell"];
+  [view addSubview:shellSelector];
+
+  PrefsLabel(view, NSMakeRect(left,top+40,82,22), @"Theme:", NSRightTextAlignment);
+  themeSelector = [[[NSPopUpButton alloc] initWithFrame:NSMakeRect(control,top+38,210,26) pullsDown:NO] autorelease];
+  [themeSelector addItemsWithTitles:@[@"—", @"Tiger"]];
+  [themeSelector setAutoenablesItems:NO];
+  [[themeSelector itemAtIndex:0] setEnabled:NO];
+  [themeSelector setEnabled:NO];
+  [themeSelector setTarget:self];
+  [themeSelector setAction:@selector(changeTheme:)];
+  [view addSubview:themeSelector];
+
+  shellNotice = PrefsLabel(view, NSMakeRect(control,top+4,MAX(0,size.width-control-12),30),
+                           @"Tiger preview currently changes push buttons only.", NSLeftTextAlignment);
+  [shellNotice setFont:[NSFont systemFontOfSize:11]];
+  [[shellNotice cell] setWraps:YES];
+  [shellSelector setNextKeyView:themeSelector];
+  [themeSelector setNextKeyView:fontCategoryPopUp];
+  [enableAntiAliasingButton setNextKeyView:shellSelector];
+}
+
+- (void)displayShellSelection:(NSDictionary *)selection error:(NSString *)error
+{
+  BOOL available = [[selection objectForKey:@"available"] containsObject:@"aqua"];
+  BOOL aqua = [[selection objectForKey:@"mode"] isEqual:@"aqua"] &&
+              [[selection objectForKey:@"theme"] isEqual:@"tiger"];
+  [shellSelector setEnabled:selection != nil];
+  [shellSelector setEnabled:available forSegment:1];
+  [shellSelector setSelectedSegment:aqua ? 1 : 0];
+  [themeSelector selectItemAtIndex:aqua ? 1 : 0];
+  [themeSelector setEnabled:aqua && available];
+  NSString *notice = error ?: [selection objectForKey:@"error"];
+  if (!notice && !selection) notice = @"The desktop appearance service is unavailable.";
+  if (!notice && !available) notice = @"The Tiger theme is unavailable in this session.";
+  [shellNotice setStringValue:notice ?: @"Tiger preview currently changes push buttons only."];
+}
+
+- (void)applyShellSelection:(NSDictionary *)selection error:(NSString *)error
+{
+  id available = [selection objectForKey:@"available"];
+  id mode = [selection objectForKey:@"mode"];
+  BOOL valid = [available isKindOfClass:[NSArray class]] && [available containsObject:@"nextstep"] &&
+    ([mode isEqual:@"nextstep"] || ([mode isEqual:@"aqua"] && [[selection objectForKey:@"theme"] isEqual:@"tiger"]));
+  if (!valid) {
+    // Retain the last acknowledged choice while the service is unavailable.
+    [self displayShellSelection:shellSelection error:error ?: @"The desktop appearance service is unavailable."];
+    [shellSelector setEnabled:NO];
+    [themeSelector setEnabled:NO];
+    return;
+  }
+  if (selection != shellSelection) {
+    [shellSelection release];
+    shellSelection = [selection copy];
+  }
+  [self displayShellSelection:shellSelection error:error];
+}
+
+- (void)refreshShellSelection
+{
+  [self applyShellSelection:OSERequestSessionSettings(@{@"action":@"shell-mode"}) error:nil];
+}
+
+- (void)shellModeChanged:(NSNotification *)notification
+{
+  if (!paneOpen) return;
+  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(refreshShellSelection) object:nil];
+  [self performSelector:@selector(refreshShellSelection) withObject:nil afterDelay:0];
+}
+
+- (void)setPaneWindow:(NSWindow *)paneWindow
+{
+  BOOL opening = paneWindow != nil;
+  if (opening != paneOpen) {
+    paneOpen = opening;
+    NSDistributedNotificationCenter *center = [NSDistributedNotificationCenter defaultCenter];
+    if (opening) [center addObserver:self selector:@selector(shellModeChanged:)
+      name:@"NXTShellModeDidChange" object:GSSessionServiceName(@"Workspace")];
+    else {
+      [center removeObserver:self name:@"NXTShellModeDidChange" object:GSSessionServiceName(@"Workspace")];
+      [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(refreshShellSelection) object:nil];
+    }
+  }
+  if (opening) [self refreshShellSelection];
+}
+
+- (void)selectAqua:(BOOL)aqua
+{
+  NSDictionary *request = aqua ? @{@"action":@"shell-mode", @"mode":@"aqua", @"theme":@"tiger"}
+                                : @{@"action":@"shell-mode", @"mode":@"nextstep"};
+  [shellSelector setEnabled:NO];
+  [themeSelector setEnabled:NO];
+  NSDictionary *selection = OSERequestSessionSettings(request);
+  if (selection) [self applyShellSelection:selection error:nil];
+  else {
+    selection = OSERequestSessionSettings(@{@"action":@"shell-mode"});
+    [self applyShellSelection:selection error:@"The appearance request timed out. Check the current selection."];
+  }
+}
+
+- (void)changeShell:(id)sender { [self selectAqua:[sender selectedSegment] == 1]; }
+- (void)changeTheme:(id)sender { if ([sender indexOfSelectedItem] == 1) [self selectAqua:YES]; }
+
+- (NSArray *)searchTargets
+{
+  return @[
+    @{@"id":@"shell", @"title":@"Shell", @"aliases":@[@"NEXTSTEP", @"Aqua", @"desktop appearance"]},
+    @{@"id":@"theme", @"title":@"Theme", @"aliases":@[@"Tiger", @"Aqua"]}
+  ];
+}
+
+- (NSView *)revealSearchTarget:(NSString *)target
+{
+  if ([target isEqual:@"shell"]) return shellSelector;
+  if ([target isEqual:@"theme"]) return [themeSelector isEnabled] ? (NSView *)themeSelector : shellSelector;
+  return nil;
 }
 
 - (NSString *)buttonCaption

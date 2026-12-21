@@ -37,6 +37,7 @@ NSString *OSEMouseWheelControlScroll = @"MouseWheelControlScroll";
 NSString *OSEMouseMenuButtonEnabled = @"MenuButtonEnabled";
 NSString *OSEMouseMenuButtonHand = @"MenuButtonHand";
 NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
+static NSString *const OSETrackpadSettingsKey = @"WaylandTrackpad";
 
 @interface GSDisplayServer (NativeMouseGeometry)
 - (NSRect)logicalDesktopBounds;
@@ -47,9 +48,20 @@ NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
 + (void)configureWithDefaults:(OSEDefaults *)defaults
 {
   OSEMouse *mouse = [self new];
+  // Populate legacy toolkit defaults when the desktop session starts.
+  [mouse saveToDefaults];
   id speed = [defaults objectForKey:OSEMouseWaylandAcceleration];
   if (speed) [mouse setNormalizedAcceleration:[speed doubleValue]
     profile:[defaults integerForKey:OSEMouseWaylandProfile]];
+  id trackpad = [defaults objectForKey:OSETrackpadSettingsKey];
+  if ([trackpad isKindOfClass:[NSDictionary class]]) {
+    id tracking = [trackpad objectForKey:@"tracking"], scrolling = [trackpad objectForKey:@"scrolling"];
+    id options = [trackpad objectForKey:@"options"];
+    if ([tracking respondsToSelector:@selector(integerValue)] &&
+        [scrolling respondsToSelector:@selector(integerValue)] &&
+        [options respondsToSelector:@selector(integerValue)])
+      [mouse setTrackpadTracking:[tracking integerValue] scrolling:[scrolling integerValue] options:[options integerValue]];
+  }
   [mouse release];
 }
 
@@ -73,9 +85,9 @@ NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
   threshold = [self accelerationThreshold];
   doubleClickTime = [self doubleClickTime];
   wheelScrollLines = [self wheelScrollLines];
+  wheelControlScrollLines = [self wheelControlScrollLines];
   isMenuButtonEnabled = [self isMenuButtonEnabled];
   menuButtonEvent = [self menuButton];
-  [self saveToDefaults];
   return self;
 }
 
@@ -89,6 +101,24 @@ NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
       [NSNumber numberWithDouble:speed], @"speed", [NSNumber numberWithUnsignedInteger:profile], @"profile", nil])) return NO;
   [nxDefaults setObject:[NSNumber numberWithDouble:speed] forKey:OSEMouseWaylandAcceleration];
   [nxDefaults setInteger:profile forKey:OSEMouseWaylandProfile];
+  [nxDefaults synchronize];
+  return YES;
+}
+
+- (NSDictionary *)trackpadSettings
+{
+  return [OSEWaylandInputSettings() objectForKey:@"trackpad"];
+}
+
+- (BOOL)setTrackpadTracking:(NSUInteger)tracking scrolling:(NSUInteger)scrolling
+                    options:(OSETrackpadOption)options
+{
+  if (tracking > 9 || scrolling > 9 || options & ~((OSETrackpadIgnoreTyping << 1) - 1)) return NO;
+  NSDictionary *settings = @{@"tracking":@(tracking), @"scrolling":@(scrolling), @"options":@(options)};
+  if (!OSEChangeWaylandInputSettings(@"trackpad", @{@"trackpad":settings})) return NO;
+  [nxDefaults synchronize];
+  [nxDefaults reload];
+  [nxDefaults setObject:settings forKey:OSETrackpadSettingsKey];
   [nxDefaults synchronize];
   return YES;
 }
@@ -113,6 +143,31 @@ NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
 }
 
 // Double click
++ (NSArray *)doubleClickIntervals
+{
+  // Snow Leopard uses the same double-click threshold for mouse and trackpad.
+  return @[@5000, @3000, @2000, @1800, @1700, @1400, @1100, @800, @500, @200, @150];
+}
+
+- (NSUInteger)doubleClickSpeed
+{
+  NSArray *intervals = [[self class] doubleClickIntervals];
+  NSInteger time = [self doubleClickTime];
+  NSUInteger closest = 0;
+  for (NSUInteger i = 1; i < [intervals count]; i++)
+    if (fabs(time - [[intervals objectAtIndex:i] doubleValue]) <
+        fabs(time - [[intervals objectAtIndex:closest] doubleValue])) closest = i;
+  return closest;
+}
+
+- (void)setDoubleClickSpeed:(NSUInteger)index
+{
+  NSArray *intervals = [[self class] doubleClickIntervals];
+  if (index >= [intervals count]) return;
+  [self setDoubleClickTime:[[intervals objectAtIndex:index] unsignedIntegerValue]];
+  [self saveToDefaults];
+}
+
 - (NSInteger)doubleClickTime
 {
   NSInteger time;
@@ -164,6 +219,20 @@ NSString *OSEMouseCursorTheme = @"MouseCursorTheme";
 - (void)setWheelControlScrollLines:(NSInteger)lines
 {
   wheelControlScrollLines = lines;
+}
+
+// Primary button mapping is independent of the legacy menu-button setting.
+- (BOOL)primaryButtonOnRight
+{
+  return [gsDefaults boolForKey:@"GSMousePrimaryButtonOnRight"];
+}
+
+- (void)setPrimaryButtonOnRight:(BOOL)right
+{
+  if (right == [self primaryButtonOnRight]) return;
+  [self _setGSDefaultsObject:@(right) forKey:@"GSMousePrimaryButtonOnRight"];
+  [[NSDistributedNotificationCenter defaultCenter]
+    postNotificationName:@"GSMouseOptionsDidChangeNotification" object:nil];
 }
 
 // Menu button

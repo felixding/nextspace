@@ -149,6 +149,36 @@ failed:
   return PAM_CONV_ERR;
 }
 
+// Accounts preferences are shared by all greeter processes on this machine.
+static BOOL loginOption(NSString *key, BOOL fallback)
+{
+  NSData *data = [NSData dataWithContentsOfFile:@"/etc/nextspace/login-options.json"];
+  if (!data) return fallback;
+  id options = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+  if (![options isKindOfClass:[NSDictionary class]]) return fallback;
+  id value = options[key];
+  return [value isKindOfClass:[NSNumber class]] ? [value boolValue] : fallback;
+}
+
+static NSString *accountPasswordHint(NSString *account)
+{
+  sd_bus *bus = NULL;
+  sd_bus_message *message = NULL;
+  const char *path = NULL;
+  char *hint = NULL;
+  NSString *result = nil;
+  if (sd_bus_open_system(&bus) >= 0 &&
+      sd_bus_set_method_call_timeout(bus, 3000000) >= 0 &&
+      sd_bus_call_method(bus, "org.freedesktop.Accounts", "/org/freedesktop/Accounts",
+        "org.freedesktop.Accounts", "FindUserByName", NULL, &message, "s", [account UTF8String]) >= 0 &&
+      sd_bus_message_read(message, "o", &path) >= 0 &&
+      sd_bus_get_property_string(bus, "org.freedesktop.Accounts", path, "org.freedesktop.Accounts.User",
+        "PasswordHint", NULL, &hint) >= 0 && hint)
+    result = [NSString stringWithUTF8String:hint];
+  free(hint); sd_bus_message_unref(message); sd_bus_unref(bus);
+  return result;
+}
+
 static NSArray *loginAccounts(void)
 {
   unsigned int minimum = 1000, maximum = 60000;
@@ -340,12 +370,13 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
 - (void)setNativeControlsEnabled:(BOOL)enabled
 {
   BOOL switching = [self isSwitchingAccount];
-  BOOL passwordEnabled = enabled && selectedAccount && !switching;
+  BOOL passwordEnabled = enabled && (selectedAccount || manualLogin) && !switching;
   if (!passwordEnabled) [window makeFirstResponder:nil];
   [accountMenu setEnabled:enabled];
   [password setEditable:passwordEnabled];
   [password setEnabled:passwordEnabled];
-  [submitButton setEnabled:enabled && selectedAccount != nil];
+  [submitButton setEnabled:enabled && (selectedAccount != nil || manualLogin)];
+  [userName setEnabled:enabled];
   NSString *title = [self nativeSubmitTitle];
   if (!enabled && !nativePowerPending) title = switching ? _(@"Switching…") : _(@"Logging in...");
   [submitButton setTitle:title];
@@ -360,15 +391,27 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
   }
   NSInteger index = [accountMenu numberOfItems];
   if (index && ![[accountMenu lastItem] representedObject]) index--;
-  [accountMenu insertItemWithTitle:name atIndex:index];
+  NSString *title = name;
+  struct passwd *entry = getpwnam([name UTF8String]);
+  if (entry && entry->pw_gecos) {
+    NSString *fullName = [[[NSString stringWithUTF8String:entry->pw_gecos] componentsSeparatedByString:@","] firstObject];
+    if ([fullName length]) title = fullName;
+  }
+  [accountMenu insertItemWithTitle:title atIndex:index];
   id<NSMenuItem> item = [accountMenu itemAtIndex:index];
   [item setRepresentedObject:name];
+  [item setToolTip:name];
+  if (entry && [name isEqual:[name lastPathComponent]]) {
+    NSString *path = [@"/var/lib/AccountsService/icons" stringByAppendingPathComponent:name];
+    NSImage *image = [[[NSImage alloc] initWithContentsOfFile:path] autorelease];
+    if (image) { [image setSize:NSMakeSize(20,20)]; [item setImage:image]; }
+  }
   return item;
 }
 
 - (void)focusLoginControl
 {
-  [window makeFirstResponder:[self isSwitchingAccount] ? submitButton :
+  [window makeFirstResponder:manualLogin ? userName : [self isSwitchingAccount] ? submitButton :
     selectedAccount ? password : accountMenu];
 }
 
@@ -393,13 +436,17 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
 - (void)configureNativeFields
 {
   NSRect frame = [userName frame];
-  [userName setHidden:YES];
+  manualLogin = !lockedUser && !loginOption(@"ListUsers", YES);
+  [userName setHidden:!manualLogin];
+  [userName setEditable:YES];
+  [userName setStringValue:@""];
   accountMenu = [[NSPopUpButton alloc] initWithFrame:frame pullsDown:NO];
   [accountMenu setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
   [accountMenu setTarget:self];
   [accountMenu setAction:@selector(accountChanged:)];
   [[userName superview] addSubview:accountMenu];
   [accountMenu release];
+  [accountMenu setHidden:manualLogin];
 
   if (!lockedUser || canSwitchUsers) {
     for (NSString *name in loginAccounts()) [self addLoginAccount:name];
@@ -446,8 +493,11 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
   [submitButton release];
 
   [accountMenu setNextKeyView:password];
+  [userName setNextKeyView:password];
   [password setNextKeyView:submitButton];
-  [submitButton setNextKeyView:accountMenu];
+  [submitButton setNextKeyView:manualLogin ? userName : accountMenu];
+  BOOL power = loginOption(@"ShowPowerButtons", YES);
+  [shutDownBtn setHidden:!power]; [restartBtn setHidden:!power];
   [self setNativeControlsEnabled:YES];
 }
 - (void)nativeScreensChanged:(NSNotification *)notification
@@ -468,7 +518,7 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
       fprintf(stderr, "Login: unable to acquire the private Lock Screen role.\n");
       exit(1);
     }
-    canSwitchUsers = displayManagerSwitch(nil);
+    canSwitchUsers = loginOption(@"FastUserSwitching", YES) && displayManagerSwitch(nil);
   } else {
     NSString *path = [[[NSProcessInfo processInfo] environment] objectForKey:@"GREETD_SOCK"];
     nativeLogin = [[GreetdSession alloc] initWithSocketPath:path delegate:self];
@@ -544,8 +594,10 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
 {
   if (![submitButton isEnabled]) return;
   if ([nativeLogin isActive] || unlockPending || nativePowerPending) return;
-  NSString *user = [selectedAccount representedObject];
-  if (![user length]) return;
+  [userName validateEditing];
+  NSString *user = manualLogin ? [[userName stringValue] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] : [selectedAccount representedObject];
+  if (![user length]) { [self focusLoginControl]; return; }
+  if (![attemptedAccount isEqual:user]) { ASSIGN(attemptedAccount,user); failedAttempts = 0; }
   if (lockedUser && !nativeLock->acknowledged) return;
   if ([self isSwitchingAccount]) {
     if (!canSwitchUsers) return;
@@ -608,7 +660,12 @@ static NSImage *LoginImage(NSString *name, NSImage *fallback)
   isWindowActive = YES;
   if (![[result objectForKey:@"cancelled"] boolValue]) {
     [window shakePanel];
-    if (![[result objectForKey:@"authentication_error"] boolValue])
+    if ([[result objectForKey:@"authentication_error"] boolValue]) {
+      if (++failedAttempts == 3 && loginOption(@"ShowPasswordHints", NO)) {
+        NSString *hint = accountPasswordHint(attemptedAccount);
+        if ([hint length]) NXTRunAlertPanel(_(@"Password Hint"), @"%@", _(@"OK"), nil, nil, hint);
+      }
+    } else
       NXTRunAlertPanel(_(@"Login"), @"%@", _(@"OK"), nil, nil,
         [result objectForKey:@"message"] ?: _(@"Unable to start the session."));
   }
