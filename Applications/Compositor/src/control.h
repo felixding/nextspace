@@ -430,6 +430,9 @@ static int control_ready(int fd, uint32_t mask, void *data)
     json_string(f, server->title_font->description);
     fprintf(f, ",\"antialiased\":%s,\"justification\":%u,\"revision\":%u}}",
       server->title_font->antialiased ? "true" : "false", server->title_justification, server->title_revision);
+  } else if (strcmp(command, "mouse-options") == 0) {
+    fprintf(f, "{\"wheel_speed\":%u,\"primary_right\":%s}", server->wheel_speed,
+      server->primary_right ? "true" : "false");
   } else if (strcmp(command, "pointer-focus") == 0) {
     struct nextspace_toplevel *view = view_for_surface(server, server->seat->pointer_state.focused_surface);
     fprintf(f, "{\"id\":%u}", view ? view->id : 0);

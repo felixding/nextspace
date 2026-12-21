@@ -19,7 +19,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
   </copyright>
-  <interface name="nextspace_shell_v1" version="29">
+  <interface name="nextspace_shell_v1" version="32">
     <description summary="session-authorized desktop window control">
       Only the Wayland connection supplied by the session supervisor can see or
       bind this global. An application ID, PID or same-user public connection
@@ -238,10 +238,17 @@
       <entry name="desktop_5" value="12"/><entry name="desktop_6" value="13"/>
       <entry name="desktop_7" value="14"/><entry name="desktop_8" value="15"/>
       <entry name="desktop_9" value="16"/><entry name="desktop_10" value="17"/>
+      <entry name="capture_screen" value="18" since="32"/>
+      <entry name="copy_screen" value="19" since="32"/>
+      <entry name="capture_area" value="20" since="32"/>
+      <entry name="copy_area" value="21" since="32"/>
+      <entry name="capture_toolbar" value="22" since="32"/>
     </enum>
     <request name="set_shortcuts" since="12">
       <description summary="atomically replace desktop key bindings">
-        The array contains exactly 18 native-endian uint32 pairs, indexed by
+        The array contains 18 native-endian uint32 pairs, or 23 pairs from
+        version 32 onwards. The shorter form leaves capture bindings intact.
+        Each pair is indexed by
         shortcut_action: XKB keysym followed by a modifier mask. The mask uses
         Shift=1, Control=4, Alt=8 and Logo=64. A zero keysym and mask disable an
         action. Nonzero bindings must be unique. Symbols use the active keyboard
@@ -520,6 +527,48 @@
       </description>
       <arg name="id" type="uint"/><arg name="output" type="uint"/>
     </request>
+    <request name="set_mouse_options" since="30">
+      <description summary="apply wheel speed and primary mouse button to the seat">
+        Wheel speed is the configured scroll multiplier, with 3 as the default.
+        Swapping the primary button takes effect for the next button gesture.
+      </description>
+      <arg name="wheel_speed" type="uint"/><arg name="primary_right" type="uint"/>
+    </request>
+    <enum name="trackpad_option" bitfield="true" since="31">
+      <entry name="tap" value="1"/>
+      <entry name="drag" value="2"/>
+      <entry name="drag_lock" value="4"/>
+      <entry name="scroll" value="8"/>
+      <entry name="horizontal" value="16"/>
+      <entry name="clickfinger" value="32"/>
+      <entry name="pinch" value="64"/>
+      <entry name="rotate" value="128"/>
+      <entry name="navigate" value="256"/>
+      <entry name="switch_apps" value="512"/>
+      <entry name="ignore_typing" value="1024"/>
+    </enum>
+    <request name="set_trackpad" since="31">
+      <description summary="apply trackpad settings independently of mice">
+        Tracking and scrolling are slider indices from 0 through 9. Options
+        are the trackpad_option bitfield. Settings apply to compatible present
+        and future touchpads. Replies use the existing input result serial.
+      </description>
+      <arg name="serial" type="uint"/>
+      <arg name="tracking" type="uint"/>
+      <arg name="scrolling" type="uint"/>
+      <arg name="options" type="uint" enum="trackpad_option"/>
+    </request>
+    <event name="trackpad_settings" since="31">
+      <description summary="trackpad settings and detected device capabilities">
+        Sent before input_settings as part of its snapshot. Capabilities are the
+        union of supported trackpad_option bits across connected touchpads.
+      </description>
+      <arg name="tracking" type="uint"/>
+      <arg name="scrolling" type="uint"/>
+      <arg name="options" type="uint" enum="trackpad_option"/>
+      <arg name="capabilities" type="uint" enum="trackpad_option"/>
+      <arg name="devices" type="uint"/>
+    </event>
   </interface>
   <interface name="nextspace_output_configuration_v1" version="1">
     <description summary="compositor-owned test, apply, confirm and rollback">

@@ -54,6 +54,10 @@ void WaylandSetupSurface(struct window *w)
 
 void WaylandDestroySurface(struct window *w)
 {
+  if (w->shortcut_inhibitor) {
+    zwp_keyboard_shortcuts_inhibitor_v1_destroy(w->shortcut_inhibitor);
+    w->shortcut_inhibitor = NULL;
+  }
   WaylandAbandonColorPick(w->wlconfig, w->window_id);
   if (w->activation_token) {
     xdg_activation_token_v1_destroy(w->activation_token); w->activation_token = NULL;

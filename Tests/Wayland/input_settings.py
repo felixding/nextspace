@@ -148,6 +148,14 @@ def run(shell, command, native_window=None, native_log=None):
             assert desktop() == 1
             stroke(59, (42,))
             assert desktop() == 0, "Rejected bindings changed the preceding shortcut table"
+        capture_defaults = ["Command+Shift+3", "Control+Command+Shift+3", "Command+Shift+4",
+                            "Control+Command+Shift+4", "Command+Shift+5"]
+        capture_bindings = [*bindings, *capture_defaults[:-1], "Control+Shift+F9"]
+        apply(json.dumps(dict(action="shortcuts", bindings=capture_bindings)))
+        apply(json.dumps(dict(action="shortcuts", bindings=[*capture_bindings[:-1], "Shift+F1"])), False)
+        # An older shell request still updates its own bindings without resetting capture shortcuts.
+        apply(json.dumps(dict(action="shortcuts", bindings=bindings)))
+        apply(json.dumps(dict(action="shortcuts", bindings=[*defaults, *capture_defaults])))
         apply(json.dumps(dict(action="shortcuts", bindings=defaults)))
         stroke(106, (29,))
         assert desktop() == 1

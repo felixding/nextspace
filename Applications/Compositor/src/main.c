@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <drm_fourcc.h>
 #include <fcntl.h>
+#include <math.h>
 #include <netinet/in.h>
 #include <signal.h>
 #include <string.h>
@@ -52,10 +53,12 @@
 #include <wlr/render/swapchain.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_cursor.h>
+#include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
+#include <wlr/types/wlr_keyboard_shortcuts_inhibit_v1.h>
 #include <wlr/types/wlr_output.h>
 #include "output-gamma.h"
 #include <wlr/types/wlr_output_layout.h>
@@ -80,6 +83,10 @@ enum nextspace_cursor_mode {
 	NEXTSPACE_CURSOR_PASSTHROUGH,
 	NEXTSPACE_CURSOR_MOVE,
 	NEXTSPACE_CURSOR_RESIZE,
+};
+
+struct trackpad_settings {
+  uint32_t tracking, scrolling, options;
 };
 
 enum { DECORATION_BORDER_WIDTH = NS_FRAME_BORDER_WIDTH, DECORATION_TITLE_HEIGHT = NS_FRAME_TITLE_HEIGHT,
@@ -170,6 +177,8 @@ struct nextspace_server {
   struct wl_listener shell_client_destroy;
   struct wl_client *shortcut_client;
   struct wl_listener shortcut_client_destroy, shortcut_focus;
+  struct wlr_keyboard_shortcuts_inhibit_manager_v1 *shortcut_inhibit_manager;
+  struct wl_listener new_shortcut_inhibitor, shortcut_inhibit_focus;
   struct wlr_foreign_toplevel_manager_v1 *shortcut_manager;
   struct wlr_foreign_toplevel_handle_v1 *shortcut_handle;
   struct nextspace_toplevel *shortcut_view;
@@ -194,15 +203,25 @@ struct nextspace_server {
   struct xkb_keymap *input_keymap;
   char *input_model, *input_layout, *input_variant, *input_options;
   unsigned input_delay, input_rate;
-  uint32_t shortcuts[18][2];
+  uint32_t shortcuts[NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR + 1][2];
   struct nextspace_switcher *switcher;
   GPtrArray *running_apps;
   struct running_application *active_application;
   bool switcher_click, switcher_solid_background;
   bool input_numlock;
   double pointer_speed;
+  uint32_t wheel_speed, mouse_buttons;
+  bool primary_right, gesture_primary_right;
   uint32_t pointer_profile;
   struct wl_list pointers;
+  struct trackpad_settings trackpad;
+  struct wlr_pointer_gestures_v1 *pointer_gestures;
+  struct wl_listener swipe_begin, swipe_update, swipe_end, pinch_begin, pinch_update, pinch_end;
+  struct wlr_pointer *gesture_pointer;
+  struct wlr_surface *gesture_surface;
+  uint32_t gesture_options, gesture_fingers;
+  double swipe_x, swipe_y;
+  bool gesture_pinch;
   struct wl_listener request_start_drag, drag_icon_destroy, drag_icon_commit;
   struct wlr_scene_tree *drag_icon;
   struct nextspace_drag_context *drag_context;
@@ -888,6 +907,38 @@ static bool request_application_close(struct nextspace_toplevel *target)
   return sent;
 }
 
+static void update_shortcut_inhibitors(struct nextspace_server *server)
+{
+  struct wlr_keyboard_shortcuts_inhibitor_v1 *inhibitor;
+  wl_list_for_each(inhibitor, &server->shortcut_inhibit_manager->inhibitors, link) {
+    bool active = inhibitor->seat == server->seat &&
+      inhibitor->surface == server->seat->keyboard_state.focused_surface;
+    if (active && !inhibitor->active) wlr_keyboard_shortcuts_inhibitor_v1_activate(inhibitor);
+    else if (!active && inhibitor->active) wlr_keyboard_shortcuts_inhibitor_v1_deactivate(inhibitor);
+  }
+}
+
+static void shortcut_inhibitor_added(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, new_shortcut_inhibitor);
+  update_shortcut_inhibitors(server);
+}
+
+static void shortcut_inhibitor_focus_changed(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, shortcut_inhibit_focus);
+  update_shortcut_inhibitors(server);
+}
+
+static bool shortcuts_inhibited(struct nextspace_server *server)
+{
+  struct wlr_keyboard_shortcuts_inhibitor_v1 *inhibitor;
+  wl_list_for_each(inhibitor, &server->shortcut_inhibit_manager->inhibitors, link)
+    if (inhibitor->active && inhibitor->seat == server->seat &&
+        inhibitor->surface == server->seat->keyboard_state.focused_surface) return true;
+  return false;
+}
+
 static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t sym, uint32_t modifiers)
 {
   struct nextspace_server *server = keyboard->server;
@@ -899,6 +950,7 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
       modifiers == (WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT)) {
     session_lock_request(server, true); return true;
   }
+  if (shortcuts_inhibited(server)) return false;
   if (switcher_key(server, sym, modifiers)) return true;
   if (sym == XKB_KEY_Escape && !modifiers && policy_cancel_attached_menu(server)) return true;
   if (sym == XKB_KEY_m && main_modifier_only) {
@@ -909,10 +961,10 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
     return true;
   }
   unsigned action;
-  for (action = 0; action < 18; action++)
+  for (action = 0; action < NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN; action++)
     if (server->shortcuts[action][0] && server->shortcuts[action][0] == sym &&
         server->shortcuts[action][1] == modifiers) break;
-  if (action == 18) {
+  if (action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN) {
     if (sym != XKB_KEY_q || !main_modifier_only) return false;
     struct nextspace_toplevel *focused = view_for_surface(server, server->seat->keyboard_state.focused_surface);
     if (!focused || focused->application_window || focused->xdg_toplevel->parent) return false;
@@ -943,7 +995,7 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
   }
   if (action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_NEXT_APPLICATION ||
       action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION)
-    switcher_begin(keyboard, modifiers, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION);
+    switcher_begin(server, keyboard, modifiers, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION);
   else switcher_cycle_window(server, focused, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_WINDOW);
   return true;
 }
@@ -1000,11 +1052,19 @@ static void keyboard_handle_key(
 	uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
   if (event->state == WL_KEYBOARD_KEY_STATE_RELEASED && event->keycode == KEY_SPACE)
     server->screenshot.moving = false;
-  if (!handled && event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+  if (!handled && event->state == WL_KEYBOARD_KEY_STATE_PRESSED && !shortcuts_inhibited(server)) {
     const uint32_t chord_modifiers = WLR_MODIFIER_SHIFT | WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_LOGO;
-    xkb_keysym_t key = event->keycode >= KEY_3 && event->keycode <= KEY_5 ?
-      XKB_KEY_3 + event->keycode - KEY_3 : xkb_state_key_get_one_sym(keyboard->wlr_keyboard->xkb_state, keycode);
-    handled = screenshot_key(keyboard, key, modifiers & chord_modifiers);
+    uint32_t chord = modifiers & chord_modifiers;
+    const xkb_keysym_t *base;
+    xkb_layout_index_t layout = xkb_state_key_get_layout(keyboard->wlr_keyboard->xkb_state, keycode);
+    int count = xkb_keymap_key_get_syms_by_level(keyboard->wlr_keyboard->keymap, keycode, layout, 0, &base);
+    xkb_keysym_t key = count == 1 ? base[0] : xkb_state_key_get_one_sym(keyboard->wlr_keyboard->xkb_state, keycode);
+    // Retain the established physical 3/4/5 capture chords on non-US layouts.
+    if (event->keycode >= KEY_3 && event->keycode <= KEY_5 && screenshot_shortcut_action(server, key, chord) < 0) {
+      xkb_keysym_t digit = XKB_KEY_3 + event->keycode - KEY_3;
+      if (screenshot_shortcut_action(server, digit, chord) >= 0) key = digit;
+    }
+    handled = screenshot_key(keyboard, key, chord);
   }
   if ((seat->drag || server->cursor_mode != NEXTSPACE_CURSOR_PASSTHROUGH) &&
       event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
@@ -1387,6 +1447,7 @@ static void notify_pointer_enter(struct nextspace_server *server, struct nextspa
 {
   struct wlr_seat *seat = server->seat;
   struct wlr_surface *focused = seat->pointer_state.focused_surface;
+  if (focused != surface) input_cancel_gesture(server);
   if (view && focused && focused != surface && seat->pointer_state.button_count && !seat->drag &&
       wlr_seat_pointer_has_grab(seat) && view == view_for_surface(server, focused) &&
       wl_resource_get_client(focused->resource) == wl_resource_get_client(surface->resource) &&
@@ -1464,6 +1525,7 @@ static void process_cursor_motion(struct nextspace_server *server, uint32_t time
 	} else {
 		/* Clear pointer focus so future button events and such are not sent to
 		 * the last client to have the cursor over it. */
+    input_cancel_gesture(server);
 		wlr_seat_pointer_notify_clear_focus(seat);
 	}
   drag_pointer_moved(server);
@@ -1475,6 +1537,7 @@ static void server_cursor_motion(struct wl_listener *listener, void *data) {
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_motion);
 	struct wlr_pointer_motion_event *event = data;
+  input_cancel_gesture(server);
 	/* The cursor doesn't move unless we tell it to. The cursor automatically
 	 * handles constraining the motion to the output layout, as well as any
 	 * special configuration applied for the specific input device which
@@ -1497,6 +1560,7 @@ static void server_cursor_motion_absolute(
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_motion_absolute);
 	struct wlr_pointer_motion_absolute_event *event = data;
+  input_cancel_gesture(server);
 	wlr_cursor_warp_absolute(server->cursor, &event->pointer->base, event->x,
 		event->y);
   if (!server->locked && !server->color_pick_window) switcher_pointer(server);
@@ -1509,12 +1573,25 @@ static void server_cursor_button(struct wl_listener *listener, void *data) {
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_button);
 	struct wlr_pointer_button_event *event = data;
+  struct wlr_pointer_button_event forwarded = *event;
+  event = &forwarded;
+  input_cancel_gesture(server);
+  struct wlr_input_device *device = event->pointer ? &event->pointer->base : NULL;
+  bool trackpad = device && wlr_input_device_is_libinput(device) &&
+    input_is_trackpad(wlr_libinput_get_device_handle(device));
+  if (!trackpad && (event->button == BTN_LEFT || event->button == BTN_RIGHT)) {
+    uint32_t bit = event->button == BTN_LEFT ? 1u : 2u;
+    if (event->state == WL_POINTER_BUTTON_STATE_PRESSED) {
+      if (!server->mouse_buttons) server->gesture_primary_right = server->primary_right;
+      server->mouse_buttons |= bit;
+    } else server->mouse_buttons &= ~bit;
+    if (server->gesture_primary_right)
+      event->button = event->button == BTN_LEFT ? BTN_RIGHT : BTN_LEFT;
+  }
   if (event->state == WL_POINTER_BUTTON_STATE_PRESSED)
     server->input_serial = wl_display_next_serial(server->wl_display);
   if (color_pick_button(server, event)) return;
-  struct wlr_pointer_button_event forwarded = *event;
-  screenshot_forward_thumbnail_click(server, &forwarded);
-  event = &forwarded;
+  screenshot_forward_thumbnail_click(server, event);
   if (screenshot_button(server, event)) return;
   if (server->locked) { session_lock_pointer_button(server, event); return; }
   if (event->button == BTN_LEFT && event->state == WL_POINTER_BUTTON_STATE_RELEASED &&
@@ -1601,7 +1678,20 @@ static void server_cursor_axis(struct wl_listener *listener, void *data) {
 	 * for example when you move the scroll wheel. */
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_axis);
-	struct wlr_pointer_axis_event *event = data;
+  struct wlr_pointer_axis_event scaled = *(struct wlr_pointer_axis_event *)data;
+  struct wlr_pointer_axis_event *event = &scaled;
+  input_cancel_gesture(server);
+  if (event->source == WL_POINTER_AXIS_SOURCE_FINGER) {
+    if (event->delta && (!(server->trackpad.options & TP(SCROLL)) ||
+        (event->orientation == WL_POINTER_AXIS_HORIZONTAL_SCROLL &&
+         !(server->trackpad.options & TP(HORIZONTAL))))) return;
+    event->delta *= (server->trackpad.scrolling + 1) / 6.0;
+  }
+  if (event->source == WL_POINTER_AXIS_SOURCE_WHEEL || event->source == WL_POINTER_AXIS_SOURCE_WHEEL_TILT) {
+    double factor = server->wheel_speed / 3.0;
+    event->delta *= factor;
+    event->delta_discrete = lround(event->delta_discrete * factor);
+  }
   if (server->color_pick_window || server->screenshot.mode > SCREENSHOT_TOOLBAR) return;
   if (server->locked) {
     if (session_lock_surface(server, server->seat->pointer_state.focused_surface))
@@ -1632,6 +1722,110 @@ static void server_cursor_axis(struct wl_listener *listener, void *data) {
 	wlr_seat_pointer_notify_axis(server->seat,
 			event->time_msec, event->orientation, event->delta,
 			event->delta_discrete, event->source, event->relative_direction);
+}
+
+static bool trackpad_can_gesture(struct nextspace_server *server)
+{
+  return !server->locked && !server->color_pick_window &&
+    server->screenshot.mode == SCREENSHOT_IDLE && !server->seat->drag &&
+    !server->seat->pointer_state.button_count && !wlr_seat_pointer_has_grab(server->seat) &&
+    server->cursor_mode == NEXTSPACE_CURSOR_PASSTHROUGH;
+}
+
+static void trackpad_swipe_begin(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_begin);
+  struct wlr_pointer_swipe_begin_event *event = data;
+  input_cancel_gesture(server);
+  if (!trackpad_can_gesture(server)) return;
+  bool navigate = event->fingers == 3 && (server->trackpad.options & TP(NAVIGATE)) &&
+    !server->switcher && server->seat->pointer_state.focused_surface;
+  bool switch_apps = event->fingers == 4 && (server->trackpad.options & TP(SWITCH_APPS));
+  if (!navigate && !switch_apps) return;
+  server->gesture_pointer = event->pointer;
+  server->gesture_surface = navigate ? server->seat->pointer_state.focused_surface : NULL;
+  server->gesture_pinch = false;
+  server->gesture_fingers = event->fingers;
+  server->swipe_x = server->swipe_y = 0;
+  if (navigate)
+    wlr_pointer_gestures_v1_send_swipe_begin(server->pointer_gestures, server->seat, event->time_msec, event->fingers);
+}
+
+static void trackpad_swipe_update(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_update);
+  struct wlr_pointer_swipe_update_event *event = data;
+  if (server->gesture_pointer != event->pointer || server->gesture_pinch) return;
+  if (!trackpad_can_gesture(server) || (server->gesture_fingers == 3 &&
+      server->gesture_surface != server->seat->pointer_state.focused_surface)) {
+    input_cancel_gesture(server);
+    return;
+  }
+  if (server->gesture_fingers == 3)
+    wlr_pointer_gestures_v1_send_swipe_update(server->pointer_gestures, server->seat, event->time_msec, event->dx, event->dy);
+  else {
+    server->swipe_x += event->dx;
+    server->swipe_y += event->dy;
+  }
+}
+
+static void trackpad_swipe_end(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_end);
+  struct wlr_pointer_swipe_end_event *event = data;
+  if (server->gesture_pointer != event->pointer || server->gesture_pinch) return;
+  server->gesture_pointer = NULL;
+  bool cancelled = event->cancelled || !trackpad_can_gesture(server);
+  if (server->gesture_fingers == 3) {
+    if (server->gesture_surface == server->seat->pointer_state.focused_surface)
+      wlr_pointer_gestures_v1_send_swipe_end(server->pointer_gestures, server->seat, event->time_msec, cancelled);
+  }
+  else if (!cancelled && fabs(server->swipe_x) >= 40 && fabs(server->swipe_x) > fabs(server->swipe_y)) {
+    bool reverse = server->swipe_x < 0;
+    if (server->switcher)
+      switcher_key(server, XKB_KEY_Tab, reverse ? WLR_MODIFIER_SHIFT : 0);
+    else switcher_begin(server, NULL, 0, reverse);
+  }
+}
+
+static void trackpad_pinch_begin(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_begin);
+  struct wlr_pointer_pinch_begin_event *event = data;
+  input_cancel_gesture(server);
+  if (event->fingers != 2 || !trackpad_can_gesture(server) || server->switcher ||
+      !server->seat->pointer_state.focused_surface ||
+      !(server->trackpad.options & (TP(PINCH) | TP(ROTATE)))) return;
+  server->gesture_pointer = event->pointer;
+  server->gesture_surface = server->seat->pointer_state.focused_surface;
+  server->gesture_pinch = true;
+  server->gesture_options = server->trackpad.options;
+  wlr_pointer_gestures_v1_send_pinch_begin(server->pointer_gestures, server->seat, event->time_msec, event->fingers);
+}
+
+static void trackpad_pinch_update(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_update);
+  struct wlr_pointer_pinch_update_event *event = data;
+  if (server->gesture_pointer != event->pointer || !server->gesture_pinch) return;
+  if (!trackpad_can_gesture(server) || server->gesture_surface != server->seat->pointer_state.focused_surface) {
+    input_cancel_gesture(server);
+    return;
+  }
+  wlr_pointer_gestures_v1_send_pinch_update(server->pointer_gestures, server->seat, event->time_msec,
+    event->dx, event->dy, server->gesture_options & TP(PINCH) ? event->scale : 1,
+    server->gesture_options & TP(ROTATE) ? event->rotation : 0);
+}
+
+static void trackpad_pinch_end(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_end);
+  struct wlr_pointer_pinch_end_event *event = data;
+  if (server->gesture_pointer != event->pointer || !server->gesture_pinch) return;
+  server->gesture_pointer = NULL;
+  if (server->gesture_surface == server->seat->pointer_state.focused_surface)
+    wlr_pointer_gestures_v1_send_pinch_end(server->pointer_gestures, server->seat, event->time_msec,
+      event->cancelled || !trackpad_can_gesture(server));
 }
 
 static void server_cursor_frame(struct wl_listener *listener, void *data) {
@@ -2454,7 +2648,7 @@ int main(int argc, char *argv[]) {
   if (shell_broker_fd >= 0) fcntl(shell_broker_fd, F_SETFD, FD_CLOEXEC);
   if (control_fd >= 0 && control_fd == shell_broker_fd) return 1;
 	struct nextspace_server server = {.control_fd = control_fd, .shell_broker_fd = -1, .screen_sharing.fd = -1,
-    .desktop_count = 4, .double_click_time = 350};
+    .desktop_count = 4, .double_click_time = 350, .wheel_speed = 3};
   const char *lock_shortcut = getenv("NEXTSPACE_SESSION_LOCK_SHORTCUT");
   server.lock_shortcut = lock_shortcut && strcmp(lock_shortcut, "1") == 0;
   server.lock_pixel_check = control_fd >= 0 && getenv("NEXTSPACE_LOCK_PIXEL_CHECK") &&
@@ -2607,6 +2801,20 @@ int main(int argc, char *argv[]) {
 	wl_signal_add(&server.cursor->events.axis, &server.cursor_axis);
 	server.cursor_frame.notify = server_cursor_frame;
 	wl_signal_add(&server.cursor->events.frame, &server.cursor_frame);
+  server.pointer_gestures = wlr_pointer_gestures_v1_create(server.wl_display);
+  if (!server.pointer_gestures) return 1;
+  server.swipe_begin.notify = trackpad_swipe_begin;
+  server.swipe_update.notify = trackpad_swipe_update;
+  server.swipe_end.notify = trackpad_swipe_end;
+  server.pinch_begin.notify = trackpad_pinch_begin;
+  server.pinch_update.notify = trackpad_pinch_update;
+  server.pinch_end.notify = trackpad_pinch_end;
+  wl_signal_add(&server.cursor->events.swipe_begin, &server.swipe_begin);
+  wl_signal_add(&server.cursor->events.swipe_update, &server.swipe_update);
+  wl_signal_add(&server.cursor->events.swipe_end, &server.swipe_end);
+  wl_signal_add(&server.cursor->events.pinch_begin, &server.pinch_begin);
+  wl_signal_add(&server.cursor->events.pinch_update, &server.pinch_update);
+  wl_signal_add(&server.cursor->events.pinch_end, &server.pinch_end);
 
 	/*
 	 * Configures a seat, which is a single "seat" at which a user sits and
@@ -2618,6 +2826,12 @@ int main(int argc, char *argv[]) {
 	server.new_input.notify = server_new_input;
 	wl_signal_add(&server.backend->events.new_input, &server.new_input);
 	server.seat = wlr_seat_create(server.wl_display, "seat0");
+  server.shortcut_inhibit_manager = wlr_keyboard_shortcuts_inhibit_v1_create(server.wl_display);
+  if (!server.shortcut_inhibit_manager) return 1;
+  server.new_shortcut_inhibitor.notify = shortcut_inhibitor_added;
+  server.shortcut_inhibit_focus.notify = shortcut_inhibitor_focus_changed;
+  wl_signal_add(&server.shortcut_inhibit_manager->events.new_inhibitor, &server.new_shortcut_inhibitor);
+  wl_signal_add(&server.seat->keyboard_state.events.focus_change, &server.shortcut_inhibit_focus);
   if (!input_settings_init(&server) || !shell_init(&server, shell_broker_fd)) return 1;
   if (!text_input_init(&server)) return 1;
   if (!session_lock_init(&server)) return 1;
@@ -2712,6 +2926,8 @@ shutdown:
   wl_list_remove(&server.new_virtual_keyboard.link);
   wl_list_remove(&server.text_focus.link);
   if (server.shortcut_manager) wl_list_remove(&server.shortcut_focus.link);
+  wl_list_remove(&server.new_shortcut_inhibitor.link);
+  wl_list_remove(&server.shortcut_inhibit_focus.link);
   wl_list_remove(&server.request_cursor.link);
   wl_list_remove(&server.request_start_drag.link);
   wl_list_remove(&server.request_set_selection.link);

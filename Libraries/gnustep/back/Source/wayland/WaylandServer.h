@@ -48,6 +48,7 @@
 #include "wayland/generated/xdg-foreign-unstable-v2-client-protocol.h"
 #include "wayland/generated/primary-selection-unstable-v1-client-protocol.h"
 #include "wayland/generated/text-input-unstable-v3-client-protocol.h"
+#include "wayland/generated/keyboard-shortcuts-inhibit-unstable-v1-client-protocol.h"
 
 #include "wayland/generated/xdg-shell-client-protocol.h"
 #include "wayland/generated/xdg-decoration-unstable-v1-client-protocol.h"
@@ -104,6 +105,7 @@ typedef struct _WaylandConfig
   struct wl_shm		*shm;
   struct wl_seat		 *seat;
   struct wl_keyboard	     *keyboard;
+  struct zwp_keyboard_shortcuts_inhibit_manager_v1 *shortcut_inhibit_manager;
   struct wl_callback *deactivation_sync;
   struct xkb_compose_table *compose_table;
   struct xkb_compose_state *compose_state;
@@ -242,6 +244,7 @@ struct window
   int normal_width, normal_height;
 
   struct wl_surface	    *surface;
+  struct zwp_keyboard_shortcuts_inhibitor_v1 *shortcut_inhibitor;
   struct xdg_surface	     *xdg_surface;
   struct xdg_toplevel	      *toplevel;
   struct xdg_popup		   *popup;

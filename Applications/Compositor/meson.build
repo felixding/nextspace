@@ -109,6 +109,7 @@ install_data('../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-session',
   '../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-greeter',
   '../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-locker',
   '../../OS/Linux/usr/NextSpace/bin/nextspace-wayland-capture',
+  '../../OS/Linux/usr/NextSpace/bin/nextspace-input-method',
   install_dir: get_option('bindir'), install_mode: 'rwxr-xr-x')
 install_data('../../OS/Linux/etc/xdg/menus/nextspace-applications.menu',
   install_dir: '/etc/xdg/menus')

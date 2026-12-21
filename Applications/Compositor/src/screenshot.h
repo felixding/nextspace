@@ -714,19 +714,26 @@ static void shell_screenshot_command(struct wl_client *client, struct wl_resourc
   }
 }
 
+static int screenshot_shortcut_action(struct nextspace_server *server, xkb_keysym_t sym, uint32_t mods)
+{
+  for (unsigned action = NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN;
+       action <= NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR; action++)
+    if (sym && server->shortcuts[action][0] == sym && server->shortcuts[action][1] == mods) return action;
+  return -1;
+}
+
 static bool screenshot_key(struct nextspace_keyboard *keyboard, xkb_keysym_t sym, uint32_t mods)
 {
   struct nextspace_server *server = keyboard->server;
   struct nextspace_screenshot *shot = &server->screenshot;
-  const uint32_t command = WLR_MODIFIER_ALT, shift = WLR_MODIFIER_SHIFT, control = WLR_MODIFIER_CTRL;
+  const uint32_t command = WLR_MODIFIER_ALT, control = WLR_MODIFIER_CTRL;
   if (wlr_input_device_get_virtual_keyboard(&keyboard->wlr_keyboard->base)) return false;
   if (screenshot_recording(server) && sym == XKB_KEY_Escape && mods == (command | control)) {
     screenshot_stop_recording(server);
     return true;
   }
-  bool chord = (mods & ~control) == (command | shift) && sym >= XKB_KEY_3 && sym <= XKB_KEY_5 &&
-    (sym != XKB_KEY_5 || !(mods & control));
-  if (chord) {
+  int action = screenshot_shortcut_action(server, sym, mods);
+  if (action >= 0) {
     const char *session = getenv("XDG_SESSION_CLASS");
     if (session && !strcmp(session, "greeter")) return false;
     if (server->cursor_mode != NEXTSPACE_CURSOR_PASSTHROUGH || server->seat->drag ||
@@ -734,18 +741,24 @@ static bool screenshot_key(struct nextspace_keyboard *keyboard, xkb_keysym_t sym
     if (screenshot_recording(server)) return true;
     bool was_open = shot->mode == SCREENSHOT_TOOLBAR;
     screenshot_cancel(server);
-    if (was_open && sym == XKB_KEY_5) { policy_refresh_pointer(server); return true; }
+    if (was_open && action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR) {
+      policy_refresh_pointer(server); return true;
+    }
     struct nextspace_output *output = screenshot_output(server);
     if (!output) return true;
     switcher_cancel(server);
     shot->output_id = output->id;
-    shot->copy = mods & control;
+    shot->copy = action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_COPY_SCREEN ||
+      action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_COPY_AREA;
     shot->shadow = true;
-    if (sym == XKB_KEY_3) screenshot_capture(server, output, (struct wlr_box){0}, NULL, true);
+    if (action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN ||
+        action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_COPY_SCREEN)
+      screenshot_capture(server, output, (struct wlr_box){0}, NULL, true);
     else {
-      if (sym == XKB_KEY_4) shot->action = CAPTURE_AREA;
+      bool toolbar = action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR;
+      if (!toolbar) shot->action = CAPTURE_AREA;
       else shot->toolbar_selection = true;
-      screenshot_begin(server, sym == XKB_KEY_5 ? SCREENSHOT_TOOLBAR : SCREENSHOT_AREA);
+      screenshot_begin(server, toolbar ? SCREENSHOT_TOOLBAR : SCREENSHOT_AREA);
     }
     return true;
   }

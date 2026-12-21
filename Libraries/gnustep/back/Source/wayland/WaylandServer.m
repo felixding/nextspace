@@ -36,6 +36,7 @@
 #include <AppKit/NSScreen.h>
 #include <AppKit/NSMenu.h>
 #include <Foundation/NSConnection.h>
+#include <Foundation/NSDistributedNotificationCenter.h>
 #include <Foundation/NSRunLoop.h>
 #include <Foundation/NSException.h>
 #include <Foundation/NSDebug.h>
@@ -126,6 +127,8 @@ handle_global(void *data, struct wl_registry *registry, uint32_t name,
     wlconfig->decoration_manager = wl_registry_bind(registry, name, &zxdg_decoration_manager_v1_interface, 1);
   else if (strcmp(interface, zwp_text_input_manager_v3_interface.name) == 0)
     wlconfig->text_manager = wl_registry_bind(registry, name, &zwp_text_input_manager_v3_interface, 1);
+  else if (strcmp(interface, zwp_keyboard_shortcuts_inhibit_manager_v1_interface.name) == 0)
+    wlconfig->shortcut_inhibit_manager = wl_registry_bind(registry, name, &zwp_keyboard_shortcuts_inhibit_manager_v1_interface, 1);
   else if (strcmp(interface, zxdg_output_manager_v1_interface.name) == 0)
     wlconfig->output_manager = wl_registry_bind(registry, name,
       &zxdg_output_manager_v1_interface, MIN(version, 2));
@@ -523,6 +526,7 @@ static BOOL clientOwnsZoomFrame(struct window *window)
     }
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
+  [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
   DESTROY(inputServer);
   if (wlconfig != NULL)
     {
@@ -704,7 +708,7 @@ static BOOL clientOwnsZoomFrame(struct window *window)
 
 - (void)beep
 {
-  NSDebugLog(@"beep");
+  [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTRingBell" object:nil];
 }
 
 #ifdef HAVE_EGL

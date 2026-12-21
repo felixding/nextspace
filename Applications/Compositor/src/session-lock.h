@@ -285,6 +285,7 @@ static void session_lock_unlock(struct wl_listener *listener, void *data)
 
 static void session_lock_begin(struct nextspace_server *server)
 {
+  input_cancel_gesture(server);
   switcher_cancel(server);
   screenshot_stop_recording(server);
   if (server->screenshot.record_client) wl_client_destroy(server->screenshot.record_client);

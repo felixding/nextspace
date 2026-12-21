@@ -79,7 +79,7 @@
   NXTIconBadge *keyboardBadge;
   Recycler *recycler;
 
-  NXTSound *bellSound;
+  NSTask *bellSound;
   NSTimer *powerOffTimer;
   int powerOffTimeout;
   BOOL _powerOffPending;
@@ -87,6 +87,7 @@
   // NSWorkspace category ivars
   NSMutableDictionary *_iconMap;
   NSMutableDictionary *_launched;
+  NSMutableSet *_hiddenLoginProcesses;
   NSArray *_wrappers;
   NSNotificationCenter *_windowManagerCenter;
   BOOL _fileSystemChanged;

@@ -244,6 +244,7 @@ static bool environment(void)
     strcmp(theme, "xdgdesktopportal") == 0;
   if (setenv("NEXTSPACE_SESSION_ID", identifier, 1) < 0 ||
       setenv("NEXTSPACE_GS_BACKEND", "wayland", 1) < 0 ||
+      setenv("NEXTSPACE_SEAT_SCROLL", "1", 1) < 0 ||
       setenv("XDG_SESSION_TYPE", "wayland", 1) < 0 ||
       setenv("XDG_SESSION_DESKTOP", "NextSpace", 1) < 0 ||
       setenv("DESKTOP_SESSION", "nextspace-wayland", 1) < 0 ||
@@ -325,7 +326,7 @@ static bool start_private_bus(pid_t *bus, char **directory)
 static bool publish_activation_environment(void)
 {
   char *arguments[] = {"dbus-update-activation-environment", "NEXTSPACE_SESSION_ID",
-    "NEXTSPACE_GS_BACKEND", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "XDG_SESSION_CLASS",
+    "NEXTSPACE_GS_BACKEND", "NEXTSPACE_SEAT_SCROLL", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "XDG_SESSION_CLASS",
     "XDG_SESSION_DESKTOP", "XDG_CURRENT_DESKTOP", "DESKTOP_SESSION", "XCURSOR_THEME", "XDG_MENU_PREFIX",
     getenv("NEXTSPACE_NATIVE_UI_SOCKET") ? "NEXTSPACE_NATIVE_UI_SOCKET" : NULL, NULL};
   pid_t child = launch(arguments, -1, -1, false);

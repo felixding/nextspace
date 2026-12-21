@@ -3,6 +3,8 @@
 #import <GNUstepGUI/GSDisplayServer.h>
 #import <GNUstepGUI/GSPasteboardServer.h>
 #import "OSESessionSettings.h"
+#import "OSEMouse.h"
+#import "OSEKeyboard.h"
 #include <unistd.h>
 #include <math.h>
 
@@ -27,9 +29,6 @@ static NSString *serverName = @"NextSpaceWorkspaceSessionServer";
 @end
 @protocol OpenUpInfoArtwork
 - (id)showInfoPanel:(id)sender;
-@end
-@protocol MouseArtwork
-- (void)setMenuButtonHand:(id)sender;
 @end
 @protocol TimeMonArtwork
 - (void)togglePause:(id)sender;
@@ -767,9 +766,15 @@ int main(int argc, char **argv)
             [module performSelector:@selector(displayBoxClicked:) withObject:box];
           } else [[module valueForKey:key] performClick:nil];
         } else if ([caption isEqual:@"Keyboard Preferences"]) {
-          id control = [module valueForKey:key];
-          if ([key isEqual:@"sectionsBtn"]) {
+          id control = [key isEqual:@"restoreRepeat"] ? nil : [module valueForKey:key];
+          if ([key isEqual:@"restoreRepeat"] && argc > 5) {
+            if (![(OSEKeyboard *)[module valueForKey:@"keyboard"] applyRepeatDelay:atoi(argv[4]) interval:atoi(argv[5])])
+              { [pool drain]; return 1; }
+          } else if ([key isEqual:@"sectionsBtn"]) {
             [control selectItemWithTag:atoi(argv[4])]; [module sectionButtonClicked:control];
+          } else if ([key isEqual:@"delaySlider"] || [key isEqual:@"rateSlider"]) {
+            [control setIntegerValue:atoi(argv[4])];
+            [module performSelector:@selector(changeRepeat:) withObject:control];
           } else if ([key isEqual:@"swapCAMtrx"]) {
             [control selectCellWithTag:atoi(argv[4])]; [module swapCAMtrxClicked:control];
           } else {
@@ -779,23 +784,42 @@ int main(int argc, char **argv)
             else { [pool drain]; return 1; }
           }
         } else if ([caption isEqual:@"Font Preferences"]) {
-          if (![key isEqual:@"enableAntiAliasingButton"]) { [pool drain]; return 1; }
           id control = [module valueForKey:key];
-          [control setIntValue:atoi(argv[4])];
-          [module performSelector:@selector(enableAntiAliasingChanged:) withObject:control];
+          if ([key isEqual:@"shellSelector"]) {
+            [control setSelectedSegment:atoi(argv[4])];
+            [module performSelector:@selector(changeShell:) withObject:control];
+          } else if ([key isEqual:@"themeSelector"]) {
+            [control selectItemAtIndex:atoi(argv[4])];
+            [module performSelector:@selector(changeTheme:) withObject:control];
+          } else if ([key isEqual:@"enableAntiAliasingButton"]) {
+            [control setIntValue:atoi(argv[4])];
+            [module performSelector:@selector(enableAntiAliasingChanged:) withObject:control];
+          } else { [pool drain]; return 1; }
         } else if ([caption isEqual:@"Mouse Preferences"]) {
           id mouse = [module valueForKey:@"mouse"];
-          if ([key isEqual:@"doubleClickMtrx"]) {
+          if ([key isEqual:@"doubleClickSlider"]) {
+            NSArray *choices = [module valueForKey:@"doubleClickIntervals"];
+            NSUInteger index = [choices indexOfObject:@(atoi(argv[4]))];
+            if (index == NSNotFound) { [pool drain]; return 1; }
+            id control = [module valueForKey:key];
+            [control setIntegerValue:index];
+            [module performSelector:@selector(changeDoubleClick:) withObject:control];
+          } else if ([key isEqual:@"primaryButtonMatrix"]) {
             id control = [module valueForKey:key];
             [control selectCellWithTag:atoi(argv[4])];
-            [module performSelector:@selector(doubleClickMtrxClicked:) withObject:control];
-          } else if ([key isEqual:@"menuHand"]) {
-            NSString *side = [NSString stringWithUTF8String:argv[4]];
-            if (![side isEqual:@"left"] && ![side isEqual:@"right"]) { [pool drain]; return 1; }
-            id button = [module valueForKey:[side isEqual:@"left"] ? @"menuLeftBtn" : @"menuRightBtn"];
-            [button setState:NSOnState]; [(id<MouseArtwork>)module setMenuButtonHand:button];
-          } else if ([key isEqual:@"doubleClickTime"]) {
-            [mouse setValue:[NSNumber numberWithInt:atoi(argv[4])] forKey:key];
+            [module performSelector:@selector(changePrimaryButton:) withObject:control];
+          } else if ([key isEqual:@"scrollingSlider"] || [key isEqual:@"trackingSlider"]) {
+            id control = [module valueForKey:key];
+            [control setIntegerValue:atoi(argv[4])];
+            [module performSelector:[key isEqual:@"scrollingSlider"] ? @selector(changeScrolling:) :
+              @selector(changeTracking:) withObject:control];
+          } else if ([key isEqual:@"trackingSpeed"]) {
+            OSEMouse *model = mouse;
+            if (![model setNormalizedAcceleration:strtod(argv[4], NULL) profile:[model accelerationProfile]]) {
+              [pool drain]; return 1;
+            }
+          } else if ([key isEqual:@"doubleClickTime"] || [key isEqual:@"wheelScrollLines"]) {
+            [mouse setValue:@(atoi(argv[4])) forKey:key];
             [mouse performSelector:@selector(saveToDefaults)];
           } else { [pool drain]; return 1; }
         } else { [pool drain]; return 1; }
@@ -819,46 +843,35 @@ int main(int argc, char **argv)
           forKey:@"subpixel_button_artwork"];
         [controls setObject:[NSNumber numberWithInt:[[module valueForKey:@"enableAntiAliasingButton"] intValue]]
                      forKey:@"antialiased"];
+        id shells = [module valueForKey:@"shellSelector"], themes = [module valueForKey:@"themeSelector"];
+        [controls setObject:@{@"shell_selection":@([shells selectedSegment]),
+          @"shell_enabled":@([shells isEnabled]), @"aqua_available":@([shells isEnabledForSegment:1]),
+          @"theme_selection":@([themes indexOfSelectedItem]), @"theme_enabled":@([themes isEnabled])}
+          forKey:@"shell_mode"];
         NSString *path = [GSDefaultsRootForUser(NSUserName()) stringByAppendingPathComponent:@".NextSpace/WM.plist"];
         [controls setObject:path forKey:@"wm_defaults_path"];
         [controls setObject:[NSDictionary dictionaryWithContentsOfFile:path] ?: [NSDictionary dictionary]
                      forKey:@"wm_preferences"];
       }
       if ([caption isEqual:@"Mouse Preferences"]) {
-        id hand = [module valueForKey:@"handImageView"];
-        NSSize logical = [[hand valueForKeyPath:@"image.size"] sizeValue];
-        NSRect rect = [hand convertRect:[hand bounds] toView:nil];
-        NSRect visible = [hand convertRect:[hand visibleRect] toView:nil];
-        id remoteClasses = [hand valueForKeyPath:@"image.representations.className"];
-        NSMutableArray *classes = [NSMutableArray array];
-        for (NSUInteger index = 0; index < [remoteClasses count]; index++) {
-          id name = [remoteClasses objectAtIndex:index];
-          [classes addObject:[name isEqual:@"NSBitmapImageRep"] ? @"NSBitmapImageRep" :
-            [name isEqual:@"NSCachedImageRep"] ? @"NSCachedImageRep" : @"other"];
-        }
-        [controls setObject:[NSDictionary dictionaryWithObjectsAndKeys:
-          [NSArray arrayWithObjects:[NSNumber numberWithDouble:logical.width],[NSNumber numberWithDouble:logical.height],nil],@"logical",
-          bitmapSizes(hand,@"image"),@"representations",classes,@"representation_classes",
-          [NSNumber numberWithInteger:[hand imageScaling]],@"scaling",[NSNumber numberWithInteger:[hand imageAlignment]],@"alignment",
-          [NSArray arrayWithObjects:[NSNumber numberWithDouble:rect.origin.x],[NSNumber numberWithDouble:rect.origin.y],
-            [NSNumber numberWithDouble:rect.size.width],[NSNumber numberWithDouble:rect.size.height],nil],@"base",
-          [NSArray arrayWithObjects:[NSNumber numberWithDouble:visible.origin.x],[NSNumber numberWithDouble:visible.origin.y],
-            [NSNumber numberWithDouble:visible.size.width],[NSNumber numberWithDouble:visible.size.height],nil],@"visible",
-          [NSNumber numberWithBool:[hand isEnabled]],@"enabled",[NSNumber numberWithInteger:[hand imageFrameStyle]],@"frame_style",
-          [NSNumber numberWithInteger:[[hand window] windowNumber]],@"window",
-          [NSNumber numberWithInteger:[[[module valueForKey:@"mouse"] valueForKey:@"menuButton"] integerValue]],@"menu_button",nil]
-          forKey:@"hand_artwork"];
-        [hand display]; [[hand window] flushWindow];
-        id matrix = [module valueForKey:@"doubleClickMtrx"];
+        id mouse = [module valueForKey:@"mouse"];
+        NSArray *remoteChoices = [module valueForKey:@"doubleClickIntervals"];
         NSMutableArray *choices = [NSMutableArray array];
-        id cells = [matrix cells];
-        for (NSUInteger index = 0; index < [cells count]; index++)
-          [choices addObject:[NSNumber numberWithInteger:[[cells objectAtIndex:index] tag]]];
+        for (NSUInteger i = 0; i < [remoteChoices count]; i++)
+          [choices addObject:@([[remoteChoices objectAtIndex:i] integerValue])];
         [controls setObject:choices forKey:@"double_click_choices"];
-        [controls setObject:[NSNumber numberWithInteger:[[[module valueForKey:@"mouse"] valueForKey:@"doubleClickTime"] integerValue]]
-                     forKey:@"double_click_time"];
+        [controls setObject:@([[mouse valueForKey:@"doubleClickTime"] integerValue]) forKey:@"double_click_time"];
+        [controls setObject:@([[mouse valueForKey:@"wheelScrollLines"] integerValue]) forKey:@"wheel_speed"];
+        [controls setObject:@([[mouse valueForKey:@"primaryButtonOnRight"] boolValue]) forKey:@"primary_right"];
+        [controls setObject:@([[mouse valueForKey:@"normalizedAcceleration"] doubleValue]) forKey:@"tracking_speed"];
+        for (NSString *key in @[@"trackingSlider", @"doubleClickSlider", @"scrollingSlider", @"primaryButtonMatrix"]) {
+          NSView *control = [module valueForKey:key];
+          [controls setObject:NSStringFromRect([control convertRect:[control bounds] toView:nil]) forKey:key];
+        }
       }
       if ([caption isEqual:@"Keyboard Preferences"]) {
+        for (NSString *key in @[@"delaySlider", @"rateSlider"])
+          [controls setObject:[[module valueForKey:key] valueForKey:@"integerValue"] forKey:key];
         [controls setObject:[NSNumber numberWithInteger:[[[module valueForKey:@"swapCAMtrx"] selectedCell] tag]]
                      forKey:@"swap"];
         for (NSString *key in [NSArray arrayWithObjects:@"capsLockBtn", @"composeKeyBtn", nil]) {

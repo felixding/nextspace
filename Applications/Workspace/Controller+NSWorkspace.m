@@ -887,6 +887,44 @@ static NSLock *raceLock = nil;
   [WSCurrentWindowManager() hideOtherApplications];
 }
 
+- (BOOL)launchLoginApplication:(NSString *)appName hidden:(BOOL)hidden
+{
+  if ([self _connectApplication:appName]) return YES;
+  if (!hidden) return [self _launchApplication:appName arguments:nil];
+  if (!_hiddenLoginProcesses) {
+    _hiddenLoginProcesses = [NSMutableSet new];
+    [_windowManagerCenter addObserver:self selector:@selector(loginApplicationDidLaunch:)
+                                 name:NSWorkspaceDidLaunchApplicationNotification object:nil];
+  }
+  if (![self _launchApplication:appName arguments:@[@"-autolaunch", @"YES"]]) return NO;
+  NSTask *task = _launched[appName];
+  if (task) [_hiddenLoginProcesses addObject:@([task processIdentifier])];
+  return YES;
+}
+
+- (void)loginApplicationDidLaunch:(NSNotification *)notification
+{
+  NSDictionary *application = [notification userInfo];
+  NSNumber *pid = application[@"NSApplicationProcessIdentifier"];
+  if (!pid || ![_hiddenLoginProcesses containsObject:pid]) return;
+  [_hiddenLoginProcesses removeObject:pid];
+  // Return to the app's run loop before asking it to hide its windows.
+  [self performSelector:@selector(hideLoginApplication:) withObject:application[@"NSApplicationName"] afterDelay:0];
+}
+
+- (void)hideLoginApplication:(NSString *)name
+{
+  if (![name length]) return;
+  @try {
+    NSConnection *connection = [NSConnection connectionWithRegisteredName:WSSessionServiceName(name) host:@""];
+    [connection setRequestTimeout:1]; [connection setReplyTimeout:1];
+    id proxy = [connection rootProxy];
+    [proxy hide:nil];
+  } @catch (NSException *exception) {
+    NSLog(@"Could not hide login item %@: %@", name, [exception reason]);
+  }
+}
+
 - (BOOL)launchApplication:(NSString *)appName
 {
   return [self launchApplication:appName showIcon:YES autolaunch:NO];
@@ -1546,6 +1584,7 @@ static NSLock *raceLock = nil;
 {
   NSTask *task = [aNotif object];
   int exitCode = [task terminationStatus];
+  [_hiddenLoginProcesses removeObject:@([task processIdentifier])];
   NSString *appCommand = [task launchPath];
 
   [[NSNotificationCenter defaultCenter] removeObserver:self

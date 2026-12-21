@@ -39,6 +39,7 @@
 #import <GNUstepGUI/GSWindowDecorationView.h>
 #import <GNUstepGUI/GSTheme.h>
 #include <linux/input.h>
+#include <stdlib.h>
 #include "wayland-cursor.h"
 
 @interface NSWindow (WaylandDecoration)
@@ -663,13 +664,18 @@ WaylandServer (Cursor)
        selector:@selector(mouseOptionsChanged:)
 	   name:NSUserDefaultsDidChangeNotification
 	 object:nil];
+  [[NSDistributedNotificationCenter defaultCenter] addObserver:self
+    selector:@selector(mouseOptionsChanged:) name:@"GSMouseOptionsDidChangeNotification" object:nil];
 }
 
 - (void)mouseOptionsChanged:(NSNotification *)aNotif
 {
   NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
 
-  wlconfig->mouse_scroll_multiplier =
+  // NEXTSPACE applies wheel speed in the compositor for all toolkits.
+  // Keep the ordinary three-line multiplier here for native scroll views.
+  [defs synchronize];
+  wlconfig->mouse_scroll_multiplier = getenv("NEXTSPACE_SEAT_SCROLL") ? 3 :
     [defs integerForKey:@"GSMouseScrollMultiplier"];
   if (wlconfig->mouse_scroll_multiplier < 0.0001f)
     {
