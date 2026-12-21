@@ -135,6 +135,8 @@ elif args[0]=='shell':
  assert current=='Running' and args[1:4]==['--workdir','/','nextspace-gui'],args
  if args[4:]==['python3','-']:
   script=sys.stdin.read();assert 'preview_identity' in script or 'End the preview' in script
+ elif args[4:6]==['sh','-c'] and 'dpkg-query' in args[6]:
+  assert all(name in args[6] for name in ('fcitx5-rime','fcitx5-mozc','librime-plugin-lua'))
  elif args[4:6]==['/bin/sh','-c']:
   assert '/usr/bin/passwd -S' in args[6],args
   print('preview-user '+os.environ.get('NXS_REVIEW_PASSWORD_STATUS','P'))

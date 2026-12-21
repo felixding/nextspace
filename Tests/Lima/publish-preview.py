@@ -114,6 +114,9 @@ def check_revision(repo, revision):
 
 def publish(repo, candidate, revision, source_dir):
     check_revision(repo, revision)
+    asset_check = repo / 'Tests/Tiger/check-assets.py'
+    if asset_check.is_file():
+        subprocess.run(['python3', '-B', str(asset_check), '--package', str(candidate)], check=True)
     cache = source_dir / 'review-packages' / revision
     if not cache.resolve().is_relative_to(repo):
         raise ValueError('Preview packages must remain inside the project.')

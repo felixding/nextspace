@@ -67,6 +67,10 @@ def toolkit_command(stage, argv, env):
     if argv[0] == str(stage / 'nextspace-session') and env.get('NEXTSPACE_PREVIEW_PRIVATE_RUNTIME') == '1':
         # Set defaults before the launcher copies this environment to its children.
         prepare_preview_browsers(stage, env)
+        method = Path('/workspace/OS/Linux/usr/NextSpace/bin/nextspace-input-method')
+        if method.is_file() and Path('/usr/bin/fcitx5').is_file():
+            argv = [argv[0], '--input-method', str(method), *argv[1:]]
+            env = dict(env, NEXTSPACE_RIME_ICE_ARCHIVE=str(stage / 'rime-ice.zip'))
     recorder_bin = stage / 'recorder/bin'
     if (recorder_bin / 'wf-recorder').is_file():
         env = dict(env, PATH=str(recorder_bin) + os.pathsep + env.get('PATH', os.defpath))

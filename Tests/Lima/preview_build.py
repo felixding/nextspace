@@ -227,11 +227,15 @@ def desktop_build(source, work, runtime, logs):
     wayland = build / 'stage-wayland/Library'
     replace(wayland / 'Bundles/libgnustep-wayland-032.bundle', native / 'libgnustep-wayland-032.bundle', copy_links=False)
     replace(wayland / 'bin/gpbs-wayland', native / 'gpbs-wayland')
-    replace(stage / 'Library/Themes/NextSpace.theme', native / 'NextSpace.theme', copy_links=False)
-    for category, name in (('KeyBindings', 'DefaultKeyBindings.dict'), ('ColorPickers', 'StandardPicker.bundle')):
+    for theme in ('NextSpace.theme', 'Aqua.theme'):
+        replace(stage / 'Library/Themes' / theme, native / theme, copy_links=False)
+    for category, name in (('KeyBindings', 'DefaultKeyBindings.dict'), ('ColorPickers', 'StandardPicker.bundle'), ('Services', 'GSspell.service')):
         resource = stage / 'Library' / category / name
         if resource.exists():
             replace(resource, native / name, copy_links=False)
+    printing = stage / 'Library/Bundles/GSPrinting'
+    if printing.is_dir():
+        replace(printing, native / 'GSPrinting', copy_links=False)
     (runtime / 'complete-applications').touch()
     build_adapters(source, work, runtime, logs)
 
@@ -358,6 +362,9 @@ def stage_archive(revision):
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
         build_engine_adapters(source, runtime, changed, output)
         stage_icons(source, project, work)
+        rime = source / 'Packaging/Sources/stage-rime-ice.py'
+        if rime.is_file():
+            subprocess.run([sys.executable, str(rime), str(runtime / 'rime-ice.zip')], check=True)
         for name in ICON_THEME_PACKAGES:
             deb = Path(f'/{name}.deb')
             replace(deb, runtime / 'toolkit-ui' / deb.name)
