@@ -61,7 +61,7 @@ static const struct {
   } panes[panesPerRow];
 } categories[] = {
   {@"Personal", {
-    {@"Appearance", @"Font", @"fonts typography shell theme desktop appearance NEXTSTEP Aqua Tiger"},
+    {@"Appearance", @"Font", @"fonts typography shell theme desktop appearance NeXTSTEP Tiger"},
     {@"Desktop", @"DesktopPrefs", @"background wallpaper pictures solid colors folders slideshow"},
     {@"Dock", nil, nil},
     {@"Workspaces", nil, @"desktops"},

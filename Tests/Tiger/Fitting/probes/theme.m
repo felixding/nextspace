@@ -1,4 +1,4 @@
-/* Read and switch the active Workspace session mode via its public settings API. */
+/* Read and switch the active Workspace theme via its public settings API. */
 #import <AppKit/AppKit.h>
 #include <dlfcn.h>
 #include <stdio.h>
@@ -64,10 +64,9 @@ int main(int argc,char **argv) {
   if(!library) {fprintf(stderr,"%s\n",dlerror());return 1;}
   NSDictionary *(*request)(NSDictionary *)=dlsym(library,"OSERequestSessionSettings");
   if(!request)return 2;
-  NSMutableDictionary *value=[NSMutableDictionary dictionaryWithObject:@"shell-mode" forKey:@"action"];
+  NSMutableDictionary *value=[NSMutableDictionary dictionaryWithObject:@"theme" forKey:@"action"];
   if(argc>1) {
-    NSString *mode=[NSString stringWithUTF8String:argv[1]];[value setObject:mode forKey:@"mode"];
-    if([mode isEqual:@"aqua"])[value setObject:@"tiger" forKey:@"theme"];
+    [value setObject:[NSString stringWithUTF8String:argv[1]] forKey:@"theme"];
   }
   int status=emit(request(value));[pool drain];return status;
 }

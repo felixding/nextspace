@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit independently drawn rounded controls and reproduce their native pixels."""
+"""Prepare, fit and qualify independently drawn AppKit controls."""
 import argparse
 import base64
 import ctypes
@@ -15,7 +15,7 @@ import numpy as np
 import scipy
 import torch
 
-from Fitting import bezel, caption, color, geometry, held, hints, neutral, qualification
+from Fitting import bezel, caption, geometry, held, hints, neutral, pipeline, qualification
 from Fitting.common import (UINT8, SCALES, box_average, compile_library, composite, held_native, held_reconstruction,
                             digest, layer, load_json, logical_prior, metrics, native,
                             reconstruct, rgb, write_bezel_header, write_geometry_header,
@@ -142,7 +142,22 @@ def qualified(records):
                and (r["scale"] not in (1.,2.) or r["box_average_diff"]["differing"]==0) for r in records)
 
 
-def fit(case, source, fixture, output, compare_expected):
+def load_qualified_fit(case,source):
+    if not case.get("expected_native_sha256"):
+        raise ValueError("A qualified warm fit requires accepted native raster hashes")
+    result={}
+    for name,entry in case["qualified_fit"].items():
+        path=(source/entry["path"]).resolve()
+        if not path.is_relative_to(source) or sha256(path.read_bytes()).hexdigest()!=entry["sha256"]:
+            raise ValueError(f"Changed qualified fitting parameters: {name}")
+        result[name]=load_json(path)
+    if set(result)!={"bezel","caption","visual_caption","optical_hints","geometry"}:
+        raise ValueError("The qualified fitting parameters are incomplete")
+    return result
+
+
+def fit_installed_renderer(case, source, fixture, output, compare_expected, full_fit=False):
+    """Reproduce the earlier, already qualified installed renderer for audit."""
     output=project_output(output)
     output.mkdir(parents=True,exist_ok=True)
     write_json(output/"fit-receipt.json",{"status":"running","name":case["name"]})
@@ -165,6 +180,8 @@ def fit(case, source, fixture, output, compare_expected):
     if tuple(reference.shape)!=(size[1]+6,size[0]+6):
         raise ValueError("The reference and renderer dimensions differ")
     seeds={key:load_json(source/name) for key,name in case["seeds"].items()}
+    warm=not full_fit and bool(case.get("qualified_fit"))
+    qualified_seeds=load_qualified_fit(case,source) if warm else {}
     font=ROOT/case["font"]["path"]
     if sha256(font.read_bytes()).hexdigest()!=case["font"]["sha256"]:
         raise RuntimeError("Independent input font has changed")
@@ -177,11 +194,12 @@ def fit(case, source, fixture, output, compare_expected):
 
     # Bootstrap the basis renderer from pre-fit analytic seeds. Its 1x
     # component does not read the visual-only geometry or caption.
-    write_bezel_header(output/"parameters.h",seeds["base_geometry"],seeds["bezel_seed"])
-    geometry_seed=dict(seeds["visual_geometry_seed"],contrast=geometry.contrast_seed())
+    bezel_seed=qualified_seeds["bezel"] if warm else seeds["bezel_seed"]
+    write_bezel_header(output/"parameters.h",seeds["base_geometry"],bezel_seed)
+    geometry_seed=qualified_seeds["geometry"] if warm else dict(seeds["visual_geometry_seed"],contrast=geometry.contrast_seed())
     write_geometry_header(sharp/"sharp_geometry_parameters.h",geometry_seed)
     lib=compile_library(output,"bezel-seed.dylib",["ProceduralButton.c"])
-    fitted_bezel=bezel.fit_bezel(lib,reference,backdrop,mask,seeds["bezel_seed"],case["bezel"])
+    fitted_bezel=bezel.fit_bezel(lib,reference,backdrop,mask,bezel_seed,case["bezel"])
     write_json(output/"bezel-fit.json",fitted_bezel)
     write_bezel_header(output/"parameters.h",seeds["base_geometry"],fitted_bezel)
     print(f"Bezel rounding: {fitted_bezel['initial_score'][0]} -> {fitted_bezel['bezel_score']['differing']} differing pixels",flush=True)
@@ -190,7 +208,9 @@ def fit(case, source, fixture, output, compare_expected):
     background=composite(rgba,backdrop)
 
     # Exact caption outline fit from the independent pre-fit contours.
-    fitted_caption=caption.fit_exact_caption(reference,background,seeds["caption_seed"],case["caption_fit"])
+    caption_seed=qualified_seeds["caption"] if warm else seeds["caption_seed"]
+    caption_settings=dict(case["caption_fit"],outline_adjustments=[]) if warm else case["caption_fit"]
+    fitted_caption=caption.fit_exact_caption(reference,background,caption_seed,caption_settings)
     write_json(output/"caption-fit.json",fitted_caption)
     caption.write_caption_header(output/"caption_parameters.h",fitted_caption,exact=True)
     one=compile_library(output,"one-x.dylib",["ProceduralButton.c","ProceduralCaption.c"])
@@ -205,65 +225,77 @@ def fit(case, source, fixture, output, compare_expected):
         raise RuntimeError(f"Compiled original-scale fit failed: {one_score}")
     print("Compiled 100%: exact original reference match",flush=True)
 
-    # Compute the optical phase candidates on the prior visual contours.
-    visual_seed=seeds["visual_caption_seed"]
-    caption.write_caption_header(refined/"refined_caption_parameters.h",visual_seed)
-    caption.write_type_metrics(refined/"type_metrics.h",visual_seed)
-    hints.write_hint_header(refined/"hint_profile.h",visual_seed["gamma"],seeds["hint_seed"])
-    hintlib=compile_library(output,"hint-seed.dylib",["hidpi/refinement/RefinedCaption.c"])
-    initial_hints=hints.initial_hints(hintlib,reference.shape,visual_seed)
-    write_json(output/"initial-hints.json",initial_hints)
-    if [x["hints"] for x in initial_hints]!=[x["hints"] for x in seeds["hint_seed"]]:
-        print("Optical-phase search selected new starting phases",flush=True)
-
-    outlines=caption.font_outlines(font,case["caption"])
-    visual_caption=caption.fit_visual_caption(reference,background,visual_seed,
-                                              seeds["visual_caption_extent_seed"],outlines,
-                                              case["visual_caption_fit"])
-    write_json(output/"visual-caption-fit.json",visual_caption)
-    print(f"Visual caption fit RMSE {visual_caption['logical_rmse']:.6f}",flush=True)
-    caption.write_caption_header(refined/"refined_caption_parameters.h",visual_caption)
-    caption.write_type_metrics(refined/"type_metrics.h",visual_caption)
-    write_geometry_header(refined/"geometry_parameters.h",seeds["visual_geometry_seed"])
-    hintlib=compile_library(output,"hint-fitted.dylib",
-                            ["hidpi/refinement/ProceduralButton-refined.c","hidpi/refinement/RefinedCaption.c"],
-                            [output])
-    optical=hints.conserved_hints(hintlib,size,reference,backdrop,visual_caption,initial_hints,case["hint_fit"])
-    write_json(output/"optical-hint-fit.json",optical)
-    hints.write_hint_header(sharp/"sharp_hint_profile.h",visual_caption["gamma"],optical)
-
-    # Re-create the previous independent visual layer used as the contrast
-    # target. No saved native comparison screenshot is used as geometry input.
-    old=compile_library(output,"visual-contrast-seed.dylib",["hidpi/visual/ProceduralButton-clean.c"],[output])
-    shape=(2*reference.shape[0],2*reference.shape[1])
-    earlier=layer(old,size,shape,2.,visual=True)
-    fitted_geometry=geometry.fit_geometry(rgba,earlier,backdrop,size,seeds["visual_geometry_seed"])
-    write_json(output/"geometry-fit.json",fitted_geometry)
-
-    # Evaluate the recorded review candidates through the same native runtime.
     runtime=["ProceduralButton.c","ProceduralCaption.c","hidpi/sharpness/SharpCaption.c",
              "hidpi/LogicalReconstruction.c","hidpi/SmoothConservation.c","hidpi/HidpiButton.c"]
-    candidates=[]
-    selected=None
-    for recipe in case["contrast_variants"]:
-        candidate=geometry.variant(fitted_geometry,recipe)
-        write_geometry_header(sharp/"sharp_geometry_parameters.h",candidate)
-        candidate_lib=compile_library(output,f"candidate-{recipe['name']}.dylib",runtime)
-        records=evaluate(candidate_lib,size,reference,backdrop,case["contrast_probe"])
-        valid=qualified(records)
-        candidates.append({"name":recipe["name"],"qualified":valid,"scales":records})
-        print(f"Contrast candidate {recipe['name']}: {[r['reconstruction_diff']['differing'] for r in records]}",flush=True)
-        if recipe["name"]==case["reviewed_variant"]:
-            if not valid:
-                raise RuntimeError("The recorded contrast candidate no longer qualifies")
-            selected=candidate
-    write_json(output/"contrast-candidates.json",candidates)
-    if selected is None:
-        raise RuntimeError("The fitting recipe must identify its visually reviewed candidate")
+    if warm:
+        # Rebuild the previously qualified continuous geometry and vector
+        # parameters. The final native checks below are mandatory in this mode.
+        visual_caption=qualified_seeds["visual_caption"]
+        optical=qualified_seeds["optical_hints"]
+        selected=qualified_seeds["geometry"]
+        write_json(output/"visual-caption-fit.json",visual_caption)
+        write_json(output/"optical-hint-fit.json",optical)
+        caption.write_caption_header(refined/"refined_caption_parameters.h",visual_caption)
+        caption.write_type_metrics(refined/"type_metrics.h",visual_caption)
+        hints.write_hint_header(sharp/"sharp_hint_profile.h",visual_caption["gamma"],optical)
+    else:
+        # Compute the optical phase candidates on the prior visual contours.
+        visual_seed=seeds["visual_caption_seed"]
+        caption.write_caption_header(refined/"refined_caption_parameters.h",visual_seed)
+        caption.write_type_metrics(refined/"type_metrics.h",visual_seed)
+        hints.write_hint_header(refined/"hint_profile.h",visual_seed["gamma"],seeds["hint_seed"])
+        hintlib=compile_library(output,"hint-seed.dylib",["hidpi/refinement/RefinedCaption.c"])
+        initial_hints=hints.initial_hints(hintlib,reference.shape,visual_seed)
+        write_json(output/"initial-hints.json",initial_hints)
+        if [x["hints"] for x in initial_hints]!=[x["hints"] for x in seeds["hint_seed"]]:
+            print("Optical-phase search selected new starting phases",flush=True)
+
+        outlines=caption.font_outlines(font,case["caption"])
+        visual_caption=caption.fit_visual_caption(reference,background,visual_seed,
+                                                  seeds["visual_caption_extent_seed"],outlines,
+                                                  case["visual_caption_fit"])
+        write_json(output/"visual-caption-fit.json",visual_caption)
+        print(f"Visual caption fit RMSE {visual_caption['logical_rmse']:.6f}",flush=True)
+        caption.write_caption_header(refined/"refined_caption_parameters.h",visual_caption)
+        caption.write_type_metrics(refined/"type_metrics.h",visual_caption)
+        write_geometry_header(refined/"geometry_parameters.h",seeds["visual_geometry_seed"])
+        hintlib=compile_library(output,"hint-fitted.dylib",
+                                ["hidpi/refinement/ProceduralButton-refined.c","hidpi/refinement/RefinedCaption.c"],
+                                [output])
+        optical=hints.conserved_hints(hintlib,size,reference,backdrop,visual_caption,initial_hints,case["hint_fit"])
+        write_json(output/"optical-hint-fit.json",optical)
+        hints.write_hint_header(sharp/"sharp_hint_profile.h",visual_caption["gamma"],optical)
+
+        # Re-create the previous independent visual layer used as the contrast
+        # target. No saved native comparison screenshot is used as geometry input.
+        old=compile_library(output,"visual-contrast-seed.dylib",["hidpi/visual/ProceduralButton-clean.c"],[output])
+        shape=(2*reference.shape[0],2*reference.shape[1])
+        earlier=layer(old,size,shape,2.,visual=True)
+        fitted_geometry=geometry.fit_geometry(rgba,earlier,backdrop,size,seeds["visual_geometry_seed"])
+        write_json(output/"geometry-fit.json",fitted_geometry)
+
+        # Evaluate the recorded review candidates through the same native runtime.
+        candidates=[]
+        selected=None
+        for recipe in case["contrast_variants"]:
+            candidate=geometry.variant(fitted_geometry,recipe)
+            write_geometry_header(sharp/"sharp_geometry_parameters.h",candidate)
+            candidate_lib=compile_library(output,f"candidate-{recipe['name']}.dylib",runtime)
+            records=evaluate(candidate_lib,size,reference,backdrop,case["contrast_probe"])
+            valid=qualified(records)
+            candidates.append({"name":recipe["name"],"qualified":valid,"scales":records})
+            print(f"Contrast candidate {recipe['name']}: {[r['reconstruction_diff']['differing'] for r in records]}",flush=True)
+            if recipe["name"]==case["reviewed_variant"]:
+                if not valid:
+                    raise RuntimeError("The recorded contrast candidate no longer qualifies")
+                selected=candidate
+        write_json(output/"contrast-candidates.json",candidates)
+        if selected is None:
+            raise RuntimeError("The fitting recipe must identify its visually reviewed candidate")
     write_json(output/"selected-geometry.json",selected)
     write_geometry_header(sharp/"sharp_geometry_parameters.h",selected)
     final=compile_library(output,"HidpiButton.dylib",runtime)
-    expected=case.get("expected_native_sha256") if compare_expected else None
+    expected=case.get("expected_native_sha256") if compare_expected or warm else None
     records=evaluate(final,size,reference,backdrop,case["contrast_probe"],output=output,repeat=True,expected=expected)
     accepted_match=expected is not None and all(r["accepted_native_byte_identical"] for r in records)
 
@@ -285,6 +317,8 @@ def fit(case, source, fixture, output, compare_expected):
     result={"status":"failed" if warnings else "passed","name":case["name"],"reference_sha256":digest(rgb(reference)),
             "fixture_sha256":sha256(fixture.read_bytes()).hexdigest(),
             "input_sha256":case["input_sha256"],"selected_variant":case["reviewed_variant"],
+            "fit_mode":"qualified-warm" if warm else "full-optimization",
+            "qualified_fit_sha256":{name:entry["sha256"] for name,entry in case.get("qualified_fit",{}).items()} if warm else {},
             "toolchain":{"python":sys.version.split()[0],"torch":torch.__version__,"numpy":np.__version__,
                          "scipy":scipy.__version__,"clang":subprocess.check_output(["clang","--version"],text=True).splitlines()[0]},
             "one_x_compiled":one_score,"parameters_sha256":{str(p.relative_to(output)):sha256(p.read_bytes()).hexdigest()
@@ -303,13 +337,30 @@ def fit(case, source, fixture, output, compare_expected):
         raise RuntimeError("; ".join(warnings))
 
 
+def installed_case(case,case_path):
+    """Retain the recipe and evidence of an existing delivered renderer."""
+    if case.get("installed_recipe"):
+        case_path=ROOT/case["installed_recipe"]
+        case=load_json(case_path)
+    return case,case_path
+
+
+def fit_control_case(case,fixture,output,*,full_fit=False,seed_overrides=None,
+                     renderer_root=None,verify_accepted=False):
+    result=pipeline.fit_control(case,ROOT,fixture.resolve(),project_output(output),
+        full_fit=full_fit,seed_overrides=seed_overrides,
+        source_root=renderer_root.resolve() if renderer_root else ROOT,verify_accepted=verify_accepted)
+    print(f"Control fitting {result['status']}: {output/'fit-receipt.json'}")
+    return result
+
+
 def fit_backings(case, fixture, seed_path, output):
     output=project_output(output)
     output.mkdir(parents=True,exist_ok=True)
     size=tuple(case["cell_size"])
     if size!=(96,34):
         raise ValueError("The integrated neutral basis requires the regular 96×34 cell")
-    production=ROOT/"Libraries/NativeUI/Aqua/Fitted"
+    production=ROOT/"Libraries/NativeUI/Tiger/Fitted"
     runtime=output/"runtime"
     shutil.copytree(production,runtime,dirs_exist_ok=True)
     shutil.copy2(production.parent/"TigerPushButton.h",output/"TigerPushButton.h")
@@ -362,7 +413,7 @@ def fit_backings(case, fixture, seed_path, output):
 def fit_held(case, fixture, caption_seed, neutral_receipt, output):
     output=project_output(output)
     output.mkdir(parents=True,exist_ok=True)
-    production=ROOT/"Libraries/NativeUI/Aqua/Fitted"
+    production=ROOT/"Libraries/NativeUI/Tiger/Fitted"
     runtime=output/"runtime"
     shutil.copytree(production,runtime,dirs_exist_ok=True)
     shutil.copy2(production.parent/"TigerPushButton.h",output/"TigerPushButton.h")
@@ -471,7 +522,7 @@ def main():
     finalize.add_argument("--installed",type=Path,required=True,help="Exact installed qualification receipt")
     finalize.add_argument("--previous-installed",type=Path,help="Previous observations of an identical runtime")
     finalize.add_argument("--previous-package",type=Path,help="Exact archive used by those previous observations")
-    finalize.add_argument("--states",type=Path,required=True,help="Verified held, disabled and focused fitting receipt")
+    finalize.add_argument("--states",type=Path,help="Historical installed renderer's separate state fitting receipt")
     finalize.add_argument("--review",type=Path,required=True,help="Exploratory observations and hashed screenshot evidence")
     finalize.add_argument("--output",type=Path,required=True)
     backings=sub.add_parser("fit-backings",help="Reproduce integrated neutral panel calibration")
@@ -494,10 +545,13 @@ def main():
             p.add_argument("--seed-dir",type=Path)
             p.add_argument("--verify-accepted",action="store_true",
                            help="Require the recorded accepted native pixel hashes")
+            p.add_argument("--full-fit",action="store_true",
+                           help="Fit from the independent starting contours rather than the accepted seed")
         if name=="fit":
-            p.add_argument("--renderer-root",type=Path,help="Pinned source checkout for an RGB fitting recipe")
-            p.add_argument("--caption-seed",type=Path,help="Prior independent vector outline seed for RGB fitting")
-            p.add_argument("--cold-caption",action="store_true",help="Start RGB caption fitting from the independent font instead of the pinned fitted seed")
+            p.add_argument("--renderer-root",type=Path,help="Pinned source checkout containing the model renderer")
+            p.add_argument("--seed",action="append",default=[],metavar="NAME=PATH",help="Override an independent model parameter seed")
+            p.add_argument("--caption-seed",type=Path,help=argparse.SUPPRESS)
+            p.add_argument("--cold-caption",action="store_true",help=argparse.SUPPRESS)
         if name=="qualify":
             p.add_argument("--installed",action="store_true",
                            help="Exercise the exact current package through Review.command")
@@ -509,14 +563,23 @@ def main():
                            help="Revalidate the prior original replay receipts and resume the installed phase")
     args=parser.parse_args()
     case=load_json(args.case)
+    if args.command in ("self-test","fit-backings","fit-held") or (args.command=="finalize-review" and args.states):
+        case,args.case=installed_case(case,args.case)
     if args.command=="self-test":
         qualification.self_test(case)
+        from Fitting import pipeline_self_test
+        pipeline_self_test.self_test(ROOT,project_output(PRIVATE/"fitting/pipeline-self-test"))
     elif args.command=="finalize-review":
         output=project_output(args.output)
-        result=qualification.finalize_review(ROOT,case,args.prior.resolve(),args.installed.resolve(),
-                                             args.states.resolve(),args.review.resolve(),output,
-                                             args.previous_installed.resolve() if args.previous_installed else None,
-                                             args.previous_package.resolve() if args.previous_package else None)
+        previous=args.previous_installed.resolve() if args.previous_installed else None
+        previous_package=args.previous_package.resolve() if args.previous_package else None
+        if case.get("model_adapter") or case.get("cases"):
+            result=pipeline.finalize_control(ROOT,case,args.prior.resolve(),args.installed.resolve(),
+                args.review.resolve(),output,previous,previous_package)
+        else:
+            if args.states is None:parser.error("The historical installed recipe requires its state fitting receipt")
+            result=qualification.finalize_review(ROOT,case,args.prior.resolve(),args.installed.resolve(),
+                args.states.resolve(),args.review.resolve(),output,previous,previous_package)
         print(f"Qualification {result['status']}: {output/'qualification-receipt.json'}")
         if result["status"]!="passed":raise SystemExit(1)
     elif args.command=="fit-backings":
@@ -533,26 +596,32 @@ def main():
     elif args.command=="prepare":
         prepare(args.case,args.output)
     elif args.command=="fit":
-        if case["reference"].get("format")=="rgb":
-            if args.verify_accepted:
-                parser.error("This RGB recipe has no accepted installed raster hashes yet")
-            if args.cold_caption and args.caption_seed:
-                parser.error("Choose a cold caption fit or an explicit caption seed")
-            seed=args.caption_seed
-            if seed is None and not args.cold_caption and case.get("caption_seed"):
-                seed=ROOT/case["caption_seed"]["path"]
-                if sha256(seed.read_bytes()).hexdigest()!=case["caption_seed"]["sha256"]:
-                    raise ValueError("The pinned independent caption seed has changed")
-            result=color.fit(case,args.renderer_root.resolve() if args.renderer_root else ROOT,
-                             args.reference.resolve(),project_output(args.output),seed)
-            print(f"Color qualification {result['status']}: {args.output/'fit-receipt.json'}")
+        if case.get("model_adapter") or case.get("cases"):
+            seeds={}
+            for entry in args.seed:
+                name,separator,path=entry.partition("=")
+                if not name or not separator or not path:parser.error("A parameter seed must use NAME=PATH")
+                seeds[name]=Path(path)
+            if args.caption_seed:seeds["caption"]=args.caption_seed
+            result=fit_control_case(case,args.reference,args.output,full_fit=args.full_fit or args.cold_caption,
+                seed_overrides=seeds,renderer_root=args.renderer_root,verify_accepted=args.verify_accepted)
             if result["status"]!="passed":raise SystemExit(1)
         else:
-            fit(case,args.seed_dir or ROOT/case["seed_directory"],args.reference.resolve(),
-                args.output,args.verify_accepted)
+            fit_installed_renderer(case,args.seed_dir or ROOT/case["seed_directory"],args.reference.resolve(),
+                                   args.output,args.verify_accepted,args.full_fit)
     else:
-        if case["reference"].get("format")=="rgb":
-            parser.error("The RGB recipe requires its own installed qualification matrix")
+        if case.get("model_adapter") or case.get("cases"):
+            # The same reference, visual, service and review gates apply to
+            # every registered AppKit control model.
+            output=project_output(args.output)
+            reference=args.reference or output/"reference.npz"
+            if args.reference is None:prepare(args.case,reference)
+            result=pipeline.qualify_control(case,ROOT,reference.resolve(),output,full_fit=args.full_fit,
+                verify_accepted=args.verify_accepted,installed=args.installed,wait_seconds=args.wait_preview_seconds)
+            print(f"Complete control qualification: {result['status']}")
+            return 0 if result["status"]=="passed" else 1
+        if args.full_fit and args.reuse_fit:
+            parser.error("Choose full fitting or reuse of the previous fitting receipt")
         output=project_output(args.output)
         def run_fit():
             reference=args.reference.resolve() if args.reference else output/"reference.npz"
@@ -567,10 +636,15 @@ def main():
                 for name,expected in previous["parameters_sha256"].items():
                     if sha256((fitted/name).read_bytes()).hexdigest()!=expected:
                         raise RuntimeError(f"Fitted parameter input changed: {name}")
+                warm=previous.get("fit_mode")=="qualified-warm"
+                if warm:
+                    if previous.get("qualified_fit_sha256")!={name:entry["sha256"] for name,entry in case.get("qualified_fit",{}).items()}:
+                        raise RuntimeError("The previously used qualified parameters have changed")
+                    load_qualified_fit(case,(args.seed_dir or ROOT/case["seed_directory"]).resolve())
                 with np.load(reference,allow_pickle=False) as f:
                     target=np.ascontiguousarray(f["reference"],dtype=np.uint8)
                     backdrop=np.ascontiguousarray(f["backdrop"],dtype=np.uint8)
-                expected=case["expected_native_sha256"] if args.verify_accepted else None
+                expected=case["expected_native_sha256"] if args.verify_accepted or warm else None
                 rebuilt=evaluate(ctypes.CDLL(str(fitted/"HidpiButton.dylib")),tuple(case["cell_size"]),
                                  target,backdrop,case["contrast_probe"],repeat=True,expected=expected)
                 if not qualified(rebuilt) or (expected and not all(r["accepted_native_byte_identical"] for r in rebuilt)):
@@ -579,7 +653,7 @@ def main():
                 previous["reuse_verified"]=True
                 previous["rechecked_scales"]=rebuilt
                 return previous
-            fit(case,args.seed_dir or ROOT/case["seed_directory"],reference,output/"fitted",args.verify_accepted)
+            fit_installed_renderer(case,args.seed_dir or ROOT/case["seed_directory"],reference,output/"fitted",args.verify_accepted,args.full_fit)
             return load_json(output/"fitted/fit-receipt.json")
         run_installed=None
         if args.installed:

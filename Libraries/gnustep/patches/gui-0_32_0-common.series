@@ -18,9 +18,9 @@ patches/gui-0_32_0-color-panel-responder.patch
 patches/gui-0_32_0-context-submenu-click.patch
 patches/gui-0_32_0-open-panel-directory.patch
 patches/gui-0_32_0-text-editing-shortcuts.patch
-patches/gui-0_32_0-aqua-push-button.patch
+patches/gui-0_32_0-tiger-push-button.patch
 patches/gui-0_32_0-language-text.patch
 patches/gui-0_32_0-keyboard-access.patch
 patches/gui-0_32_0-application-shortcuts.patch
 patches/gui-0_32_0-service-shortcuts.patch
-patches/gui-0_32_0-aqua-button-services.patch
+patches/gui-0_32_0-tiger-button-services.patch

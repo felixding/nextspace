@@ -1,5 +1,5 @@
 /* Verify the self-drawn raster at native and fractional display densities. */
-#include "../../Libraries/NativeUI/Aqua/TigerPushButton.h"
+#include "../../Libraries/NativeUI/Tiger/TigerPushButton.h"
 #include <assert.h>
 #include <inttypes.h>
 #include <math.h>

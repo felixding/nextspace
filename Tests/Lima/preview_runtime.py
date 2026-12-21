@@ -128,7 +128,7 @@ def use_packaged_library_resources(stage, runtime, env):
     native = Path(stage) / 'native-ui'
     bundle = native / 'StandardPicker.bundle'
     bindings = native / 'DefaultKeyBindings.dict'
-    themes = [native / name for name in ('NextSpace.theme', 'Aqua.theme') if (native / name).is_dir()]
+    themes = [native / name for name in ('NextSpace.theme', 'Tiger.theme') if (native / name).is_dir()]
     if bundle.is_dir():
         replacements['ColorPickers'] = [bundle]
     if bindings.is_file():

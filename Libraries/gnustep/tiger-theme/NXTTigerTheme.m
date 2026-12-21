@@ -1,4 +1,4 @@
-/* Tiger push-button drawing and local session state. GPL-2.0-or-later. */
+/* Tiger push-button drawing and session theme state. GPL-2.0-or-later. */
 #import <AppKit/AppKit.h>
 #import <GNUstepGUI/GSTheme.h>
 #import <GNUstepGUI/GSDisplayServer.h>
@@ -7,19 +7,19 @@
 #include <dlfcn.h>
 #include <fontconfig/fontconfig.h>
 #import "TigerPushButton.h"
-#import "NXTAquaAccessibility.h"
+#import "NXTTigerAccessibility.h"
 #include <math.h>
 #include <string.h>
 
-@interface NXTAquaTheme : GSTheme
+@interface NXTTigerTheme : GSTheme
 {
   BOOL active;
-  BOOL didReadMode;
+  BOOL didReadTheme;
   BOOL workspaceOwner;
-  NSTimer *modeTimer;
-  NSString *modeMarkerPath;
-  NSString *modeMarker;
-  NSTimeInterval nextModeRetry;
+  NSTimer *themeTimer;
+  NSString *themeMarkerPath;
+  NSString *themeMarker;
+  NSTimeInterval nextThemeRetry;
   NSTimer *pulseTimer;
   NSHashTable *defaultViews;
   NSButton *trackingButton;
@@ -28,10 +28,10 @@
   NSCharacterSet *regularUnsupportedCharacters;
   NSCharacterSet *smallUnsupportedCharacters;
   NSButtonCell *fittedCaptionCell;
-  NXTAquaAccessibility *accessibility;
+  NXTTigerAccessibility *accessibility;
 }
 - (BOOL)active;
-- (void)readInitialMode;
+- (void)readInitialTheme;
 - (BOOL)setActive:(BOOL)value;
 - (void)refresh;
 - (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style;
@@ -54,7 +54,7 @@ extern NSString *GSSessionServiceName(NSString *) __attribute__((weak));
 - (NSDictionary *)GSReadRectAtBackingScale:(NSRect)rect;
 @end
 
-@interface NSCell (NXTAquaCaptionAttributes)
+@interface NSCell (NXTTigerCaptionAttributes)
 - (NSDictionary *)_nonAutoreleasedTypingAttributes;
 @end
 
@@ -68,18 +68,18 @@ static BOOL activeButtonWindow(NSWindow *window)
   return embeddedWindow(window) ? [window nxsAquaButtonWindowActive] : [window isKeyWindow];
 }
 
-static NSString *sessionModeMarkerPath(void)
+static NSString *sessionThemeMarkerPath(void)
 {
   NSDictionary *environment = [[NSProcessInfo processInfo] environment];
   NSString *runtime = [environment objectForKey:@"XDG_RUNTIME_DIR"];
   NSString *session = [environment objectForKey:@"NEXTSPACE_SESSION_ID"];
   if (![runtime isAbsolutePath] || ![session length] || ![session isEqual:[session lastPathComponent]]) return nil;
-  return [runtime stringByAppendingPathComponent:[@"nextspace-shell-mode-" stringByAppendingString:session]];
+  return [runtime stringByAppendingPathComponent:[@"nextspace-theme-" stringByAppendingString:session]];
 }
 
 /* SystemKit is built after the toolkit themes. Resolve the same session
  * settings API when the desktop runtime is present, including embedded hosts. */
-static NSDictionary *requestMode(void)
+static NSDictionary *requestTheme(void)
 {
   typedef NSDictionary *(*Request)(NSDictionary *);
   static Request request;
@@ -90,7 +90,7 @@ static NSDictionary *requestMode(void)
       if (systemKit) request = (Request)dlsym(systemKit,"OSERequestSessionSettings");
     }
   }
-  return request ? request(@{@"action":@"shell-mode"}) : nil;
+  return request ? request(@{@"action":@"theme"}) : nil;
 }
 
 static BOOL returnImage(NSButtonCell *cell)
@@ -128,7 +128,7 @@ static NSRect fromTigerRect(NXTTigerRect rect, NSRect bounds, BOOL flipped)
   return NSMakeRect(rect.x, y, rect.width, rect.height);
 }
 
-static void invalidateButtons(NSView *view, NXTAquaTheme *theme)
+static void invalidateButtons(NSView *view, NXTTigerTheme *theme)
 {
   if ([view isKindOfClass:[NSButton class]]) {
     NSButtonCell *cell = [(NSButton *)view cell];
@@ -341,24 +341,24 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   [NSGraphicsContext restoreGraphicsState];
 }
 
-@implementation NXTAquaTheme
+@implementation NXTTigerTheme
 
 - (id)initWithBundle:(NSBundle *)bundle
 {
   if ((self = [super initWithBundle:bundle])) {
     defaultViews = [[NSHashTable weakObjectsHashTable] retain];
-    accessibility=[NXTAquaAccessibility new];
+    accessibility=[NXTTigerAccessibility new];
     workspaceOwner = [[[NSProcessInfo processInfo] processName] isEqualToString:@"Workspace"];
-    modeMarkerPath = [sessionModeMarkerPath() copy];
-    if (!workspaceOwner && modeMarkerPath) {
+    themeMarkerPath = [sessionThemeMarkerPath() copy];
+    if (!workspaceOwner && themeMarkerPath) {
       // A session generation marker wakes clients that missed the distributed
       // notification. The actual selection is always obtained from Workspace.
-      modeTimer = [NSTimer scheduledTimerWithTimeInterval:.15 target:self
-        selector:@selector(checkModeMarker:) userInfo:nil repeats:YES];
-      [[NSRunLoop currentRunLoop] addTimer:modeTimer forMode:NSModalPanelRunLoopMode];
+      themeTimer = [NSTimer scheduledTimerWithTimeInterval:.15 target:self
+        selector:@selector(checkThemeMarker:) userInfo:nil repeats:YES];
+      [[NSRunLoop currentRunLoop] addTimer:themeTimer forMode:NSModalPanelRunLoopMode];
     }
     [[NSDistributedNotificationCenter defaultCenter] addObserver:self
-      selector:@selector(modeChanged:) name:@"NXTShellModeDidChange"
+      selector:@selector(themeChanged:) name:@"NXTThemeDidChange"
       object:GSSessionServiceName ? GSSessionServiceName(@"Workspace") : @"Workspace"];
     NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
     [center addObserver:self selector:@selector(windowStateChanged:) name:NSWindowDidBecomeKeyNotification object:nil];
@@ -372,9 +372,9 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   [[NSDistributedNotificationCenter defaultCenter] removeObserver:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
   [NSObject cancelPreviousPerformRequestsWithTarget:self];
-  [modeTimer invalidate];
-  [modeMarkerPath release];
-  [modeMarker release];
+  [themeTimer invalidate];
+  [themeMarkerPath release];
+  [themeMarker release];
   [pulseTimer invalidate];
   [defaultViews release];
   [regularCaptionFont release];
@@ -390,41 +390,41 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   if (active) invalidateButtons([[note object] contentView],self);
 }
 
-- (void)modeChanged:(NSNotification *)note
+- (void)themeChanged:(NSNotification *)note
 {
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(refresh) object:nil];
   [self performSelector:@selector(refresh) withObject:nil afterDelay:0];
 }
 
-- (void)checkModeMarker:(NSTimer *)timer
+- (void)checkThemeMarker:(NSTimer *)timer
 {
-  if ([[NSProcessInfo processInfo] systemUptime] < nextModeRetry) return;
-  NSString *marker = [NSString stringWithContentsOfFile:modeMarkerPath encoding:NSUTF8StringEncoding error:NULL];
-  if (marker && ![marker isEqual:modeMarker]) [self refresh];
+  if ([[NSProcessInfo processInfo] systemUptime] < nextThemeRetry) return;
+  NSString *marker = [NSString stringWithContentsOfFile:themeMarkerPath encoding:NSUTF8StringEncoding error:NULL];
+  if (marker && ![marker isEqual:themeMarker]) [self refresh];
 }
 
 - (void)refresh
 {
-  NSString *marker = modeMarkerPath ?
-    [NSString stringWithContentsOfFile:modeMarkerPath encoding:NSUTF8StringEncoding error:NULL] : nil;
-  NSDictionary *result = requestMode();
-  NSString *mode = [result objectForKey:@"mode"];
-  if (![mode isEqual:@"nextstep"] && !([mode isEqual:@"aqua"] && [[result objectForKey:@"theme"] isEqual:@"tiger"])) {
-    nextModeRetry = [[NSProcessInfo processInfo] systemUptime] + 2;
+  NSString *marker = themeMarkerPath ?
+    [NSString stringWithContentsOfFile:themeMarkerPath encoding:NSUTF8StringEncoding error:NULL] : nil;
+  NSDictionary *result = requestTheme();
+  NSString *identifier = [result objectForKey:@"theme"];
+  NSArray *available = [result objectForKey:@"available"];
+  if (![available isKindOfClass:[NSArray class]] || !identifier || ![available containsObject:identifier]) {
+    nextThemeRetry = [[NSProcessInfo processInfo] systemUptime] + 2;
     return;
   }
-  [modeMarker release];
-  modeMarker = [marker copy];
-  nextModeRetry = 0;
-  didReadMode = YES;
-  [self setActive:[[result objectForKey:@"mode"] isEqual:@"aqua"] &&
-                  [[result objectForKey:@"theme"] isEqual:@"tiger"]];
+  [themeMarker release];
+  themeMarker = [marker copy];
+  nextThemeRetry = 0;
+  didReadTheme = YES;
+  [self setActive:[identifier isEqual:@"tiger"]];
 }
 
-- (void)readInitialMode
+- (void)readInitialTheme
 {
-  if (didReadMode) return;
-  didReadMode = YES;
+  if (didReadTheme) return;
+  didReadTheme = YES;
   /* Workspace starts on NEXTSTEP and sets its local selection directly. */
   if (!workspaceOwner)
     [self refresh];
@@ -443,7 +443,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
       if (path && FcConfigAppFontAddFile(NULL, (const FcChar8 *)[path fileSystemRepresentation]))
         registered = YES;
       else
-        NSLog(@"Aqua caption font unavailable: %@", name);
+        NSLog(@"Tiger caption font unavailable: %@", name);
     }
     if (registered)
       [[GSFontEnumerator sharedEnumerator] enumerateFontsAndFamilies];
@@ -461,9 +461,9 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
 - (BOOL)setActive:(BOOL)value
 {
   if (active == value) return YES;
-  if (workspaceOwner && modeMarkerPath) {
+  if (workspaceOwner && themeMarkerPath) {
     NSString *marker = [[NSProcessInfo processInfo] globallyUniqueString];
-    if (![marker writeToFile:modeMarkerPath atomically:YES encoding:NSUTF8StringEncoding error:NULL]) return NO;
+    if (![marker writeToFile:themeMarkerPath atomically:YES encoding:NSUTF8StringEncoding error:NULL]) return NO;
   }
   active = value;
   [accessibility setActive:value];
@@ -474,7 +474,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
     pulseTimer = nil;
     [defaultViews removeAllObjects];
   }
-  [[NSNotificationCenter defaultCenter] postNotificationName:@"NXTAquaButtonAppearanceDidChange" object:nil];
+  [[NSNotificationCenter defaultCenter] postNotificationName:@"NXTButtonAppearanceDidChange" object:nil];
   for (NSWindow *window in [NSApp windows]) invalidateButtons([window contentView],self);
   return YES;
 }
@@ -640,18 +640,18 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   // Pointer-down selects the accent palette. The heartbeat stops while held.
   CGFloat tint = held ? 0 : .5+.5*sin([NSDate timeIntervalSinceReferenceDate]*4.0);
   NSButtonCell *button=(NSButtonCell *)cell;
-  if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE") && usesFittedCaption(button))
-    fprintf(stderr,"NXT_AQUA button draw %s %s\n",[NSStringFromClass([view class]) UTF8String],
+  if (getenv("NEXTSPACE_TIGER_CONTROL_TRACE") && usesFittedCaption(button))
+    fprintf(stderr,"NXT_TIGER button draw %s %s\n",[NSStringFromClass([view class]) UTF8String],
         [[button title] UTF8String]);
   if (!isDefault && !(focused&&held) && usesFittedCaption(button) &&
       drawFittedCancel(frame,view,held,!enabled,focused)) {
-    if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE"))
-      fprintf(stderr,"NXT_AQUA fitted Cancel held=%d\n",held);
+    if (getenv("NEXTSPACE_TIGER_CONTROL_TRACE"))
+      fprintf(stderr,"NXT_TIGER fitted Cancel held=%d\n",held);
     fittedCaptionCell=button;
     return;
   }
-  if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE") && usesFittedCaption(button))
-    fprintf(stderr,"NXT_AQUA generic Cancel held=%d focused=%d default=%d\n",held,focused,isDefault);
+  if (getenv("NEXTSPACE_TIGER_CONTROL_TRACE") && usesFittedCaption(button))
+    fprintf(stderr,"NXT_TIGER generic Cancel held=%d focused=%d default=%d\n",held,focused,isDefault);
   drawRasterButton(frame,view,smallButton(cell),enabled,isDefault || held,focused,tint);
 }
 @end

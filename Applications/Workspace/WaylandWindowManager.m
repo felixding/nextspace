@@ -33,9 +33,9 @@ static NSArray *windowManagerRunLoopModes(void)
     NSModalPanelRunLoopMode, NSEventTrackingRunLoopMode];
 }
 
-@interface GSTheme (WorkspaceShellMode)
-- (BOOL)aquaPushButtonsAvailable;
-- (BOOL)setAquaPushButtonsActive:(BOOL)value;
+@interface GSTheme (WorkspaceAppearance)
+- (BOOL)appearanceThemeAvailable:(NSString *)identifier;
+- (BOOL)setAppearanceTheme:(NSString *)identifier;
 @end
 
 @interface GSDisplayServer (WorkspaceDisplay)
@@ -76,7 +76,7 @@ static NSArray *windowManagerRunLoopModes(void)
   NSMutableDictionary *_pendingShades;
   BOOL _dockVisible, _dockCollapsed, _focusEventsEnabled;
   BOOL _updating, _startupFinished, _stopping;
-  BOOL _aquaShellActive;
+  NSString *_selectedTheme;
 }
 - (void)windowsChanged:(NSNotification *)notification;
 - (void)mouseOptionsChanged:(NSNotification *)notification;
@@ -297,6 +297,7 @@ static NSString *commandForPID(pid_t pid)
 - (id)init
 {
   if (!(self = [super init])) return nil;
+  _selectedTheme = [@"nextstep" copy];
   int descriptor = ws_shell_descriptor;
   ws_shell_descriptor = -1;
   _connection = [[WSShellConnection alloc] initWithFileDescriptor:descriptor];
@@ -377,6 +378,7 @@ static NSString *commandForPID(pid_t pid)
   [_dockApplications release]; [_dockApplicationNames release];
   [_foreignApplications release]; [_pendingShades release]; [_launchIcons release];
   [_launchedCommands release];
+  [_selectedTheme release];
   [_movingIcon release];
   [super dealloc];
 }
@@ -412,38 +414,36 @@ static NSString *commandForPID(pid_t pid)
 {
   [self outputsChanged:notification];
 }
-- (void)postShellModeChange
+- (void)postThemeChange
 {
-  [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTShellModeDidChange"
+  [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTThemeDidChange"
     object:WSSessionServiceName(@"Workspace") userInfo:nil deliverImmediately:YES];
 }
 
-- (NSDictionary *)shellModeSettings:(NSDictionary *)request
+- (NSDictionary *)themeSettings:(NSDictionary *)request
 {
   GSTheme *theme = [GSTheme theme];
-  BOOL available = [theme respondsToSelector:@selector(aquaPushButtonsAvailable)] &&
-                   [theme respondsToSelector:@selector(setAquaPushButtonsActive:)] &&
-                   [theme aquaPushButtonsAvailable];
-  id mode = [request objectForKey:@"mode"];
+  BOOL tigerAvailable = [theme respondsToSelector:@selector(appearanceThemeAvailable:)] &&
+                        [theme respondsToSelector:@selector(setAppearanceTheme:)] &&
+                        [theme appearanceThemeAvailable:@"tiger"];
+  NSArray *available = tigerAvailable ? @[@"nextstep", @"tiger"] : @[@"nextstep"];
   id choice = [request objectForKey:@"theme"];
   NSString *error = nil;
-  if (mode || choice) {
-    BOOL aqua = [mode isEqual:@"aqua"] && [choice isEqual:@"tiger"];
-    BOOL nextstep = [mode isEqual:@"nextstep"] && !choice;
-    if (!aqua && !nextstep) error = @"Invalid shell and theme selection.";
-    else if (aqua && !available) error = @"The Tiger push-button theme is unavailable.";
-    else if (aqua != _aquaShellActive) {
-      if ([theme setAquaPushButtonsActive:aqua]) {
-        _aquaShellActive = aqua;
-        [self performSelector:@selector(postShellModeChange) withObject:nil afterDelay:0];
+  if (choice) {
+    if (![choice isEqual:@"nextstep"] && ![choice isEqual:@"tiger"]) error = @"Invalid theme selection.";
+    else if (![available containsObject:choice]) error = @"The Tiger theme is unavailable.";
+    else if (![choice isEqual:_selectedTheme]) {
+      if ([theme setAppearanceTheme:choice]) {
+        [_selectedTheme release];
+        _selectedTheme = [choice copy];
+        [self performSelector:@selector(postThemeChange) withObject:nil afterDelay:0];
       } else error = @"The appearance could not be applied.";
     }
   }
   NSMutableDictionary *result = [NSMutableDictionary dictionaryWithDictionary:@{
-    @"mode": _aquaShellActive ? @"aqua" : @"nextstep",
-    @"available": available ? @[@"nextstep", @"aqua"] : @[@"nextstep"]
+    @"theme": _selectedTheme,
+    @"available": available
   }];
-  if (_aquaShellActive) [result setObject:@"tiger" forKey:@"theme"];
   if (error) [result setObject:error forKey:@"error"];
   return result;
 }
@@ -452,7 +452,7 @@ static NSString *commandForPID(pid_t pid)
   NSDictionary *request = OSESessionSettingsDecode(bytes);
   if ([[request objectForKey:@"schema"] integerValue] != 1) return nil;
   NSString *action = [request objectForKey:@"action"];
-  if ([action isEqual:@"shell-mode"]) return OSESessionSettingsEncode([self shellModeSettings:request]);
+  if ([action isEqual:@"theme"]) return OSESessionSettingsEncode([self themeSettings:request]);
   if ([action isEqual:@"wallpaper-library"]) {
     NSString *path = [[NSBundle mainBundle] pathForResource:@"DesktopPictures" ofType:nil];
     return path ? OSESessionSettingsEncode(@{@"directory":path}) : nil;

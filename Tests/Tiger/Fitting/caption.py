@@ -121,7 +121,7 @@ def model(on, ends, bounds, subdivisions=32):
             t(X.ravel())[:, None], t(Y.ravel())[:, None], x0, x1, y0, y1)
 
 
-def coverage(points, m, shape):
+def coverage(points, m, shape, signed=False):
     _, _, M, links, X, Y, x0, x1, y0, y1 = m
     v = M@points
     w = v[links]
@@ -139,7 +139,10 @@ def coverage(points, m, shape):
     good = step.abs()>1e-7
     avg = torch.where(good, (primitive(xb)-primitive(xa))/torch.where(good,step,torch.ones_like(step)),
                       ((xa+xb)*.5).clamp(0,1))
-    area = (vy*(hi-lo)*avg).sum(1).abs().clamp(0,1).reshape(y1-y0,x1-x0)
+    area = (vy*(hi-lo)*avg).sum(1)
+    if not signed:
+        area = area.abs().clamp(0,1)
+    area = area.reshape(y1-y0,x1-x0)
     h,w = shape
     return torch.nn.functional.pad(area,(x0,w-x1,y0,h-y1))
 

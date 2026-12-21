@@ -2,7 +2,7 @@
  * Their attributes, Press and Show Menu still use the native control API.
  * GPL-2.0-or-later. */
 #import <AppKit/AppKit.h>
-#import "NXTAquaAccessibility.h"
+#import "NXTTigerAccessibility.h"
 #include <gio/gio.h>
 #include <atspi/atspi-constants.h>
 
@@ -67,10 +67,10 @@ static const char xml[]=
 "</interface>"
 "</node>";
 
-@class NXTAquaAccessibility;
+@class NXTTigerAccessibility;
 @interface NXTAccessibleNode : NSObject {
 @public
-  NXTAquaAccessibility *bridge;
+  NXTTigerAccessibility *bridge;
   id object;
   NSString *path, *parent;
   NSMutableArray *children;
@@ -104,7 +104,7 @@ static const char xml[]=
 }
 @end
 
-@interface NXTAquaAccessibility () {
+@interface NXTTigerAccessibility () {
   GDBusConnection *bus;
   GDBusNodeInfo *interfaces;
   NSMutableDictionary *nodes;
@@ -261,7 +261,7 @@ static void cacheMethod(GDBusConnection *connection,const gchar *sender,const gc
  const gchar *interface,const gchar *name,GVariant *parameters,GDBusMethodInvocation *call,gpointer data)
 {
   @autoreleasepool {
-    NXTAquaAccessibility *bridge=data;
+    NXTTigerAccessibility *bridge=data;
     if (!strcmp(name,"GetItems"))
       g_dbus_method_invocation_return_value(call,g_variant_new("(@a(" CACHE_ITEM "))",[bridge cacheItems]));
     else g_dbus_method_invocation_return_error(call,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown cache method");
@@ -270,7 +270,7 @@ static void cacheMethod(GDBusConnection *connection,const gchar *sender,const gc
 
 static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
 
-@implementation NXTAquaAccessibility
+@implementation NXTTigerAccessibility
 - (id)init {
   if((self=[super init]))nodes=[NSMutableDictionary new];
   return self;

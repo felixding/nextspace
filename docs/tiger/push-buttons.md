@@ -22,7 +22,7 @@ These results qualify the original reference harness. They are independent of th
 
 ## Implementation and qualification
 
-The native patch routes ordinary GNUstep button drawing, size, hit geometry and activation through a separate `Aqua.theme` object while retaining the current GNUstep theme for other hooks. Workspace controls the session selection through `OSERequestSessionSettings`. The Appearance pane exposes the effective selection and uses the session change notification.
+The native patch routes ordinary GNUstep button drawing, size, hit geometry and activation through a separate `Tiger.theme` object while retaining the current GNUstep theme for other hooks. Workspace controls the session selection through `OSERequestSessionSettings`. The Appearance pane exposes the effective selection and uses the session change notification.
 
 The original AquaOS toolkit provider and GTK/Qt activation patches used the translated Apple code and artwork. The new face derives its geometry from observed dimensions and uses independently authored gradients. The GTK 3, GTK 4 and Qt adapters use the shared native drawing and natural size when Tiger is selected and refresh when the selection changes. Their original widget classes still own action delivery.
 
@@ -32,7 +32,7 @@ The accepted AquaOS compiled source list and source archive are pinned in [refer
 
 | AquaOS source | NEXTSPACE disposition |
 | --- | --- |
-| `appkit_provider.c`, `appkit_button_scale.inc` | Independent face and shared geometry in `NXTAquaTheme.m` and `TigerPushButton.c`; previous color sampling is reference-only. |
+| `appkit_provider.c`, `appkit_button_scale.inc` | Independent face and shared geometry in `NXTTigerTheme.m` and `TigerPushButton.c`; previous color sampling is reference-only. |
 | `nextspace-button-events.patch` | Existing NativeUI ABI retained with an optional appearance query and control window activation flag. Full pointer and action repair remains open. |
 | `nextspace-stock-button-action.patch`, `gtk2-stock-button-action.patch`, `gtk3-stock-button-action.patch`, `qt6-stock-button-action.patch` | Historical activation boundaries recorded; native AppKit implements the timed `performClick` path. Toolkit accessibility dispatch and synchronous callback ordering remain open. |
 | `qt6-slider-action-lifetime.patch`, `qt6-stock-dial-layout.patch` | Required predecessors if rebuilding the stock Qt Widgets library. The current NEXTSPACE adapter build uses the distribution Qt library. |
@@ -166,7 +166,7 @@ archive remains the published cumulative package.
 ### Deterministic procedural renderer
 
 The button face, pressed and default colors, shadow and focus halo now use
-`Libraries/NativeUI/Aqua/TigerPushButton.c`. The C renderer evaluates the
+`Libraries/NativeUI/Tiger/TigerPushButton.c`. The C renderer evaluates the
 independently authored rounded geometry and lighting on a four-by-four sample
 grid per device pixel. It composites fixed-point premultiplied RGBA and emits
 eight-bit pixels in display order. The shared AppKit theme aligns the output
@@ -217,7 +217,7 @@ completed cleanly.
 ## Installed fitted Cancel integration
 
 The independently fitted idle regular Cancel renderer is integrated in
-`Libraries/NativeUI/Aqua/Fitted` and called by the shared Aqua AppKit theme.
+`Libraries/NativeUI/Tiger/Fitted` and called by the shared Tiger AppKit theme.
 The host replays at the native and embedded neutral backing values (170 and
 168) each have zero differing pixels at 100%. The deterministic C raster
 reconstructs each logical anchor exactly at 125%, 150%, 175% and 200%.

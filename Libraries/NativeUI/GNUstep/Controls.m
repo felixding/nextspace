@@ -807,7 +807,7 @@ int nxs_gnustep_control_field_appearance(NXSControl *control,NXSFieldAppearance 
 }
 
 @interface GSTheme (NXSButtonAppearance)
-- (GSTheme *)aquaPushButtonThemeForCell:(NSCell *)cell;
+- (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell;
 @end
 
 int nxs_gnustep_control_uses_aqua_button(NXSControl *control)
@@ -815,8 +815,8 @@ int nxs_gnustep_control_uses_aqua_button(NXSControl *control)
   if (!control || control->kind != NXS_BUTTON) return 0;
   @autoreleasepool {
     GSTheme *theme=[GSTheme theme];
-    BOOL selected=[theme respondsToSelector:@selector(aquaPushButtonThemeForCell:)] &&
-      [theme aquaPushButtonThemeForCell:[(NSButton *)control->view cell]] != nil;
+    BOOL selected=[theme respondsToSelector:@selector(selectedPushButtonThemeForCell:)] &&
+      [theme selectedPushButtonThemeForCell:[(NSButton *)control->view cell]] != nil;
     if (selected!=control->aqua_button) {
       control->aqua_button=selected;
       [control->view setNeedsDisplay:YES];

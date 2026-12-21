@@ -246,8 +246,13 @@ def desktop_build(source, work, runtime, logs):
     wayland = build / 'stage-wayland/Library'
     replace(wayland / 'Bundles/libgnustep-wayland-032.bundle', native / 'libgnustep-wayland-032.bundle', copy_links=False)
     replace(wayland / 'bin/gpbs-wayland', native / 'gpbs-wayland')
-    for theme in ('NextSpace.theme', 'Aqua.theme'):
+    for theme in ('NextSpace.theme', 'Tiger.theme'):
         replace(stage / 'Library/Themes' / theme, native / theme, copy_links=False)
+    legacy_theme = native / 'Aqua.theme'
+    if legacy_theme.is_symlink():
+        legacy_theme.unlink()
+    elif legacy_theme.is_dir():
+        shutil.rmtree(legacy_theme)
     for category, name in (('KeyBindings', 'DefaultKeyBindings.dict'), ('ColorPickers', 'StandardPicker.bundle'), ('Services', 'GSspell.service')):
         resource = stage / 'Library' / category / name
         if resource.exists():

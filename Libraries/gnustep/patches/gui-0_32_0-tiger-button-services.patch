@@ -7,8 +7,8 @@
 +  GSTheme *theme = [GSTheme theme];
 +  if (_defaultButtonCell && _defaultButtonCell != aCell &&
 +      [[_defaultButtonCell keyEquivalent] isEqualToString: @"\r"] &&
-+      [theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)] &&
-+      [theme performSelector: @selector(aquaPushButtonThemeForCell:) withObject: _defaultButtonCell])
++      [theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)] &&
++      [theme performSelector: @selector(selectedPushButtonThemeForCell:) withObject: _defaultButtonCell])
 +    {
 +      [_defaultButtonCell setKeyEquivalent: @""];
 +      [_defaultButtonCell setKeyEquivalentModifierMask: 0];
@@ -29,13 +29,13 @@
  
  #import "GSFastEnumeration.h"
 @@ -49,6 +51,10 @@
- - (GSTheme *)aquaPushButtonThemeForCell: (NSCell *)cell;
+ - (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
  - (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
  - (void)setTrackingButton: (NSButton *)button;
 +@end
 +
-+@interface NSButton (NXTAquaServices)
-+- (BOOL) _nxsAquaButton;
++@interface NSButton (NXTThemeServices)
++- (BOOL) _nxsThemedButton;
  @end
  
  @interface NSButtonCell (_NSButton_Private_)
@@ -43,7 +43,7 @@
    [_window disableKeyEquivalentForDefaultButtonCell];
    [_cell setShowsFirstResponder: YES];
    [self setNeedsDisplay: YES];
-+  if ([self _nxsAquaButton])
++  if ([self _nxsThemedButton])
 +    NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
  
    return YES;
@@ -52,7 +52,7 @@
    [_window enableKeyEquivalentForDefaultButtonCell];
    [_cell setShowsFirstResponder: NO];
    [self setNeedsDisplay: YES];
-+  if ([self _nxsAquaButton])
++  if ([self _nxsThemedButton])
 +    NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
  
    return YES;
@@ -61,23 +61,23 @@
    [super mouseDown: event];
  }
  
-+/* The ordinary Aqua button exposes its cell menu and native accessibility
++/* The themed ordinary button exposes its cell menu and native accessibility
 + * through the same public button routes used by real applications. */
-+- (BOOL) _nxsAquaButton
++- (BOOL) _nxsThemedButton
 +{
 +  GSTheme *theme = [GSTheme theme];
-+  return [theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)] &&
-+    [theme aquaPushButtonThemeForCell: _cell] != nil;
++  return [theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)] &&
++    [theme selectedPushButtonThemeForCell: _cell] != nil;
 +}
 +
 +- (NSMenu *) menuForEvent: (NSEvent *)event
 +{
-+  if ([self _nxsAquaButton] && [_cell menu])
++  if ([self _nxsThemedButton] && [_cell menu])
 +    return [_cell menu];
 +  return [super menuForEvent: event];
 +}
 +
-+- (BOOL) isAccessibilityElement { return [self _nxsAquaButton]; }
++- (BOOL) isAccessibilityElement { return [self _nxsThemedButton]; }
 +- (NSString *) accessibilityRole { return NSAccessibilityButtonRole; }
 +- (NSString *) accessibilityLabel { return [self title]; }
 +- (NSString *) accessibilityTitle { return [self title]; }
@@ -151,8 +151,8 @@
  {
    BOOL flag = [super sendAction: theAction
                               to: theTarget];
-+  if (flag && [self _nxsAquaButton] && getenv("NEXTSPACE_AQUA_CONTROL_TRACE"))
-+    NSLog(@"NXT_AQUA button action %@ %@", NSStringFromClass([self class]), [self title]);
++  if (flag && [self _nxsThemedButton] && getenv("NEXTSPACE_TIGER_CONTROL_TRACE"))
++    NSLog(@"NXT_TIGER button action %@ %@", NSStringFromClass([self class]), [self title]);
    if (flag == YES)
      {
 --- a/Source/NSAccessibility.m

@@ -1,5 +1,5 @@
 /* Geometry assertions derived from the original 8H1619 replay. */
-#include "../../Libraries/NativeUI/Aqua/TigerPushButton.h"
+#include "../../Libraries/NativeUI/Tiger/TigerPushButton.h"
 #include <assert.h>
 #include <stdio.h>
 

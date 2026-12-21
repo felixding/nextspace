@@ -46,7 +46,7 @@ def compile_probes(work):
     config="/usr/NextSpace/bin/gnustep-config"
     flags=shlex.split(subprocess.check_output([config,"--objc-flags"],text=True))
     gui=shlex.split(subprocess.check_output([config,"--gui-libs"],text=True))
-    for name,src in (("mode","mode.m"),("probe-native","cancel-native.m")):
+    for name,src in (("theme","theme.m"),("probe-native","cancel-native.m")):
         command=["clang",*flags,str(probes/src),"-o",str(work/name),*gui,"-ldl",
                  "-Wl,-rpath,/usr/NextSpace/lib", "-Wl,-rpath,/Library/Libraries"]
         result=subprocess.run(command,cwd=work,capture_output=True,text=True)
@@ -57,9 +57,9 @@ def compile_probes(work):
             if result.returncode==0:
                 results["GNUstep"].update(source_sha256=sha256((probes/src).read_bytes()).hexdigest(),binary_sha256=sha256((work/name).read_bytes()).hexdigest())
         else:
-            results["mode"]={"status":"passed" if result.returncode==0 else "failed","log":f"compile-{name}.log"}
+            results["theme"]={"status":"passed" if result.returncode==0 else "failed","log":f"compile-{name}.log"}
             if result.returncode==0:
-                results["mode"].update(source_sha256=sha256((probes/src).read_bytes()).hexdigest(),binary_sha256=sha256((work/name).read_bytes()).hexdigest())
+                results["theme"].update(source_sha256=sha256((probes/src).read_bytes()).hexdigest(),binary_sha256=sha256((work/name).read_bytes()).hexdigest())
     (work/"compile.json").write_text(json.dumps(results,indent=2)+"\n")
     print(json.dumps(results),flush=True)
 
@@ -357,7 +357,7 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
     native_env=wait_until(lambda:environment(root,"Preferences") or environment(root,"Workspace"),12)
     runtime_receipt=json.loads((root/"runtime-install.json").read_text())
     stage=Path(runtime_receipt["stage"])
-    runtime_receipt["aqua_binary_sha256"]=sha256((stage/"native-ui/Aqua.theme/Aqua").read_bytes()).hexdigest()
+    runtime_receipt["tiger_binary_sha256"]=sha256((stage/"native-ui/Tiger.theme/Tiger").read_bytes()).hexdigest()
     sys.path.insert(0,"/workspace/Tests/Lima")
     from preview_toolkit_apps import toolkit_command
     toolkit_env=environment(root,"konsole") or native_env
@@ -384,15 +384,15 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
 
     def wants(operation):return selected_operations is None or operation in selected_operations
 
-    def mode(value=None):
-        command=[str(work/"mode")]+([value] if value else [])
+    def theme(value=None):
+        command=[str(work/"theme")]+([value] if value else [])
         reply=subprocess.check_output(command,env=native_env,text=True,timeout=15)
         result=json.loads(reply)
-        if value and result.get("mode")!=value:raise RuntimeError(f"Mode request failed: {result}")
+        if value and result.get("theme")!=value:raise RuntimeError(f"Theme request failed: {result}")
         return result
 
     def keyboard_access(value=None):
-        command=[str(work/"mode"),"--keyboard-access"]+([str(value)] if value is not None else [])
+        command=[str(work/"theme"),"--keyboard-access"]+([str(value)] if value is not None else [])
         return json.loads(subprocess.check_output(command,env=native_env,text=True,timeout=10))
 
     def real_application():
@@ -457,7 +457,7 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
             document=work/f"{tag}-document.txt"
             original="Original text\n";document.write_text(original)
             def state():
-                reply=subprocess.run([str(work/"mode"),"--textedit-state"],env=native_env,
+                reply=subprocess.run([str(work/"theme"),"--textedit-state"],env=native_env,
                                      capture_output=True,text=True,timeout=10)
                 with (work/f"{tag}-state.jsonl").open("a") as trace:
                     trace.write(json.dumps({"exit":reply.returncode,"stdout":reply.stdout,"stderr":reply.stderr})+"\n")
@@ -506,10 +506,10 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
         return {"status":"passed" if all(c["status"]=="passed" for c in cases) else "failed",
                 "cases":cases,"executable":str(program)}
 
-    initial=mode();original_mode=initial["mode"];original_scale=seat.head()["scale"]
-    (work/"initial.json").write_text(json.dumps({"mode":initial,"scale":original_scale},indent=2))
+    initial=theme();original_theme=initial["theme"];original_scale=seat.head()["scale"]
+    (work/"initial.json").write_text(json.dumps({"appearance":initial,"scale":original_scale},indent=2))
     try:
-        if "aqua" not in initial.get("available",[]):raise RuntimeError("The packaged desktop has no available Aqua mode")
+        if "tiger" not in initial.get("available",[]):raise RuntimeError("The packaged desktop has no available Tiger theme")
         for toolkit in toolkits:
             label=toolkit.lower().replace(" ","-")
             compiled=compile_results[toolkit]
@@ -519,9 +519,9 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
             app=None
             screen_reader=None;initial_reader=None
             try:
-                mode("aqua");seat.scale(120)
+                theme("tiger");seat.scale(120)
                 command=[str(work/compiled["program"])]
-                process_env=dict(envs[toolkit], NEXTSPACE_AQUA_CONTROL_TRACE="1")
+                process_env=dict(envs[toolkit], NEXTSPACE_TIGER_CONTROL_TRACE="1")
                 if toolkit!="GNUstep":command,process_env=toolkit_command(stage,command,dict(process_env))
                 if toolkit=="GTK 2" and native_env.get("DISPLAY"):
                     process_env.update(DISPLAY=native_env["DISPLAY"],GDK_BACKEND="x11")
@@ -619,21 +619,21 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                                                 top+math.ceil(b["h"]*density)))
                         app.send("focus-entry");time.sleep(.15)
                         w=win();seat.pointer(w["x"]+w["width"]//2,w["y"]+w["height"]-2)
-                        before=app.state();initial_aqua=frame(f"{label}-{case}-aqua-before")
-                        mode("nextstep");time.sleep(.4)
+                        before=app.state();initial_tiger=frame(f"{label}-{case}-tiger-before")
+                        theme("nextstep");time.sleep(.4)
                         restored=app.state();nextstep1=frame(f"{label}-{case}-nextstep-before")
-                        mode("aqua");time.sleep(.4);after=app.state();aqua2=frame(f"{label}-{case}-aqua-after")
-                        mode("nextstep");time.sleep(.4);nextstep2=frame(f"{label}-{case}-nextstep-after")
-                        mode("aqua");time.sleep(.2)
+                        theme("tiger");time.sleep(.4);after=app.state();tiger2=frame(f"{label}-{case}-tiger-after")
+                        theme("nextstep");time.sleep(.4);nextstep2=frame(f"{label}-{case}-nextstep-after")
+                        theme("tiger");time.sleep(.2)
                         if before["actions"]!=restored["actions"] or before["actions"]!=after["actions"] or actions()!=before["actions"]:
-                            raise AssertionError("Mode change invoked a button action")
+                            raise AssertionError("Theme change invoked a button action")
                         if after["cancel"]["identity"]!=identity or not after["unsaved_preserved"]:
-                            raise AssertionError("Mode change replaced control or lost model")
-                        aqua_same=initial_aqua.size==aqua2.size and initial_aqua.tobytes()==aqua2.tobytes()
+                            raise AssertionError("Theme change replaced control or lost model")
+                        tiger_same=initial_tiger.size==tiger2.size and initial_tiger.tobytes()==tiger2.tobytes()
                         next_same=nextstep1.size==nextstep2.size and nextstep1.tobytes()==nextstep2.tobytes()
-                        return {"model_preserved":True,"identity":identity,"nextstep_mode":True,
-                                "aqua_mode":True,"aqua_pixels_restored":aqua_same,"nextstep_pixels_restored":next_same,
-                                "status":"passed" if aqua_same and next_same else "failed"}
+                        return {"model_preserved":True,"identity":identity,"nextstep_theme":True,
+                                "tiger_theme":True,"tiger_pixels_restored":tiger_same,"nextstep_pixels_restored":next_same,
+                                "status":"passed" if tiger_same and next_same else "failed"}
                     if wants("appearance_roundtrip"):measure(toolkit,"appearance_roundtrip",switch,case)
                 seat.scale(120)
 
@@ -1012,10 +1012,10 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                 seat.scale(120)
                 if wants("appkit_ownership"):
                     mappings=(Path('/proc')/str(app.proc.pid)/"maps").read_text().splitlines()
-                    providers=sorted({line.split()[-1] for line in mappings if any(key in line for key in ("libgnustep-gui","Aqua.theme","libnextspace-native-ui","libnextspace-gtk","libnextspace-qt"))})
+                    providers=sorted({line.split()[-1] for line in mappings if any(key in line for key in ("libgnustep-gui","Tiger.theme","libnextspace-native-ui","libnextspace-gtk","libnextspace-qt"))})
                     traces=(work/f"{label}-stderr.log").read_text(errors="replace")
-                    draws=traces.count("NXT_AQUA button draw NSButton Cancel")
-                    dispatches=traces.count("NXT_AQUA button action NSButton Cancel")
+                    draws=traces.count("NXT_TIGER button draw NSButton Cancel")
+                    dispatches=traces.count("NXT_TIGER button action NSButton Cancel")
                     record(toolkit,"appkit_ownership","passed" if draws and dispatches else "open",
                            mapped_providers=providers,draw_entries=draws,action_dispatches=dispatches,
                            trace=f"{label}-stderr.log")
@@ -1145,15 +1145,15 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                 if app:app.close()
                 if screen_reader is not None and initial_reader is not None:
                     screen_reader.screen_reader_enabled(initial_reader)
-        mode("aqua");seat.scale(120)
+        theme("tiger");seat.scale(120)
         if wants("real_application"):
             if "GTK 3" in toolkits:measure("GTK 3","real_application",real_application)
             measure("GNUstep","real_application",native_application)
         save()
     finally:
         try:
-            seat.scale(original_scale);mode(original_mode)
-            (work/"restored.json").write_text(json.dumps({"mode":mode(),"scale":seat.head()["scale"]})+"\n")
+            seat.scale(original_scale);theme(original_theme)
+            (work/"restored.json").write_text(json.dumps({"appearance":theme(),"scale":seat.head()["scale"]})+"\n")
         except Exception as exc:
             (work/"restore-error.txt").write_text(str(exc))
         save()

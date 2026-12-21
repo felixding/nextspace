@@ -69,13 +69,13 @@ render_nextspirit_artwork theme "$build/theme/Resources/ThemeImages"
   stage theme-build make
   runtime_install theme make install
 )
-copy_sources "$repo/Libraries/gnustep/aqua-theme" "$build/aqua-theme"
-cp "$repo/Libraries/NativeUI/Aqua/TigerPushButton.c" "$repo/Libraries/NativeUI/Aqua/TigerPushButton.h" "$build/aqua-theme/"
-copy_sources "$repo/Libraries/NativeUI/Aqua/Fitted" "$build/aqua-theme/Fitted"
+copy_sources "$repo/Libraries/gnustep/tiger-theme" "$build/tiger-theme"
+cp "$repo/Libraries/NativeUI/Tiger/TigerPushButton.c" "$repo/Libraries/NativeUI/Tiger/TigerPushButton.h" "$build/tiger-theme/"
+copy_sources "$repo/Libraries/NativeUI/Tiger/Fitted" "$build/tiger-theme/Fitted"
 (
-  cd "$build/aqua-theme"
-  stage aqua-theme-build make
-  runtime_install aqua-theme make install
+  cd "$build/tiger-theme"
+  stage tiger-theme-build make
+  runtime_install tiger-theme make install
 )
 runtime_install icon-tile sh -c 'install -D -m644 "$1" "${DESTDIR:-}/Library/Images/common_Tile.tiff"' \
   sh "$build/theme/Resources/ThemeImages/common_Tile.tiff"

@@ -210,32 +210,38 @@ def run(executable, probe, env, command, query, processes, artifacts):
                 for line in mappings if any(token in line for token in ("libgnustep-base.so.", "libgnustep-gui.so.",
                     "libgnustep-wayland-", "SystemKit.framework", "DesktopKit.framework"))})), indent=2) + "\n")
     module_runtime('Font')
-    shell_request = artifacts / "shell-mode-request.json"
+    theme_request = artifacts / "theme-request.json"
 
-    def request_shell(**changes):
-        shell_request.write_text(json.dumps(dict(action="shell-mode", **changes)))
-        return query("--display-request", str(shell_request))
+    def request_theme(**changes):
+        theme_request.write_text(json.dumps(dict(action="theme", **changes)))
+        return query("--display-request", str(theme_request))
 
-    initial_shell = request_shell()
-    assert initial_shell["mode"] == "nextstep" and "theme" not in initial_shell
-    assert font["shell_mode"]["shell_selection"] == 0 and not font["shell_mode"]["theme_visible"]
-    if "aqua" in initial_shell["available"]:
+    initial_theme = request_theme()
+    assert initial_theme["theme"] == "nextstep" and "mode" not in initial_theme
+    assert font["theme"]["selection"] == "NeXTSTEP" and font["theme"]["nextstep_enabled"]
+    themes = font["theme"]
+    assert themes["count"] == len(initial_theme["available"])
+    assert themes["horizontal_scroller"] == (themes["document_width"] > themes["viewport_width"])
+    if "tiger" in initial_theme["available"]:
         try:
-            assert request_shell(mode="aqua", theme="unknown")["error"]
+            invalid = request_theme(theme="unknown")
+            assert invalid["error"] and invalid["theme"] == "nextstep"
             for _ in range(2):
-                changed = query("--preferences-action", "Font", "shellSelector", "1")["controls"]["shell_mode"]
-                assert changed["shell_selection"] == 1 and changed["theme_selection"] == "Tiger"
-                assert changed["theme_enabled"] and changed["theme_visible"]
-                assert request_shell(mode="aqua", theme="tiger")["mode"] == "aqua"
-                assert request_shell(mode="nextstep", theme="tiger")["mode"] == "aqua"
-                changed = query("--preferences-action", "Font", "shellSelector", "0")["controls"]["shell_mode"]
-                assert changed["shell_selection"] == 0 and not changed["theme_enabled"] and not changed["theme_visible"]
-                assert request_shell()["mode"] == "nextstep"
+                changed = query("--preferences-action", "Font", "themeSelector", "1")["controls"]["theme"]
+                assert changed["selection"] == "Tiger" and changed["tiger_enabled"]
+                assert request_theme(theme="tiger")["theme"] == "tiger"
+                invalid = request_theme(theme="aqua")
+                assert invalid["error"] and invalid["theme"] == "tiger"
+                changed = query("--preferences-action", "Font", "themeSelector", "0")["controls"]["theme"]
+                assert changed["selection"] == "NeXTSTEP" and changed["tiger_enabled"]
+                assert request_theme()["theme"] == "nextstep"
         finally:
-            request_shell(mode="nextstep")
+            request_theme(theme="nextstep")
     else:
-        assert not font["shell_mode"]["aqua_available"] and not font["shell_mode"]["theme_enabled"]
-        assert not font["shell_mode"]["theme_visible"]
+        assert not font["theme"]["tiger_enabled"]
+        assert "Tiger" not in font["theme"]["titles"]
+        unavailable = request_theme(theme="tiger")
+        assert unavailable["error"] and unavailable["theme"] == "nextstep"
     assert font["font_roles"] == ["Application Font", "Fixed Pitch Font", "System Font",
                                   "Bold System Font", "Tool Tips Font"]
     def input_request(action, **values):

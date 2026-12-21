@@ -120,13 +120,13 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
         if package!=expected:
             raise RuntimeError("The currently published preview digest does not match its sidecar")
         with tarfile.open(archive,"r:gz") as stream:
-            member=next((m for m in stream.getmembers() if m.name.endswith("/native-ui/Aqua.theme/Aqua")),None)
-            if member is None:raise RuntimeError("Published package has no Aqua theme binary")
+            member=next((m for m in stream.getmembers() if m.name.endswith("/native-ui/Tiger.theme/Tiger")),None)
+            if member is None:raise RuntimeError("Published package has no Tiger theme binary")
             theme_hash=sha256(stream.extractfile(member).read()).hexdigest()
             # Build comparison code from the exact delivered source snapshot,
             # even if another development iteration changes the live checkout.
             fitted=output/"renderer-source/Fitted"
-            source_prefix="/project/Libraries/NativeUI/Aqua/"
+            source_prefix="/project/Libraries/NativeUI/Tiger/"
             for entry in stream.getmembers():
                 if not entry.isfile() or source_prefix not in entry.name:continue
                 relative=Path(entry.name.split(source_prefix,1)[1])
@@ -140,7 +140,7 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
     except (OSError,RuntimeError,subprocess.SubprocessError,ValueError):
         guest(["rm","-rf","--",work],check=False)
         raise
-    write_json(output/"package.json",{"archive_sha256":package,"aqua_binary_sha256":theme_hash,"member":member.name,
+    write_json(output/"package.json",{"archive_sha256":package,"tiger_binary_sha256":theme_hash,"member":member.name,
                                       "previous_preview_cleanup_verified":sorted(verified)})
 
     def collect():
@@ -157,7 +157,7 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
                 (output/m.name).write_bytes(stream.extractfile(m).read())
 
     launcher=None;session=None;review_owner=None;result={"status":"failed","checks":[],"package_sha256":package,
-                                                       "aqua_binary_expected_sha256":theme_hash,
+                                                       "tiger_binary_expected_sha256":theme_hash,
                                                        "artifact_dir":str(output.relative_to(root))}
     log_path=output/"review.log"
     try:
@@ -193,8 +193,8 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
             if (output/"installed.json").is_file():result.update(load_json(output/"installed.json"))
             if review.returncode:
                 result["error"]="Guest installed-probe driver exited unsuccessfully"
-            elif result.get("runtime",{}).get("aqua_binary_sha256")!=theme_hash:
-                result["error"]="Installed Aqua binary does not match the published archive"
+            elif result.get("runtime",{}).get("tiger_binary_sha256")!=theme_hash:
+                result["error"]="Installed Tiger binary does not match the published archive"
             else:
                 result["status"]="passed"
             renderer=compile_library(output,"installed-renderer.dylib",[
@@ -332,9 +332,8 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
             initial=load_json(output/"initial.json")
             restored=load_json(output/"restored.json") if (output/"restored.json").exists() else {}
             result["state_restored"]=(initial.get("scale")==restored.get("scale") and
-                initial["mode"].get("mode")==restored.get("mode",{}).get("mode") and
-                initial["mode"].get("theme")==restored.get("mode",{}).get("theme"))
-            if not result["state_restored"]:result.update(status="failed",restore_error="Initial shell and density were not restored")
+                initial["appearance"].get("theme")==restored.get("appearance",{}).get("theme"))
+            if not result["state_restored"]:result.update(status="failed",restore_error="Initial theme and density were not restored")
         if any(row["status"]=="failed" for row in result["checks"]):result["status"]="failed"
         # Preserve the host evidence and only remove the private probe workspace.
         if not active():

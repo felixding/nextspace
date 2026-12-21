@@ -787,11 +787,8 @@ int main(int argc, char **argv)
           }
         } else if ([caption isEqual:@"Font Preferences"]) {
           id control = [module valueForKey:key];
-          if ([key isEqual:@"shellSelector"]) {
+          if ([key isEqual:@"themeSelector"]) {
             [control selectCellAtRow:0 column:atoi(argv[4])];
-            [module performSelector:@selector(changeShell:) withObject:control];
-          } else if ([key isEqual:@"themeSelector"]) {
-            [control selectItemAtIndex:atoi(argv[4])];
             [module performSelector:@selector(changeTheme:) withObject:control];
           } else { [pool drain]; return 1; }
         } else if ([caption isEqual:@"Mouse Preferences"]) {
@@ -832,21 +829,34 @@ int main(int argc, char **argv)
                                                  @"colorWell", @"rotate", @"random", @"interval", @"applyAll", @"pictureName"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
-        NSMatrix *shells = [module valueForKey:@"shellSelector"];
-        NSPopUpButton *themes = [module valueForKey:@"themeSelector"];
-        [controls setObject:@{@"shell_selection":@([shells selectedColumn]),
-          @"shell_enabled":@([[shells cellAtRow:0 column:0] isEnabled]),
-          @"aqua_available":@([[shells cellAtRow:0 column:1] isEnabled]),
-          @"theme_selection":[themes titleOfSelectedItem], @"theme_enabled":@([themes isEnabled]),
-          @"theme_visible":@(![themes isHidden])}
-          forKey:@"shell_mode"];
+        NSMatrix *themes = [module valueForKey:@"themeSelector"];
+        NSScrollView *scroll = [themes enclosingScrollView];
+        NSMutableArray *titles = [NSMutableArray array];
+        BOOL nextstepEnabled = NO, tigerEnabled = NO;
+        for (NSInteger i = 0; i < [themes numberOfColumns]; i++) {
+          NSCell *cell = [themes cellAtRow:0 column:i];
+          NSString *title = [NSString stringWithString:[cell title]];
+          [titles addObject:title];
+          if ([title isEqual:@"NeXTSTEP"]) nextstepEnabled = [cell isEnabled];
+          if ([title isEqual:@"Tiger"]) tigerEnabled = [cell isEnabled];
+        }
+        [controls setObject:@{@"selection":[NSString stringWithString:[[themes selectedCell] title] ?: @""],
+          @"nextstep_enabled":@(nextstepEnabled), @"tiger_enabled":@(tigerEnabled),
+          @"titles":titles,
+          @"count":@([themes numberOfColumns]),
+          @"document_width":@(NSWidth([themes frame])),
+          @"viewport_width":@([scroll contentSize].width),
+          @"horizontal_scroller":@([scroll hasHorizontalScroller])}
+          forKey:@"theme"];
         NSMutableArray *roles = [NSMutableArray array];
-        for (NSDictionary *target in [(id<PreferencesFixture>)module searchTargets]) {
-          NSString *identifier = target[@"id"];
-          if ([identifier isEqual:@"shell"] || [identifier isEqual:@"theme"]) continue;
+        NSArray *targets = [(id<PreferencesFixture>)module searchTargets];
+        for (NSUInteger i = 0; i < [targets count]; i++) {
+          NSDictionary *target = [targets objectAtIndex:i];
+          NSString *identifier = [target objectForKey:@"id"];
+          if ([identifier isEqual:@"theme"]) continue;
           NSButton *button = (NSButton *)[(id<PreferencesFixture>)module revealSearchTarget:identifier];
           if ([button isKindOfClass:[NSButton class]] && ![button isHidden] && [button isEnabled])
-            [roles addObject:target[@"title"]];
+            [roles addObject:[NSString stringWithString:[target objectForKey:@"title"]]];
         }
         [controls setObject:roles forKey:@"font_roles"];
       }

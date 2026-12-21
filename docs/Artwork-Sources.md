@@ -920,16 +920,23 @@ crop and atlas hash are pinned under `Tests/Wayland/artwork-originals`.
 
 The Network pane uses Gaël Elegoët’s original [NeXTSpirit WWW globe](../Applications/Artwork/NeXTSpirit/set2/www-RETINA.icns). A centered 43-point circle defines its silhouette inside the 48-point toolbar cell. The artwork builder renders the five native sizes directly from the 1024-pixel original.
 
+## Appearance theme previews
+
+The Tiger illustration uses blue desktop folds, overlapping metal and striped
+windows, a flat Dock and a translucent application switcher inspired by the
+[512 Pixels Tiger App Switcher screenshot](https://media.512pixels.net/downloads/macos-screenshots/10-4/10-4-Tiger-Command-Tab.png).
+Its simplified shapes and icons are drawn independently.
+
 ## Tiger Aqua push buttons
 
-The Aqua theme's ordinary push-button face is procedurally rasterized from
+The Tiger theme's ordinary push-button face is procedurally rasterized from
 independently written rounded geometry, lighting and shadows at the native
 backing density. The geometry and tracking specifications
 are from the private Intel Tiger 10.4.5 (8H1619) replays. No reference artwork,
 font files, glyph masks or binaries from the reference are included in the
 theme. Captions use the unmodified BSD-licensed Go Medium and Go Regular fonts
 designed by Bigelow & Holmes for the Go project. These are distributed with the
-[original license](../Libraries/gnustep/aqua-theme/Resources/Go-Fonts-LICENSE.txt)
+[original license](../Libraries/gnustep/tiger-theme/Resources/Go-Fonts-LICENSE.txt)
 from the [upstream repository at commit `41969df`](https://go.googlesource.com/image/+/41969df76e82aeec85fa3821b1e24955ea993001/font/gofont/ttfs/).
 The Tiger asset check pins the three distributed files by SHA-256. Explicit
 application fonts are retained where applicable. The geometry and behavior

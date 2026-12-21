@@ -99,7 +99,7 @@
   [count setStringValue:@"Actions: 0"];[count setEditable:NO];[count setBezeled:NO];[count setDrawsBackground:NO];
   [[window contentView] addSubview:count];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(recordSizes:)
-    name:@"NXTAquaButtonAppearanceDidChange" object:nil];
+    name:@"NXTButtonAppearanceDidChange" object:nil];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(recordSizes:)
     name:@"NSWindowDidChangeBackingPropertiesNotification" object:window];
   [window center];[window makeKeyAndOrderFront:nil];[self recordSizes:nil];

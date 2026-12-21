@@ -212,18 +212,11 @@ def merge_installed_review(case,current,previous,current_package,previous_packag
                                      "rerun_toolkits":sorted(rerun)})
 
 
-def finalize_review(root,case,prior_path,installed_path,state_path,review_path,output,
-                    previous_installed=None,previous_package=None):
-    """Close the exploratory gate with the exact installed build and evidence."""
+def verified_review_evidence(root,case,installed_path,review_path,
+                             previous_installed=None,previous_package=None):
+    """Validate the package, installed session and actual exploratory evidence."""
     from .installed import file_hash
 
-    prior=load_json(prior_path)
-    fit=prior["fitting"]
-    if (fit.get("status")!="passed" or fit.get("reference_sha256")!=case["reference"]["sha256"] or
-            fit.get("input_sha256")!=case["input_sha256"]):
-        raise ValueError("The original fit receipt does not match the current reference")
-    for name,expected in fit["parameters_sha256"].items():
-        if file_hash(prior_path.parent/"fitted"/name)!=expected:raise ValueError(f"Idle parameters changed: {name}")
     installed=load_json(installed_path)
     review=load_json(review_path)
     package=root/".build/native-ui/nextspace-browser-controls-update.tar.gz"
@@ -259,6 +252,24 @@ def finalize_review(root,case,prior_path,installed_path,state_path,review_path,o
             if stream.read(8)!=b"\x89PNG\r\n\x1a\n":raise ValueError("Review capture is not a PNG")
     if any(row.get("status")!="passed" for row in review["observations"]):
         raise ValueError("Exploratory review contains unresolved observations")
+
+    return installed,review
+
+
+def finalize_review(root,case,prior_path,installed_path,state_path,review_path,output,
+                    previous_installed=None,previous_package=None):
+    """Close the exploratory gate with the exact installed build and evidence."""
+    from .installed import file_hash
+
+    prior=load_json(prior_path)
+    fit=prior["fitting"]
+    if (fit.get("status")!="passed" or fit.get("reference_sha256")!=case["reference"]["sha256"] or
+            fit.get("input_sha256")!=case["input_sha256"]):
+        raise ValueError("The original fit receipt does not match the current reference")
+    for name,expected in fit["parameters_sha256"].items():
+        if file_hash(prior_path.parent/"fitted"/name)!=expected:raise ValueError(f"Idle parameters changed: {name}")
+    installed,review=verified_review_evidence(root,case,installed_path,review_path,
+                                              previous_installed,previous_package)
 
     state=load_json(state_path)
     if state.get("status")!="passed":raise ValueError("State fitting did not pass")

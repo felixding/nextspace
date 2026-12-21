@@ -19,45 +19,28 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
-#import <AppKit/NSNibDeclarations.h>
-#import <AppKit/NSPopUpButton.h>
-#import <AppKit/NSSegmentedControl.h>
-#import <AppKit/NSButton.h>
-#import <AppKit/NSScrollView.h>
-#import <AppKit/NSTextField.h>
-#import <AppKit/NSTextView.h>
+#import <AppKit/AppKit.h>
 
 #import <Preferences.h>
 
+enum { AppearanceFontRoleCount = 5 };
+
 @interface Font : NSObject <PrefsModule>
 {
-  IBOutlet NSPopUpButton *fontCategoryPopUp;
-  IBOutlet NSButton *fontSetButton;
-  IBOutlet NSTextField *fontNameTextField;
-  IBOutlet NSScrollView *fontExampleScrollView;
-  IBOutlet NSTextView *fontExampleTextView;
-  IBOutlet NSButton *enableAntiAliasingButton;
-  IBOutlet NSButton *enableSubpixelButton;
-  IBOutlet NSButton *subpixelModeButton;
-
-  IBOutlet NSWindow *window;
-  IBOutlet id view;
-
-  NSSegmentedControl *shellSelector;
-  NSPopUpButton *themeSelector;
-  NSTextField *shellNotice;
-  NSDictionary *shellSelection;
+  NSView *view;
+  NSMatrix *themeSelector;
+  NSTextField *themeNotice;
+  NSDictionary *themeSelection;
   BOOL paneOpen;
 
   NSDictionary *defaultValues;
-  NSDictionary *fontCategories;
+  NSButton *fontButtons[AppearanceFontRoleCount];
+  NSTextField *fontValues[AppearanceFontRoleCount];
+  NSInteger selectedFontRole;
 
   NSImage *image;
-  NSString *exampleString;
 }
 
-- (IBAction)fontCategoryChanged:(id)sender;
 - (IBAction)setFont:(id)sender;
-- (IBAction)enableAntiAliasingChanged:(id)sender;
 
 @end
