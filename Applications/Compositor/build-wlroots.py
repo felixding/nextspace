@@ -18,7 +18,7 @@ OPTIONS = {
                      '-Denable-xkbregistry=false', '-Dxkb-config-root=/usr/share/X11/xkb',
                      '-Dxkb-config-extra-path=/etc/xkb', '-Dx-locale-root=/usr/share/X11/locale'],
     'pixman': ['-Dtests=disabled', '-Ddemos=disabled'],
-    'wlroots': ['-Dexamples=false', '-Dxwayland=disabled', '-Drenderers=gles2',
+    'wlroots': ['-Dexamples=false', '-Dxwayland=enabled', '-Drenderers=gles2',
                 '-Dbackends=drm,libinput', '-Dallocators=gbm', '-Dsession=enabled',
                 '-Dlibliftoff=enabled', '-Dcolor-management=disabled'],
 }

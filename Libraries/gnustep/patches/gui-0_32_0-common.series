@@ -23,3 +23,4 @@ patches/gui-0_32_0-language-text.patch
 patches/gui-0_32_0-keyboard-access.patch
 patches/gui-0_32_0-application-shortcuts.patch
 patches/gui-0_32_0-service-shortcuts.patch
+patches/gui-0_32_0-aqua-button-services.patch

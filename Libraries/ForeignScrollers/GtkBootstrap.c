@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <unistd.h>
 
 static void *symbol(const char *library,const char *name)
 {
@@ -29,12 +30,54 @@ static unsigned gtk_major(void)
 }
 static void *gtk_module;
 
+/* The stock Qt click entry points are nonvirtual. This dependency-free
+ * session preload delegates only to an already loaded Qt adapter, so ordinary
+ * applications retain their usual library and application-owned signals. */
+static int route_qt_button(void *original,void *button,int animated)
+{
+  Dl_info library,self;
+  if (!original || !dladdr(original,&library) || !dladdr((void *)route_qt_button,&self)) return 0;
+  int major=strstr(library.dli_fname,"libQt6Widgets")?6:strstr(library.dli_fname,"libQt5Widgets")?5:0;
+  if (!major) return 0;
+  char path[PATH_MAX];
+  if (snprintf(path,sizeof(path),"%s",self.dli_fname)>=(int)sizeof(path)) return 0;
+  char *slash=strrchr(path,'/');if(!slash)return 0;
+  *slash='\0';size_t length=strlen(path);
+  if (snprintf(path+length,sizeof(path)-length,"/qt%d/generic/libnextspace-qt-scrollbars.so",major)>=(int)(sizeof(path)-length))return 0;
+  void *module=dlopen(path,RTLD_LAZY|RTLD_NOLOAD);
+  if (!module)return 0;
+  int (*activate)(void *,int)=dlsym(module,"nextspace_qt_stock_button_activate");
+  int handled=activate && activate(button,animated);
+  dlclose(module);return handled;
+}
+
+void nextspace_qt_click(void *button) __asm__("_ZN15QAbstractButton5clickEv");
+void nextspace_qt_click(void *button)
+{
+  void (*original)(void *)=dlsym(RTLD_NEXT,"_ZN15QAbstractButton5clickEv");
+  if (original && !route_qt_button((void *)original,button,0)) original(button);
+}
+
+void nextspace_qt_animate_click(void *button) __asm__("_ZN15QAbstractButton12animateClickEv");
+void nextspace_qt_animate_click(void *button)
+{
+  void (*original)(void *)=dlsym(RTLD_NEXT,"_ZN15QAbstractButton12animateClickEv");
+  if (original && !route_qt_button((void *)original,button,1)) original(button);
+}
+
+void nextspace_qt5_animate_click(void *button,int duration) __asm__("_ZN15QAbstractButton12animateClickEi");
+void nextspace_qt5_animate_click(void *button,int duration)
+{
+  void (*original)(void *,int)=dlsym(RTLD_NEXT,"_ZN15QAbstractButton12animateClickEi");
+  if (original && !route_qt_button((void *)original,button,1)) original(button,duration);
+}
+
 static void install(void)
 {
   static int installed;
   unsigned major=gtk_major();
   const char *disabled = getenv("NEXTSPACE_TOOLKIT_UI");
-  if (installed || (major != 3 && major != 4) || (disabled && strcmp(disabled, "off") == 0)) return;
+  if (installed || (major != 2 && major != 3 && major != 4) || (disabled && strcmp(disabled, "off") == 0)) return;
   Dl_info info;
   if (!dladdr((void *)install, &info)) return;
   char path[PATH_MAX];
@@ -43,7 +86,7 @@ static void install(void)
   size_t length = strlen(path);
   if (snprintf(path + length, sizeof(path) - length, "/libnextspace-gtk%u-scrollbars.so",major) >= (int)(sizeof(path) - length)) return;
   void *module = dlopen(path, RTLD_NOW | RTLD_LOCAL);
-  void (*initialize)(void) = module ? dlsym(module,major==4?"nextspace_gtk4_scrollbars_init":"nextspace_gtk3_scrollbars_init") : NULL;
+  void (*initialize)(void) = module ? dlsym(module,major==4?"nextspace_gtk4_scrollbars_init":major==3?"nextspace_gtk3_scrollbars_init":"nextspace_gtk2_scrollbars_init") : NULL;
   if (initialize) { gtk_module = module; installed = 1; initialize(); }
 }
 static int install_idle(void *unused) { install();return 0; }
@@ -63,11 +106,43 @@ uintptr_t g_type_register_static_simple(uintptr_t parent,const char *name,unsign
   }
   return type;
 }
+static void gtk2_accessibility_modules(void)
+{
+  static int initialized;
+  const char *disabled=getenv("NEXTSPACE_TOOLKIT_UI");
+  if (initialized || (disabled && !strcmp(disabled,"off"))) return;
+  initialized=1;
+  Dl_info info;
+  char path[PATH_MAX],gail[PATH_MAX],bridge[PATH_MAX],value[PATH_MAX*3];
+  const char *gail_module="gail",*bridge_module="atk-bridge";
+  if (dladdr((void *)gtk2_accessibility_modules,&info) &&
+      snprintf(path,sizeof(path),"%s",info.dli_fname)<(int)sizeof(path)) {
+    char *slash=strrchr(path,'/');
+    if (slash) {
+      *slash='\0';
+      size_t length=strlen(path);
+      if (snprintf(path+length,sizeof(path)-length,"/../xwayland/lib")<(int)(sizeof(path)-length) &&
+          snprintf(gail,sizeof(gail),"%s/gtk-2.0/modules/libgail.so",path)<(int)sizeof(gail) &&
+          snprintf(bridge,sizeof(bridge),"%s/gtk-2.0/modules/libatk-bridge.so",path)<(int)sizeof(bridge) &&
+          access(gail,R_OK)==0 && access(bridge,R_OK)==0) {
+        const char *paths=getenv("GTK_PATH");
+        if (snprintf(value,sizeof(value),"%s/gtk-2.0%s%s",path,paths&&*paths?":":"",paths?paths:"")<(int)sizeof(value))
+          setenv("GTK_PATH",value,1);
+        gail_module=gail;bridge_module=bridge;
+      }
+    }
+  }
+  const char *modules=getenv("GTK_MODULES");
+  if (snprintf(value,sizeof(value),"%s:%s%s%s",gail_module,bridge_module,modules&&*modules?":":"",modules?modules:"")<(int)sizeof(value))
+    setenv("GTK_MODULES",value,1);
+}
+
 /* GTK2 and GTK3 accept arguments. GTK4 does not. */
 void gtk_init(int *argc, char ***argv)
 {
   unsigned major=gtk_major();
   if (!major) return;
+  if (major == 2) gtk2_accessibility_modules();
   if (major == 4) { void (*next)(void) = symbol("libgtk-4.so.1", "gtk_init"); next(); }
   else {
     void (*next)(int *, char ***) = symbol(major == 2 ? "libgtk-x11-2.0.so.0" : "libgtk-3.so.0", "gtk_init");
@@ -79,6 +154,7 @@ int gtk_init_check(int *argc, char ***argv)
 {
   unsigned major=gtk_major();
   if (!major) return 0;
+  if (major == 2) gtk2_accessibility_modules();
   int success;
   if (major == 4) { int (*next)(void) = symbol("libgtk-4.so.1", "gtk_init_check"); success = next(); }
   else {
@@ -234,6 +310,14 @@ void gtk_menu_popup_at_pointer(void *menu, const void *event)
   void (*call)(void *, const void *) =
       menu_function("nextspace_gtk3_menu_popup_at_pointer", "gtk_menu_popup_at_pointer");
   if (call) call(menu, event);
+}
+
+void gtk_menu_popup_at_widget(void *menu, void *widget, int widget_anchor, int menu_anchor,
+                             const void *event)
+{
+  void (*call)(void *,void *,int,int,const void *)=
+      menu_function("nextspace_gtk3_menu_popup_at_widget","gtk_menu_popup_at_widget");
+  if (call) call(menu,widget,widget_anchor,menu_anchor,event);
 }
 
 typedef void (*MenuPosition)(void *, int *, int *, int *, void *);

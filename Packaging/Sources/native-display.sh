@@ -71,6 +71,7 @@ render_nextspirit_artwork theme "$build/theme/Resources/ThemeImages"
 )
 copy_sources "$repo/Libraries/gnustep/aqua-theme" "$build/aqua-theme"
 cp "$repo/Libraries/NativeUI/Aqua/TigerPushButton.c" "$repo/Libraries/NativeUI/Aqua/TigerPushButton.h" "$build/aqua-theme/"
+copy_sources "$repo/Libraries/NativeUI/Aqua/Fitted" "$build/aqua-theme/Fitted"
 (
   cd "$build/aqua-theme"
   stage aqua-theme-build make

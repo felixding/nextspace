@@ -29,4 +29,19 @@ typedef struct {
 bool NXTTigerRasterPushButton(const NXTTigerButtonRaster *button,
                               size_t width, size_t height,
                               size_t stride, uint8_t *pixels);
+
+/* Independently fitted ordinary Cancel face and vector caption. The output
+ * includes three logical pixels of surrounding backing on every side. */
+bool NXTTigerRasterFittedCancel(int width, int height, int numerator, int denominator,
+                               const uint8_t *logicalBackground,
+                               int pixelWidth, int pixelHeight, uint8_t *rgba);
+bool NXTTigerRasterHeldCancel(int width, int height, int numerator, int denominator,
+                             const uint8_t *logicalBackground,
+                             int pixelWidth, int pixelHeight, uint8_t *rgba);
+bool NXTTigerRasterDisabledCancel(int width, int height, int numerator, int denominator,
+                                 const uint8_t *logicalBackground,
+                                 int pixelWidth, int pixelHeight, uint8_t *rgba);
+bool NXTTigerRasterFocusedCancel(int width, int height, int numerator, int denominator,
+                                const uint8_t *logicalBackground,
+                                int pixelWidth, int pixelHeight, uint8_t *rgba);
 #endif

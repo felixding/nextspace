@@ -36,6 +36,9 @@ test('title-controls', python, args: [files('../../Tests/Wayland/title_controls.
 xdg_shell = custom_target('xdg-shell-server-header',
   input: '../../Libraries/gnustep/back/Source/wayland/protocols/xdg-shell.xml',
   output: 'xdg-shell-protocol.h', command: [scanner, 'server-header', '@INPUT@', '@OUTPUT@'])
+xdg_output_header = custom_target('xdg-output-server-header',
+  input: '../../Libraries/gnustep/back/Source/wayland/protocols/xdg-output-unstable-v1.xml',
+  output: 'xdg-output-server-protocol.h', command: [scanner, 'server-header', '@INPUT@', '@OUTPUT@'])
 xdg_client_header = custom_target('xdg-shell-client-header',
   input: '../../Libraries/gnustep/back/Source/wayland/protocols/xdg-shell.xml',
   output: 'xdg-shell-client-protocol.h', command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@'])
@@ -91,11 +94,11 @@ appmenu_client_header = custom_target('appmenu-client-header', input: appmenu_xm
   output: 'appmenu-client-protocol.h', command: [scanner, 'client-header', '@INPUT@', '@OUTPUT@'])
 appmenu_code = custom_target('appmenu-code', input: appmenu_xml,
   output: 'appmenu-protocol.c', command: [scanner, 'private-code', '@INPUT@', '@OUTPUT@'])
-compositor = executable('nextspace-compositor', ['src/main.c', frame_controls, color_cursor, xdg_shell, xdg_code, decoration_server_header, application_header, application_code,
+compositor = executable('nextspace-compositor', ['src/main.c', frame_controls, color_cursor, xdg_shell, xdg_output_header, xdg_code, decoration_server_header, application_header, application_code,
   shell_header, shell_code, appmenu_header, appmenu_code, dialog_header, dialog_code],
   include_directories: [geometry, include_directories('../../Frameworks')], c_args: ['-DWLR_USE_UNSTABLE'],
   dependencies: [wlroots, wayland, dependency('xkbcommon'), dependency('threads'), dependency('libinput'),
-    dependency('egl'), dependency('glesv2')] +
+    dependency('egl'), dependency('glesv2'), dependency('xcb')] +
     title_dependencies + switcher_icon_dependencies +
     [dependency('pixman-1', version: '=0.46.4'), cc.find_library('dl'), cc.find_library('m')],
   link_args: ['-Wl,--export-dynamic-symbol=wlr_seat_request_set_selection', '-Wl,--disable-new-dtags'],

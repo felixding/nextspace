@@ -12,7 +12,7 @@ static void application_geometry_send(struct nextspace_geometry_observer *observ
 {
   struct nextspace_toplevel *view = observer->view;
   struct wlr_box xdg, geometry;
-  xdg = view->xdg_toplevel->base->geometry;
+  xdg = view_content_geometry(view);
   wlr_scene_node_coords(&view->content_tree->node, &geometry.x, &geometry.y);
   /* The existing wlroots xdg scene applies this offset to its surface tree. */
   geometry.x -= xdg.x; geometry.y -= xdg.y;

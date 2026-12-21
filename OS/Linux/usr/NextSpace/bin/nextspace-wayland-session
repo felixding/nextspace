@@ -4,6 +4,9 @@ set -eu
 bindir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 export PATH="$bindir:${PATH:-/usr/local/bin:/usr/bin:/bin}" XDG_SESSION_CLASS=user
 unset GREETD_SOCK
+if [ -z "${NEXTSPACE_XWAYLAND:-}" ] && command -v Xwayland >/dev/null 2>&1; then
+  export NEXTSPACE_XWAYLAND=1
+fi
 if [ -r "$bindir/../lib/nextspace-scrollbars/session.sh" ]; then
   . "$bindir/../lib/nextspace-scrollbars/session.sh"
 fi

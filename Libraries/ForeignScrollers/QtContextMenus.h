@@ -365,10 +365,17 @@ class NativeContextMenus : public QObject {
     }
     auto target = finished->selectedMenu;
     auto selected = finished->selected;
-    if (target && target->isVisible() && selected && target->actions().contains(selected)) {
-      target->setActiveAction(selected);
-      QKeyEvent activate(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
-      if (target) QCoreApplication::sendEvent(target, &activate);
+    if (target && selected && selected->isEnabled() && selected->isVisible() && target->actions().contains(selected)) {
+      if (target->isVisible()) {
+        target->setActiveAction(selected);
+        QKeyEvent activate(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+        if (target) QCoreApplication::sendEvent(target, &activate);
+      } else {
+        // The compositor can dismiss Qt's offscreen popup before the
+        // native menu reports its action. The original QAction still owns
+        // the selection and its application handlers.
+        selected->trigger();
+      }
     }
     if (menu) menu->hide();
     if (menu && !finished->sourceClosed) {

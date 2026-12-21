@@ -85,7 +85,8 @@ static bool shell_send_window(struct nextspace_toplevel *view, bool force)
   if (version >= 19) {
     struct nextspace_appmenu *menu = appmenu_for_surface(server, view_surface(view));
     nextspace_shell_v1_send_window_appmenu(server->shell_resource, view->id,
-      menu && menu->service ? menu->service : "", menu && menu->path ? menu->path : "");
+      menu && menu->service ? menu->service : view->x11_menu_service ?: "",
+      menu && menu->path ? menu->path : view->x11_menu_path ?: "");
   }
   if (version >= 20)
     nextspace_shell_v1_send_window_parent(server->shell_resource, view->id, parent_id);
@@ -237,7 +238,7 @@ static void shell_close(struct wl_client *client, struct wl_resource *resource, 
 {
   struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
   if (!view) return;
-  wlr_xdg_toplevel_send_close(view->xdg_toplevel);
+  view_close(view);
 }
 
 static void shell_move(struct wl_client *client, struct wl_resource *resource,

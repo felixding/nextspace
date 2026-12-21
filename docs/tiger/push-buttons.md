@@ -213,3 +213,86 @@ The accepted Date & Time cumulative package
 (`35534a52cb377d697f5fb99eed99580209d70ac59666702b302f49c13f4cb267`)
 was restored through the established updater after all preview sessions
 completed cleanly.
+
+## Installed fitted Cancel integration
+
+The independently fitted idle regular Cancel renderer is integrated in
+`Libraries/NativeUI/Aqua/Fitted` and called by the shared Aqua AppKit theme.
+The host replays at the native and embedded neutral backing values (170 and
+168) each have zero differing pixels at 100%. The deterministic C raster
+reconstructs each logical anchor exactly at 125%, 150%, 175% and 200%.
+
+The fourth cumulative package (`9043652cc3135cd34dd7a5d6f522c03414a471f9a4127869f8cfa9ede677271e`)
+uses the fitted runtime and the compositor correction for matching native
+client viewport and physical output extents. It passed the package manifest
+and Tiger asset gate. The measured idle captures below compare actual device
+pixels with the independent C rendering, whose 1× reference was separately
+verified through the original replay.
+
+| Actual device pixels differing | 100% | 125% | 150% | 175% | 200% |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GNUstep, captures before the accessibility menu trial | 0 | 0 | 0 | 0 | 0 |
+| GTK 3 | 0 | 0 | 0 | 0 | 0 |
+| GTK 4 | 0 | 2,366 | 0 | 3,798 | 0 |
+| Qt Widgets, corrected physical crop coordinates | 0 | 0 | 0 | 0 | 0 |
+
+GNUstep's 100% figure is its return-to-100% idle frame. The post-menu native
+captures cannot qualify the button because the application cell menu stayed
+visible. The GTK 4 fractions map the native bitmap through the logical
+allocation and interpolate the rows. The revised texture mapping must be
+qualified in a rebuilt package. The original held Cancel state also remains
+different (2,499 of 4,080 pixels in the third installed candidate). Idle
+appearance and state parity therefore remain separate requirements.
+
+The fourth review qualified TextEdit's pointer and Escape cancellation and
+the stock distribution Mousepad application's accessibility cancellation at
+all five densities. The exact package retained ordinary action and AppKit
+provider traces in all four available toolkits. The full qualification
+remains incomplete. See the latest measured status and remaining routes in
+[`newstep.md`](../newstep.md#installed-fitted-renderer-integration). The
+native framebuffer evidence, original comparisons and cleanup receipt are in
+`.build/tiger/integration/installed/attempt-20261221-183529-85c689/`.
+
+### Four-state installed comparison
+
+The later cumulative package `9ffcf3426def15c40721e9d7864395dd0a8fd3d64adce805a3579cb6fc3946c6`
+completed the normal installed review with clean teardown. Its device-framebuffer
+comparisons for idle, held, disabled and focused Cancel are zero at all six
+measured density cases in GNUstep, GTK3, GTK4 and Qt Widgets. The 100% frames
+also individually match the actual Tiger reference for each state. Above
+100%, the device images match the independently fitted high-density renderer,
+which reconstructs the corresponding original 1× anchors exactly.
+
+All 398 required routes across the four available toolkits passed. The full
+five-toolkit matrix still has 96 open GTK2 routes pending qualification of
+the Xwayland backend. Results, native screenshots, pixel-difference images
+and cleanup are in `.build/tiger/integration/installed/attempt-20261221-202653-616296/`.
+
+### Final regular Cancel qualification
+
+The final published package `7bf61d8b73d84abdcdd6c9ea2217bbc7b90ef78cc4cf6a99b8038b3cac4e9dec`
+passed all 494 required installed routes (GNUstep 109, GTK2 96, GTK3 97,
+GTK4 96 and Qt Widgets 96). The original reference, deterministic fitting,
+host checks, package manifest, asset audit and ordinary desktop review
+also passed. The finalizer verified identical runtime and execution inputs
+for the previously recorded four-toolkit observations and the final package.
+The final package completed a new native GNUstep and real-application review.
+
+All four measured states across all five densities and the return to 100%
+matched the independent device-resolution renderer with zero differing
+pixels. At 100%, the four measured states also matched the actual Tiger
+reference pixel for pixel. Higher-density logical reconstruction matched
+the corresponding 1× anchor exactly.
+
+Pointer cancellation, keyboard cancellation, focus, accessibility, context
+menus, tooltips, default Return, lifetime and appearance transitions passed
+the applicable installed checks. Repeated pointer Cancel and Escape in the
+real TextEdit close confirmation retained the unsaved document at normal
+and high density. The original desktop settings were restored and both
+normal preview sessions completed cleanly.
+
+The final receipt is `.build/tiger/integration/final-qualification/qualification-receipt.json`.
+Actual native state crops at all five device resolutions are presented in
+`.build/tiger/integration/native-cancel-final.png`. The unscaled real TextEdit
+alert screenshots are in `.build/tiger/integration/exploratory/`. For the
+qualification method and scope, see [Completed regular Cancel qualification](../newstep.md#completed-regular-cancel-qualification).

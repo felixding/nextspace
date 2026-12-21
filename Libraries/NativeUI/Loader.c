@@ -252,6 +252,8 @@ int nxs_control_needs_display(NXSControl *c)
 {const NXSNativeUIAPI *p=nxs_native_ui_api();return HAS_INPUT(p,control_needs_display)?p->control_needs_display(c):0;}
 int nxs_control_uses_aqua_button(NXSControl *c)
 {const NXSNativeUIAPI *p=nxs_native_ui_api();return HAS_INPUT(p,control_uses_aqua_button)?p->control_uses_aqua_button(c):0;}
+int nxs_control_can_become_key_view(NXSControl *c)
+{const NXSNativeUIAPI *p=nxs_native_ui_api();return HAS_INPUT(p,control_can_become_key_view)?p->control_can_become_key_view(c):1;}
 unsigned nxs_control_range_capabilities(void)
 {const NXSNativeUIAPI *p=nxs_native_ui_api();return HAS_INPUT(p,control_set_step)?NXS_RANGE_STEP:0;}
 int nxs_control_set_step(NXSControl *c,double step)

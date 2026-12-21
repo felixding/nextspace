@@ -64,6 +64,10 @@ def prepare_preview_browsers(stage, env):
 
 
 def toolkit_command(stage, argv, env):
+    if argv[0] == str(stage / 'nextspace-session'):
+        xwayland = stage / 'xwayland/bin/Xwayland'
+        if xwayland.is_file():
+            env = dict(env, NEXTSPACE_XWAYLAND='1', WLR_XWAYLAND=str(xwayland))
     if argv[0] == str(stage / 'nextspace-session') and env.get('NEXTSPACE_PREVIEW_PRIVATE_RUNTIME') == '1':
         # Set defaults before the launcher copies this environment to its children.
         prepare_preview_browsers(stage, env)
@@ -88,6 +92,7 @@ def toolkit_command(stage, argv, env):
         if menu_libraries.is_dir():
             library_paths.append(menu_libraries)
         for directory, soname in (('gdk3', 'libgdk-3.so.0'), ('gtk3', 'libgtk-3.so.0'),
+                                  ('gtk4', 'libgtk-4.so.1'),
                                   ('qt5-wayland', 'libQt5WaylandClient.so.5')):
             variants = adapters / directory
             installed = Path('/usr/lib') / multiarch / soname

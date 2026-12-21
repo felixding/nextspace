@@ -35,7 +35,7 @@ def build(repo, work, output, version, qt6_portal_source=None):
     commands=[configure,
               ['cmake','--build',str(work/'build'),'-j',os.environ.get('JOBS','2'),
                '--target', 'nextspace-native-ui-gnustep', 'nextspace-gtk3-geometry',
-               'nextspace-gtk-bootstrap', 'nextspace-gtk3-scrollbars',
+               'nextspace-gtk-bootstrap', 'nextspace-gtk2-scrollbars', 'nextspace-gtk3-scrollbars',
                'nextspace-gtk4-scrollbars', 'nextspace-qt-adapters'],
               ['cmake','--install',str(work/'build')]]
     with (work/'build.log').open('w') as log:
@@ -66,6 +66,7 @@ def build(repo, work, output, version, qt6_portal_source=None):
     depends=dependencies.stdout.strip().removeprefix('shlibs:Depends=')+', python3, python3-gi, gir1.2-glib-2.0'
     # Debian 12 ships the Qt SVG plugins inside the runtime library package.
     depends+=', qt6-wayland, qt6-svg-plugins | libqt6svg6 (<< 6.8~)'
+    depends+=', libgail-common, libatk-adaptor, gtk2-engines-pixbuf'
     recommends='plasma-integration, qt6-xdgdesktopportal-platformtheme'
     if (libraries/'qt5/generic/libnextspace-qt-scrollbars.so').is_file():
         depends+=', qtwayland5'

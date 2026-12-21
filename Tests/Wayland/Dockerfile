@@ -3,6 +3,7 @@ RUN apt-get -qq update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no
     build-essential autoconf automake bison libtool pkg-config curl ca-certificates \
     meson ninja-build python3 python3-pil gdb gnustep-make libgnustep-gui-dev libgnustep-base-dev hwdata \
     libdrm-dev libegl-dev libgles-dev libgbm-dev libinput-dev libudev-dev libseat-dev \
+    xwayland libxcb-composite0-dev libxcb-ewmh-dev libxcb-icccm4-dev libxcb-render0-dev libxcb-res0-dev libxcb-xfixes0-dev \
     libdisplay-info-dev libliftoff-dev wayland-protocols=1.44-1 \
     libwayland-dev libxkbcommon-dev libsystemd-dev liblcms2-dev libcairo2-dev libpango1.0-dev libfontconfig-dev fontconfig \
     libfreetype-dev libffi-dev libgl-dev \
@@ -10,7 +11,8 @@ RUN apt-get -qq update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no
     libxml2-dev libxslt1-dev libgnutls28-dev libgmp-dev libavahi-client-dev libcurl4-gnutls-dev \
     fonts-dejavu-core fonts-noto-cjk xcursor-themes dbus-daemon dbus-bin passwd swaylock=1.8.2-1 \
     fcitx5=5.1.12-2 fcitx5-pinyin=5.1.8-1 fcitx5-hangul=5.1.6-1 \
-    libgtk-3-dev libgtk-4-dev qt6-base-dev qt6-wayland weston=14.0.2-1 wayland-utils=1.2.0-2 \
+    libgtk2.0-dev libgail-common libatk-adaptor gtk2-engines-pixbuf libgtk-3-dev libgtk-4-dev \
+    qt6-base-dev qt6-wayland weston=14.0.2-1 wayland-utils=1.2.0-2 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 ENV NEXTSPACE_TEST_LOCK_PAM=1

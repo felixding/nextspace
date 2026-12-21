@@ -1,0 +1,495 @@
+{
+  "name": "regular-idle-cancel",
+  "reference": {
+    "role": "regular-cancel",
+    "state": "idle",
+    "capture": "aqua-released",
+    "tint": 1,
+    "focused": false,
+    "sha256": "483c8c80fc5e8b8631e824942f3d3aa9905220e3366116188c0ec815627281ff",
+    "mask_sha256": "6588b74f42cdcc3bce9c869c9074d660abaf62b1db6065be14bde6522fc7f91f",
+    "backdrop_sha256": "8dd972edf085ee1a50a6b01e69f92626dfaec7e88e1b60a5541ac5c2ad44f28e",
+    "neutral_backings": {
+      "170": "63742cc518a2627434048ee0f42779f690062429344cf5189d882abd2f635c0b",
+      "168": "bf6f5e08716779cec064f74ccb66425d0722fe55ed6be623a2c1161619bb624d"
+    },
+    "held": {
+      "face": "6133b60ad3ba503715aac95a6cbc35365e387fe80a92eef7bb84008345a1fdd7",
+      "ink": "31e85a15b908fe44358bb6d54afbe36307adbb9d2eee3a2412f2a541e14292d5",
+      "170": "5c45e9369ade93afabed9fb21e3dad6ce10e9bec1f348b7aedf888212aeafc84",
+      "168": "04628f99bf89ac53ebd59c36faec35604e65b0c1fab581504a4b22601529f3bf"
+    },
+    "disabled": {
+      "face": "a5a03f078ac964bbe5a568af798368110e983af355a16e04394d782a391ea6d4",
+      "ink": "31e85a15b908fe44358bb6d54afbe36307adbb9d2eee3a2412f2a541e14292d5",
+      "170": "ce48c910da7c294ea112bdcca6a7380ec3c25ae70d13a5b3cf203f9e8a867281",
+      "168": "8d4724e1be4788c0cc5985fa80818f18b947f45e1b04dc470eb246dc18c037a9"
+    },
+    "focused_state": {
+      "face": "9b97810c55052f2017e4885ac5541645949f9ccf92c27fa8f3057745fa638c14",
+      "ink": "31e85a15b908fe44358bb6d54afbe36307adbb9d2eee3a2412f2a541e14292d5",
+      "170": "b49ea2d889db09bdec22b1542a4be993896a6771ff204d4acd13db96875cbe8e",
+      "168": "21a5256ff9e1df3361918dfb53957786283026f952b366df5819fd26e343f477"
+    }
+  },
+  "cell_size": [
+    96,
+    34
+  ],
+  "caption": "Cancel",
+  "font": {
+    "path": "Libraries/gnustep/aqua-theme/Resources/Go-Regular.ttf",
+    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+  },
+  "seed_directory": "Tests/Tiger/Fitting/fixtures/regular-cancel",
+  "seeds": {
+    "base_geometry": "v3-result.json",
+    "bezel_seed": "v13-seed.json",
+    "caption_seed": "outline-caption-final-result.json",
+    "visual_caption_seed": "hidpi/refinement/type-refined-result.json",
+    "visual_caption_extent_seed": "hidpi/visual/caption-visual-result.json",
+    "visual_geometry_seed": "hidpi/refinement/geometry-result-v4.json",
+    "hint_seed": "hidpi/refinement/hint-result.json"
+  },
+  "renderer_sources": [
+    "ProceduralButton.c",
+    "ProceduralCaption.c",
+    "hidpi/sharpness/SharpGeometry.inc",
+    "hidpi/sharpness/SharpCaption.c",
+    "hidpi/LogicalReconstruction.c",
+    "hidpi/SmoothConservation.c",
+    "hidpi/HidpiButton.c",
+    "hidpi/refinement/ProceduralButton-refined.c",
+    "hidpi/refinement/RefinedGeometry.inc",
+    "hidpi/refinement/RefinedCaption.c",
+    "hidpi/visual/ProceduralButton-clean.c",
+    "visual_parameters.h"
+  ],
+  "input_sha256": {
+    "v3-result.json": "deda3c53abc5a6062511fb6697ae2447e0457aa68f7aa3ec2d1951cc31d39645",
+    "v13-seed.json": "5eb3b28ded76836967764e000b4e5aa10dcd1d38f0ced5623e40cc13545624ea",
+    "outline-caption-final-result.json": "d502a86a0400d4b2fd798033432d9887533150b3e7aaaeaf22b3a8a245554446",
+    "hidpi/refinement/type-refined-result.json": "1d13a5e285ed019e6d549869cd8693f2aaed5ab7c18a2c05c92dc743b7c6d7e4",
+    "hidpi/visual/caption-visual-result.json": "be71ad626461690e81f2a9bd69acf206726de2e733619590f13ba7cd6f25379f",
+    "hidpi/refinement/geometry-result-v4.json": "ad4cbc84d67c47fc9611a54fcd5c3384e95a1a75087d1d1ede7bc7c184dd9c8f",
+    "hidpi/refinement/hint-result.json": "2aac16c55ba50924a93e8ac490e6d66bc72b5d419a18d05151770c96265a528d",
+    "ProceduralButton.c": "c7a1d6ee1fd5600ec33231d080bb1fac2c334168e26dea5df2dd8455db359880",
+    "ProceduralCaption.c": "3b35dcced5bee1f7441cb9a489f87bfac12197d54701669fc8e95d9a2e2dc861",
+    "hidpi/sharpness/SharpGeometry.inc": "6c3352295d997c293c9d2a21c129de48ffc45eb362ffcd1668d0ef1566521bf2",
+    "hidpi/sharpness/SharpCaption.c": "cac579240fae1f4fcf174bcb71da200264a2b088aef19173d9c98bfef28c3d78",
+    "hidpi/LogicalReconstruction.c": "34c229c7fdadc63429b8ee90b39a5d95c31e9f85a3b374406066e64220bc29b4",
+    "hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+    "hidpi/HidpiButton.c": "66ade27777720c1df92976c363b2a9f923bf5cbe5a5b43e9649caa7415de3af6",
+    "hidpi/refinement/ProceduralButton-refined.c": "d8be1557431c5d577e454b8b24c8b70090cb26e3c1082cd1d7050dabfc0429c0",
+    "hidpi/refinement/RefinedGeometry.inc": "227aa3a74fd86f4a86480b345802ee50511384ff467878a750d1572922683783",
+    "hidpi/refinement/RefinedCaption.c": "e85ac035d151752820b4dae6dc983ab35e632e78080366743314c5ffe58600e2",
+    "hidpi/visual/ProceduralButton-clean.c": "dc5e8a7891b8cb1785b7b1ff81ec7bf2e109bd7e45e52830458ec41a823fa875",
+    "visual_parameters.h": "5683ffed7edb32ee86b15dafcecfc0810bc119e374785eaf5c187c71c21fa820"
+  },
+  "bezel": {
+    "support_radius": 5,
+    "coefficient_bands": [
+      [
+        447,
+        -2.2,
+        2.2
+      ],
+      [
+        555,
+        -0.09,
+        0.09
+      ],
+      [
+        597,
+        -0.065,
+        0.065
+      ],
+      [
+        617,
+        -0.06,
+        0.06
+      ]
+    ],
+    "max_step": 0.35
+  },
+  "caption_fit": {
+    "comparison_roi": [
+      24,
+      9,
+      80,
+      25
+    ],
+    "report_roi": [
+      20,
+      8,
+      82,
+      29
+    ],
+    "outline_adjustments": [
+      {
+        "glyph": 1,
+        "center": [
+          41.09,
+          21.43
+        ],
+        "axis": 0,
+        "amplitude": -0.19,
+        "spread_squared": 0.32
+      }
+    ]
+  },
+  "visual_caption_fit": {
+    "roi": [
+      26,
+      9,
+      78,
+      25
+    ],
+    "glyph_y_bounds": [
+      8,
+      29
+    ],
+    "dark_weight": 20
+  },
+  "hint_fit": {
+    "roi": [
+      27,
+      11,
+      76,
+      25
+    ],
+    "phase_overrides": {
+      "175": -0.15
+    }
+  },
+  "contrast_variants": [
+    {
+      "name": "a",
+      "white_endpoint": 0.012,
+      "white_shoulder": 0.0,
+      "contact_strength": 0.08,
+      "contact_width": 0.03,
+      "side_strength": 0.08,
+      "glint_strength": 0.18
+    },
+    {
+      "name": "b",
+      "white_endpoint": 0.02,
+      "white_shoulder": 0.006,
+      "contact_strength": 0.08,
+      "contact_width": 0.03,
+      "side_strength": 0.08,
+      "glint_strength": 0.18
+    },
+    {
+      "name": "c",
+      "white_endpoint": 0.03,
+      "white_shoulder": 0.008,
+      "contact_strength": 0.08,
+      "contact_width": 0.03,
+      "side_strength": 0.08,
+      "glint_strength": 0.18
+    },
+    {
+      "name": "d",
+      "white_endpoint": 0.02,
+      "white_shoulder": 0.006,
+      "contact_strength": 0.13,
+      "contact_width": 0.06,
+      "side_strength": 0.15,
+      "glint_strength": 0.25
+    },
+    {
+      "name": "e",
+      "white_endpoint": 0.03,
+      "white_shoulder": 0.012,
+      "contact_strength": 0.13,
+      "contact_width": 0.06,
+      "side_strength": 0.15,
+      "glint_strength": 0.25
+    },
+    {
+      "name": "f",
+      "white_endpoint": 0.02,
+      "white_shoulder": 0.006,
+      "contact_strength": 0.08,
+      "contact_width": 0.03,
+      "side_strength": 0.12,
+      "glint_strength": 0.38
+    },
+    {
+      "name": "g",
+      "white_endpoint": 0.03,
+      "white_shoulder": 0.012,
+      "contact_strength": 0.1,
+      "contact_width": 0.04,
+      "side_strength": 0.12,
+      "glint_strength": 0.38
+    }
+  ],
+  "reviewed_variant": "g",
+  "expected_native_sha256": {
+    "100": "483c8c80fc5e8b8631e824942f3d3aa9905220e3366116188c0ec815627281ff",
+    "125": "c5fcba796a42d97e93c5708d0fe09037a60054a6561b06f9db833955eb0c70cd",
+    "150": "d3ccc356b21e149c7d7566b958108d19721a990393d925a4b4a2953a08c926b1",
+    "175": "b3da5c92e2451e8f20cd8afe677581366786170eeb5a1b517683b914971dc2ce",
+    "200": "99b1250cf09a3f54f47258a2802c4c487cfc20db8f938daa31daefbb7963d0f9"
+  },
+  "contrast_probe": {
+    "cap_y": 20,
+    "cap_x": [
+      7,
+      14
+    ],
+    "outline_x": [
+      20,
+      28
+    ],
+    "outline_y": [
+      27.5,
+      30
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "ordinary-push-button-intel",
+      "ordinary-push-button-reference",
+      "ordinary-push-button-layout",
+      "ordinary-push-button-hit-geometry",
+      "ordinary-push-button-services-reference",
+      "shared-appkit-small-button-layout",
+      "default-button-intel-timing",
+      "shared-caption-scale"
+    ],
+    "original_contracts": {
+      "ordinary-push-button-services-reference": {
+        "AX_role": "AXButton",
+        "AX_attributes": [
+          "AXEnabled",
+          "AXTitle"
+        ],
+        "AX_actions": [
+          "AXPress"
+        ],
+        "click_paths": {
+          "accessibility/True": [
+            "draw",
+            "state-update",
+            "flush",
+            "binding",
+            "application-dispatch",
+            "wait",
+            "draw"
+          ],
+          "programmatic/True": [
+            "draw",
+            "state-update",
+            "flush",
+            "binding",
+            "application-dispatch",
+            "wait",
+            "draw"
+          ],
+          "accessibility/False": [],
+          "programmatic/False": []
+        },
+        "key_traversal": {
+          "enabled_full": true,
+          "enabled_restricted": false,
+          "disabled_full": false
+        },
+        "menu": [
+          "empty by default",
+          "app view menu",
+          "app cell menu takes precedence"
+        ],
+        "tooltip": "inherited NSView tooltip manager, set/get/clear",
+        "default_equivalents_after_promotion_and_demotion": [
+          "\r",
+          ""
+        ],
+        "ordinary_command_validation": "accepts the application action selector",
+        "cell_constructor_type_bezel_enabled_bordered_state": [
+          7,
+          0,
+          1,
+          0,
+          1
+        ],
+        "button_constructor_initial_setters": {
+          "setAction:": 0,
+          "setEnabled:": 1,
+          "setTarget:": 0
+        },
+        "value_sets": [
+          [
+            "setState:",
+            1,
+            [
+              "state-update"
+            ]
+          ],
+          [
+            "setIntValue:",
+            1,
+            []
+          ],
+          [
+            "setIntValue:",
+            0,
+            [
+              "state-update"
+            ]
+          ],
+          [
+            "setObjectValue:",
+            0,
+            []
+          ],
+          [
+            "setState:",
+            1,
+            [
+              "state-update"
+            ]
+          ]
+        ],
+        "ordinary_focus_default_eligible": true
+      }
+    },
+    "host_probes": [
+      {
+        "name": "push-button-metrics",
+        "sources": [
+          "Tests/Tiger/push-button-metrics.c",
+          "Libraries/NativeUI/Aqua/TigerPushButton.c"
+        ]
+      },
+      {
+        "name": "push-button-raster",
+        "sources": [
+          "Tests/Tiger/push-button-raster.c",
+          "Libraries/NativeUI/Aqua/TigerPushButton.c"
+        ]
+      }
+    ],
+    "toolkits": [
+      "GNUstep",
+      "GTK 2",
+      "GTK 3",
+      "GTK 4",
+      "Qt Widgets"
+    ],
+    "operations": [
+      {
+        "name": "construction"
+      },
+      {
+        "name": "pointer",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "programmatic",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "tooltip",
+        "all_scales": true
+      },
+      {
+        "name": "default_return",
+        "all_scales": true
+      },
+      {
+        "name": "lifetime",
+        "all_scales": true
+      },
+      {
+        "name": "appearance_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "appkit_ownership"
+      },
+      {
+        "name": "exact_installed_pixels"
+      },
+      {
+        "name": "installed_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_held_pixels"
+      },
+      {
+        "name": "installed_held_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_disabled_pixels"
+      },
+      {
+        "name": "installed_disabled_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_focused_pixels"
+      },
+      {
+        "name": "installed_focused_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_notifications",
+        "all_scales": true
+      },
+      {
+        "name": "external_accessibility",
+        "all_scales": true,
+        "toolkits": ["GNUstep"]
+      },
+      {
+        "name": "external_accessibility_notifications",
+        "all_scales": true,
+        "toolkits": ["GNUstep"]
+      },
+      {
+        "name": "real_application",
+        "toolkits": [
+          "GNUstep",
+          "GTK 3"
+        ]
+      }
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "evidenced_absences": [
+      {
+        "operation": "editing_services",
+        "reason": "The original momentary AXButton exposes Press, title and enabled state with no writable AXValue or editor. App-owned adjacent text is tested for preservation."
+      }
+    ]
+  }
+}

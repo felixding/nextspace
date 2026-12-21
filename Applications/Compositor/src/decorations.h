@@ -343,6 +343,46 @@ static unsigned decoration_pressed_button(struct nextspace_toplevel *view)
   return target == view && !surface ? button : DECORATION_NONE;
 }
 
+/* GNUstep draws a complete decorated backing and gives Wayland an integral
+ * source crop for its client area. At fractional output density the rounded
+ * extent of that area can differ by one pixel when the window moves. Keep
+ * physical pixels in the client interior one-to-one; the spare pixel is in
+ * the backing's existing decoration margin. Other clients retain their own
+ * viewport and sampling behavior. */
+static void decoration_native_pixel_crop(struct nextspace_toplevel *view,
+    struct nextspace_decoration *frame, int origin_x, int origin_y, int scale,
+    int width, int height, bool inside_output)
+{
+  struct wlr_surface *surface = view_surface(view);
+  struct wlr_scene_buffer *buffer = frame->content;
+  if (!view->xdg_toplevel || !view->application_window || !buffer || !surface || !surface->buffer ||
+      !surface->current.viewport.has_src || surface->current.scale != 1 ||
+      surface->current.transform != WL_OUTPUT_TRANSFORM_NORMAL) return;
+  struct ns_frame_extents insets = view->frame;
+  struct wlr_box geometry = view->xdg_toplevel->base->geometry;
+  if (geometry.x || geometry.y || geometry.width != surface->current.width ||
+      geometry.height != surface->current.height) return;
+  struct wlr_fbox source;
+  wlr_surface_get_buffer_source_box(surface, &source);
+  if (source.x <= 0 || source.y <= 0) return;
+  if (!inside_output || source.x != ns_scale_edge(insets.left, scale) ||
+      source.y != ns_scale_edge(insets.top, scale) ||
+      source.width != ns_scale_edge(width-insets.right, scale)-source.x ||
+      source.height != ns_scale_edge(height-insets.bottom, scale)-source.y ||
+      surface->current.buffer_width != ns_buffer_extent(width, scale) ||
+      surface->current.buffer_height != ns_buffer_extent(height, scale)) {
+    wlr_scene_buffer_set_source_box(buffer,&source);
+    return;
+  }
+  int pixels_w = ns_scale_edge(origin_x+width-insets.right,scale)-ns_scale_edge(origin_x+insets.left,scale);
+  int pixels_h = ns_scale_edge(origin_y+height-insets.bottom,scale)-ns_scale_edge(origin_y+insets.top,scale);
+  if (pixels_w <= 0 || pixels_h <= 0 || fabs(source.width-pixels_w)>1 || fabs(source.height-pixels_h)>1 ||
+      source.x+pixels_w > surface->current.buffer_width ||
+      source.y+pixels_h > surface->current.buffer_height) return;
+  source.width=pixels_w;source.height=pixels_h;
+  wlr_scene_buffer_set_source_box(buffer,&source);
+}
+
 static void decoration_update(struct nextspace_toplevel *view)
 {
   struct nextspace_decoration *frame = view->decoration;
@@ -413,6 +453,8 @@ static void decoration_update(struct nextspace_toplevel *view)
   if (output) wlr_output_layout_get_box(view->server->output_layout, output, &head);
   int origin_x = view->scene_tree->node.x - head.x, origin_y = view->scene_tree->node.y - head.y;
   float density = output ? output->scale : 1;
+  decoration_native_pixel_crop(view,frame,origin_x,origin_y,scale,width,height,
+    output && origin_x>=0 && origin_y>=0 && origin_x+width<=head.width && origin_y+height<=head.height);
   int left_span = MIN(insets.left + 1, width - insets.right);
   int right_span = MIN(insets.right + 1, width - insets.left);
   int bottom_span = MIN(2, height - insets.top);
@@ -544,7 +586,7 @@ static void decoration_commit(struct nextspace_toplevel *view)
      * after requesting a server frame. Keep those pixels and their input
      * region out of the frame, including after a client geometry change. */
     struct wlr_box content;
-    content = view->xdg_toplevel->base->geometry;
+    content = view_content_geometry(view);
     wlr_scene_subsurface_tree_set_clip(&view->content_tree->node,
       decoration_visible(view) ? &content : NULL);
   }
@@ -712,7 +754,7 @@ static bool decoration_pointer_button(struct nextspace_server *server,
         else if (axes && (decoration_style(view) & 8))
           policy_set_size_state(view, view->maximized ^ axes, false, NULL);
       }
-      if (action == DECORATION_CLOSE) wlr_xdg_toplevel_send_close(view->xdg_toplevel);
+      if (action == DECORATION_CLOSE) view_close(view);
       if (action == DECORATION_MINIMIZE) policy_set_minimized(view, true);
     }
     decoration_update(pressed);

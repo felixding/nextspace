@@ -21,6 +21,7 @@ __attribute__((visibility("default"))) const NXSNativeUIAPI *nxs_native_ui_provi
     .dispatch_events=nxs_host_dispatch_events,
     .control_needs_display=nxs_gnustep_control_needs_display,
     .control_uses_aqua_button=nxs_gnustep_control_uses_aqua_button,
+    .control_can_become_key_view=nxs_gnustep_control_can_become_key_view,
     .control_set_step=nxs_gnustep_control_set_step,
     .control_popup_items=nxs_gnustep_control_popup_items,
     .control_popup_state=nxs_gnustep_control_popup_state,

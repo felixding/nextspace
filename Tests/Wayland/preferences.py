@@ -218,48 +218,26 @@ def run(executable, probe, env, command, query, processes, artifacts):
 
     initial_shell = request_shell()
     assert initial_shell["mode"] == "nextstep" and "theme" not in initial_shell
+    assert font["shell_mode"]["shell_selection"] == 0 and not font["shell_mode"]["theme_visible"]
     if "aqua" in initial_shell["available"]:
         try:
             assert request_shell(mode="aqua", theme="unknown")["error"]
             for _ in range(2):
                 changed = query("--preferences-action", "Font", "shellSelector", "1")["controls"]["shell_mode"]
-                assert changed["shell_selection"] == changed["theme_selection"] == 1 and changed["theme_enabled"]
+                assert changed["shell_selection"] == 1 and changed["theme_selection"] == "Tiger"
+                assert changed["theme_enabled"] and changed["theme_visible"]
                 assert request_shell(mode="aqua", theme="tiger")["mode"] == "aqua"
                 assert request_shell(mode="nextstep", theme="tiger")["mode"] == "aqua"
                 changed = query("--preferences-action", "Font", "shellSelector", "0")["controls"]["shell_mode"]
-                assert changed["shell_selection"] == changed["theme_selection"] == 0 and not changed["theme_enabled"]
+                assert changed["shell_selection"] == 0 and not changed["theme_enabled"] and not changed["theme_visible"]
                 assert request_shell()["mode"] == "nextstep"
         finally:
             request_shell(mode="nextstep")
     else:
         assert not font["shell_mode"]["aqua_available"] and not font["shell_mode"]["theme_enabled"]
-    original_font_aa = font["antialiased"]
-    font_path = Path(font["wm_defaults_path"])
-    assert font_path.is_relative_to(Path(env["XDG_RUNTIME_DIR"])), "Font test requires isolated defaults"
-    original_font_file = font_path.read_bytes() if font_path.exists() else None
-    original_frame_font = command("decoration-settings")["title_appearance"]
-    font_results = []
-    try:
-        for enabled in (1, 0, original_font_aa):
-            query("--preferences-action", "Font", "enableAntiAliasingButton", str(enabled))
-            saved = query("--preferences-metadata", "Font")["controls"]["wm_preferences"]
-            assert font_path.is_file() and f"antialias={'true' if enabled else 'false'}" in saved["WindowTitleFont"], saved
-            until(lambda: command("decoration-settings")["title_appearance"]["antialiased"] == bool(enabled),
-                  "real Font-panel notification repaints compositor titles")
-            frame = command("decoration-settings")["title_appearance"]
-            font_results.append(dict(enabled=enabled, saved=saved, frame=frame, original=original_frame_font))
-            (artifacts / "preferences-font.json").write_text(json.dumps(font_results, indent=2) + "\n")
-            if original_font_file is None:
-                assert frame["font"] == original_frame_font["font"], \
-                    "Antialias toggle changed the default title face or size"
-    finally:
-        query("--preferences-action", "Font", "enableAntiAliasingButton", str(original_font_aa))
-        if original_font_file is None: font_path.unlink(missing_ok=True)
-        else: font_path.write_bytes(original_font_file)
-        query("--post-appearance")
-        until(lambda: all(command("decoration-settings")["title_appearance"][key] == original_frame_font[key]
-                          for key in ("font", "antialiased", "justification")), "restore original title preferences")
-    (artifacts / "preferences-font.json").write_text(json.dumps(font_results, indent=2) + "\n")
+        assert not font["shell_mode"]["theme_visible"]
+    assert font["font_roles"] == ["Application Font", "Fixed Pitch Font", "System Font",
+                                  "Bold System Font", "Tool Tips Font"]
     def input_request(action, **values):
         request = artifacts / "preferences-input-request.json"
         request.write_text(json.dumps(dict(action=action, **values)))

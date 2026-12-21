@@ -122,6 +122,7 @@ static void outputs_changed(struct nextspace_server *server)
   }
   if (++server->output_revision == 0) ++server->output_revision;
   application_work_areas(server);
+  xwayland_work_area(server);
   session_lock_layout_changed(server);
   if (!server->output_idle)
     server->output_idle = wl_event_loop_add_idle(wl_display_get_event_loop(server->wl_display),

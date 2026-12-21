@@ -28,6 +28,11 @@
 #include <QTreeView>
 #include <cmath>
 
+extern "C" Q_DECL_EXPORT int nextspace_qt_stock_button_activate(void *button,int animated)
+{
+  return NativeButtonStyle::activateStockButton(static_cast<QAbstractButton *>(button),animated!=0);
+}
+
 static unsigned modifiers(Qt::KeyboardModifiers flags)
 {
   return (flags.testFlag(Qt::AltModifier) ? NXS_ALT : 0) |
@@ -284,6 +289,7 @@ public:
   /* QGuiApplication owns objects returned by generic plugins. Parenting this
    * to the application would give it a second teardown owner. */
   explicit Adapter(QObject *owner) : QObject(nullptr) {
+    if (qgetenv("NEXTSPACE_NATIVE_CONTROLS")!="off") installNativeButtonAccessibility();
     owner->installEventFilter(this);
     if (auto *app = qobject_cast<QApplication *>(owner))
       connect(app, &QApplication::focusChanged, this, [this](QWidget *, QWidget *current) {

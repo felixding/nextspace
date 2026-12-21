@@ -182,6 +182,28 @@
     [buttons addObject:otherButton];
   }
 
+  // The Escape equivalent belongs to the actual Cancel choice, including
+  // alerts whose alternate choice discards changes and whose third choice
+  // keeps the document open. Keep the existing assignments on other alerts.
+  NSButton *cancelChoice = nil;
+  NSString *cancelTitle = NSLocalizedString(@"Cancel", nil);
+  for (NSButton *button in buttons) {
+    if ([[button title] isEqualToString:cancelTitle]) {
+      cancelChoice = button;
+      break;
+    }
+  }
+  if (cancelChoice) {
+    for (NSButton *button in buttons) {
+      if (button != cancelChoice && [[button keyEquivalent] isEqualToString:@"\033"])
+        [button setKeyEquivalent:@""];
+    }
+    if (cancelChoice != defaultButton) {
+      [cancelChoice setKeyEquivalent:@"\033"];
+      [cancelChoice setKeyEquivalentModifierMask:0];
+    }
+  }
+
   if (buttons.count > 1) {
     [panel makeFirstResponder:buttons[buttons.count-1]];
   }

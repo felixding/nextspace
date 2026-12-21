@@ -475,10 +475,13 @@ int nxs_host_owns_input_window(NXSViewHost *host,NSWindow *window)
 @interface NXSBackingWindow : NSWindow {
   NXSMirroredFieldEditor *mirroredEditor;
   BOOL aquaButtonWindowInactive;
+  NSColor *aquaButtonBackground;
   @public NXSViewHost *control;
 }
 - (void)nxsSetAquaButtonWindowInactive:(BOOL)inactive;
 - (BOOL)nxsAquaButtonWindowActive;
+- (void)nxsSetAquaButtonBackground:(NSColor *)color;
+- (NSColor *)nxsAquaButtonBackgroundColor;
 @end
 @implementation NXSBackingWindow
 - (void)nxsSetAquaButtonWindowInactive:(BOOL)inactive
@@ -488,6 +491,13 @@ int nxs_host_owns_input_window(NXSViewHost *host,NSWindow *window)
   [control->view setNeedsDisplay:YES];
 }
 - (BOOL)nxsAquaButtonWindowActive { return !aquaButtonWindowInactive; }
+- (void)nxsSetAquaButtonBackground:(NSColor *)color
+{
+  if (aquaButtonBackground==color || [aquaButtonBackground isEqual:color]) return;
+  [aquaButtonBackground release];aquaButtonBackground=[color retain];
+  [control->view setNeedsDisplay:YES];
+}
+- (NSColor *)nxsAquaButtonBackgroundColor { return aquaButtonBackground ?: [NSColor controlBackgroundColor]; }
 - (NSText *)fieldEditor:(BOOL)create forObject:(id)object
 {
   if (!control || !control->external_text_selection)
@@ -501,6 +511,7 @@ int nxs_host_owns_input_window(NXSViewHost *host,NSWindow *window)
 - (void)dealloc
 {
   [mirroredEditor release];
+  [aquaButtonBackground release];
   [super dealloc];
 }
 - (NSAffineTransform *)screenProjection
@@ -916,7 +927,7 @@ static NXSBitmap draw_backing(NXSViewHost *control, double scale)
       [[NSColor clearColor] set];
       NSRectFillUsingOperation(bounds, NSCompositeCopy);
     } else {
-      [[NSColor controlBackgroundColor] set];
+      [[(NXSBackingWindow *)control->window nxsAquaButtonBackgroundColor] set];
       NSRectFill(bounds);
     }
     [control->view drawRect:[control->view bounds]];

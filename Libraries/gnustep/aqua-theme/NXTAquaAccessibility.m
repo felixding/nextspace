@@ -1,0 +1,415 @@
+/* Export the ordinary stock AppKit buttons on the desktop accessibility bus.
+ * Their attributes, Press and Show Menu still use the native control API.
+ * GPL-2.0-or-later. */
+#import <AppKit/AppKit.h>
+#import "NXTAquaAccessibility.h"
+#include <gio/gio.h>
+#include <atspi/atspi-constants.h>
+
+@interface NSButton (NXTAccessibleButton)
+- (BOOL)isAccessibilityElement;
+- (BOOL)isAccessibilityFocused;
+- (NSArray *)accessibilityActionNames;
+- (BOOL)accessibilityPerformPress;
+- (BOOL)accessibilityPerformShowMenu;
+@end
+
+static NSString *const rootPath=@"/org/a11y/atspi/accessible/root";
+static NSString *const nullPath=@"/org/a11y/atspi/null";
+static const char *cachePath="/org/a11y/atspi/cache";
+static const char *cacheInterface="org.a11y.atspi.Cache";
+#define CACHE_ITEM "(so)(so)(so)iiassusau"
+static const char *accessibleInterface="org.a11y.atspi.Accessible";
+static const char *actionInterface="org.a11y.atspi.Action";
+static const char *applicationInterface="org.a11y.atspi.Application";
+static const char *componentInterface="org.a11y.atspi.Component";
+
+static const char xml[]=
+"<node>"
+"<interface name='org.a11y.atspi.Accessible'>"
+"<property name='Name' type='s' access='read'/><property name='Description' type='s' access='read'/>"
+"<property name='Parent' type='(so)' access='read'/><property name='ChildCount' type='i' access='read'/>"
+"<property name='Locale' type='s' access='read'/><property name='AccessibleId' type='s' access='read'/>"
+"<method name='GetChildren'><arg type='a(so)' direction='out'/></method>"
+"<method name='GetChildAtIndex'><arg type='i' direction='in'/><arg type='(so)' direction='out'/></method>"
+"<method name='GetIndexInParent'><arg type='i' direction='out'/></method>"
+"<method name='GetRole'><arg type='u' direction='out'/></method>"
+"<method name='GetRoleName'><arg type='s' direction='out'/></method>"
+"<method name='GetLocalizedRoleName'><arg type='s' direction='out'/></method>"
+"<method name='GetState'><arg type='au' direction='out'/></method>"
+"<method name='GetInterfaces'><arg type='as' direction='out'/></method>"
+"<method name='GetApplication'><arg type='(so)' direction='out'/></method>"
+"<method name='GetAttributes'><arg type='a{ss}' direction='out'/></method>"
+"<method name='GetRelationSet'><arg type='a(ua(so))' direction='out'/></method>"
+"</interface>"
+"<interface name='org.a11y.atspi.Action'>"
+"<property name='NActions' type='i' access='read'/>"
+"<method name='GetActions'><arg type='a(sss)' direction='out'/></method>"
+"<method name='GetName'><arg type='i' direction='in'/><arg type='s' direction='out'/></method>"
+"<method name='GetDescription'><arg type='i' direction='in'/><arg type='s' direction='out'/></method>"
+"<method name='GetLocalizedName'><arg type='i' direction='in'/><arg type='s' direction='out'/></method>"
+"<method name='GetKeyBinding'><arg type='i' direction='in'/><arg type='s' direction='out'/></method>"
+"<method name='DoAction'><arg type='i' direction='in'/><arg type='b' direction='out'/></method>"
+"</interface>"
+"<interface name='org.a11y.atspi.Application'>"
+"<property name='ToolkitName' type='s' access='read'/><property name='Version' type='s' access='read'/>"
+"<property name='AtspiVersion' type='s' access='read'/><property name='Id' type='i' access='readwrite'/>"
+"<method name='GetApplicationBusAddress'><arg type='s' direction='out'/></method>"
+"</interface>"
+"<interface name='org.a11y.atspi.Component'>"
+"<method name='GetExtents'><arg type='u' direction='in'/><arg type='(iiii)' direction='out'/></method>"
+"<method name='GrabFocus'><arg type='b' direction='out'/></method>"
+"</interface>"
+"<interface name='org.a11y.atspi.Cache'>"
+"<method name='GetItems'><arg type='a(" CACHE_ITEM ")' direction='out'/></method>"
+"<signal name='AddAccessible'><arg type='(" CACHE_ITEM ")'/></signal>"
+"<signal name='RemoveAccessible'><arg type='(so)'/></signal>"
+"</interface>"
+"</node>";
+
+@class NXTAquaAccessibility;
+@interface NXTAccessibleNode : NSObject {
+@public
+  NXTAquaAccessibility *bridge;
+  id object;
+  NSString *path, *parent;
+  NSMutableArray *children;
+  guint registrations[3];
+  BOOL focused;
+  BOOL showing;
+  BOOL cached;
+}
+- (NSUInteger)role;
+- (NSString *)name;
+- (NSArray *)actions;
+@end
+
+@implementation NXTAccessibleNode
+- (void)dealloc { [object release];[path release];[parent release];[children release];[super dealloc]; }
+- (NSUInteger)role {
+  if ([object isKindOfClass:[NSButton class]])return ATSPI_ROLE_PUSH_BUTTON;
+  if ([object isKindOfClass:[NSWindow class]])return ATSPI_ROLE_FRAME;
+  return ATSPI_ROLE_APPLICATION;
+}
+- (NSString *)name {
+  if ([object respondsToSelector:@selector(title)])return [object title]?:@"";
+  return [[NSProcessInfo processInfo] processName];
+}
+- (NSArray *)actions {
+  if ([object isKindOfClass:[NSButton class]]) {
+    NSArray *native=[object accessibilityActionNames];
+    return [native containsObject:NSAccessibilityShowMenuAction]?@[@"press",@"show menu"]:@[@"press"];
+  }
+  return @[];
+}
+@end
+
+@interface NXTAquaAccessibility () {
+  GDBusConnection *bus;
+  GDBusNodeInfo *interfaces;
+  NSMutableDictionary *nodes;
+  NSTimer *timer;
+  guint cacheRegistration;
+  gint applicationID;
+  BOOL updating;
+  NSTimeInterval retryBusAt;
+}
+- (GVariant *)reference:(NSString *)path;
+- (NXTAccessibleNode *)nodeForPath:(NSString *)path;
+- (gint)applicationID;
+- (void)setApplicationID:(gint)value;
+- (GVariant *)cacheItems;
+@end
+
+static GVariant *property(GDBusConnection *connection,const gchar *sender,const gchar *object_path,
+ const gchar *interface,const gchar *name,GError **error,gpointer data)
+{
+  NXTAccessibleNode *node=data;
+  if (strcmp(interface,accessibleInterface)==0) {
+    if (!strcmp(name,"Name"))return g_variant_new_string([[node name] UTF8String]);
+    if (!strcmp(name,"Description"))return g_variant_new_string("");
+    if (!strcmp(name,"Parent"))return [node->bridge reference:node->parent];
+    if (!strcmp(name,"ChildCount"))return g_variant_new_int32((gint)[node->children count]);
+    if (!strcmp(name,"Locale"))return g_variant_new_string("C");
+    if (!strcmp(name,"AccessibleId"))return g_variant_new_string([node->path UTF8String]);
+  } else if (!strcmp(interface,actionInterface) && !strcmp(name,"NActions"))
+    return g_variant_new_int32((gint)[[node actions] count]);
+  else if (!strcmp(interface,applicationInterface)) {
+    if (!strcmp(name,"ToolkitName"))return g_variant_new_string("GNUstep");
+    if (!strcmp(name,"Version"))return g_variant_new_string("0.32");
+    if (!strcmp(name,"AtspiVersion"))return g_variant_new_string("2.0");
+    if (!strcmp(name,"Id"))return g_variant_new_int32([node->bridge applicationID]);
+  }
+  g_set_error(error,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown accessibility property: %s",name);
+  return NULL;
+}
+
+static gboolean set_property(GDBusConnection *connection,const gchar *sender,const gchar *object_path,
+ const gchar *interface,const gchar *name,GVariant *value,GError **error,gpointer data)
+{
+  NXTAccessibleNode *node=data;
+  if (!strcmp(interface,applicationInterface) && !strcmp(name,"Id")) {
+    [node->bridge setApplicationID:g_variant_get_int32(value)];return TRUE;
+  }
+  return FALSE;
+}
+
+static void state_bit(guint32 states[2],unsigned state) { states[state/32]|=1U<<(state%32); }
+
+static GVariant *nodeStates(NXTAccessibleNode *node)
+{
+  guint32 bits[2]={0,0};
+  BOOL button=[node->object isKindOfClass:[NSButton class]];
+  if (!button || ![node->object isHiddenOrHasHiddenAncestor])state_bit(bits,ATSPI_STATE_VISIBLE);
+  if (!button || (![node->object isHiddenOrHasHiddenAncestor] && [[node->object window] isVisible]))
+    state_bit(bits,ATSPI_STATE_SHOWING);
+  if (!button || [node->object isEnabled]) {state_bit(bits,ATSPI_STATE_ENABLED);state_bit(bits,ATSPI_STATE_SENSITIVE);}
+  if (button) {
+    state_bit(bits,ATSPI_STATE_FOCUSABLE);
+    if ([node->object isAccessibilityFocused])state_bit(bits,ATSPI_STATE_FOCUSED);
+  }
+  return g_variant_new_fixed_array(G_VARIANT_TYPE_UINT32,bits,2,sizeof(guint32));
+}
+
+static GVariant *nodeInterfaces(NXTAccessibleNode *node)
+{
+  GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("as"));
+  g_variant_builder_add(&b,"s",accessibleInterface);
+  if ([node role]==ATSPI_ROLE_PUSH_BUTTON) {
+    g_variant_builder_add(&b,"s",actionInterface);
+    g_variant_builder_add(&b,"s",componentInterface);
+  } else if ([node role]==ATSPI_ROLE_APPLICATION)g_variant_builder_add(&b,"s",applicationInterface);
+  return g_variant_builder_end(&b);
+}
+
+static BOOL containsAccessibleButton(NSView *view)
+{
+  if ([view isHiddenOrHasHiddenAncestor]) return NO;
+  if ([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])return YES;
+  for(NSView *child in [view subviews])if(containsAccessibleButton(child))return YES;
+  return NO;
+}
+
+static void method(GDBusConnection *connection,const gchar *sender,const gchar *object_path,
+ const gchar *interface,const gchar *name,GVariant *parameters,GDBusMethodInvocation *call,gpointer data)
+{
+  @autoreleasepool {
+    NXTAccessibleNode *node=data;GVariant *result=NULL;gint index=0;
+    BOOL button=[node->object isKindOfClass:[NSButton class]];
+    if (!strcmp(interface,accessibleInterface)) {
+      if (!strcmp(name,"GetChildren")) {
+        GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a(so)"));
+        for (NSString *child in node->children)g_variant_builder_add_value(&b,[node->bridge reference:child]);
+        result=g_variant_new("(a(so))",&b);
+      } else if (!strcmp(name,"GetChildAtIndex")) {
+        g_variant_get(parameters,"(i)",&index);
+        NSString *child=index>=0&&(NSUInteger)index<[node->children count]?node->children[index]:nil;
+        result=g_variant_new("(@(so))",[node->bridge reference:child]);
+      } else if (!strcmp(name,"GetIndexInParent")) {
+        NXTAccessibleNode *parent=[node->bridge nodeForPath:node->parent];
+        NSUInteger value=parent?[parent->children indexOfObject:node->path]:NSNotFound;
+        result=g_variant_new("(i)",value==NSNotFound?-1:(gint)value);
+      } else if (!strcmp(name,"GetRole")) result=g_variant_new("(u)",(guint)[node role]);
+      else if (!strcmp(name,"GetRoleName") || !strcmp(name,"GetLocalizedRoleName"))
+        result=g_variant_new("(s)",button?"push button":[node role]==ATSPI_ROLE_FRAME?"frame":"application");
+      else if (!strcmp(name,"GetState")) {
+        result=g_variant_new("(@au)",nodeStates(node));
+      } else if (!strcmp(name,"GetInterfaces")) {
+        result=g_variant_new("(@as)",nodeInterfaces(node));
+      } else if (!strcmp(name,"GetApplication"))result=g_variant_new("(@(so))",[node->bridge reference:rootPath]);
+      else if (!strcmp(name,"GetAttributes")) {GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a{ss}"));result=g_variant_new("(a{ss})",&b);}
+      else if (!strcmp(name,"GetRelationSet")) {GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a(ua(so))"));result=g_variant_new("(a(ua(so)))",&b);}
+    } else if (!strcmp(interface,actionInterface) && button) {
+      NSArray *actions=[node actions];
+      if (!strcmp(name,"GetActions")) {
+        GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a(sss)"));
+        for(NSString *action in actions)g_variant_builder_add(&b,"(sss)",[action UTF8String],[action UTF8String],"");
+        result=g_variant_new("(a(sss))",&b);
+      } else {
+        g_variant_get(parameters,"(i)",&index);
+        BOOL valid=index>=0&&(NSUInteger)index<[actions count];
+        if(!strcmp(name,"DoAction")) {
+          BOOL accepted=valid && ![node->object isHiddenOrHasHiddenAncestor] &&
+            (index==0?[node->object accessibilityPerformPress]:[node->object accessibilityPerformShowMenu]);
+          result=g_variant_new("(b)",accepted);
+        } else if(!strcmp(name,"GetName")||!strcmp(name,"GetDescription")||!strcmp(name,"GetLocalizedName"))
+          result=g_variant_new("(s)",valid?[actions[index] UTF8String]:"");
+        else if(!strcmp(name,"GetKeyBinding"))result=g_variant_new("(s)","");
+      }
+    } else if (!strcmp(interface,applicationInterface) && !strcmp(name,"GetApplicationBusAddress"))
+      // The objects are exported on the shared accessibility bus. There is
+      // no supplementary private peer connection.
+      result=g_variant_new("(s)","");
+    else if (!strcmp(interface,componentInterface) && button) {
+      NSButton *view=node->object;
+      if(!strcmp(name,"GrabFocus"))result=g_variant_new("(b)",[[view window] makeFirstResponder:view]);
+      else if(!strcmp(name,"GetExtents")) {
+        guint coord;g_variant_get(parameters,"(u)",&coord);
+        NSRect frame=[view convertRect:[view bounds] toView:nil];
+        if(coord==0)frame=[[view window] convertRectToScreen:frame];
+        result=g_variant_new("((iiii))",(gint)NSMinX(frame),(gint)NSMinY(frame),(gint)NSWidth(frame),(gint)NSHeight(frame));
+      }
+    }
+    if(result)g_dbus_method_invocation_return_value(call,result);
+    else g_dbus_method_invocation_return_error(call,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown accessibility method: %s",name);
+  }
+}
+
+static const GDBusInterfaceVTable vtable={method,property,set_property,{0}};
+
+static void cacheMethod(GDBusConnection *connection,const gchar *sender,const gchar *path,
+ const gchar *interface,const gchar *name,GVariant *parameters,GDBusMethodInvocation *call,gpointer data)
+{
+  @autoreleasepool {
+    NXTAquaAccessibility *bridge=data;
+    if (!strcmp(name,"GetItems"))
+      g_dbus_method_invocation_return_value(call,g_variant_new("(@a(" CACHE_ITEM "))",[bridge cacheItems]));
+    else g_dbus_method_invocation_return_error(call,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown cache method");
+  }
+}
+
+static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
+
+@implementation NXTAquaAccessibility
+- (id)init {
+  if((self=[super init]))nodes=[NSMutableDictionary new];
+  return self;
+}
+- (gint)applicationID { return applicationID; }
+- (void)setApplicationID:(gint)value { applicationID=value; }
+- (NXTAccessibleNode *)nodeForPath:(NSString *)path { return path?nodes[path]:nil; }
+- (GVariant *)reference:(NSString *)path {
+  const gchar *name=path&&bus?g_dbus_connection_get_unique_name(bus):"";
+  return g_variant_new("(so)",name?:"",[(path?:nullPath) UTF8String]);
+}
+- (BOOL)connectBus {
+  const char *session=getenv("DBUS_SESSION_BUS_ADDRESS");
+  if(!session||!*session)return NO;
+  GError *error=NULL;GDBusConnectionFlags flags=G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT|G_DBUS_CONNECTION_FLAGS_MESSAGE_BUS_CONNECTION;
+  GDBusConnection *desktop=g_dbus_connection_new_for_address_sync(session,flags,NULL,NULL,&error);
+  if(!desktop){g_clear_error(&error);return NO;}
+  GVariant *reply=g_dbus_connection_call_sync(desktop,"org.a11y.Bus","/org/a11y/bus","org.a11y.Bus","GetAddress",NULL,G_VARIANT_TYPE("(s)"),G_DBUS_CALL_FLAGS_NONE,1000,NULL,&error);
+  g_object_unref(desktop);
+  if(!reply){g_clear_error(&error);return NO;}
+  const char *value;g_variant_get(reply,"(&s)",&value);
+  bus=g_dbus_connection_new_for_address_sync(value,flags,NULL,NULL,&error);g_variant_unref(reply);
+  if(!bus){g_clear_error(&error);return NO;}
+  g_dbus_connection_set_exit_on_close(bus,FALSE);
+  interfaces=g_dbus_node_info_new_for_xml(xml,&error);
+  if(!interfaces){g_clear_error(&error);g_object_unref(bus);bus=NULL;return NO;}
+  cacheRegistration=g_dbus_connection_register_object(bus,cachePath,
+    g_dbus_node_info_lookup_interface(interfaces,cacheInterface),&cacheVtable,self,NULL,&error);
+  if(!cacheRegistration) {
+    g_clear_error(&error);g_dbus_node_info_unref(interfaces);interfaces=NULL;
+    g_object_unref(bus);bus=NULL;return NO;
+  }
+  return YES;
+}
+- (GVariant *)cacheItem:(NXTAccessibleNode *)node {
+  NXTAccessibleNode *parent=[self nodeForPath:node->parent];
+  NSUInteger index=parent?[parent->children indexOfObject:node->path]:NSNotFound;
+  return g_variant_new("(@(so)@(so)@(so)ii@assus@au)",
+    [self reference:node->path],[self reference:rootPath],[self reference:node->parent],
+    index==NSNotFound?-1:(gint)index,(gint)[node->children count],nodeInterfaces(node),
+    [[node name] UTF8String],(guint)[node role],"",nodeStates(node));
+}
+- (GVariant *)cacheItems {
+  GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a(" CACHE_ITEM ")"));
+  for(NXTAccessibleNode *node in [nodes allValues])g_variant_builder_add_value(&b,[self cacheItem:node]);
+  return g_variant_builder_end(&b);
+}
+- (NXTAccessibleNode *)addObject:(id)object path:(NSString *)path parent:(NSString *)parent {
+  NXTAccessibleNode *node=nodes[path];
+  if(!node) {
+    node=[NXTAccessibleNode new];node->bridge=self;node->object=[object retain];node->path=[path copy];
+    node->children=[NSMutableArray new];nodes[path]=node;[node release];
+    const char *names[]={accessibleInterface,[object isKindOfClass:[NSButton class]]?actionInterface:
+      ([path isEqual:rootPath]?applicationInterface:NULL),[object isKindOfClass:[NSButton class]]?componentInterface:NULL};
+    for(unsigned i=0;i<3;i++)if(names[i]) {
+      GDBusInterfaceInfo *info=g_dbus_node_info_lookup_interface(interfaces,names[i]);
+      node->registrations[i]=g_dbus_connection_register_object(bus,[path UTF8String],info,&vtable,node,NULL,NULL);
+    }
+  }
+  if(![node->parent isEqual:parent]){[node->parent release];node->parent=[parent copy];}
+  [node->children removeAllObjects];return node;
+}
+- (void)emitState:(const char *)state value:(BOOL)value node:(NXTAccessibleNode *)node {
+  GVariantBuilder props;g_variant_builder_init(&props,G_VARIANT_TYPE("a{sv}"));
+  g_variant_builder_add(&props,"{sv}","accessible-name",g_variant_new_string([[node name] UTF8String]));
+  g_dbus_connection_emit_signal(bus,NULL,[node->path UTF8String],"org.a11y.atspi.Event.Object","StateChanged",
+    g_variant_new("(siiv@a{sv})",state,(gint)value,0,g_variant_new_int32(0),g_variant_builder_end(&props)),NULL);
+}
+- (void)scanView:(NSView *)view parent:(NXTAccessibleNode *)parent seen:(NSMutableSet *)seen {
+  if([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement]) {
+    NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/button_%llx",(unsigned long long)(uintptr_t)view];
+    NXTAccessibleNode *node=[self addObject:view path:path parent:parent->path];
+    [seen addObject:path];[parent->children addObject:path];
+    BOOL showing=![view isHiddenOrHasHiddenAncestor] && [[view window] isVisible];
+    if(node->showing!=showing) {
+      node->showing=showing;
+      [self emitState:"showing" value:showing node:node];
+      [self emitState:"visible" value:showing node:node];
+    }
+    BOOL focused=showing && [(NSButton *)view isAccessibilityFocused];
+    if(node->focused!=focused) {
+      node->focused=focused;
+      [self emitState:"focused" value:focused node:node];
+    }
+    return;
+  }
+  for(NSView *child in [view subviews])[self scanView:child parent:parent seen:seen];
+}
+- (void)tick:(NSTimer *)unused {
+  if(updating)return;updating=YES;
+  @try {
+    if(!bus) {
+      BOOL visible=NO;
+      for(NSWindow *window in [NSApp windows])if([window isVisible] && containsAccessibleButton([window contentView])){visible=YES;break;}
+      NSTimeInterval now=[[NSProcessInfo processInfo] systemUptime];
+      if(!visible || now<retryBusAt)return;
+      if(![self connectBus]){retryBusAt=now+2;return;}
+    }
+    BOOL newRoot=nodes[rootPath]==nil;
+    NXTAccessibleNode *root=[self addObject:NSApp path:rootPath parent:nil];
+    NSMutableSet *seen=[NSMutableSet setWithObject:rootPath];
+    for(NSWindow *window in [NSApp windows])if([window isVisible]) {
+      NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/window_%llx",(unsigned long long)(uintptr_t)window];
+      NXTAccessibleNode *node=[self addObject:window path:path parent:rootPath];
+      [self scanView:[window contentView] parent:node seen:seen];
+      if([node->children count]){[seen addObject:path];[root->children addObject:path];}
+    }
+    for(NSString *path in [nodes allKeys])if(![seen containsObject:path]) {
+      NXTAccessibleNode *node=nodes[path];
+      if(node->cached)g_dbus_connection_emit_signal(bus,NULL,cachePath,cacheInterface,"RemoveAccessible",
+        g_variant_new("(@(so))",[self reference:path]),NULL);
+      for(unsigned i=0;i<3;i++)if(node->registrations[i])g_dbus_connection_unregister_object(bus,node->registrations[i]);
+      [nodes removeObjectForKey:path];
+    }
+    for(NXTAccessibleNode *node in [nodes allValues])if(!node->cached) {
+      node->cached=YES;
+      g_dbus_connection_emit_signal(bus,NULL,cachePath,cacheInterface,"AddAccessible",
+        g_variant_new("(@(" CACHE_ITEM "))",[self cacheItem:node]),NULL);
+    }
+    if(newRoot)g_dbus_connection_call(bus,"org.a11y.atspi.Registry",[rootPath UTF8String],"org.a11y.atspi.Socket","Embed",
+        g_variant_new("(@(so))",[self reference:rootPath]),NULL,G_DBUS_CALL_FLAGS_NONE,5000,NULL,NULL,NULL);
+    for(unsigned i=0;i<64 && g_main_context_pending(NULL);i++)g_main_context_iteration(NULL,FALSE);
+  } @finally {updating=NO;}
+}
+- (void)setActive:(BOOL)active {
+  if(active && !timer) {
+    timer=[[NSTimer scheduledTimerWithTimeInterval:.06 target:self selector:@selector(tick:) userInfo:nil repeats:YES] retain];
+    [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSModalPanelRunLoopMode];
+  } else if(!active) {
+    [timer invalidate];[timer release];timer=nil;
+    if(bus) {
+      if(cacheRegistration)g_dbus_connection_unregister_object(bus,cacheRegistration);
+      cacheRegistration=0;
+      for(NXTAccessibleNode *node in [nodes allValues])for(unsigned i=0;i<3;i++)
+        if(node->registrations[i])g_dbus_connection_unregister_object(bus,node->registrations[i]);
+      [nodes removeAllObjects];g_dbus_connection_close(bus,NULL,NULL,NULL);g_object_unref(bus);bus=NULL;
+    }
+    if(interfaces){g_dbus_node_info_unref(interfaces);interfaces=NULL;}
+  }
+}
+- (void)dealloc {[self setActive:NO];[nodes release];[super dealloc];}
+@end

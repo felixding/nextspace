@@ -39,6 +39,8 @@ static NSString *serverName = @"NextSpaceWorkspaceSessionServer";
 @protocol PreferencesFixture
 - (void)showAll:(id)sender;
 - (void)visit:(bycopy NSString *)title;
+- (NSArray *)searchTargets;
+- (NSView *)revealSearchTarget:(NSString *)identifier;
 @end
 
 @protocol MixerArtwork
@@ -786,14 +788,11 @@ int main(int argc, char **argv)
         } else if ([caption isEqual:@"Font Preferences"]) {
           id control = [module valueForKey:key];
           if ([key isEqual:@"shellSelector"]) {
-            [control setSelectedSegment:atoi(argv[4])];
+            [control selectCellAtRow:0 column:atoi(argv[4])];
             [module performSelector:@selector(changeShell:) withObject:control];
           } else if ([key isEqual:@"themeSelector"]) {
             [control selectItemAtIndex:atoi(argv[4])];
             [module performSelector:@selector(changeTheme:) withObject:control];
-          } else if ([key isEqual:@"enableAntiAliasingButton"]) {
-            [control setIntValue:atoi(argv[4])];
-            [module performSelector:@selector(enableAntiAliasingChanged:) withObject:control];
           } else { [pool drain]; return 1; }
         } else if ([caption isEqual:@"Mouse Preferences"]) {
           id mouse = [module valueForKey:@"mouse"];
@@ -833,25 +832,23 @@ int main(int argc, char **argv)
                                                  @"colorWell", @"rotate", @"random", @"interval", @"applyAll", @"pictureName"];
       NSMutableDictionary *controls = [NSMutableDictionary dictionary];
       if ([caption isEqual:@"Font Preferences"]) {
-        id subpixel = [module valueForKey:@"subpixelModeButton"];
-        [controls setObject:[NSDictionary dictionaryWithObjectsAndKeys:
-          [NSNumber numberWithBool:subpixel != nil],@"connected",
-          [NSNumber numberWithBool:[subpixel superview] != nil],@"attached",
-          [NSNumber numberWithBool:[subpixel isHidden]],@"hidden",
-          bitmapSizes(subpixel,@"image"),@"image_representations",
-          bitmapSizes(subpixel,@"alternateImage"),@"alternate_representations",nil]
-          forKey:@"subpixel_button_artwork"];
-        [controls setObject:[NSNumber numberWithInt:[[module valueForKey:@"enableAntiAliasingButton"] intValue]]
-                     forKey:@"antialiased"];
-        id shells = [module valueForKey:@"shellSelector"], themes = [module valueForKey:@"themeSelector"];
-        [controls setObject:@{@"shell_selection":@([shells selectedSegment]),
-          @"shell_enabled":@([shells isEnabled]), @"aqua_available":@([shells isEnabledForSegment:1]),
-          @"theme_selection":@([themes indexOfSelectedItem]), @"theme_enabled":@([themes isEnabled])}
+        NSMatrix *shells = [module valueForKey:@"shellSelector"];
+        NSPopUpButton *themes = [module valueForKey:@"themeSelector"];
+        [controls setObject:@{@"shell_selection":@([shells selectedColumn]),
+          @"shell_enabled":@([[shells cellAtRow:0 column:0] isEnabled]),
+          @"aqua_available":@([[shells cellAtRow:0 column:1] isEnabled]),
+          @"theme_selection":[themes titleOfSelectedItem], @"theme_enabled":@([themes isEnabled]),
+          @"theme_visible":@(![themes isHidden])}
           forKey:@"shell_mode"];
-        NSString *path = [GSDefaultsRootForUser(NSUserName()) stringByAppendingPathComponent:@".NextSpace/WM.plist"];
-        [controls setObject:path forKey:@"wm_defaults_path"];
-        [controls setObject:[NSDictionary dictionaryWithContentsOfFile:path] ?: [NSDictionary dictionary]
-                     forKey:@"wm_preferences"];
+        NSMutableArray *roles = [NSMutableArray array];
+        for (NSDictionary *target in [(id<PreferencesFixture>)module searchTargets]) {
+          NSString *identifier = target[@"id"];
+          if ([identifier isEqual:@"shell"] || [identifier isEqual:@"theme"]) continue;
+          NSButton *button = (NSButton *)[(id<PreferencesFixture>)module revealSearchTarget:identifier];
+          if ([button isKindOfClass:[NSButton class]] && ![button isHidden] && [button isEnabled])
+            [roles addObject:target[@"title"]];
+        }
+        [controls setObject:roles forKey:@"font_roles"];
       }
       if ([caption isEqual:@"Mouse Preferences"]) {
         id mouse = [module valueForKey:@"mouse"];

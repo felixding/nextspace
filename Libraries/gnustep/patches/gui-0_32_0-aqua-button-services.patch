@@ -1,0 +1,224 @@
+--- a/Source/NSWindow.m
++++ b/Source/NSWindow.m
+@@ -5529,6 +5529,16 @@
+ 
+ - (void) setDefaultButtonCell: (NSButtonCell *)aCell
+ {
++  GSTheme *theme = [GSTheme theme];
++  if (_defaultButtonCell && _defaultButtonCell != aCell &&
++      [[_defaultButtonCell keyEquivalent] isEqualToString: @"\r"] &&
++      [theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)] &&
++      [theme performSelector: @selector(aquaPushButtonThemeForCell:) withObject: _defaultButtonCell])
++    {
++      [_defaultButtonCell setKeyEquivalent: @""];
++      [_defaultButtonCell setKeyEquivalentModifierMask: 0];
++      [[_defaultButtonCell controlView] setNeedsDisplay: YES];
++    }
+   ASSIGN(_defaultButtonCell, aCell);
+   _f.default_button_cell_key_disabled = NO;
+ 
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -36,6 +36,8 @@
+ #import "AppKit/NSButtonCell.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSMenu.h"
+ #import "GNUstepGUI/GSTheme.h"
+ 
+ #import "GSFastEnumeration.h"
+@@ -49,6 +51,10 @@
+ - (GSTheme *)aquaPushButtonThemeForCell: (NSCell *)cell;
+ - (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
+ - (void)setTrackingButton: (NSButton *)button;
++@end
++
++@interface NSButton (NXTAquaServices)
++- (BOOL) _nxsAquaButton;
+ @end
+ 
+ @interface NSButtonCell (_NSButton_Private_)
+@@ -460,6 +466,8 @@
+   [_window disableKeyEquivalentForDefaultButtonCell];
+   [_cell setShowsFirstResponder: YES];
+   [self setNeedsDisplay: YES];
++  if ([self _nxsAquaButton])
++    NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
+ 
+   return YES;
+ }
+@@ -469,6 +477,8 @@
+   [_window enableKeyEquivalentForDefaultButtonCell];
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
++  if ([self _nxsAquaButton])
++    NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
+ 
+   return YES;
+ }
+@@ -521,6 +531,88 @@
+   [super mouseDown: event];
+ }
+ 
++/* The ordinary Aqua button exposes its cell menu and native accessibility
++ * through the same public button routes used by real applications. */
++- (BOOL) _nxsAquaButton
++{
++  GSTheme *theme = [GSTheme theme];
++  return [theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)] &&
++    [theme aquaPushButtonThemeForCell: _cell] != nil;
++}
++
++- (NSMenu *) menuForEvent: (NSEvent *)event
++{
++  if ([self _nxsAquaButton] && [_cell menu])
++    return [_cell menu];
++  return [super menuForEvent: event];
++}
++
++- (BOOL) isAccessibilityElement { return [self _nxsAquaButton]; }
++- (NSString *) accessibilityRole { return NSAccessibilityButtonRole; }
++- (NSString *) accessibilityLabel { return [self title]; }
++- (NSString *) accessibilityTitle { return [self title]; }
++- (BOOL) isAccessibilityEnabled { return [self isEnabled]; }
++- (BOOL) isAccessibilityFocused
++{
++  return [[self window] isKeyWindow] && [[self window] firstResponder] == self;
++}
++- (id) accessibilityParent { return [self superview]; }
++- (NSRect) accessibilityFrame
++{
++  return [[self window] convertRectToScreen: [self convertRect: [self bounds] toView: nil]];
++}
++- (NSArray *) accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute, NSAccessibilityTitleAttribute,
++           NSAccessibilityEnabledAttribute, NSAccessibilityFocusedAttribute,
++           NSAccessibilityParentAttribute, NSAccessibilityPositionAttribute,
++           NSAccessibilitySizeAttribute];
++}
++- (BOOL) accessibilityIsAttributeSettable: (NSString *)attribute { return NO; }
++- (id) accessibilityAttributeValue: (NSString *)attribute
++{
++  if ([attribute isEqual: NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([attribute isEqual: NSAccessibilityTitleAttribute]) return [self accessibilityTitle];
++  if ([attribute isEqual: NSAccessibilityEnabledAttribute]) return @([self isEnabled]);
++  if ([attribute isEqual: NSAccessibilityFocusedAttribute]) return @([self isAccessibilityFocused]);
++  if ([attribute isEqual: NSAccessibilityParentAttribute]) return [self accessibilityParent];
++  if ([attribute isEqual: NSAccessibilityPositionAttribute]) return [NSValue valueWithPoint: [self accessibilityFrame].origin];
++  if ([attribute isEqual: NSAccessibilitySizeAttribute]) return [NSValue valueWithSize: [self accessibilityFrame].size];
++  return nil;
++}
++- (NSArray *) accessibilityActionNames
++{
++  return [self menuForEvent: nil] ? @[NSAccessibilityPressAction, NSAccessibilityShowMenuAction] : @[NSAccessibilityPressAction];
++}
++- (BOOL) accessibilityPerformPress
++{
++  if (![self isEnabled]) return NO;
++  [self performClick: nil];
++  return YES;
++}
++- (BOOL) accessibilityPerformShowMenu
++{
++  NSMenu *menu = [self menuForEvent: nil];
++  if (![self isEnabled] || !menu) return NO;
++  [self performSelector: @selector(_nxsTrackAccessibleMenu:) withObject: menu afterDelay: 0];
++  return YES;
++}
++- (void) _nxsTrackAccessibleMenu: (NSMenu *)menu
++{
++  if ([self isHiddenOrHasHiddenAncestor] || ![self isEnabled] || [self menuForEvent: nil] != menu) return;
++  NSRect bounds = [self bounds];
++  NSPoint point = [self convertPoint: NSMakePoint(NSMidX(bounds), NSMidY(bounds)) toView: nil];
++  NSEvent *event = [NSEvent mouseEventWithType: NSLeftMouseDown location: point modifierFlags: 0
++    timestamp: [NSDate timeIntervalSinceReferenceDate] windowNumber: [[self window] windowNumber]
++    context: nil eventNumber: 0 clickCount: 1 pressure: 1];
++  [NSMenu popUpContextMenu: menu withEvent: event forView: self];
++}
++- (void) accessibilityPerformAction: (NSString *)action
++{
++  if ([action isEqual: NSAccessibilityPressAction]) [self accessibilityPerformPress];
++  else if ([action isEqual: NSAccessibilityShowMenuAction]) [self accessibilityPerformShowMenu];
++}
++
+ - (void) keyDown: (NSEvent*)theEvent
+ {
+   if ([self isEnabled])
+@@ -628,6 +711,8 @@
+ - (BOOL) sendAction: (SEL)theAction to: (id)theTarget
+ {
+   BOOL flag = [super sendAction: theAction
+                              to: theTarget];
++  if (flag && [self _nxsAquaButton] && getenv("NEXTSPACE_AQUA_CONTROL_TRACE"))
++    NSLog(@"NXT_AQUA button action %@ %@", NSStringFromClass([self class]), [self title]);
+   if (flag == YES)
+     {
+--- a/Source/NSAccessibility.m
++++ b/Source/NSAccessibility.m
+@@ -27,6 +27,7 @@
+ */
+ 
+ #import <AppKit/NSAccessibility.h>
++#import <Foundation/NSNotification.h>
+ 
+ NSString *const NSAccessibilityErrorCodeExceptionInfo
+   = @"NSAccessibilityErrorCodeExceptionInfo";
+@@ -703,7 +704,9 @@
+   NSString *notification,
+   NSDictionary *userInfo)
+ {
+-  // FIXME 
++  if (element && notification)
++    [[NSNotificationCenter defaultCenter] postNotificationName: notification
++                                       object: element userInfo: userInfo];
+ }
+ 
+ id NSAccessibilityUnignoredAncestor(id element)
+--- a/Source/GSToolTips.m
++++ b/Source/GSToolTips.m
+@@ -41,6 +41,7 @@
+ #import "AppKit/NSView.h"
+ #import "AppKit/NSPanel.h"
+ #import "GNUstepGUI/GSTrackingRect.h"
++#import "GNUstepGUI/GSDisplayServer.h"
+ #import "GSToolTips.h"
+ #import "GSFastEnumeration.h"
+ 
+@@ -225,6 +226,11 @@
+ static BOOL   isOpening = NO;
+ static NSSize		offset;
+ static BOOL		restoreMouseMoved;
++
++static BOOL waylandTooltip(void)
++{
++  return [GSCurrentServer() isKindOfClass: NSClassFromString(@"WaylandServer")];
++}
+ 
+ + (void) initialize
+ {
+@@ -565,7 +571,10 @@
+     }
+   if (window != nil)
+     {
+-      [window setFrame: NSZeroRect display: NO];
++      // Unmapping destroys the Wayland surface. Keep the last nonzero
++      // extent until the panel is remapped at its current output density.
++      if (!waylandTooltip())
++        [window setFrame: NSZeroRect display: NO];
+       [window orderOut:self];
+     }
+   if (restoreMouseMoved == YES)
+@@ -696,6 +705,11 @@
+   [(GSTTView*)([window contentView]) setText: toolTipText];
+   [window setFrame: rect display: NO];
+   [window orderFront: nil];
++  if (waylandTooltip())
++    {
++      [window display];
++      [window flushWindow];
++    }
+   isOpening = NO;
+ 
+   RELEASE(toolTipText);

@@ -127,7 +127,7 @@ static void screenshot_cancel(struct nextspace_server *server)
  * Keep the numbers through an asynchronous orderOut so captures can omit them. */
 static int screenshot_accessory(struct nextspace_toplevel *view)
 {
-  if (!view || !view->client_id) return -1;
+  if (!view || !view->xdg_toplevel || !view->client_id) return -1;
   struct nextspace_screenshot *shot = &view->server->screenshot;
   for (size_t i = 0; i < G_N_ELEMENTS(shot->accessories); i++) {
     if (view->client_id != shot->accessories[i]) continue;

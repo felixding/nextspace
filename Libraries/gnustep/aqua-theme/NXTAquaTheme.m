@@ -7,7 +7,9 @@
 #include <dlfcn.h>
 #include <fontconfig/fontconfig.h>
 #import "TigerPushButton.h"
+#import "NXTAquaAccessibility.h"
 #include <math.h>
+#include <string.h>
 
 @interface NXTAquaTheme : GSTheme
 {
@@ -25,6 +27,8 @@
   NSFont *smallCaptionFont;
   NSCharacterSet *regularUnsupportedCharacters;
   NSCharacterSet *smallUnsupportedCharacters;
+  NSButtonCell *fittedCaptionCell;
+  NXTAquaAccessibility *accessibility;
 }
 - (BOOL)active;
 - (void)readInitialMode;
@@ -42,10 +46,16 @@ extern NSString *GSSessionServiceName(NSString *) __attribute__((weak));
 
 @interface NSWindow (NXSAquaButtonWindow)
 - (BOOL)nxsAquaButtonWindowActive;
+- (NSColor *)nxsAquaButtonBackgroundColor;
 @end
 
 @interface NSGraphicsContext (NXSAquaBacking)
 - (BOOL)GSBackingAlignedRect:(NSRect)rect result:(NSRect *)result;
+- (NSDictionary *)GSReadRectAtBackingScale:(NSRect)rect;
+@end
+
+@interface NSCell (NXTAquaCaptionAttributes)
+- (NSDictionary *)_nonAutoreleasedTypingAttributes;
 @end
 
 static BOOL embeddedWindow(NSWindow *window)
@@ -99,6 +109,19 @@ static BOOL smallButton(NSCell *cell)
   return [cell controlSize] != NSControlSizeRegular;
 }
 
+static BOOL usesFittedCaption(NSButtonCell *cell)
+{
+  if (smallButton(cell) || suppliedButtonImage(cell) || ![[cell title] isEqualToString:@"Cancel"] ||
+      fabs([[cell font] pointSize]-[NSFont systemFontSize])>=.01 ||
+      ![[[cell font] fontName] isEqual:[[NSFont systemFontOfSize:[NSFont systemFontSize]] fontName]]) return NO;
+  // The fitted caption is only for a stock title. Applications can supply
+  // attributed captions, in which case the normal AppKit text path owns it.
+  NSDictionary *attributes=[cell _nonAutoreleasedTypingAttributes];
+  NSAttributedString *plain=[[[NSAttributedString alloc] initWithString:[cell title] attributes:attributes] autorelease];
+  [attributes release];
+  return [[cell attributedTitle] isEqualToAttributedString:plain];
+}
+
 static NSRect fromTigerRect(NXTTigerRect rect, NSRect bounds, BOOL flipped)
 {
   CGFloat y = flipped ? rect.y : NSMaxY(bounds)-(rect.y-NSMinY(bounds))-rect.height;
@@ -121,6 +144,130 @@ static void invalidateButtons(NSView *view, NXTAquaTheme *theme)
 static NSColor *rgb(CGFloat red, CGFloat green, CGFloat blue, CGFloat alpha)
 {
   return [NSColor colorWithDeviceRed:red green:green blue:blue alpha:alpha];
+}
+
+static NSImage *fittedCancelImage(int width,int height,int numerator,int denominator,
+                                  NSInteger pixelWidth,NSInteger pixelHeight,NSSize size,
+                                  NSData *backing,BOOL held,BOOL disabled,BOOL focused)
+{
+  NSBitmapImageRep *bitmap=[[[NSBitmapImageRep alloc]
+    initWithBitmapDataPlanes:NULL pixelsWide:pixelWidth pixelsHigh:pixelHeight
+    bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO
+    colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:pixelWidth*4 bitsPerPixel:32] autorelease];
+  bool (*raster)(int,int,int,int,const uint8_t *,int,int,uint8_t *)=
+    disabled?NXTTigerRasterDisabledCancel:held?NXTTigerRasterHeldCancel:
+    focused?NXTTigerRasterFocusedCancel:NXTTigerRasterFittedCancel;
+  if(!bitmap || !raster(width,height,numerator,denominator,
+       [backing bytes],(int)pixelWidth,(int)pixelHeight,[bitmap bitmapData]))return nil;
+  [bitmap setSize:size];
+  NSImage *image=[[[NSImage alloc] initWithSize:size] autorelease];
+  [image setCacheMode:NSImageCacheNever];[image addRepresentation:bitmap];
+  return image;
+}
+
+static BOOL drawFittedCancel(NSRect frame, NSView *view, BOOL held, BOOL disabled, BOOL focused)
+{
+  NSGraphicsContext *context = [NSGraphicsContext currentContext];
+  id target = [[context attributes] objectForKey:NSGraphicsContextDestinationAttributeName];
+  NSWindow *window = [target isKindOfClass:[NSWindow class]] ? target : [view window];
+  CGFloat density = window ? [window backingScaleFactor] : 1;
+  int width = (int)round(NSWidth(frame)), height = (int)round(NSHeight(frame));
+  if (!isfinite(density) || density<1 || density>2 || width<40 || height<32 ||
+      width>4096 || height>4096 || fabs(NSWidth(frame)-width)>.001 || fabs(NSHeight(frame)-height)>.001)
+    return NO;
+  int numerator = (int)round(density*4), denominator = 4;
+  if (fabs(density-(CGFloat)numerator/denominator)>.001) return NO;
+  int logicalWidth=width+6, logicalHeight=height+6;
+  NSInteger pixelWidth=(NSInteger)ceil(logicalWidth*density), pixelHeight=(NSInteger)ceil(logicalHeight*density);
+  if (pixelWidth*pixelHeight>8*1024*1024) return NO;
+  NSRect destination = NSInsetRect(frame,-3,-3);
+  NSRect aligned;
+  if ([context respondsToSelector:@selector(GSBackingAlignedRect:result:)] &&
+      [context GSBackingAlignedRect:destination result:&aligned]) {
+    destination.origin=aligned.origin;
+  }
+  destination.size=NSMakeSize(pixelWidth/density,pixelHeight/density);
+
+  // The standard desktop backing is constant along each row. Measure the
+  // pixels outside the cell so a repaint cannot sample its previous face.
+  NSMutableData *backing=nil;
+  if ([context respondsToSelector:@selector(GSReadRectAtBackingScale:)]) {
+    NSDictionary *read=[context GSReadRectAtBackingScale:destination];
+    NSSize size=[[read objectForKey:@"Size"] sizeValue];
+    NSData *data=[read objectForKey:@"Data"];
+    NSInteger readWidth=(NSInteger)size.width, readHeight=(NSInteger)size.height;
+    if (readWidth>0 && readHeight>0 && labs(readWidth-pixelWidth)<=1 && labs(readHeight-pixelHeight)<=1 &&
+        [data length]==readWidth*readHeight*4) {
+      const uint8_t *pixels=[data bytes];
+      backing=[NSMutableData dataWithLength:(NSUInteger)logicalWidth*logicalHeight];
+      uint8_t *gray=[backing mutableBytes];
+      for(int y=0;y<logicalHeight;y++) {
+        int py=MIN((int)readHeight-1,(int)floor((y+.5)*density));
+        const uint8_t *left=pixels+(size_t)py*readWidth*4;
+        const uint8_t *right=left+(readWidth-1)*4;
+        if(left[3]!=255 || right[3]!=255 || left[0]!=left[1] || left[0]!=left[2] ||
+           right[0]!=left[0] || right[1]!=left[0] || right[2]!=left[0]) {
+          backing=nil;break;
+        }
+        memset(gray+(size_t)y*logicalWidth,left[0],logicalWidth);
+      }
+    }
+  }
+  // Embedded stock buttons are drawn on an explicitly filled AppKit image.
+  // Its readback clips at the control bounds, so the three-point outer
+  // margin is unavailable. Use the exact color of that host's backing.
+  if (!backing && embeddedWindow([view window])) {
+    NSWindow *host=[view window];
+    NSColor *background=[host respondsToSelector:@selector(nxsAquaButtonBackgroundColor)] ?
+      [host nxsAquaButtonBackgroundColor] : [NSColor controlBackgroundColor];
+    NSColor *color=[background colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+    if (color && [color alphaComponent]==1 &&
+        [color redComponent]==[color greenComponent] && [color redComponent]==[color blueComponent]) {
+      backing=[NSMutableData dataWithLength:(NSUInteger)logicalWidth*logicalHeight];
+      memset([backing mutableBytes],(int)lround([color redComponent]*255),[backing length]);
+    }
+  }
+  static NSCache *images;
+  if (!images) {
+    images=[NSCache new];[images setCountLimit:32];[images setTotalCostLimit:8*1024*1024];
+  }
+  NSArray *key=@[@(width),@(height),@(numerator),@(disabled?2:held?1:focused?3:0),backing ?: (id)[NSNull null]];
+  NSImage *image=[images objectForKey:key];
+  if (!image) {
+    image=fittedCancelImage(width,height,numerator,denominator,pixelWidth,pixelHeight,destination.size,backing,held,disabled,focused);
+    if(!image)return NO;
+    [images setObject:image forKey:key cost:pixelWidth*pixelHeight*4];
+    // Both visible faces must be ready before the first pointer press.
+    // Precompute the held image once for this already-resolved backing
+    // and device density, where the idle image is initially constructed.
+    if(!held&&!disabled&&!focused&&backing.length) {
+      const uint8_t *gray=[backing bytes];
+      BOOL neutral=gray[0]==168||gray[0]==170;
+      for(NSUInteger i=1;i<backing.length&&neutral;i++)neutral=gray[i]==gray[0];
+      if(neutral) {
+        NSArray *heldKey=@[@(width),@(height),@(numerator),@1,backing];
+        if(![images objectForKey:heldKey]) {
+          NSImage *pressed=fittedCancelImage(width,height,numerator,denominator,pixelWidth,pixelHeight,
+              destination.size,backing,YES,NO,NO);
+          if(pressed)[images setObject:pressed forKey:heldKey cost:pixelWidth*pixelHeight*4];
+        }
+        if(width<=160&&height<=64) {
+          NSArray *focusKey=@[@(width),@(height),@(numerator),@3,backing];
+          if(![images objectForKey:focusKey]) {
+            NSImage *ring=fittedCancelImage(width,height,numerator,denominator,pixelWidth,pixelHeight,
+                destination.size,backing,NO,NO,YES);
+            if(ring)[images setObject:ring forKey:focusKey cost:pixelWidth*pixelHeight*4];
+          }
+        }
+      }
+    }
+  }
+  [NSGraphicsContext saveGraphicsState];
+  [context setImageInterpolation:NSImageInterpolationNone];
+  [image drawInRect:destination fromRect:NSZeroRect operation:NSCompositeSourceOver
+           fraction:1 respectFlipped:YES hints:nil];
+  [NSGraphicsContext restoreGraphicsState];
+  return YES;
 }
 
 /* Allocate the image on the destination's physical pixel grid. A control at
@@ -200,6 +347,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
 {
   if ((self = [super initWithBundle:bundle])) {
     defaultViews = [[NSHashTable weakObjectsHashTable] retain];
+    accessibility=[NXTAquaAccessibility new];
     workspaceOwner = [[[NSProcessInfo processInfo] processName] isEqualToString:@"Workspace"];
     modeMarkerPath = [sessionModeMarkerPath() copy];
     if (!workspaceOwner && modeMarkerPath) {
@@ -233,6 +381,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   [smallCaptionFont release];
   [regularUnsupportedCharacters release];
   [smallUnsupportedCharacters release];
+  [accessibility setActive:NO];[accessibility release];
   [super dealloc];
 }
 
@@ -317,6 +466,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
     if (![marker writeToFile:modeMarkerPath atomically:YES encoding:NSUTF8StringEncoding error:NULL]) return NO;
   }
   active = value;
+  [accessibility setActive:value];
   if (active) [self registerCaptionFonts];
   if (!active) {
     trackingButton = nil;
@@ -401,6 +551,8 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   }
   if (![cell isEnabled]) [result addAttribute:NSForegroundColorAttributeName
     value:rgb(.50,.50,.50,1) range:range];
+  if (fittedCaptionCell==cell) [result addAttribute:NSForegroundColorAttributeName
+    value:[NSColor clearColor] range:range];
   return result;
 }
 
@@ -410,6 +562,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   if ([cell imagePosition] == NSNoImage || returnImage(cell)) {
     content = [[self buttonTitle:[cell attributedTitle] cell:cell] size];
   }
+  if (usesFittedCaption(cell)) content.width=42;
   return NSMakeSize(ceil(content.width)+2*metrics.horizontalInset,
                     MAX(metrics.height,ceil(content.height)+6));
 }
@@ -462,6 +615,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
 - (void)drawButton:(NSRect)frame in:(NSCell *)cell view:(NSView *)view
              style:(int)style state:(GSThemeControlState)state
 {
+  fittedCaptionCell=nil;
   NSWindow *window = [view window];
   BOOL enabled = [cell isEnabled];
   BOOL focused = enabled && activeButtonWindow(window) && (state == GSThemeFirstResponderState ||
@@ -485,6 +639,19 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
 
   // Pointer-down selects the accent palette. The heartbeat stops while held.
   CGFloat tint = held ? 0 : .5+.5*sin([NSDate timeIntervalSinceReferenceDate]*4.0);
+  NSButtonCell *button=(NSButtonCell *)cell;
+  if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE") && usesFittedCaption(button))
+    fprintf(stderr,"NXT_AQUA button draw %s %s\n",[NSStringFromClass([view class]) UTF8String],
+        [[button title] UTF8String]);
+  if (!isDefault && !(focused&&held) && usesFittedCaption(button) &&
+      drawFittedCancel(frame,view,held,!enabled,focused)) {
+    if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE"))
+      fprintf(stderr,"NXT_AQUA fitted Cancel held=%d\n",held);
+    fittedCaptionCell=button;
+    return;
+  }
+  if (getenv("NEXTSPACE_AQUA_CONTROL_TRACE") && usesFittedCaption(button))
+    fprintf(stderr,"NXT_AQUA generic Cancel held=%d focused=%d default=%d\n",held,focused,isDefault);
   drawRasterButton(frame,view,smallButton(cell),enabled,isDefault || held,focused,tint);
 }
 @end
