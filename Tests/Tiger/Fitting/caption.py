@@ -177,7 +177,7 @@ def fit_exact_caption(reference, background, seed, settings):
 
     initial, pic = exact_score()
     best = initial
-    for iteration in range(5):
+    for iteration in range(settings.get("interval_passes",5)):
         if not best[0]:
             break
         for i,(param,m) in enumerate(zip(params,models)):
@@ -209,7 +209,7 @@ def fit_exact_caption(reference, background, seed, settings):
             G=sparse.bmat([[M,-I,Z],[-M,-I,Z],[U,ZZ,-U],[-U,ZZ,-U]],format="csr")
             rhs=np.r_[target+.497-v,v-(target-.497),np.zeros(2*D)]
             cost=np.r_[np.zeros(D),np.ones(n),np.full(D,.015)]
-            limit=.08 if iteration<3 else .04
+            limit=settings.get("interval_step",.08 if iteration<3 else .04)
             solution=linprog(cost,A_ub=G,b_ub=rhs,bounds=[(-limit,limit)]*D+[(0,None)]*(n+D),method="highs")
             if solution.x is None:
                 continue
@@ -226,7 +226,7 @@ def fit_exact_caption(reference, background, seed, settings):
                 with torch.no_grad():
                     param.copy_(old)
         print(f"Caption interval pass {iteration}: {best[0]} differences",flush=True)
-    if best[0]:
+    if best[0] and settings.get("require_exact",True):
         raise RuntimeError(f"Caption fit has {best[0]} remaining differences")
     return {"initial_score":list(initial),"final_score":list(best),"gamma":float(gamma.detach()),
             "contours":seed["contours"],"points":[p.detach().numpy().tolist() for p in params]}

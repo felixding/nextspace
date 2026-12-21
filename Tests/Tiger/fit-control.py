@@ -15,7 +15,7 @@ import numpy as np
 import scipy
 import torch
 
-from Fitting import bezel, caption, geometry, held, hints, neutral, qualification
+from Fitting import bezel, caption, color, geometry, held, hints, neutral, qualification
 from Fitting.common import (UINT8, SCALES, box_average, compile_library, composite, held_native, held_reconstruction,
                             digest, layer, load_json, logical_prior, metrics, native,
                             reconstruct, rgb, write_bezel_header, write_geometry_header,
@@ -494,6 +494,10 @@ def main():
             p.add_argument("--seed-dir",type=Path)
             p.add_argument("--verify-accepted",action="store_true",
                            help="Require the recorded accepted native pixel hashes")
+        if name=="fit":
+            p.add_argument("--renderer-root",type=Path,help="Pinned source checkout for an RGB fitting recipe")
+            p.add_argument("--caption-seed",type=Path,help="Prior independent vector outline seed for RGB fitting")
+            p.add_argument("--cold-caption",action="store_true",help="Start RGB caption fitting from the independent font instead of the pinned fitted seed")
         if name=="qualify":
             p.add_argument("--installed",action="store_true",
                            help="Exercise the exact current package through Review.command")
@@ -529,9 +533,26 @@ def main():
     elif args.command=="prepare":
         prepare(args.case,args.output)
     elif args.command=="fit":
-        fit(case,args.seed_dir or ROOT/case["seed_directory"],args.reference.resolve(),
-            args.output,args.verify_accepted)
+        if case["reference"].get("format")=="rgb":
+            if args.verify_accepted:
+                parser.error("This RGB recipe has no accepted installed raster hashes yet")
+            if args.cold_caption and args.caption_seed:
+                parser.error("Choose a cold caption fit or an explicit caption seed")
+            seed=args.caption_seed
+            if seed is None and not args.cold_caption and case.get("caption_seed"):
+                seed=ROOT/case["caption_seed"]["path"]
+                if sha256(seed.read_bytes()).hexdigest()!=case["caption_seed"]["sha256"]:
+                    raise ValueError("The pinned independent caption seed has changed")
+            result=color.fit(case,args.renderer_root.resolve() if args.renderer_root else ROOT,
+                             args.reference.resolve(),project_output(args.output),seed)
+            print(f"Color qualification {result['status']}: {args.output/'fit-receipt.json'}")
+            if result["status"]!="passed":raise SystemExit(1)
+        else:
+            fit(case,args.seed_dir or ROOT/case["seed_directory"],args.reference.resolve(),
+                args.output,args.verify_accepted)
     else:
+        if case["reference"].get("format")=="rgb":
+            parser.error("The RGB recipe requires its own installed qualification matrix")
         output=project_output(args.output)
         def run_fit():
             reference=args.reference.resolve() if args.reference else output/"reference.npz"

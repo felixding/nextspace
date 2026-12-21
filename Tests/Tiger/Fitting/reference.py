@@ -42,6 +42,8 @@ def extract(case):
         raise RuntimeError("Reference crop is incomplete")
     if sha256(crop.tobytes()).hexdigest() != settings["sha256"]:
         raise RuntimeError("Reference crop has changed")
+    if settings.get("format") == "rgb":
+        return extract_color(case, crop, record, Replay, MARGIN)
     if not np.all(crop == crop[:, :, :1]):
         raise ValueError("The current grayscale fitting model requires a monochrome reference")
     reference = crop[:, :, 0].copy()
@@ -109,6 +111,46 @@ def extract(case):
             backdrop[phase] = value
     stream = io.BytesIO()
     np.savez_compressed(stream, reference=reference, mask=mask, backdrop=backdrop.astype(np.uint8),**neutral)
+    print("FIT_REFERENCE " + base64.b64encode(stream.getvalue()).decode("ascii"), flush=True)
+    print(task.VERDICT, flush=True)
+
+
+def extract_color(case, crop, record, Replay, margin):
+    """Prepare the recorded default-button pulse phase and its private fit evidence."""
+    import numpy as np
+
+    settings = case["reference"]
+    if record["role"] != settings["role"] or record["state"] != "pulse":
+        raise ValueError("The color recipe requires a recorded default-button pulse frame")
+    phase = record["comparison"]["phase"]
+    if phase != settings["phase"]:
+        raise ValueError("The recorded pulse phase changed")
+    width, height = case["cell_size"]
+    with tempfile.TemporaryDirectory() as directory:
+        replay = Replay(Path(directory))
+        low, ink, *_ = replay.parts(settings["role"], settings["tint"], "low", False)
+        high, high_ink, *_ = replay.parts(settings["role"], settings["tint"], "high", False)
+        if ink != high_ink:
+            raise ValueError("The default pulse changes caption coverage")
+        face = np.zeros((*crop.shape[:2], 4), dtype=np.uint8)
+        face[margin:margin+height, margin:margin+width] = np.frombuffer(
+            bytes(round(a + (b-a)*phase) for a,b in zip(low,high)), np.uint8).reshape(height,width,4)
+        coverage = np.zeros(crop.shape[:2], dtype=np.uint8)
+        for (x,y), value in ink.items():
+            if 0 <= x < width and 0 <= y < height:
+                coverage[y+margin,x+margin] = value
+    # Observe the neutral backing in uncovered pixels. Within the covered
+    # region the nearest row of the same repeating screen phase supplies it.
+    yy,xx = np.indices(coverage.shape)
+    backdrop = np.tile(crop[:, :1, 0], (1,crop.shape[1]))
+    for ix in range(16):
+        for iy in range(16):
+            phase_mask = (xx % 16 == ix) & (yy % 16 == iy)
+            samples = crop[phase_mask & (face[:,:,3] == 0),0]
+            if len(samples):
+                backdrop[phase_mask] = int(np.argmax(np.bincount(samples)))
+    stream=io.BytesIO()
+    np.savez_compressed(stream, reference=crop, face=face, ink=coverage, backdrop=backdrop)
     print("FIT_REFERENCE " + base64.b64encode(stream.getvalue()).decode("ascii"), flush=True)
     print(task.VERDICT, flush=True)
 
