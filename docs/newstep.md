@@ -2,7 +2,9 @@
 
 **Reproduce the complete Mac OS X Tiger Aqua experience in NEXTSPACE, aiming for 100% pixel and behavior fidelity.** Redraw the entire interface ourselves. Never commit Apple assets to this repository.
 
-Keep one checkout, one Objective-C/GNUstep desktop, one Dock and one System Preferences app. NEXTSTEP and Aqua are two modes of the same shell. Continue the AquaOS workflow one control at a time, starting with the ordinary push button. Preferences can ship improvements on NEXTSTEP in parallel.
+When asked to implement this plan, focus solely on migrating AquaOS into the current NEXTSPACE checkout. Start with Milestone 1 and follow the AquaOS workflow one control at a time, beginning with the ordinary push button. The migration includes the Appearance settings needed to preview and reverse each change.
+
+Keep one Objective-C/GNUstep desktop, one Dock and one System Preferences app. NEXTSTEP and Aqua are modes of the same shell. Other conversations can develop NEXTSPACE independently in this checkout. Leave general Preferences development and unrelated features to their own requests. The migration requires no second conversation or worktree.
 
 ## Milestone 1 — Tiger push buttons in the existing desktop
 
@@ -14,7 +16,12 @@ Keep one checkout, one Objective-C/GNUstep desktop, one Dock and one System Pref
 | Aqua with Tiger selected | Tiger push buttons in already-open and newly opened windows. The rest of the interface retains its existing appearance, including the Dock, menus, window frames and other control types. |
 | NEXTSTEP again | The original NEXTSTEP buttons in those same windows and in every subsequently opened window. No residual Aqua sizing, shadows, focus rings, animation or input behavior. |
 
-Work in parallel. A migrates the [reusable AquaOS work](#a1-recover-the-actual-aquaos-baseline) and finishes the shared push-button implementation. B adds both [Appearance selectors](#appearance-toggle) and verifies the existing panes. Bring up switching early, then meet the [Milestone 1 acceptance checks](#milestone-1-acceptance-checks) together on one packaged build. The first visible change is an integration checkpoint. Keep the milestone open until the buttons pass in both directions.
+### Implementation order
+
+1. [Recover the reusable AquaOS work](#recover-the-aquaos-baseline) and run the original Tiger button replays before changing production behavior.
+2. [Bring up the native button](#bring-up-the-native-tiger-push-button) in shared AppKit, keeping NEXTSTEP as the default.
+3. [Wire Appearance to Workspace](#appearance-toggle) and [test the live switch](#test-the-switch-in-existing-windows) in running applications.
+4. [Verify the toolkit paths](#restore-cumulative-toolkit-coverage) for push buttons and meet the [Milestone 1 acceptance checks](#milestone-1-acceptance-checks) on [one packaged build](#one-preview-and-one-release). Report what passed and what remains open before moving to later Aqua work.
 
 ## Tiger fidelity and original artwork
 
@@ -39,55 +46,18 @@ Use Tiger as a private reference for measurement and verification. Build, instal
 3. Before the first import, add a staged-file check and run the same policy in CI across incoming commits. Check paths, file contents, known reference hashes and the provenance of new artwork. Inspect embedded payloads and unpacked packages. Reject unreviewed imports. Test the checks with synthetic fixtures. The existing [ignore rule](../.gitignore) covers local scratch files only.
 4. Verify a clean build and a normal session with all private reference paths unavailable. Separately run the local Tiger comparisons against that exact package. If a reference is unavailable, leave the comparison open.
 
-## Start here
+## Keep NEXTSPACE development independent
 
-| | Conversation A · Aqua AppKit | Conversation B · System Preferences |
-| --- | --- | --- |
-| Start today | Inventory AquaOS and reproduce the Intel Tiger button references. | Add the Shell toggle and Theme selector to Appearance, then continue general pane work. |
-| Own | Tiger control measurement, drawing, input, accessibility, adapters and their tests. | Pane UI, controllers, navigation, settings, service clients and pane tests. |
-| First independent proof | An ordinary GNUstep `NSButton` runs Tiger behavior without any Preferences code. | Test the toggle against fixture replies and a NEXTSTEP-only installation. Check existing font controls. |
-| First joint proof | Apply and remove Tiger push-button behavior in live Workspace and application windows. | Switch NEXTSTEP → Aqua with Tiger → NEXTSTEP. Verify restoration against the original windows and exercise existing panes. |
+Use the current branch and follow [AGENTS.md](../AGENTS.md). The migration should work the same way whether or not anyone else is active.
 
-Use the [toggle contract](#appearance-toggle) below so both conversations can proceed independently. Leave major Dock, menu and file manager changes for later.
-
-| Work order | Follow these sections |
-| --- | --- |
-| A | [Recover the baseline](#a1-recover-the-actual-aquaos-baseline) → [first native button](#a2-bring-up-one-real-aqua-button) → [toolkit coverage](#a3-restore-cumulative-toolkit-coverage) |
-| B | [Appearance](#appearance-toggle) → [general Preferences and the joint test](#b-keep-preferences-moving-independently) |
-| Both | [Checkout rules](#how-to-work-in-one-checkout) → [packaged preview](#one-preview-and-one-release) → [remaining shell work](#complete-the-shell-incrementally) |
-
-### Prompts for the two conversations
-
-Use the existing NEXTSPACE folder and current branch for both.
-
-**A · Aqua AppKit**
-
-> Read AGENTS.md and docs/newstep.md. Own Milestone 1's AquaOS migration, shared AppKit push buttons and Workspace handling of shell and theme. Continue AquaOS's original replay, implementation and installed verification workflow. Redraw the buttons ourselves, reuse the reviewed code and tests, and keep Apple assets out of Git and the build. Finish Tiger push buttons in real UIs and prove live restoration of NEXTSTEP buttons with B. Preserve outstanding differences and regression evidence. Leave Preferences to B. Follow the shared-file and preview rules.
-
-**B · System Preferences**
-
-> Read AGENTS.md, docs/newstep.md and docs/System-Preferences-Pane-Development.md. Own System Preferences. Implement the Appearance shell toggle and Tiger theme selector using the agreed session request. Preserve fonts and search. Continue general pane work using ordinary GNUstep controls while A migrates Aqua. Leave the Workspace handler and control implementation to A. Test independently on NEXTSTEP, then verify Milestone 1's live round trip together on existing UIs. Follow the same artwork, shared-file and preview rules.
-
-## How to work in one checkout
-
-| Area | Writer |
-| --- | --- |
-| `Libraries/gnustep/aqua-theme/`, `Libraries/NativeUI/Aqua/`, `Tests/Tiger/`, `docs/tiger/` (new) | A |
-| `Libraries/NativeUI/`, `Libraries/ForeignScrollers/`, GNUstep GUI patches and control fixtures | A for control work. Keep changes narrow and test both modes. |
-| [Preferences](../Applications/Preferences/), including its makefiles, pane resources and helpers | B |
-| [Pane tests](../Tests/Wayland/preferences.py), [pane transition probe](../Tests/GNUstep-GUI/PaneTransitionProbe.m), pane-specific service tests and [pane guide](System-Preferences-Pane-Development.md) | B |
-| Workspace handler for `shell-mode`, mode selection at launch, mode-change notification, asset checks and preview packaging | A. B calls the existing settings client without changing its transport. |
-| Shared framework APIs, Workspace, compositor, protocols, packaging, preview scripts and shared test drivers | One writer per change. A owns migration wiring. B owns agreed settings changes. Coordinate before touching the same file. |
-
-1. **Check before editing.** Read the current status, staged and unstaged diffs for target files, and untracked files. Both projects had work in progress when this plan was written. Preserve it, even inside an assigned directory. Use one branch and the existing checkout. Avoid resets, stashes, bulk staging, whole-tree formatting and generated-file churn. Git commits, new branches and pushes each need their own authorization.
-2. **Keep coordination local.** Use two short, ignored notes under `.build/newstep/`, `aqua.md` and `preferences.md`. Each conversation writes its own note. Record active scope, shared paths claimed, requested API changes, last verified build and outstanding failures. Read both before touching shared files or using the VM. No shared progress document to merge.
-3. **Resolve overlaps by ownership.** If B needs a missing control behavior, leave A the ordinary constructor, input sequence, expected result and failing capture. If A finds a fixed pane frame clipping a correctly measured button, B owns that layout fix. Keep working on unrelated files. For a shared API, agree on the smallest compatible addition, assign one writer and let the other consume it after its tests pass.
-4. **Isolate outputs.** Keep scratch builds and logs in separate ignored directories inside NEXTSPACE. Use short paths where socket lengths matter. A single writer owns a shared build directory or published package at a time. A passing build must identify the inputs it actually compiled.
-5. **Serialize integration.** Use the [preview rules below](#one-preview-and-one-release) even for a quick graphical check. A conversation waiting for the VM can work on source and offline tests.
+- **Keep Aqua changes local.** Put new implementation and test files in `Libraries/gnustep/aqua-theme/`, `Libraries/NativeUI/Aqua/`, `Tests/Tiger/` and `docs/tiger/`. Keep integration edits to shared AppKit, adapters, Workspace and packaging small. Preserve existing APIs and NEXTSTEP defaults.
+- **Limit Preferences edits to the switch.** Add Shell and Theme to the existing Appearance pane with their search and regression tests. Use other panes as real test cases. Fix shared rendering and input in AppKit so a new pane using ordinary GNUstep controls picks up the active appearance automatically.
+- **Respect ongoing edits.** Check staged, unstaged and untracked changes before editing. Re-read shared files before applying a patch and review only the migration diff. If an edit overlaps active work, preserve it and continue on unaffected migration files until the overlap can be resolved. Avoid whole-tree formatting, resets, stashes and bulk staging.
+- **Keep builds separate from source editing.** Use project-local scratch space under `.build/tiger/`. Take a snapshot of the inputs for each build so development can continue. Run builds, graphical tests and publishing in the shared [preview](#one-preview-and-one-release) one at a time.
 
 ## Appearance toggle
 
-Use the existing **Appearance** entry. [PrefsController.m](../Applications/Preferences/PrefsController.m) already maps it to the [Font module](../Applications/Preferences/Modules/Font/Font.m). B adds two settings above the existing font options.
+Use the existing **Appearance** entry. [PrefsController.m](../Applications/Preferences/PrefsController.m) already maps it to the [Font module](../Applications/Preferences/Modules/Font/Font.m). Add two settings above the existing font options. Follow the [pane guide](System-Preferences-Pane-Development.md) and keep the existing `Font.preferences` bundle and on-demand loading.
 
 | Setting | Behavior |
 | --- | --- |
@@ -96,7 +66,7 @@ Use the existing **Appearance** entry. [PrefsController.m](../Applications/Prefe
 
 Keep the icon, font panel, sample text, antialiasing settings and saved values. Add search terms for shell, theme, desktop appearance, NEXTSTEP, Aqua and Tiger. Expose both settings, their selections and disabled states to keyboard and accessibility users.
 
-### Shared contract for the first change
+### Session settings
 
 Reuse [OSERequestSessionSettings](../Frameworks/SystemKit/OSESessionSettings.h) and Workspace's [nextspaceSettingsRequest:](../Applications/Workspace/WaylandWindowManager.m), as the [Desktop pane](../Applications/Preferences/Modules/Screen/DesktopPrefs.m) does. Proposed dictionaries are shown in JSON for readability. The existing client supplies the schema.
 
@@ -109,13 +79,13 @@ Reuse [OSERequestSessionSettings](../Frameworks/SystemKit/OSESessionSettings.h) 
 | Effective NEXTSTEP selection | `{"mode":"nextstep","available":["nextstep","aqua"]}` |
 | Unavailable or failed change | Return the retained selection and available choices with an error, e.g. `{"mode":"nextstep","available":["nextstep"],"error":"…"}` |
 
-- **A owns the session state.** Workspace accepts only the two combinations above. Validate and apply the pair in one operation, clearing the active Aqua theme on return to NEXTSTEP. Read requests and repeated selections have no side effects. On failure, retain the previous selection and resources. On a successful change, post one session-scoped `NXTShellModeDidChange` notification after completing the request. Observers re-read state on the next event-loop turn to avoid a nested call into Workspace.
+- **Workspace owns the session state.** Workspace accepts only the two combinations above. Validate and apply the pair in one operation, clearing the active Aqua theme on return to NEXTSTEP. Read requests and repeated selections have no side effects. On failure, retain the previous selection and resources. On a successful change, post one session-scoped `NXTShellModeDidChange` notification after completing the request. Observers re-read state on the next event-loop turn to avoid a nested call into Workspace.
 - **Use the same choice everywhere.** Keep the preview selection for this session, including Preferences relaunches. Start a fresh session on NEXTSTEP during early development. Apply it locally in Workspace and pass it to new clients before control creation. Reuse the session settings path for clients that start independently. Keep GNUstep and the desktop toolkit bridge in sync without making the GUI library depend on Preferences.
-- **B owns both selectors.** Read on entry and after a change notification. Reflect the reply, disable Aqua when unavailable and explain why. An older Workspace may return no reply. Disable switching in that case, keep fonts usable and retry on reopening. After a timeout re-read the effective pair. Never indicate success from a click alone. Leave global font defaults untouched.
+- **Appearance displays the effective selection.** Read on entry and after a change notification. Reflect the reply, disable Aqua when unavailable and explain why. An older Workspace may return no reply. Disable switching in that case, keep fonts usable and retry on reopening. After a timeout re-read the effective pair. Never indicate success from a click alone. Leave global font defaults untouched.
 - **Refresh the live interface.** Enable Aqua once the packaged Tiger push-button implementation is available. In each running client invalidate old measurements, cached artwork, timers, hit regions and focus damage. Lay out and redraw the affected views together. Switching back must resume the original NEXTSTEP drawing and input paths. Keep non-button roles on their existing paths. Show “Tiger preview currently changes push buttons only.” during Milestone 1.
 - **Protect open work.** Complete or cancel any active tracking safely before changing the button implementation. Preserve windows, documents, unsaved edits, selection, keyboard focus and scroll position. A change of appearance must never fire an application action. Reopening a window or relaunching an app to see the new buttons counts as a failed live switch.
 
-**B can test immediately** with fixture replies for both selections, missing Tiger resources, invalid pairs, an old service, failure, repeated clicks and a delayed reply. Use the real session for acceptance.
+Exercise both selections, missing Tiger resources, invalid pairs, an older service, failure, repeated clicks and a delayed reply with fixture responses. Extend the existing [Preferences tests](../Tests/Wayland/preferences.py) to cover search, tab order, keyboard activation, window sizing, Back and Show All. Use the real session for acceptance.
 
 ## What belongs where
 
@@ -133,7 +103,7 @@ Use `nextstep` and `aqua` for mode identifiers. Tiger is the first Aqua target. 
 
 Use `nextstep-theme` and `aqua-theme` for the theme sources. The existing [nextspace-theme](../Libraries/gnustep/nextspace-theme/) builds `NextSpace.theme`. Rename its source directory in a separate mechanical change with build, artwork and test references updated together. Preserve the installed bundle name and existing defaults through a compatibility mapping. Keep public NEXTSPACE paths, protocol names and VM identity stable.
 
-## A1. Recover the actual AquaOS baseline
+## Recover the AquaOS baseline
 
 Treat `../aquaos` as a read-only source. During planning the base revisions were `e69b382` there and `e0fbd027` here. Neither revision describes the complete working files. Recheck both before importing.
 
@@ -158,7 +128,7 @@ For Milestone 1, inventory each reusable component with its source hash, intende
 
 **Exit when** the local reference harness can locate the first button's required inputs by hash and run the original replays inside NEXTSPACE. Verify the product build has no dependency on those inputs. List dependencies still missing for later roles. Keep the old project intact through the entire migration.
 
-## A2. Bring up one real Aqua button
+## Bring up the native Tiger push button
 
 1. **Reproduce before porting.** Confirm the Intel Tiger 10.4.5 build `8H1619`. Relocate the registered verifier and its imports, including the previously ignored replay helpers. Retain the read-only sandbox, task prerequisites, failure exit codes and checks against stale evidence. Update the role-table parser and paths together. Reject a missing original, a mismatched manifest and a substituted toolkit default in negative tests.
 2. **Redraw and compare.** Implement the button from the measured geometry, shading and state transitions using our own drawing code. Compare the result at 1× against the local reference. Trace natural size, title placement, bezel, hit geometry, held frame, release and callback sequence. Replace Qt-specific first-party presentation and event plumbing with Objective-C. Use this same method throughout the desktop.
@@ -181,22 +151,17 @@ python3 -B Tests/Tiger/tiger-task.py shared-caption-scale
 python3 -B Tests/Tiger/tiger-task.py stock-controls-coverage
 ```
 
-**Integration checkpoint.** Once a native button changes in place and back, run the joint test with B. Continue through A3 for push buttons and close all [Milestone 1 acceptance checks](#milestone-1-acceptance-checks) before moving to another control family.
+## Test the switch in existing windows
 
-## B. Keep Preferences moving independently
+The first working native button is an integration checkpoint. Apply the selected appearance through the shared AppKit paths, preserving application state and caller-supplied constraints. Check the same installed applications in both modes before qualifying the remaining toolkit paths.
 
-1. Implement [Shell and Theme in Appearance](#appearance-toggle) using standard AppKit controls. Preserve the existing `Font.preferences` bundle identity and load its view on demand. Register search terms without instantiating the pane. Verify tab order, keyboard activation, search reveal, window sizing, Back and Show All.
-2. Continue one [PrefsModule](../Applications/Preferences/Preferences.h) per feature, following the [pane development guide](System-Preferences-Pane-Development.md). Keep one settings model and one path for validation, apply, cancel, error and readback. Workspace still owns wallpaper rotation, the compositor owns display transactions and the existing Sharing helper owns service operations.
-3. Let AppKit measure labels, controls and focus margins. Recompute layout on a metric change using the current model. Preserve pending edits, selection and scroll positions. Keep app-specific groupings in the pane. Avoid shell-name branches, Tiger pixel corrections and duplicate pane bundles. If an original requires a different arrangement, change only that view composition.
-4. Test ordinary first clicks, repeated activation, focus traversal, keyboard shortcuts, cancellation, failed writes, readback and reopening. Retain existing NEXTSTEP checks while Aqua is incomplete. Add shared semantic assertions and separate visual expectations where the two modes intentionally differ.
-
-**First joint test.** Open [Workspace’s screenshot panel](../Applications/Workspace/WSScreenshotPanel.m) with the main modifier and Shift+5. Leave it open beside Appearance. Observe **Take Screenshot** and **Record Screen** before the switch, under Aqua with Tiger, and after restoring NEXTSTEP. The default and ordinary buttons should change in place, retain their app-supplied images and never trigger capture during the switch.
+Open [Workspace’s screenshot panel](../Applications/Workspace/WSScreenshotPanel.m) with the main modifier and Shift+5. Leave it open beside Appearance. Observe **Take Screenshot** and **Record Screen** before the switch, under Aqua with Tiger, and after restoring NEXTSTEP. The default and ordinary buttons should change in place, retain their app-supplied images and never trigger capture during the switch.
 
 In each state visit [Sharing](../Applications/Preferences/Modules/Sharing/SharingPrefs.m), click **Edit…** and cancel by mouse and keyboard. Check label wrapping, dialog layout and the unchanged service checkboxes. Confirm service state is untouched. This tests both existing objects and newly created dialogs in the same installed applications.
 
-## A3. Restore cumulative toolkit coverage
+## Restore cumulative toolkit coverage
 
-The first native preview unblocks the joint test. Continue the Tiger role order in parallel with B. Keep one active control family in A. The source inventory lists 44 stock roles across GTK 2, GTK 3, GTK 4 and Qt Widgets. Its historical matrix lists 173 open and three absent combinations. Recompute it after migration. Add GNUstep as an independent native check without dropping any of the four original toolkit paths.
+Qualify push buttons for Milestone 1. Continue in the established Tiger order, one control family at a time. The source inventory lists 44 stock roles across GTK 2, GTK 3, GTK 4 and Qt Widgets. Its historical matrix lists 173 open and three absent combinations. Recompute it after migration. Add GNUstep as an independent native check without dropping any of the four original toolkit paths.
 
 - **Reconcile the bridge first.** Check the old patch series against [NativeUI.h](../Libraries/NativeUI/NativeUI.h), the loader, providers and toolkit consumers. Migrate missing operations such as pointer begin/move/end/cancel incrementally. Preserve existing field offsets and capabilities. Append optional functions with size checks and test old and new callers. Keep Qt-dependent menu and pop-up code in the Qt adapter. An Objective-C desktop still needs Qt application integration.
 - **Rebuild the complete dependencies.** Preserve the pinned GTK patches and Qt slider lifetime, dial layout and button activation fixes together. Compare with the compiled input lists. [NEXTSPACE currently disables Xwayland](../Applications/Compositor/build-wlroots.py). Bring over Aqua's GTK 2 support as a coordinated compositor and packaging change. Verify startup, focus, menus and window handling before counting GTK 2. Keep the native Wayland path working.
@@ -226,17 +191,17 @@ The milestone passes only when all checks hold on the same delivered package. La
 
 ## One preview and one release
 
-Use the existing [MacBook preview workflow](MacBook-Preview.md), [app regression checks](App-Regression-Checks.md) and [project rules](../AGENTS.md). This applies from the first pane change. A owns the first combined build. Either conversation can subsequently test a scoped change when it has exclusive use of the preview.
+Use the existing [MacBook preview workflow](MacBook-Preview.md), [app regression checks](App-Regression-Checks.md) and [project rules](../AGENTS.md). Carry forward the latest verified NEXTSPACE package, including changes delivered by other conversations.
 
-1. **Take one turn.** Check both notes, the actual VM and active user review before running the launcher. [Review.command](../Tests/Lima/Review.command) can close a running preview. Reserve the whole build, install, test and cleanup interval with one shared, atomically acquired lock under `.build/newstep/`. Record the owner and task. A build-only lock does not cover the GUI. Wait for the prior process and its cleanup receipt. Respect an ongoing user review.
-2. **Freeze the inputs.** Build from a project-local source snapshot with the last accepted changes from both conversations and the intended candidate. Include required new files. Record revisions and hashes, including `REVIEW-WORKTREE.json` for local changes. Recheck hashes before promotion. The [commit builder](../Tests/Lima/preview_build.py) uses `git archive` and can omit uncommitted edits. Verify the development snapshot path during migration and add the missing input handling if necessary. Never publish a candidate that drops the other conversation's accepted work.
+1. **Check preview availability.** Check the actual VM, active workloads and handoff receipts before launching. [Review.command](../Tests/Lima/Review.command) can close a running preview. Respect an active user review and wait for any prior workload to exit and leave a cleanup receipt. Continue offline migration work while the VM is busy.
+2. **Verify the build inputs.** Build from a project-local snapshot of the latest accepted sources plus the migration changes. Include required new files and record revisions and hashes in `REVIEW-WORKTREE.json` for local changes. The [commit builder](../Tests/Lima/preview_build.py) uses `git archive` and can omit uncommitted edits. Before promotion, check for newer accepted packages and changed inputs. Rebuild affected components if needed. Preserve unrelated in-progress changes in the checkout.
 3. **Stage and verify.** Keep the existing `nextspace-gui` VM, disk and installation. Check storage and project-local write destinations. Verify archive contents, binary and resource hashes, links, active theme, providers and toolkit libraries. Run the registered Tiger normal-widget verifier against the candidate manifest for each changed Aqua role. Preserve its before-and-after hash check. Retain the last accepted package. Verify a bad or incomplete update leaves that package usable.
 4. **Exercise the combined installation.** Use the [existing publisher](../Tests/Lima/publish-preview.py), refresh the established archive and SHA-256 sidecar, and launch the exact package through `./Review.command`. Confirm the storage check and visible desktop. Run the Appearance round trip, pane checks, relevant gallery, unmodified applications and ordinary desktop interactions sequentially. Inspect the screen after each action, including repetition, focus, cancellation, selection, scrolling, resizing and zooming where applicable. Keep a failed candidate out of user review and restore the last accepted package if needed.
-5. **Leave evidence.** Record the package digest, both source inputs, mode, scale, installed paths, captures, actions, failures and teardown receipt. Release ownership after cleanup. If the VM or graphical checks are unavailable, report the unverified scope. Offline results alone cannot establish preview readiness.
+5. **Leave evidence.** Record the package digest, source hashes, mode, scale, installed paths, captures, actions, failures and teardown receipt. Release ownership after cleanup. If the VM or graphical checks are unavailable, report the unverified scope. Offline results alone cannot establish preview readiness.
 
 ## Complete the shell incrementally
 
-After Milestone 1, schedule these as separate changes with one writer each. Continue pane work and Tiger control qualification independently. Make each newly implemented surface participate in the same Appearance settings.
+After Milestone 1, extend the existing shell as Aqua development progresses. Connect each newly implemented surface to the same Appearance settings.
 
 1. **Reconcile the shell protocol before importing shell patches.** [NEXTSPACE's protocol](../Protocols/nextspace-shell-v1.xml) uses version 28 for application inventory and 29 for Dock window activation. Aqua's `nextspace-window-buttons.patch` extends version 27 with different Apple menu and Dock operations at 28–30. Preserve the current message order and numbers. Append missing requests and events at unused versions, guard them by negotiated support, update [manifest hashes](../Protocols/manifest.json) and rebuild both endpoints. Test an older client and the merged client. Do not pair either side with an incompatible legacy Aqua binary.
 2. **Extend the existing Dock.** [WaylandWindowManager.m](../Applications/Workspace/WaylandWindowManager.m) combines window discovery and tile placement in `layoutIcons`. First extract the placement calculation with NEXTSTEP behavior unchanged. Share [settings](../Applications/Workspace/WSDockSettings.m), tile views, pinning, launching, window matching, preview transport and restore actions. Add Aqua's centered layout, magnification calculation, grouping and auto-hide where needed. Test collapse, multi-display placement, overflow, minimize/restore and mode changes with live previews. Preserve user pins and mode-specific placement choices.
@@ -247,9 +212,9 @@ After Milestone 1, schedule these as separate changes with one writer each. Cont
 ## Milestone checklist
 
 - [ ] The staged-file, CI and package checks reject prohibited assets. A clean build runs without any private Tiger inputs.
-- [ ] A reproduces the original button replays from NEXTSPACE. B independently delivers the Appearance UI and NEXTSTEP-only tests.
+- [ ] The original Tiger button replays run from NEXTSPACE. Appearance offers both selectors and handles NEXTSTEP-only installations.
 - [ ] [Milestone 1](#milestone-1-acceptance-checks) passes. Aqua with Tiger changes push buttons across existing UIs and switching back fully restores NEXTSTEP.
-- [ ] A continues one control family at a time. B continues general panes. Each verified package carries both sets of accepted changes.
+- [ ] Each subsequent Aqua control family passes its own checks and the cumulative regressions. Existing NEXTSPACE features keep working.
 - [ ] One Dock, menu system, compositor and application set support both modes. The build no longer depends on the AquaOS checkout.
 - [ ] The full Tiger experience has separate pixel and behavior comparisons across entire workflows. All mismatches and unverified paths remain open against the 100% target.
 - [ ] Complete live switching has its own installed evidence.

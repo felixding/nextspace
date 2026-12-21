@@ -2,9 +2,11 @@ libs-gui_NSApplication.patch
 libs-gui_NSPopUpButton.patch
 libs-gui_GSThemeDrawing.patch
 patches/gui-0_32_0-print-export.patch
+patches/gui-0_32_0-printer-defaults.patch
 patches/gui-0_32_0-popup-release.patch
 patches/gui-0_32_0-scroll-copy.patch
 patches/gui-0_32_0-date-picker.patch
+patches/gui-0_32_0-date-time-controls.patch
 patches/gui-0_32_0-standard-edit-menu.patch
 patches/gui-0_32_0-color-palette.patch
 patches/gui-0_32_0-color-slider-values.patch
@@ -16,3 +18,8 @@ patches/gui-0_32_0-color-panel-responder.patch
 patches/gui-0_32_0-context-submenu-click.patch
 patches/gui-0_32_0-open-panel-directory.patch
 patches/gui-0_32_0-text-editing-shortcuts.patch
+patches/gui-0_32_0-aqua-push-button.patch
+patches/gui-0_32_0-language-text.patch
+patches/gui-0_32_0-keyboard-access.patch
+patches/gui-0_32_0-application-shortcuts.patch
+patches/gui-0_32_0-service-shortcuts.patch

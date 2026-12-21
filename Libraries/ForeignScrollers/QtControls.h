@@ -1,6 +1,8 @@
 /* Standard QWidget drawing backed by the shared GNUstep provider.
  * Qt remains responsible for input, actions and accessibility. GPL-2.0-or-later. */
 #include <QAbstractButton>
+#include <QTimer>
+#include <QtMath>
 #include <QAbstractSpinBox>
 #include <QCheckBox>
 #include <QComboBox>
@@ -673,6 +675,23 @@ class NativeButtonStyle final : public QProxyStyle {
   NXSControl *control = nullptr;
   const int kind;
   const bool tabClose;
+  bool aqua = false;
+  bool windowActive = false;
+  bool defaultButton = false;
+
+  static QString buttonTitle(const QString &text)
+  {
+    QString title;
+    for (decltype(text.size()) index=0; index<text.size(); ++index) {
+      QChar character=text[index];
+      if (character!=u'&') title.append(character);
+      else if (index+1<text.size() && text[index+1]==u'&') {
+        title.append(character);
+        ++index;
+      }
+    }
+    return title;
+  }
 
   NativeButtonStyle(QStyle *base, int kind, bool tabClose)
     : QProxyStyle(base), kind(kind), tabClose(tabClose) {}
@@ -736,6 +755,54 @@ public:
     button->setProperty("nextspaceNativeControl", true);
     style->setParent(button);
     button->setStyle(style);
+    if (kind==NXS_BUTTON && !tabClose && !button->isCheckable()) {
+      auto *timer=new QTimer(style);
+      QObject::connect(timer,&QTimer::timeout,style,[style,button] {
+        if (!button->isVisible()) return;
+        nxs_native_ui_dispatch_events(.001);
+        bool selected=nxs_control_uses_aqua_button(style->control);
+        const auto *push=qobject_cast<const QPushButton *>(button);
+        const bool active=button->isActiveWindow();
+        const bool isDefault=push && push->isDefault();
+        bool stateChanged=active!=style->windowActive || isDefault!=style->defaultButton;
+        style->windowActive=active;
+        style->defaultButton=isDefault;
+        if (selected!=style->aqua) {
+          style->aqua=selected;
+          button->updateGeometry();
+          button->update();
+        } else if (selected && (stateChanged || nxs_control_needs_display(style->control))) {
+          button->update();
+        }
+      });
+      timer->start(50);
+    }
+  }
+
+  QSize sizeFromContents(ContentsType type,const QStyleOption *option,const QSize &contents,
+                         const QWidget *widget) const override
+  {
+    const auto *button=qstyleoption_cast<const QStyleOptionButton *>(option);
+    const auto *abstractButton=qobject_cast<const QAbstractButton *>(widget);
+    if (type==CT_PushButton && kind==NXS_BUTTON && !tabClose && button && abstractButton &&
+        !abstractButton->isCheckable() &&
+        button->icon.isNull() && button->direction==Qt::LeftToRight &&
+        !(button->features & (QStyleOptionButton::Flat | QStyleOptionButton::HasMenu |
+          QStyleOptionButton::CommandLinkButton)) && !widget->property("nextspaceOriginalControl").toBool() &&
+        nxs_control_uses_aqua_button(control)) {
+      QByteArray title=buttonTitle(button->text).toUtf8();
+      NXSControlConfig config{};
+      config.size=sizeof(config);
+      config.width=qMax(1,contents.width()); config.height=qMax(1,contents.height());
+      config.enabled=button->state.testFlag(State_Enabled);
+      config.title=title.constData();
+      config.flags=button->features.testFlag(QStyleOptionButton::DefaultButton) ? NXS_CONTROL_DEFAULT_BUTTON : 0;
+      if (nxs_control_sync(control,&config)) {
+        NXSSize size=nxs_control_size(control);
+        if (size.width>0 && size.height>0) return QSize(qCeil(size.width),qCeil(size.height));
+      }
+    }
+    return QProxyStyle::sizeFromContents(type,option,contents,widget);
   }
 
   void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter,
@@ -770,17 +837,7 @@ public:
             QStyleOptionButton::CommandLinkButton)) &&
         (kind == NXS_BUTTON || button->icon.isNull()) &&
         widget && !widget->property("nextspaceOriginalControl").toBool()) {
-      QString title;
-      for (decltype(button->text.size()) index = 0; index < button->text.size(); ++index) {
-        QChar character = button->text[index];
-        if (character != u'&') {
-          title.append(character);
-        } else if (index + 1 < button->text.size() && button->text[index + 1] == u'&') {
-          title.append(character);
-          ++index;
-        }
-      }
-      QByteArray text = title.toUtf8();
+      QByteArray text = buttonTitle(button->text).toUtf8();
       NXSControlConfig config{};
       config.size = sizeof(config);
       config.width = button->rect.width();
@@ -790,6 +847,10 @@ public:
       config.title = button->icon.isNull() ? text.constData() : "";
       config.flags = button->features.testFlag(QStyleOptionButton::DefaultButton)
           ? NXS_CONTROL_DEFAULT_BUTTON : 0;
+      if (kind==NXS_BUTTON && !widget->isActiveWindow()) config.flags |= NXS_CONTROL_WINDOW_INACTIVE;
+      const auto *abstractButton=qobject_cast<const QAbstractButton *>(widget);
+      if (kind==NXS_BUTTON && abstractButton && abstractButton->isCheckable())
+        config.flags |= NXS_CONTROL_TOGGLE_BUTTON;
       config.press = button->state.testFlag(State_Sunken) ? NXS_PRESS_HELD : NXS_PRESS_RELEASED;
       if (paintButton(button->rect, config, button->state.testFlag(State_HasFocus), painter)) {
         if (!button->icon.isNull())

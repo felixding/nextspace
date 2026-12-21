@@ -27,8 +27,13 @@ struct NXSControl {
   BOOL text_selection_pending,text_editable,text_reveal_pending,destroying,tab_syncing;
   BOOL color_close_deferred,color_close_pending;
   BOOL toggle_button;
+  BOOL aqua_button;
 };
 static void date_panel_model_changed(NXSControl *);
+
+@interface NSWindow (NXSAquaButtonWindow)
+- (void)nxsSetAquaButtonWindowInactive:(BOOL)inactive;
+@end
 
 /* Mirror a toolkit-owned press into the same cell flags GNUstep sets while
  * tracking its own mouse. The original NSStepperCell draws both states. */
@@ -650,11 +655,13 @@ int nxs_gnustep_control_sync(NXSControl *control,const NXSControlConfig *config)
         BOOL bordered=(flags&NXS_CONTROL_BORDERLESS_BUTTON)==0;
         if ([view isBordered]!=bordered) [view setBordered:bordered];
         NSWindow *window=[view window];
-        if ((flags&NXS_CONTROL_DEFAULT_BUTTON) && [window defaultButtonCell]!=[view cell])
-          [window setDefaultButtonCell:[view cell]];
-        else if (!(flags&NXS_CONTROL_DEFAULT_BUTTON) && [window defaultButtonCell]==[view cell]) {
-          [window setDefaultButtonCell:nil];
-          [view setKeyEquivalent:@""];
+        if ([window respondsToSelector:@selector(nxsSetAquaButtonWindowInactive:)])
+          [window nxsSetAquaButtonWindowInactive:(flags&NXS_CONTROL_WINDOW_INACTIVE)!=0];
+        BOOL defaultButton=(flags&NXS_CONTROL_DEFAULT_BUTTON)!=0;
+        if (defaultButton!=([window defaultButtonCell]==[view cell])) {
+          [window setDefaultButtonCell:defaultButton?[view cell]:nil];
+          if (!defaultButton) [view setKeyEquivalent:@""];
+          [view setNeedsDisplay:YES];
         }
       }
       if (configuresImage && [view image]!=image) {
@@ -789,6 +796,25 @@ int nxs_gnustep_control_field_appearance(NXSControl *control,NXSFieldAppearance 
   return valid;
 }
 
+@interface GSTheme (NXSButtonAppearance)
+- (GSTheme *)aquaPushButtonThemeForCell:(NSCell *)cell;
+@end
+
+int nxs_gnustep_control_uses_aqua_button(NXSControl *control)
+{
+  if (!control || control->kind != NXS_BUTTON) return 0;
+  @autoreleasepool {
+    GSTheme *theme=[GSTheme theme];
+    BOOL selected=[theme respondsToSelector:@selector(aquaPushButtonThemeForCell:)] &&
+      [theme aquaPushButtonThemeForCell:[(NSButton *)control->view cell]] != nil;
+    if (selected!=control->aqua_button) {
+      control->aqua_button=selected;
+      [control->view setNeedsDisplay:YES];
+    }
+    return selected;
+  }
+}
+
 NXSSize nxs_gnustep_control_size(NXSControl *control)
 {
   if(!control)return (NXSSize){0};
@@ -804,7 +830,11 @@ NXSSize nxs_gnustep_control_size(NXSControl *control)
   return (NXSSize){size.width,size.height};
 }
 NXSBitmap nxs_gnustep_control_draw(NXSControl *control,double scale)
-{return control?nxs_host_draw(control->host,scale):(NXSBitmap){0};}
+{
+  if (!control) return (NXSBitmap){0};
+  if (control->kind==NXS_BUTTON) nxs_gnustep_control_uses_aqua_button(control);
+  return nxs_host_draw(control->host,scale);
+}
 NXSBitmap nxs_gnustep_control_draw_placed(NXSControl *control,double scale,NXSPoint position,NXSSize client,NXSPoint *offset)
 {
   @autoreleasepool {

@@ -1,0 +1,81 @@
+--- a/Printing/GSCUPS/GSCUPSPrinter.m
++++ b/Printing/GSCUPS/GSCUPSPrinter.m
+@@ -136,6 +136,32 @@
+ }
+ 
+ 
++// NSPrinter instances are cached. Read the CUPS user paper default when it
++// is requested so a running application also observes changes in Preferences.
++- (NSString *)stringForKey: (NSString *)key inTable: (NSString *)table
++{
++  if ([key isEqualToString: @"DefaultPageSize"] &&
++      [table isEqualToString: @"PPD"] &&
++      ![[self name] isEqualToString: GSCUPSDummyPrinterName])
++    {
++      cups_dest_t *dest = cupsGetNamedDest(NULL, [[self name] UTF8String], NULL);
++      if (dest != NULL)
++        {
++          const char *size = cupsGetOption("PageSize", dest->num_options, dest->options);
++          NSString *paper = size ? [NSString stringWithUTF8String: size] : nil;
++          cupsFreeDests(1, dest);
++          if (paper != nil)
++            {
++              NSSize dimensions = [self pageSizeForPaper: paper];
++              if (dimensions.width > 0 && dimensions.height > 0)
++                return paper;
++            }
++        }
++    }
++  return [super stringForKey: key inTable: table];
++}
++
++
+ + (NSArray *)printerNames
+ {
+   NSMutableSet *set;
+--- a/Printing/GSCUPS/GSCUPSPrintOperation.m
++++ b/Printing/GSCUPS/GSCUPSPrintOperation.m
+@@ -33,8 +33,10 @@
+ #import <Foundation/NSDictionary.h>
+ #import <Foundation/NSPathUtilities.h>
+ #import <Foundation/NSString.h>
++#import <Foundation/NSUserDefaults.h>
+ #import <AppKit/NSGraphicsContext.h>
+ #import <AppKit/NSView.h>
++#import <AppKit/NSWindow.h>
+ #import <AppKit/NSPrinter.h>
+ #import <AppKit/NSPrintPanel.h>
+ #import <AppKit/NSPrintInfo.h>
+@@ -86,10 +88,28 @@
+   status = [NSString stringWithFormat: _(@"Spooling to printer %@."), name];
+   [[self printPanel] _setStatusStringValue: status];
+ 
+-  cupsPrintFile( [name UTF8String], 
+-                 [_path UTF8String], 
+-                 [_path UTF8String], 
+-                 0, NULL );
++  NSString *title = [[[self view] window] title];
++  if ([title length] == 0)
++    title = _(@"Print Job");
++
++  // Send the actual page size chosen in Page Setup, including user defaults.
++  NSString *paper = [[self printInfo] paperName];
++  cups_option_t *options = NULL;
++  int count = 0;
++  if ([paper length] > 0)
++    count = cupsAddOption("PageSize", [paper UTF8String], count, &options);
++
++  int job = cupsPrintFile( [name UTF8String], [_path UTF8String],
++                           [title UTF8String], count, options );
++  cupsFreeOptions(count, options);
++  if (job <= 0)
++    return NO;
++
++  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
++  [defaults synchronize];
++  if ([[[defaults persistentDomainForName: NSGlobalDomain]
++        objectForKey: @"NEXTSPACEUseLastPrinter"] boolValue])
++    [NSPrintInfo setDefaultPrinter: [[self printInfo] printer]];
+   return YES;
+ }
+ 

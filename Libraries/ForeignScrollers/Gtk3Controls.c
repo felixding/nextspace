@@ -193,6 +193,43 @@ static gboolean button_in_tab_label(GtkWidget *widget)
   return FALSE;
 }
 
+typedef struct {
+  GtkWidget *widget;
+  guint timer;
+  gboolean aqua;
+} ButtonRefresh;
+
+static NXSControl *sync_button(GtkWidget *widget, double width, double height,
+                               gboolean icon_only, const char *native_image, gboolean *draw_child);
+
+static gboolean refresh_button(gpointer data)
+{
+  ButtonRefresh *refresh=data;
+  if (!gtk_widget_get_mapped(refresh->widget)) return G_SOURCE_CONTINUE;
+  NXSControl *control=g_object_get_data(G_OBJECT(refresh->widget),"nextspace-native-button");
+  if (!control) return G_SOURCE_CONTINUE;
+  nxs_native_ui_dispatch_events(.001);
+  gboolean aqua=nxs_control_uses_aqua_button(control);
+  if (aqua != refresh->aqua) {
+    refresh->aqua=aqua;
+    gtk_widget_queue_resize(refresh->widget);
+    gtk_widget_queue_draw(refresh->widget);
+  } else if (aqua && !button_icon_widget(refresh->widget)) {
+    gboolean draw_child=FALSE;
+    if (sync_button(refresh->widget,gtk_widget_get_allocated_width(refresh->widget),
+                    gtk_widget_get_allocated_height(refresh->widget),FALSE,NULL,&draw_child) &&
+        nxs_control_needs_display(control)) gtk_widget_queue_draw(refresh->widget);
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+static void destroy_button_refresh(gpointer data)
+{
+  ButtonRefresh *refresh=data;
+  g_source_remove(refresh->timer);
+  g_free(refresh);
+}
+
 static NXSControl *sync_button(GtkWidget *widget, double width, double height,
                                gboolean icon_only,const char *native_image,gboolean *draw_child)
 {
@@ -226,6 +263,12 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
     if (!control)
       return NULL;
     g_object_set_data_full(G_OBJECT(widget), "nextspace-native-button", control, dispose_control);
+    if (kind == NXS_BUTTON && !toggle && !flat && !icon) {
+      ButtonRefresh *refresh=g_new0(ButtonRefresh,1);
+      refresh->widget=widget;
+      refresh->timer=g_timeout_add(50,refresh_button,refresh);
+      g_object_set_data_full(G_OBJECT(widget),"nextspace-aqua-refresh",refresh,destroy_button_refresh);
+    }
   }
   int state = 0;
   if (kind == NXS_CHECKBOX || kind == NXS_RADIO)
@@ -243,6 +286,9 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
         NXS_PRESS_HELD : NXS_PRESS_RELEASED
   };
   if (toggle) config.flags |= NXS_CONTROL_TOGGLE_BUTTON;
+  GtkWidget *window=gtk_widget_get_toplevel(widget);
+  if (kind == NXS_BUTTON && GTK_IS_WINDOW(window) && !gtk_window_is_active(GTK_WINDOW(window)))
+    config.flags |= NXS_CONTROL_WINDOW_INACTIVE;
   /* A tab close shares its tab surface. GTK retains the button's event area
    * and activation, including when its original style requests a bezel. */
   gboolean close_image=g_strcmp0(native_image,"common_Close")==0;
@@ -259,6 +305,49 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
     if (!nxs_control_color_sync(control,&model)) return NULL;
   }
   return control;
+}
+
+static void (*button_preferred_width)(GtkWidget *,int *,int *);
+static void (*button_preferred_height)(GtkWidget *,int *,int *);
+static void (*button_width_for_height)(GtkWidget *,int,int *,int *);
+static void (*button_height_for_width)(GtkWidget *,int,int *,int *);
+
+static gboolean aqua_button_size(GtkWidget *widget, gboolean horizontal, int *minimum, int *natural)
+{
+  if (!g_object_get_data(G_OBJECT(widget),"nextspace-button-frame") ||
+      G_OBJECT_TYPE(widget)!=GTK_TYPE_BUTTON || GTK_IS_TOGGLE_BUTTON(widget) || button_kind(widget)!=NXS_BUTTON ||
+      !GTK_IS_LABEL(gtk_bin_get_child(GTK_BIN(widget)))) return FALSE;
+  NXSControl *control=g_object_get_data(G_OBJECT(widget),"nextspace-native-button");
+  if (control && !nxs_control_uses_aqua_button(control)) return FALSE;
+  gboolean draw_child=FALSE;
+  control=sync_button(widget,MAX(1,gtk_widget_get_allocated_width(widget)),
+                      MAX(1,gtk_widget_get_allocated_height(widget)),FALSE,NULL,&draw_child);
+  if (!control || draw_child || !nxs_control_uses_aqua_button(control)) return FALSE;
+  NXSSize size=nxs_control_size(control);
+  int extent=ceil(horizontal?size.width:size.height);
+  if (minimum) *minimum=extent;
+  if (natural) *natural=extent;
+  return TRUE;
+}
+
+static void preferred_width(GtkWidget *widget,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,TRUE,minimum,natural)) button_preferred_width(widget,minimum,natural);
+}
+
+static void preferred_height(GtkWidget *widget,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,FALSE,minimum,natural)) button_preferred_height(widget,minimum,natural);
+}
+
+static void preferred_width_for_height(GtkWidget *widget,int height,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,TRUE,minimum,natural)) button_width_for_height(widget,height,minimum,natural);
+}
+
+static void preferred_height_for_width(GtkWidget *widget,int width,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,FALSE,minimum,natural)) button_height_for_width(widget,width,minimum,natural);
 }
 
 void nextspace_gtk3_button_face(GtkWidget *widget,GdkRectangle *face)
@@ -289,6 +378,11 @@ static gboolean draw(GtkWidget *widget, cairo_t *cr, gpointer unused)
     return FALSE;
   nxs_control_focus(control, gtk_widget_has_visible_focus(widget));
   double scale = gtk_widget_get_scale_factor(widget);
+  if (nxs_control_uses_aqua_button(control)) {
+    double horizontal, vertical;
+    cairo_surface_get_device_scale(cairo_get_target(cr),&horizontal,&vertical);
+    if (horizontal>0 && horizontal==vertical) scale=horizontal;
+  }
   NXSBitmap bitmap = nxs_control_draw(control, scale);
   if (!bitmap.pixels)
     return FALSE;
@@ -473,6 +567,14 @@ void nextspace_gtk3_attach_control(GtkWidget *widget)
     if (!original_button_draw) {
       original_button_draw=base->draw;
       base->draw=draw_button;
+      button_preferred_width=base->get_preferred_width;
+      button_preferred_height=base->get_preferred_height;
+      button_width_for_height=base->get_preferred_width_for_height;
+      button_height_for_width=base->get_preferred_height_for_width;
+      base->get_preferred_width=preferred_width;
+      base->get_preferred_height=preferred_height;
+      if (button_width_for_height) base->get_preferred_width_for_height=preferred_width_for_height;
+      if (button_height_for_width) base->get_preferred_height_for_width=preferred_height_for_width;
     }
     GtkWidgetClass *klass=GTK_WIDGET_GET_CLASS(widget);
     if (klass->draw==original_button_draw) klass->draw=draw_button;

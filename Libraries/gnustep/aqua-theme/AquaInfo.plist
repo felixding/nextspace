@@ -1,0 +1,5 @@
+{
+  GSThemeAuthors = ("NEXTSPACE contributors");
+  GSThemeDetails = "Independently drawn Tiger Aqua push buttons.";
+  GSThemeDomain = { GSThemeVersion = "0.1"; };
+}

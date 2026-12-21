@@ -72,6 +72,25 @@ newly qualified result and passes its manifest checks. If an unavoidable
 migration requires changing the user-facing workflow, explain why and obtain
 the user's agreement first.
 
+## Aqua control artwork and verification
+
+- Use original Tiger screenshots for visual reference, pixel-difference
+  measurement, and development of independently authored control designs.
+  The user has researched this approach and considers independently written
+  rendering code acceptable.
+- The user explicitly confirmed permission to reproduce Apple's exact Tiger
+  button design in NEXTSPACE using independently authored rendering code.
+  This is the same design authorization recorded in the AquaOS Tiger plan.
+- Draw the controls with project-owned code. Keep Apple's artwork, fonts,
+  extracted resources and converted or encoded artwork out of the
+  implementation and distributed packages. Keep reference material under
+  the ignored `.build/tiger` directory.
+- The user authorizes routine reference analysis, screenshot comparisons,
+  and numerical optimization of independently designed controls. Proceed
+  with those development steps without repeatedly requesting permission.
+- Keep the runtime deterministic and support HiDPI and fractional display
+  scaling. Development-time optimization tools may be used offline.
+
 ## Writing
 
 Do not insert spaces between CJK characters and adjacent English letters or

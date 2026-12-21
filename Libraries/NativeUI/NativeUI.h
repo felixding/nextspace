@@ -104,7 +104,8 @@ enum NXSControlFlag { NXS_CONTROL_EXTERNAL_SELECTION=1, NXS_CONTROL_DEFAULT_BUTT
                       NXS_CONTROL_BORDERLESS_BUTTON=4, NXS_CONTROL_TEXT_CENTER=8,
                       NXS_CONTROL_TEXT_RIGHT=16, NXS_CONTROL_TEXT_RTL=32,
                       NXS_CONTROL_TEXT_FRAMELESS=64, NXS_CONTROL_PATH_LAST=128,
-                      NXS_CONTROL_PATH_FOCUS=256, NXS_CONTROL_TOGGLE_BUTTON=512 };
+                      NXS_CONTROL_PATH_FOCUS=256, NXS_CONTROL_TOGGLE_BUTTON=512,
+                      NXS_CONTROL_WINDOW_INACTIVE=1024 };
 typedef struct {
   uint32_t size;
   double width, height, minimum, maximum, value;
@@ -458,6 +459,8 @@ typedef struct {
   int (*alert_activate)(NXSAlert *,const char *);
   void (*alert_enable_button)(NXSAlert *,unsigned,int);
   int (*color_dialog_sync)(NXSColorDialog *,const NXSColorModel *);
+  /* Optional effective native button appearance. Older providers return NEXTSTEP via the loader. */
+  int (*control_uses_aqua_button)(NXSControl *);
 } NXSNativeUIAPI;
 #define NXS_NATIVE_UI_CORE_SIZE offsetof(NXSNativeUIAPI, control_focus)
 /* Optional original NSScrollView content rectangle with both scrollers.
@@ -655,6 +658,7 @@ unsigned nxs_native_ui_event_capabilities(void);
  * when none is available. This does not advance or draw controls itself. */
 double nxs_native_ui_dispatch_events(double maximum_wait);
 int nxs_control_needs_display(NXSControl *control);
+int nxs_control_uses_aqua_button(NXSControl *control);
 unsigned nxs_control_range_capabilities(void);
 /* Positive data quantum; zero denotes a continuous range. The provider maps
  * small discrete domains to native slider ticks; widget behavior stays native. */

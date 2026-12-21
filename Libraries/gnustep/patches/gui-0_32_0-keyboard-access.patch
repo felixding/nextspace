@@ -1,0 +1,133 @@
+--- a/Headers/AppKit/NSApplication.h
++++ b/Headers/AppKit/NSApplication.h
+@@ -287,6 +287,9 @@
+ - (NSInteger) runModalSession: (NSModalSession)theSession;
+ - (NSWindow *) modalWindow;
+ - (void) sendEvent: (NSEvent*)theEvent;
++/* Keyboard navigation preferences. */
++- (BOOL) isFullKeyboardAccessEnabled;
++- (void) setFullKeyboardAccessEnabled: (BOOL)enabled;
+ - (void) stop: (id)sender;
+ - (void) stopModal;
+ - (void) stopModalWithCode: (NSInteger)returnCode;
+--- a/Source/NSApplication.m
++++ b/Source/NSApplication.m
+@@ -2101,6 +2101,28 @@
+   [self sendEvent: anEvent];
+ }
+ 
++- (BOOL) isFullKeyboardAccessEnabled
++{
++  NSNumber *mode = [[[NSUserDefaults standardUserDefaults] persistentDomainForName: NSGlobalDomain]
++    objectForKey: @"NSKeyboardUIMode"];
++  // Preserve GNUstep's existing navigation until the user chooses a mode.
++  return mode == nil || ([mode integerValue] & 2) != 0;
++}
++
++- (void) setFullKeyboardAccessEnabled: (BOOL)enabled
++{
++  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
++  [defaults synchronize];
++  NSMutableDictionary *global = [NSMutableDictionary dictionaryWithDictionary:
++    [defaults persistentDomainForName: NSGlobalDomain] ?: @{}];
++  NSInteger mode = [[global objectForKey: @"NSKeyboardUIMode"] integerValue];
++  [global setObject: @(enabled ? (mode | 2) : (mode & ~2)) forKey: @"NSKeyboardUIMode"];
++  [defaults setPersistentDomain: global forName: NSGlobalDomain];
++  [defaults synchronize];
++  [[NSNotificationCenter defaultCenter] postNotificationName: @"GSFullKeyboardAccessDidChangeNotification"
++    object: self];
++}
++
+ /**
+  * Called by -run to dispatch events that are received according to AppKit's
+  * forwarding conventions.  You rarely need to invoke this directly.  If you
+@@ -2123,8 +2145,21 @@
+ 	     after checking the main menu, as NSMenu's -performKeyEquivalent:
+ 	     ignores the Services menu. See the comment in that method for a
+ 	     rationale. */
+-	  if ([[self keyWindow] performKeyEquivalent: theEvent] == NO
+-	    && [[self mainMenu] performKeyEquivalent: theEvent] == NO
++          if ([[self keyWindow] performKeyEquivalent: theEvent]) break;
++          NSUInteger modifiers = [theEvent modifierFlags] &
++            (NSShiftKeyMask | NSControlKeyMask | NSAlternateKeyMask | NSCommandKeyMask);
++          NSString *characters = [theEvent charactersIgnoringModifiers];
++          if (modifiers == NSControlKeyMask && [characters length] == 1 &&
++              [characters characterAtIndex: 0] == NSF7FunctionKey)
++            {
++              if (![theEvent isARepeat])
++                {
++                  [[NSUserDefaults standardUserDefaults] synchronize];
++                  [self setFullKeyboardAccessEnabled: ![self isFullKeyboardAccessEnabled]];
++                }
++              break;
++            }
++	  if ([[self mainMenu] performKeyEquivalent: theEvent] == NO
+ 	    && [[self servicesMenu] performKeyEquivalent: theEvent] == NO)
+ 	    {
+ 	      [[theEvent window] sendEvent: theEvent];
+--- a/Source/NSView.m
++++ b/Source/NSView.m
+@@ -59,6 +59,11 @@
+ #import "AppKit/NSDocumentController.h"
+ #import "AppKit/NSDocument.h"
+ #import "AppKit/NSClipView.h"
++#import "AppKit/NSControl.h"
++#import "AppKit/NSTextField.h"
++#import "AppKit/NSTableView.h"
++#import "AppKit/NSBrowser.h"
++#import "AppKit/NSForm.h"
+ #import "AppKit/NSFont.h"
+ #import "AppKit/NSGraphics.h"
+ #import "AppKit/NSGraphicsContext.h"
+@@ -3870,8 +3875,13 @@
+ 
+ - (BOOL) canBecomeKeyView
+ {
+-  // FIXME
+-  return [self acceptsFirstResponder] && ![self isHiddenOrHasHiddenAncestor];
++  if (![self acceptsFirstResponder] || [self isHiddenOrHasHiddenAncestor]) return NO;
++  if (!NSApp || [NSApp isFullKeyboardAccessEnabled] || ![self isKindOfClass: [NSControl class]])
++    return YES;
++  if ([self isKindOfClass: [NSTextField class]])
++    return [(NSTextField *)self isEditable];
++  return [self isKindOfClass: [NSTableView class]] || [self isKindOfClass: [NSBrowser class]] ||
++    [self isKindOfClass: [NSForm class]];
+ }
+ 
+ /*
+--- a/Source/NSWindow.m
++++ b/Source/NSWindow.m
+@@ -4896,6 +4896,7 @@
+ - (void) selectNextKeyView: (id)sender
+ {
+   NSView *theView = nil;
++  [[NSUserDefaults standardUserDefaults] synchronize];
+ 
+   if ([_firstResponder isKindOfClass: viewClass])
+     {
+@@ -4904,7 +4905,7 @@
+ 
+   if ((theView == nil) && (_initialFirstResponder))
+     {
+-      if ([_initialFirstResponder acceptsFirstResponder])
++      if ([_initialFirstResponder canBecomeKeyView])
+         {
+           theView = _initialFirstResponder;
+         }
+@@ -4941,6 +4942,7 @@
+ - (void) selectPreviousKeyView: (id)sender
+ {
+   NSView *theView = nil;
++  [[NSUserDefaults standardUserDefaults] synchronize];
+ 
+   if ([_firstResponder isKindOfClass: viewClass])
+     {
+@@ -4949,7 +4951,7 @@
+ 
+   if ((theView == nil) && (_initialFirstResponder))
+     {
+-      if ([_initialFirstResponder acceptsFirstResponder])
++      if ([_initialFirstResponder canBecomeKeyView])
+         {
+           theView = _initialFirstResponder;
+         }

@@ -1,0 +1,286 @@
+--- a/Source/NSButtonCell.m
++++ b/Source/NSButtonCell.m
+@@ -35,6 +35,8 @@
+ #import <Foundation/NSArray.h>
+ #import <Foundation/NSAttributedString.h>
+ #import <Foundation/NSDebug.h>
++#import <Foundation/NSDate.h>
++#import <Foundation/NSRunLoop.h>
+ #import <Foundation/NSException.h>
+ #import <Foundation/NSLock.h>
+ #import <Foundation/NSString.h>
+@@ -65,6 +67,24 @@
+                    toFitInSize: (NSSize)canvasSize
+                    scalingType: (NSImageScaling)scalingType;
+ @end
++
++/* The optional desktop theme supplies Tiger-specific control behavior. */
++@interface GSTheme (NXTAquaPushButton)
++- (GSTheme *)aquaPushButtonThemeForCell: (NSCell *)cell;
++- (NSSize)buttonSize: (NSButtonCell *)cell content: (NSSize)content;
++- (NSRect)buttonContentRect: (NSButtonCell *)cell bounds: (NSRect)bounds;
++- (NSAttributedString *)buttonTitle: (NSAttributedString *)title cell: (NSButtonCell *)cell;
++@end
++@interface NSCell (NXTAquaAction)
++- (BOOL)_sendActionFrom: (id)sender;
++@end
++
++static GSTheme *aquaButtonTheme(NSButtonCell *cell)
++{
++  GSTheme *theme = [GSTheme theme];
++  return [theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)]
++    ? [theme aquaPushButtonThemeForCell: cell] : nil;
++}
+ 
+ /**<p> TODO Description</p>
+  */
+@@ -1013,6 +1033,9 @@
+ 	   withFrame: (NSRect)cellFrame 
+ 	      inView: (NSView*)controlView
+ {
++  GSTheme *aqua = aquaButtonTheme(self);
++  if (aqua)
++    titleToDisplay = [aqua buttonTitle: titleToDisplay cell: self];
+   [self _drawAttributedText: titleToDisplay
+ 		    inFrame: cellFrame];
+ 
+@@ -1116,6 +1139,16 @@
+     {
+       imageToDisplay = _cell_image;
+       titleToDisplay = [self attributedTitle];
++    }
++
++  // The default GNUstep theme adds an automatic Return-key image. Tiger
++  // conveys the default with its face, while preserving application images.
++  if (aquaButtonTheme(self) && [[self keyEquivalent] isEqualToString: @"\r"] &&
++      (imageToDisplay == [NSImage imageNamed: @"common_ret"] ||
++       imageToDisplay == [NSImage imageNamed: @"common_retH"]))
++    {
++      imageToDisplay = nil;
++      ipos = NSNoImage;
+     }
+ 
+   if (imageToDisplay && ipos != NSNoImage)
+@@ -1393,6 +1426,10 @@
+         break;
+     }
+   
++  GSTheme *aqua = aquaButtonTheme(self);
++  if (aqua)
++    return [aqua buttonSize: self content: s];
++
+   // Get border size
+   if (_cell.is_bordered)
+     {
+@@ -1450,6 +1487,10 @@
+ 
+ - (NSRect) drawingRectForBounds: (NSRect)theRect
+ {
++  GSTheme *aqua = aquaButtonTheme(self);
++  if (aqua)
++    return [aqua buttonContentRect: self bounds: theRect];
++
+   if (_cell.is_bordered)
+     {
+       GSThemeMargins border;
+@@ -1536,6 +1577,35 @@
+  */
+ - (void) performClickWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
++  if (aquaButtonTheme(self))
++    {
++      if (![self isEnabled]) return;
++      RETAIN(self);
++      RETAIN(controlView);
++      NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow: 0.1];
++      @try
++        {
++          [self setNextState];
++          [self setHighlighted: YES];
++          [controlView displayRect: cellFrame];
++          [[controlView window] flushWindow];
++          if (_sound != nil) [_sound play];
++          [self _sendActionFrom: controlView];
++          if ([deadline timeIntervalSinceNow] > 0)
++            [[NSRunLoop currentRunLoop] runUntilDate: deadline];
++        }
++      @finally
++        {
++          [self setHighlighted: NO];
++          [controlView setNeedsDisplay: YES];
++          [controlView displayIfNeeded];
++          [[controlView window] flushWindow];
++          RELEASE(controlView);
++          RELEASE(self);
++        }
++      return;
++    }
++
+   if (_sound != nil)
+     {
+       [_sound play];
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -36,6 +36,7 @@
+ #import "AppKit/NSButtonCell.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSWindow.h"
++#import "GNUstepGUI/GSTheme.h"
+ 
+ #import "GSFastEnumeration.h"
+ 
+@@ -43,6 +44,12 @@
+ // class variables
+ //
+ static id buttonCellClass = nil;
++
++@interface GSTheme (NXTAquaPushButton)
++- (GSTheme *)aquaPushButtonThemeForCell: (NSCell *)cell;
++- (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
++- (void)setTrackingButton: (NSButton *)button;
++@end
+ 
+ @interface NSButtonCell (_NSButton_Private_)
+ - (BOOL) _isRadio;
+@@ -476,6 +483,42 @@
+ {
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
++}
++
++- (void) mouseDown: (NSEvent *)event
++{
++  GSTheme *theme = [GSTheme theme];
++  if ([theme respondsToSelector: @selector(aquaPushButtonThemeForCell:)])
++    {
++      GSTheme *aqua = [theme aquaPushButtonThemeForCell: _cell];
++      if (aqua)
++        {
++          NSRect hit = [aqua buttonHitRect: (NSButtonCell *)_cell bounds: [self bounds]
++                                 flipped: [self isFlipped]];
++          NSPoint point = [self convertPoint: [event locationInWindow] fromView: nil];
++          if (![self mouse: point inRect: hit]) return;
++          if (![self isEnabled]) return;
++          RETAIN(self);
++          [aqua setTrackingButton: self];
++          @try
++            {
++              [super mouseDown: event];
++            }
++          @finally
++            {
++              [aqua setTrackingButton: nil];
++              // A successful tracking loop may leave the last submitted
++              // backing frame highlighted. Commit the release explicitly.
++              [_cell setHighlighted: NO];
++              [self setNeedsDisplay: YES];
++              [self displayIfNeeded];
++              [[self window] flushWindow];
++              RELEASE(self);
++            }
++          return;
++        }
++    }
++  [super mouseDown: event];
+ }
+ 
+ - (void) keyDown: (NSEvent*)theEvent
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -333,6 +333,14 @@
+ @implementation	GSThemeMethod
+ @end
+ 
++/* The selected desktop shell supplies an optional independent button face. */
++@interface GSTheme (NXTAquaThemeImplementation)
++- (BOOL)active;
++- (BOOL)setActive:(BOOL)value;
++- (void)readInitialMode;
++- (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style;
++@end
++
+ @implementation GSTheme
+ 
+ static GSTheme			*defaultTheme = nil;
+@@ -540,6 +548,45 @@
+ + (GSTheme*) theme 
+ {
+   return theTheme;
++}
++
++static GSTheme *aquaTheme;
++static BOOL aquaThemeChecked;
++
++- (GSTheme *)aquaPushButtonTheme
++{
++  if (!aquaThemeChecked)
++    {
++      aquaThemeChecked = YES;
++      GSTheme *candidate = [GSTheme loadThemeNamed: @"Aqua"];
++      if ([candidate respondsToSelector: @selector(supportsButton:style:)] &&
++          [candidate respondsToSelector: @selector(setActive:)])
++        {
++          aquaTheme = RETAIN(candidate);
++          [aquaTheme readInitialMode];
++        }
++    }
++  return aquaTheme;
++}
++
++- (BOOL)aquaPushButtonsAvailable
++{
++  return [self aquaPushButtonTheme] != nil;
++}
++
++- (BOOL)setAquaPushButtonsActive:(BOOL)active
++{
++  GSTheme *theme = [self aquaPushButtonTheme];
++  return theme ? [theme setActive: active] : !active;
++}
++
++- (GSTheme *)aquaPushButtonThemeForCell:(NSCell *)cell
++{
++  if (![cell isKindOfClass: [NSButtonCell class]] || ![cell isBordered])
++    return nil;
++  GSTheme *theme = [self aquaPushButtonTheme];
++  return [theme active] && [theme supportsButton: cell style: [(NSButtonCell *)cell bezelStyle]]
++    ? theme : nil;
+ }
+ 
+ - (void) activate
+--- a/Source/GSThemeDrawing.m
++++ b/Source/GSThemeDrawing.m
+@@ -98,6 +98,10 @@
+                      inFrame: (NSRect)aRect;
+ @end
+ 
++@interface GSTheme (NXTAquaButtonDrawing)
++- (GSTheme *)aquaPushButtonThemeForCell:(NSCell *)cell;
++@end
++
+ @implementation	GSTheme (Drawing)
+ - (void) setKeyEquivalent: (NSString *)key 
+             forButtonCell: (NSButtonCell *)cell
+@@ -130,6 +134,12 @@
+   GSDrawTiles	*tiles = nil;
+   NSColor	*color = nil;
+   NSString	*name = [self nameForElement: cell];
++  GSTheme *aqua = [self aquaPushButtonThemeForCell: cell];
++  if (aqua)
++    {
++      [aqua drawButton: frame in: cell view: view style: style state: state];
++      return;
++    }
+ 
+   if (name == nil)
+     {
+@@ -319,6 +329,9 @@
+ - (void) drawFocusFrame: (NSRect) frame view: (NSView*) view
+ {
+   GSDrawTiles *tiles = [self tilesNamed: @"NSFocusRing" state: GSThemeNormalState];
++  if ([view isKindOfClass: [NSButton class]] &&
++      [self aquaPushButtonThemeForCell: [(NSButton *)view cell]]) return;
++
+ 
+   if (tiles == nil)
+     {    

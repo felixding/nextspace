@@ -113,7 +113,7 @@ if(NEXTSPACE_BUILD_TOOLKIT_ADAPTERS)
       endforeach()
     endforeach()
   endif()
-  add_library(nextspace-gtk4-scrollbars MODULE Gtk4Scrollers.c Gtk4Entries.c GtkEntryFrame.c GtkPathBar.c GtkListRows.c GtkEditing.c GtkShortcuts.c
+  add_library(nextspace-gtk4-scrollbars MODULE Gtk4Scrollers.c Gtk4Buttons.c Gtk4Entries.c GtkEntryFrame.c GtkPathBar.c GtkListRows.c GtkEditing.c GtkShortcuts.c
     Gtk4AppMenu.c GtkAppMenu.c Gtk4Decorations.c Gtk4WindowFit.c GtkWorkAreas.c
     "${APPMENU_HEADER}" "${APPMENU_CODE}" "${WORKAREA_HEADER}" "${WORKAREA_CODE}")
   target_include_directories(nextspace-gtk4-scrollbars PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
