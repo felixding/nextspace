@@ -19,7 +19,7 @@ Keep one Objective-C/GNUstep desktop, one Dock and one System Preferences app. N
 ### Implementation order
 
 1. [Recover the reusable AquaOS work](#recover-the-aquaos-baseline) and run the original Tiger button replays before changing production behavior.
-2. [Bring up the native button](#bring-up-the-native-tiger-push-button) in shared AppKit, keeping NEXTSTEP as the default.
+2. Follow the [procedural drawing and verification workflow](#procedural-drawing-and-verification-workflow), then [bring up the native button](#bring-up-the-native-tiger-push-button) in shared AppKit, keeping NEXTSTEP as the default.
 3. [Wire Appearance to Workspace](#appearance-toggle) and [test the live switch](#test-the-switch-in-existing-windows) in running applications.
 4. [Verify the toolkit paths](#restore-cumulative-toolkit-coverage) for push buttons and meet the [Milestone 1 acceptance checks](#milestone-1-acceptance-checks) on [one packaged build](#one-preview-and-one-release). Report what passed and what remains open before moving to later Aqua work.
 
@@ -45,6 +45,57 @@ Use Tiger as a private reference for measurement and verification. Build, instal
 2. Draw from measured geometry and observed behavior. Never package original pixels, masks, glyph atlases, fonts, sounds or other Apple resources, including resized, traced, encoded or converted copies. Use the original replay only on the comparison side of a test.
 3. Before the first import, add a staged-file check and run the same policy in CI across incoming commits. Check paths, file contents, known reference hashes and the provenance of new artwork. Inspect embedded payloads and unpacked packages. Reject unreviewed imports. Test the checks with synthetic fixtures. The existing [ignore rule](../.gitignore) covers local scratch files only.
 4. Verify a clean build and a normal session with all private reference paths unavailable. Separately run the local Tiger comparisons against that exact package. If a reference is unavailable, leave the comparison open.
+
+## Procedural drawing and verification workflow
+
+Use this sequence for each control. The ordinary idle Cancel button pilot established a repeatable deterministic renderer and pixel verification method at all five display densities. Extend it across the control's sizes, states and toolkits before qualifying its installed implementation.
+
+1. **Establish the original reference.** Replay the pinned Intel Tiger binary and inspect the relevant drawing and layout routines. Measure the original screenshot at native 1× with identical control allocation, state, focus, animation phase and backdrop. Record the capture, pixel format, rectangle and hashes. Determine cap and stretch geometry, layer order, typography, clipping and compositing. Keep Apple binaries, pixels and extracted resources in the private reference harness.
+2. **Draw independently.** Reuse the applicable AquaOS geometry, sizing and compositing logic. Implement analytic shapes, cap/fill geometry, coverage, lighting, shadow and independently licensed glyph outlines in C. Evaluate them in logical coordinates at the actual physical pixel positions with deterministic area integration and quantization. Keep parameters shared across widths and states wherever the original uses shared geometry. Audit the source and headers for embedded original resources.
+3. **Fit the parameters offline.** Use PyTorch on the development machine to optimize the independently authored geometry, shading and glyph contours against the actual 1× reference pixels. Include premultiplied color, alpha, composited output and edge gradients as appropriate. Constrain the geometry and stroke shapes. Refine the remaining quantization error with an exact pixel comparison and bounded numerical optimization, such as SciPy interval or integer refinement of analytic coefficients. Record seeds, constraints, optimizer settings, chosen parameter values and results. Benchmark using the same reference and error tolerance. Keep PyTorch and the reference data out of the runtime.
+4. **Prove and freeze the 1× result.** Build the C implementation and compare the actual quantized full-color raster, including the caption, bezel, edges and shadow, against the original screenshot. Require zero differing pixels and zero maximum channel error. Preserve this equality during all subsequent refinements. Test other supported sizes, states, captions and backing colors to expose overfitting.
+5. **Render at native density.** Evaluate the continuous cap, fill, shadow and contours directly at 125%, 150%, 175% and 200%, using the actual physical bounds and fractional origin. Tune coverage, contour width, specular highlights, local contrast and optical glyph hinting. Preserve dark rim and light reflection separation, lower outline contrast, text stroke weight and smooth shadow falloff. Compare before and after at actual device sizes and under equal magnification. Reject visible softness, halos, seams, clipped edges, or inconsistent stroke and shadow widths even when the logical comparison is exact.
+6. **Verify scaling honestly.** Tiger's original screenshot establishes direct pixel equality at 100%. At integer multiples, require the physical area-average back to 1× to match exactly. Fractional grids can straddle logical pixel boundaries, so an exact ordinary box average may be mathematically infeasible. Use the model-relative reconstruction below to check consistency with the exact 1× raster, and record the ordinary box comparison too. Native higher-density visual fidelity depends on the geometry, optical quality and actual native renders. Original higher-density Tiger ground truth is unavailable.
+7. **Make the result reproducible.** Save the final C sources and analytic parameters, reviewed fitting scripts, input hashes, exact build and verification commands, toolchain versions and result receipts. Rebuild from those frozen inputs in isolation and compare the native bytes at every density. Repeat on a generated backdrop and on the supported host/guest runtimes. Retain native PNGs, reference and reconstruction images, full pixel-difference images and contrast measurements. Report the scope and any failed or missing comparisons. Qualify the exact packaged control through the [normal preview](#one-preview-and-one-release) before declaring installed fidelity.
+
+### Fractional reconstruction
+
+For rational scale `p/q`, construct the overlap matrices from exact device and logical pixel boundaries. Let `U` map logical samples to device-pixel area averages, and let `R = (UᵀU)⁻¹Uᵀ` be its left inverse for each axis. Draw a quantized visual baseline `B_s` at the requested scale and its unquantized counterpart `B_1` at 1×. For the actual native raster `N`, recover logical values as `B_1 + R_y (N − B_s) R_xᵀ`, then clamp and round to the output precision. Preserve constant, fully saturated physical footprints. The pilot calibrates independent `p×p` device blocks to their `q×q` logical regions using the C renderer's own exact 1× raster as the anchor. The original screenshot is used in verification only.
+
+Record both the reconstruction error and the ordinary physical box-average error. The reconstruction depends on the renderer's baseline, so its zero-difference result proves consistency with that renderer and the 1× anchor. Native contrast and sharpness need their own measured and visual checks. Report all three quantities separately.
+
+### Reproduce the ordinary Cancel button pilot
+
+The reference is Intel Tiger 10.4.5 build `8H1619`, regular idle Cancel, with a 96×34 logical cell and three pixels of surrounding backdrop, giving 4,080 reference pixels. The final pilot results were reproduced byte-for-byte from a clean copy of the 13 hashed runtime source inputs. The runtime linked only `libSystem` on the Apple silicon development host. The fitting environment used Python 3.9.6, PyTorch 2.6.0, NumPy 1.26.4 and SciPy 1.13.1, with Apple Clang 17 for the C builds.
+
+| Scale | Native crop | Reconstructed differing pixels | Ordinary box-average differing pixels | Cap contrast before → after (8-bit levels) |
+| --- | ---: | ---: | ---: | ---: |
+| 100% | 102×40 | 0/4,080 | 0 | 108.7 → 108.7 |
+| 125% | 128×50 | 0/4,080 | 3,172 | 111.7 → 125.0 |
+| 150% | 153×60 | 0/4,080 | 3,208 | 131.0 → 133.7 |
+| 175% | 179×70 | 0/4,080 | 1,301 | 115.3 → 137.3 |
+| 200% | 204×80 | 0/4,080 | 0 | 138.3 → 143.0 |
+
+Cap contrast is the luminance range along the same sampled cap section at each scale. The lower outline contrast also increased at every higher density. Repeated renders and the additional generated backdrop passed. The pilot covers one idle button and remains an offline result. Missing states, sizes, toolkits and installed VM comparisons remain open.
+
+Replay the retained local pilot from the project root after verifying the source hashes in `.build/tiger/pixel-fit-pilot/hidpi/sharpness/sharp-hidpi-receipt.json`.
+
+```sh
+pilot=.build/tiger/pixel-fit-pilot
+(cd "$pilot" &&
+  clang -O3 -dynamiclib ProceduralButton.c -o ProceduralButton.dylib &&
+  clang -O3 -dynamiclib ProceduralButton.c ProceduralCaption.c \
+    hidpi/sharpness/SharpCaption.c hidpi/LogicalReconstruction.c \
+    hidpi/SmoothConservation.c hidpi/HidpiButton.c -o hidpi/HidpiButton.dylib)
+
+PYTHONPATH=.build/tiger/optimizer-pilot/deps:$pilot/scipy-deps \
+  OPENBLAS_NUM_THREADS=1 /usr/bin/python3 -B "$pilot/hidpi/sharpness/verify_sharp.py"
+/usr/bin/python3 -IB "$pilot/evaluate_compiled.py"
+```
+
+The verifier produces `sharp-native-*.png`, `sharp-before-after.png`, `sharp-reconstruction-comparison.png` and the receipt in the `hidpi/sharpness/` directory. The independent read-only 1× verifier must return `FULL_METRICS` with zero differing pixels and `Tiger trace verified`. The isolated rebuild receipt is in `hidpi/workflow-audit/rebuild-receipt.json`.
+
+The frozen renderer can be rebuilt and verified with these commands. The full parameter search is still an iterative development process with reviewed candidate selections. As part of the production port, consolidate the fitting steps and parameter generators into `Tests/Tiger/`, preserve their seeds and inputs by hash, and document the manual choices. Keep generated images and private reference inputs under `.build/tiger/`. Production installs must build from the independent C source and approved parameters alone.
 
 ## Keep NEXTSPACE development independent
 
@@ -131,7 +182,7 @@ For Milestone 1, inventory each reusable component with its source hash, intende
 ## Bring up the native Tiger push button
 
 1. **Reproduce before porting.** Confirm the Intel Tiger 10.4.5 build `8H1619`. Relocate the registered verifier and its imports, including the previously ignored replay helpers. Retain the read-only sandbox, task prerequisites, failure exit codes and checks against stale evidence. Update the role-table parser and paths together. Reject a missing original, a mismatched manifest and a substituted toolkit default in negative tests.
-2. **Redraw and compare.** Implement the button from the measured geometry, shading and state transitions using our own drawing code. Compare the result at 1× against the local reference. Trace natural size, title placement, bezel, hit geometry, held frame, release and callback sequence. Replace Qt-specific first-party presentation and event plumbing with Objective-C. Use this same method throughout the desktop.
+2. **Redraw and compare.** Follow the [procedural drawing and verification workflow](#procedural-drawing-and-verification-workflow) for each button size and state. Trace natural size, title placement, bezel, hit geometry, held frame, release and callback sequence. Replace Qt-specific first-party presentation and event plumbing with Objective-C. Use this same method throughout the desktop.
 3. **Connect an ordinary GNUstep control.** Use a sibling `GSTheme` bundle for drawing hooks. For behavior outside those hooks, use the smallest mode-aware change in the existing [pinned GNUstep GUI patch series](../Libraries/gnustep/patches/apply-gui-patches.sh). Keep native target/action, responders and accessibility intact. Test through a normal `NSButton` and `NSButtonCell` in [the native fixtures](../Tests/GNUstep-GUI/). Include mouse, drag out/back, cancel, Space, default Return, programmatic click, accessibility Press, disabled and inactive states. Assert exactly one callback on activation and zero on cancellation or disabled input.
 4. **Share one implementation per role.** Native AppKit and the [NativeUI provider](../Libraries/NativeUI/README.md) must use the same Tiger measurements, drawing and input code. The old Aqua provider loads the GNUstep provider as a fallback. Keep the reusable Tiger functions independent of that loader so a GNUstep control cannot call back into itself. Trace which implementation handled each decision. Record any fallback as open.
 5. **Wire the preview.** Build both themes through [native-display.sh](../Packaging/Sources/native-display.sh). Stage both in [preview_build.py](../Tests/Lima/preview_build.py) and expose both in [preview_runtime.py](../Tests/Lima/preview_runtime.py). The existing overlay expects one theme. Check [toolkit launches](../Tests/Lima/preview_toolkit_apps.py) and the GNUstep host defaults as well. Keep the selected implementation loaded and update its state. [Loader.c](../Libraries/NativeUI/Loader.c) resolves the provider once per process. Changing an environment variable alone cannot update open controls.
@@ -185,7 +236,7 @@ Use the [packaged preview](#one-preview-and-one-release) and the same applicatio
 - [ ] **Tiger appearance.** Test all applicable sizes, default and constrained frames, captions, focus, inactive windows, disabled, hover, pressed and animated states. Compare the complete result, including edges, shadow and surrounding damage. Resolve the inherited focus and disabled-caption differences. The historical 107,514-pixel bezel match alone cannot pass this check.
 - [ ] **Tiger interaction.** Verify ordinary first and repeated clicks, hold, drag out and back, outside release, cancellation, keyboard focus, Space, Return, default promotion, programmatic activation and real accessibility Press. Compare timing and callback order with Tiger. Verify held feedback appears before dispatch where required, one callback per accepted action and none for disabled or cancelled input.
 - [ ] **NEXTSTEP restoration.** Compare the restored buttons to the original NEXTSTEP captures and event traces. Verify native sizing, caption layout, focus, hit testing, shortcuts, tracking and callbacks, including newly created buttons. Check for stale Tiger pixels, pulse timers, duplicate handlers and layout drift after repeated switching.
-- [ ] **Display scales.** Exercise both directions at 100%, 125%, 150%, 175% and 200%, including a scale change with windows open. Resolve backing and clipping issues. Keep every failed, missing or fallback case visible in the report.
+- [ ] **Display scales.** Exercise both directions at 100%, 125%, 150%, 175% and 200%, including a scale change with windows open. Verify native rendering, exact 1× comparison, integer-scale area equality, fractional reconstruction and native optical quality using the [procedural verification workflow](#procedural-drawing-and-verification-workflow). Resolve backing and clipping issues. Keep every failed, missing or fallback case visible in the report.
 
 The milestone passes only when all checks hold on the same delivered package. Later shell changes and other control families have separate milestones.
 
