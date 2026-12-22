@@ -29,14 +29,20 @@ static double segment(double x,double y,double ax,double ay,double bx,double by)
 }
 static double coverage(double d,double edge){return clamp(.5-d/edge,0,1);}
 
+static double indicator_distance(double x,double y,double cx,double cy,const double *p,int mark)
+{
+    if(mark>=2)return (hypot((x-cx)/p[0],(y-cy)/p[1])-1)*fmin(p[0],p[1]);
+    return distance(x,y,cx,cy,p[0],p[1],p[2]);
+}
+
 /* Geometry parameters: face extents, border, shadow, and check strokes.
  * The same model serves unchecked, checked, pressed and disabled states. */
 static void shape(double x,double y,const double *p,int mark,double *alpha,double *color,double *layers)
 {
-    double edge=distance(x,y,9,8.75,p[0],p[1],p[2]);
+    double edge=indicator_distance(x,y,9,8.75,p,mark);
     double face=coverage(edge,p[3]);
     double inner=coverage(edge+p[4],p[3]);
-    double shadow=p[5]*exp(-pow(fmax(0,distance(x,y,9,10.2,p[0],p[1],p[2])),2)/p[6]);
+    double shadow=p[5]*exp(-pow(fmax(0,indicator_distance(x,y,9,10.2,p,mark)),2)/p[6]);
     shadow*=1-face;
     double t=clamp((y-2.5)/12.5,0,1);
     double shine=pow(2*t-1,2);
@@ -48,6 +54,8 @@ static void shape(double x,double y,const double *p,int mark,double *alpha,doubl
         ink=coverage(d-p[12],p[13]);
     } else if(mark<0) {
         ink=coverage(distance(x,y,9,9,4.2,1.15,.3),p[13]);
+    } else if(mark==3) {
+        ink=coverage(hypot(x-9,y-8.75)-p[12],p[13]);
     }
     *alpha=face+shadow+(1-face-shadow)*ink;
     *color=(inner*fill+(face-inner)*border)*(1-ink);

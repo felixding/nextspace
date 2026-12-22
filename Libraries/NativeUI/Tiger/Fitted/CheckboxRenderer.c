@@ -1,6 +1,7 @@
 /* The generated, continuous color parameters are shared across native views. */
 #include "CheckboxRenderer.h"
 #include "checkbox_parameters.h"
+#include "radio_parameters.h"
 #include <stddef.h>
 #include <math.h>
 
@@ -29,4 +30,36 @@ bool NXTTigerRasterCheckbox(int state,bool held,bool enabled,bool focused,int p,
         }
     }
     return true;
+}
+
+/* The same analytic indicator painter renders both square and circular choices. */
+bool NXTTigerRasterRadioProfile(int profile,int state,int p,int q,
+                               const uint8_t *background,int width,int height,uint8_t *rgb)
+{
+    if(profile<0 || profile>=sizeof(radio_geometry)/sizeof(radio_geometry[0]))return false;
+    return checkbox_render(radio_geometry[profile],&radio_finish[profile][0][0],
+                           &radio_visual[profile][0][0],2+(state!=0),p,q,background,width,height,rgb);
+}
+
+/* Choose the closest calibrated substrate palette for this indicator. */
+bool NXTTigerChoiceLightBacking(const uint8_t *background,int count)
+{
+    unsigned total=0;
+    for(int i=0;i<count;i++)total+=background[i];
+    return total>=204u*(unsigned)count;
+}
+
+bool NXTTigerRasterRadio(int state,bool held,bool enabled,bool focused,bool active,int p,int q,
+                        const uint8_t *background,int width,int height,uint8_t *rgb)
+{
+    int profile=(state!=0);
+    if(!enabled)profile+=4;
+    else if(!active)profile+=6;
+    else if(held)profile+=2;
+    else if(focused)profile+=8;
+    if(enabled&&NXTTigerChoiceLightBacking(background,18*18)) {
+        if(profile<4)profile+=10;
+        else if(profile>=6)profile+=8;
+    }
+    return NXTTigerRasterRadioProfile(profile,state,p,q,background,width,height,rgb);
 }

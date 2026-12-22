@@ -211,6 +211,42 @@ def fit_glyph(points,topology,ink,gamma,maximum_iterations=(150,200,200),regular
     return result.tolist(),best[0],outline_crossings(result,topology)
 
 
+def split_crossing_edges(points,topology):
+    """Normalize a signed vector outline at its own segment intersections.
+
+    The C painter integrates its subdivided polygon edges. Splitting those
+    edges at their intersections keeps their oriented area and winding intact.
+    The resulting paths share vertices instead of crossing in their interiors.
+    """
+    matrix,links=caption.polygon_matrices(topology['on'],topology['ends'],32)
+    vertices=matrix@np.asarray(points);following=vertices[links]
+    cuts=[[] for _ in vertices]
+    for i,j in crossing_pairs(vertices,following):
+        u=following[i]-vertices[i];v=following[j]-vertices[j]
+        denominator=cross(u,v)
+        t=cross(vertices[j]-vertices[i],v)/denominator
+        q=cross(vertices[j]-vertices[i],u)/denominator
+        intersection=(vertices[i]+t*u).tolist()
+        cuts[i].append((t,intersection));cuts[j].append((q,intersection))
+    if not any(cuts):return points,topology
+    result=[];ends=[]
+    for i,vertex in enumerate(vertices):
+        result.append(vertex.tolist())
+        for _,intersection in sorted(cuts[i]):
+            if intersection!=result[-1]:result.append(intersection)
+        if links[i]<=i:ends.append(len(result)-1)
+    return result,{'on':[1]*len(result),'ends':ends}
+
+
+def normalize_caption(seed):
+    """Split any residual intersections of the fitted independent contours."""
+    points=[];topology=[]
+    for p,t in zip(seed['points'],seed['contours']):
+        p,t=split_crossing_edges(p,t)
+        points.append(p);topology.append(t)
+    return dict(seed,points=points,contours=topology)
+
+
 def recover_outline(points, topology, ink, gamma):
     """Escape a zero-area derivative and remove small loops after refitting."""
     points=np.asarray(points)
@@ -293,6 +329,12 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
                 "contours":[independent["contours"][index]],"gamma":gamma},density)
             topology=glyph["contours"][0]
             points,score,crossings=fit_glyph(glyph["points"][0],topology,ink,gamma)
+            if crossings and score[0]==0:
+                clean,clean_topology=split_crossing_edges(points,topology)
+                clean_score=glyph_score(clean,clean_topology,ink,gamma)
+                clean_crossings=outline_crossings(clean,clean_topology)
+                if (clean_score[0],clean_crossings,clean_score[1])<(score[0],crossings,score[1]):
+                    points,topology,score,crossings=clean,clean_topology,clean_score,clean_crossings
             if score[0] or crossings:
                 points,topology,score,crossings=recover_outline(points,topology,ink,gamma)
             print(f"Signed glyph {character!r}, contour spacing {density:g}: {score[0]} differences, {crossings} crossings",flush=True)
@@ -303,6 +345,12 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
                     print(f"  Refit simple outline: {fixed_score[0]} differences, {fixed_crossings} crossings",flush=True)
                     if (fixed_score[0],fixed_crossings,fixed_score[1])<(score[0],crossings,score[1]):
                         points,topology,score,crossings=fixed,clean_topology,fixed_score,fixed_crossings
+            if crossings and score[0]==0:
+                clean,clean_topology=split_crossing_edges(points,topology)
+                clean_score=glyph_score(clean,clean_topology,ink,gamma)
+                clean_crossings=outline_crossings(clean,clean_topology)
+                if (clean_score[0],clean_crossings,clean_score[1])<(score[0],crossings,score[1]):
+                    points,topology,score,crossings=clean,clean_topology,clean_score,clean_crossings
             key=(score[0],crossings,score[1],score[2])
             if best is None or key<best[0]:best=(key,points,topology,density,score,crossings)
             if score[0]==0 and crossings==0:break

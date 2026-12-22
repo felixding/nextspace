@@ -336,7 +336,7 @@ class Accessibility:
             queue.extend(self.children(s,p))
 
     def find(self,pid,name):
-        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in ("push button","button","check box")),None)
+        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in ("push button","button","check box","radio button")),None)
 
     def button(self,pid,name,press=False):
         s,p,role=wait_until(lambda:self.find(pid,name),4)

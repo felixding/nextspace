@@ -17,6 +17,8 @@ typedef struct {
 const NXTTigerCaptionModel *NXTTigerCaptionForTitle(const char *title);
 bool NXTTigerRasterCaption(const NXTTigerCaptionModel *model,int p,int q,
                           const uint8_t *background,uint8_t *output);
+bool NXTTigerRasterCaptionTint(const NXTTigerCaptionModel *model,int p,int q,
+                              const uint8_t *background,uint8_t ink,uint8_t *output);
 bool NXTTigerDrawCaptionMask(uint8_t *,int,int,double,double,double,
                             const NXTTigerCaptionSegment *,size_t,const size_t *,size_t,double);
 #endif

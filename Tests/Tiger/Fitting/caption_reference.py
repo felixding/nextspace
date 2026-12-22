@@ -23,11 +23,22 @@ def prepare_reference(case, task):
     with tempfile.TemporaryDirectory() as directory:
         raster=TitleRaster(case['title'],Path(directory),settings.get('point_size',13))
         glyphs=[];remaining=np.full((h,w),255,np.uint8)
+        sequential=backdrop.copy()
         for left,top,gw,gh,ink in raster.masks(case['title'],settings['text_start'],settings['baseline']):
+            left-=settings.get('text_origin_x',0)
             glyph=np.zeros((h,w),np.uint8)
             glyph[top:top+gh,left:left+gw]=np.frombuffer(ink,np.uint8).reshape(gh,gw)
             glyphs.append(glyph)
             remaining=(remaining.astype(np.uint16)*(255-glyph)//255).astype(np.uint8)
-    if not np.array_equal((backdrop.astype(np.uint16)*remaining//255).astype(np.uint8),reference[:,:,0]):
-        raise ValueError('Native original replay does not reproduce the screenshot')
+            sequential=(sequential.astype(np.uint16)*(255-glyph)//255).astype(np.uint8)
+    combined=(backdrop.astype(np.uint16)*remaining//255).astype(np.uint8)
+    if not np.array_equal(combined,reference[:,:,0]):
+        if not np.array_equal(sequential,reference[:,:,0]):
+            raise ValueError('Native original replay does not reproduce the screenshot')
+        # Original glyph composition rounds after each overlapping glyph.
+        # Select the nearest equivalent single-mask value on this backing.
+        mismatch=np.argwhere(combined!=sequential)
+        for y,x in mismatch:
+            values=[v for v in range(256) if int(backdrop[y,x])*v//255==int(sequential[y,x])]
+            remaining[y,x]=min(values,key=lambda v:abs(v-int(remaining[y,x])))
     return {'reference':reference,'backdrop':backdrop,'ink':255-remaining,'glyph_ink':np.stack(glyphs)}

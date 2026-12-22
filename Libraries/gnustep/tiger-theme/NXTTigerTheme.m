@@ -139,6 +139,11 @@ static NSRect fromTigerRect(NXTTigerRect rect, NSRect bounds, BOOL flipped)
   return NSMakeRect(rect.x, y, rect.width, rect.height);
 }
 
+static BOOL radioCell(NSButtonCell *cell)
+{
+  return [cell image]==[NSImage imageNamed:@"NSRadioButton"];
+}
+
 static void invalidateButtons(NSView *view, NXTTigerTheme *theme)
 {
   if ([view isKindOfClass:[NSButton class]]) {
@@ -148,6 +153,10 @@ static void invalidateButtons(NSView *view, NXTTigerTheme *theme)
       if ([view respondsToSelector:@selector(invalidateIntrinsicContentSize)])
         [view performSelector:@selector(invalidateIntrinsicContentSize)];
     }
+  }
+  if ([view isKindOfClass:[NSMatrix class]]) {
+    for (NSCell *cell in [(NSMatrix *)view cells])
+      if ([theme supportsCheckbox:cell]) { [view setNeedsDisplay:YES]; break; }
   }
   for (NSView *child in [view subviews]) invalidateButtons(child, theme);
 }
@@ -615,7 +624,7 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   if (![cell isKindOfClass:[NSButtonCell class]] || [cell isBordered] ||
       [cell controlSize]!=NSControlSizeRegular || [cell isKindOfClass:[NSPopUpButtonCell class]]) return NO;
   NSButtonCell *button=(NSButtonCell *)cell;
-  return [button image]==[NSImage imageNamed:@"NSSwitch"] &&
+  return ([button image]==[NSImage imageNamed:@"NSSwitch"] || radioCell(button)) &&
          [button showsStateBy]==NSContentsCellMask &&
          [button highlightsBy]==NSContentsCellMask &&
          ![button isTransparent] &&
@@ -643,6 +652,10 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
 - (NSSize)checkboxSize:(NSButtonCell *)cell
 {
   NSAttributedString *title=[self checkboxTitle:cell];
+  if (radioCell(cell)) {
+    const NXTTigerCaptionModel *model=plainRegularCaption(cell)?NXTTigerCaptionForTitle([[cell title] UTF8String]):NULL;
+    return NSMakeSize(22+(model?model->width:ceil([title size].width)),18);
+  }
   return NSMakeSize([title length] ? 21+ceil([title size].width) : 18,18);
 }
 
@@ -710,7 +723,8 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   unsigned gray=paper?(unsigned)lround(([paper redComponent]+[paper greenComponent]+[paper blueComponent])/3*255):236;
   neutralRows(context,indicator,density,NSMinX(indicator)-5,gray,background,18,18);
   int state=[cell state]==NSMixedState?-1:([cell state]==NSOnState?1:0);
-  BOOL focused=[cell isEnabled] && [cell showsFirstResponder] && activeButtonWindow([view window]);
+  BOOL radio=radioCell(cell),active=activeButtonWindow([view window]);
+  BOOL focused=[cell isEnabled] && [cell showsFirstResponder] && active;
   BOOL exterior=focused && ![cell isHighlighted] && state>=0;
   static NSCache *switchRasters,*captionRasters;
   if(!switchRasters) {switchRasters=[NSCache new];[switchRasters setCountLimit:128];}
@@ -720,16 +734,19 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   uint8_t outside[24*24];
   if(exterior) neutralRows(context,allocation,density,NSMinX(indicator)-5,gray,outside,24,24);
   NSData *substrate=[NSData dataWithBytes:exterior?outside:background length:exterior?sizeof(outside):sizeof(background)];
-  NSArray *key=@[@(state),@([cell isHighlighted]),@([cell isEnabled]),@(focused),@(p),substrate];
+  NSArray *key=@[@(state),@([cell isHighlighted]),@([cell isEnabled]),@(focused),@(p),@(radio),@(active),substrate];
   NSData *pixels=[switchRasters objectForKey:key];
   if(!pixels) {
     NSMutableData *rendered=[NSMutableData dataWithLength:side*side*3];
-    BOOL ok=exterior?NXTTigerRasterCheckboxFocus(state,p,q,outside,[rendered mutableBytes]):
+    BOOL ok;
+    if (radio) ok=exterior?NXTTigerRasterRadioFocus(state,p,q,outside,[rendered mutableBytes]):
+      NXTTigerRasterRadio(state,[cell isHighlighted],[cell isEnabled],focused,active,p,q,background,side,side,[rendered mutableBytes]);
+    else ok=exterior?NXTTigerRasterCheckboxFocus(state,p,q,outside,[rendered mutableBytes]):
       NXTTigerRasterCheckbox(state,[cell isHighlighted],[cell isEnabled],focused,p,q,background,side,side,[rendered mutableBytes]);
     if(!ok)return NO;
     [switchRasters setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
-    if([cell isEnabled] && ![cell isHighlighted] && !focused) {
-      NSArray *heldKey=@[@(state),@YES,@YES,@NO,@(p),substrate];
+    if([cell isEnabled] && ![cell isHighlighted] && !focused && !radio) {
+      NSArray *heldKey=@[@(state),@YES,@YES,@NO,@(p),@NO,@(active),substrate];
       if(![switchRasters objectForKey:heldKey]) {
         NSMutableData *heldPixels=[NSMutableData dataWithLength:side*side*3];
         if(NXTTigerRasterCheckbox(state,YES,YES,NO,p,q,background,side,side,[heldPixels mutableBytes]))
@@ -749,17 +766,19 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   if ([cell imagePosition]!=NSImageOnly && NSWidth(frame)>20) {
     NSRect caption=NSMakeRect(NSMinX(frame)+20,NSMinY(frame),NSWidth(frame)-20,NSHeight(frame));
     NSAttributedString *title=[self checkboxTitle:cell];
-    const NXTTigerCaptionModel *model=[cell isEnabled] && plainRegularCaption(cell) ?
+    const NXTTigerCaptionModel *model=(radio || [cell isEnabled]) && plainRegularCaption(cell) ?
           NXTTigerCaptionForTitle([[cell title] UTF8String]):NULL;
-    if(model && NSWidth(frame)>=21+model->width) {
-      NSRect area=alignedLayer(context,NSMakeRect(NSMinX(raw)+21,NSMinY(raw),model->width,model->height));
+    int captionOffset=radio?20:21;
+    if(model && NSWidth(frame)>=captionOffset+model->width) {
+      NSRect area=alignedLayer(context,NSMakeRect(NSMinX(raw)+captionOffset,NSMinY(raw),model->width,model->height));
       int w=(model->width*p+q-1)/q,h=(model->height*p+q-1)/q;
       NSMutableData *backing=[NSMutableData dataWithLength:model->width*model->height];
       neutralRows(context,area,density,NSMinX(indicator)-5,gray,[backing mutableBytes],model->width,model->height);
-      NSArray *captionKey=@[[cell title],@(p),backing];NSData *data=[captionRasters objectForKey:captionKey];
+      unsigned ink=[cell isEnabled]?0:128;
+      NSArray *captionKey=@[[cell title],@(p),@(ink),backing];NSData *data=[captionRasters objectForKey:captionKey];
       if(!data) {
         NSMutableData *rendered=[NSMutableData dataWithLength:w*h];
-        if(NXTTigerRasterCaption(model,p,q,[backing bytes],[rendered mutableBytes])) {
+        if(NXTTigerRasterCaptionTint(model,p,q,[backing bytes],ink,[rendered mutableBytes])) {
           [captionRasters setObject:rendered forKey:captionKey cost:rendered.length];data=rendered;
         }
       }

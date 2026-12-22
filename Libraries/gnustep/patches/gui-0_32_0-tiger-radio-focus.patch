@@ -1,0 +1,20 @@
+--- a/Source/GSThemeDrawing.m
++++ b/Source/GSThemeDrawing.m
+@@ -34,6 +34,7 @@
+ #import "AppKit/NSAttributedString.h"
+ #import "AppKit/NSBezierPath.h"
+ #import "AppKit/NSButton.h"
++#import "AppKit/NSMatrix.h"
+ #import "AppKit/NSButtonCell.h"
+ #import "AppKit/NSBrowser.h"
+ #import "AppKit/NSBrowserCell.h"
+@@ -333,7 +334,8 @@
+   if ([view isKindOfClass: [NSButton class]] &&
+       ([self selectedPushButtonThemeForCell: [(NSButton *)view cell]] ||
+        [self selectedCheckboxThemeForCell: [(NSButton *)view cell]])) return;
+-
++  if ([view isKindOfClass: [NSMatrix class]] &&
++      [self selectedCheckboxThemeForCell: [(NSMatrix *)view keyCell]]) return;
+ 
+   if (tiles == nil)
+     {    

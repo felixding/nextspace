@@ -1,0 +1,11 @@
+--- a/Source/NSMatrix.m
++++ b/Source/NSMatrix.m
+@@ -3856,7 +3856,7 @@
+ 
+     case NSUpArrowFunctionKey:
+     case NSDownArrowFunctionKey:
+-      if ((modifiers & NSCommandKeyMask) && [self _nxsRadioMatrix])
++      if ((modifiers & (NSCommandKeyMask | NSAlternateKeyMask)) && [self _nxsRadioMatrix])
+         [self _nxsMoveRadioKey: character];
+       else if (modifiers & NSShiftKeyMask)
+ 	[self _shiftModifier: character];

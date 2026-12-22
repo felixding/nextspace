@@ -81,12 +81,14 @@ def fit_model(case,root,arrays,output,seeds,resolve_source):
 def export_model(recipe,output,results):
     def row(value):return '{'+','.join(row(v) if isinstance(v,list) else format(v,'.17g') for v in value)+'}'
     declarations=[];models=[]
+    symbol=recipe.get("focus_export_symbol","focus")
+    if not symbol.isidentifier():raise ValueError("Invalid focus export symbol")
     from .recipe import cases
     registered=dict(cases(recipe))
     for index,result in enumerate(results):
         case=registered[result['id']];directory=output/result['id'];v=json.loads((directory/'focus-fit.json').read_text())
         for name in ('finish','visual'):
-            declarations.append(f'static const double focus_{index}_{name}[3][NXT_FOCUS_FIELDS]='+row(v[name])+';')
-        models.append('{'+','.join(map(str,case['cell_size']+case['core_rect']))+','+row(v['geometry'])+','+row(v['colors'])+f',&focus_{index}_finish[0][0],&focus_{index}_visual[0][0]'+'}')
-    header=output/'focus_layers.h';header.write_text('\n'.join(declarations)+'\nstatic const NXTTigerFocusModel focus_models[]={'+',\n'.join(models)+'};\n')
+            declarations.append(f'static const double {symbol}_{index}_{name}[3][NXT_FOCUS_FIELDS]='+row(v[name])+';')
+        models.append('{'+','.join(map(str,case['cell_size']+case['core_rect']))+','+row(v['geometry'])+','+row(v['colors'])+f',&{symbol}_{index}_finish[0][0],&{symbol}_{index}_visual[0][0]'+'}')
+    header=output/(symbol+'_layers.h');header.write_text('\n'.join(declarations)+'\nstatic const NXTTigerFocusModel '+symbol+'_models[]={'+',\n'.join(models)+'};\n')
     return [header]

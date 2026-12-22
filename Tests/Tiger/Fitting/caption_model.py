@@ -30,6 +30,7 @@ def fit_model(case, root, arrays, output, seeds, resolve_source):
     basis=compile_library(output,'caption-basis.dylib',[resolve_source('Tests/Tiger/Fitting/ColorCaption.c')],(output,production))
     fitted=vector_caption.fit_caption(resolve_source(case['font']['path']),case['caption'],glyphs,case.get('caption_fit',{}),seeds.get('caption'))
     fitted=vector_caption.refine_quantized_caption(basis,fitted,ink)
+    fitted=vector_caption.normalize_caption(fitted)
     header=export_caption(case,output,fitted)
     (output/'caption_layers.h').write_bytes(header.read_bytes())
     write_json(output/'caption-fit.json',fitted)
@@ -57,15 +58,17 @@ def fit_model(case, root, arrays, output, seeds, resolve_source):
 def export_model(recipe, output, results):
     # Multiple independently fitted captions share one native registration table.
     definitions=[];models=[]
+    symbol=recipe.get("caption_export_symbol","caption")
+    if not symbol.isidentifier():raise ValueError("Invalid caption export symbol")
     for index,result in enumerate(results):
         directory=output/result['id'] if 'id' in result else output
         data=(directory/'caption_fit.h').read_text()
         body,table=data.split('static const NXTTigerCaptionModel caption_models[] = {',1)
-        name=f'caption_{index}_'
+        name=f'{symbol}_{index}_'
         for token in ('caption_gamma','segments','glyph_ends'):
             body=re.sub(r'\b'+token+r'\b',name+token,body)
             table=re.sub(r'\b'+token+r'\b',name+token,table)
         definitions.append(body);models.append(table.strip().removesuffix('};'))
-    header=output/'caption_layers.h'
-    header.write_text('\n'.join(definitions)+'\nstatic const NXTTigerCaptionModel caption_models[] = {\n'+',\n'.join(models)+'\n};\n')
+    header=output/(symbol+'_layers.h')
+    header.write_text('\n'.join(definitions)+'\nstatic const NXTTigerCaptionModel '+symbol+'_models[] = {\n'+',\n'.join(models)+'\n};\n')
     return [header]

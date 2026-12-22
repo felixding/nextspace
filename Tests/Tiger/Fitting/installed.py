@@ -36,7 +36,7 @@ def load_native_layer(directory,stem):
 
 
 def native_layer_record(directory,stem,operation,tag,actual,expected,metadata,reference=None,
-                        background=None,reference_background=None,toolkit='GNUstep',capture=None):
+                        background=None,reference_background=None,toolkit='GNUstep',capture=None,reference_extent=None):
     comparison=compare_pixels(actual,expected,directory/(stem+'-diff.png'))
     write_png(directory/(stem+'-expected.png'),expected)
     record=dict(toolkit=toolkit,operation=operation,scale_case=tag,
@@ -46,7 +46,12 @@ def native_layer_record(directory,stem,operation,tag,actual,expected,metadata,re
         if background is None or digest(background)!=reference_background:
             record.update(status='failed',original_comparison={'status':'open','reason':'Installed backing differs from original'})
         else:
-            record['original_comparison']=compare_pixels(actual,reference,directory/(stem+'-original-diff.png'))
+            target,observed=reference,actual
+            if reference_extent is not None:
+                x,y,w,h=reference_extent
+                target,observed=reference[y:y+h,x:x+w],actual[y:y+h,x:x+w]
+            record['original_comparison']=compare_pixels(observed,target,directory/(stem+'-original-diff.png'))
+            if reference_extent is not None:record['original_comparison']['extent']=reference_extent
             if record['original_comparison']['differing_pixels']:record['status']='failed'
     return record
 

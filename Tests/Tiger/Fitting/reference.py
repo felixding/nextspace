@@ -22,12 +22,32 @@ def prepare_control(case):
     from Fitting import recipe
     task.probe_read_only()
     arrays={}
+    groups={}
     for identifier,variant in recipe.cases(case):
-        capture=recipe.adapter(variant,"reference_adapter","prepare_reference")
-        result=capture(variant,task)
-        recipe.validate_reference(variant,result,require_pinned=False)
-        prefix=f"{identifier}::" if identifier is not None else ""
-        arrays.update({prefix+name:array for name,array in result.items()})
+        groups.setdefault(variant["reference_adapter"],[]).append((identifier,variant))
+    if len(groups)==1:
+        for identifier,variant in next(iter(groups.values())):
+            capture=recipe.adapter(variant,"reference_adapter","prepare_reference")
+            result=capture(variant,task)
+            recipe.validate_reference(variant,result,require_pinned=False)
+            prefix=f"{identifier}::" if identifier is not None else ""
+            arrays.update({prefix+name:array for name,array in result.items()})
+    else:
+        # Original replay harnesses share historical module names such as
+        # inputs and original. Give each adapter its own import namespace
+        # while keeping all captures under this same read-only sandbox.
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            group_path=Path(directory)/"group.json"
+            for group in groups.values():
+                group_path.write_text(json.dumps({"cases":[dict(variant,id=identifier) for identifier,variant in group]}))
+                result=subprocess.run([sys.executable,"-B",str(Path(__file__).resolve()),
+                    "--case",str(group_path),"--sandboxed"],capture_output=True,text=True,check=True)
+                lines=result.stdout.splitlines()
+                if lines[-1:]!=[task.VERDICT]:raise RuntimeError("Original reference group did not complete")
+                payload=next(line[14:] for line in lines if line.startswith("FIT_REFERENCE "))
+                with np.load(io.BytesIO(base64.b64decode(payload)),allow_pickle=False) as fixture:
+                    arrays.update({name:fixture[name] for name in fixture.files})
     stream=io.BytesIO()
     np.savez_compressed(stream,**arrays)
     print("FIT_REFERENCE "+base64.b64encode(stream.getvalue()).decode("ascii"),flush=True)

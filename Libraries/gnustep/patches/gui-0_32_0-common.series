@@ -28,3 +28,7 @@ patches/gui-0_32_0-tiger-checkbox.patch
 patches/gui-0_32_0-tiger-focus-outset.patch
 patches/gui-0_32_0-tiger-focus-damage.patch
 patches/gui-0_32_0-tiger-compact-outset.patch
+patches/gui-0_32_0-tiger-radio.patch
+patches/gui-0_32_0-tiger-radio-actions.patch
+patches/gui-0_32_0-tiger-radio-modifiers.patch
+patches/gui-0_32_0-tiger-radio-focus.patch

@@ -15,6 +15,61 @@
 - (BOOL)accessibilityPerformShowMenu;
 @end
 
+@interface NSMatrix (NXTRadioAccessibility)
+- (BOOL)_nxsRadioMatrix;
+@end
+
+/* An NSMatrix owns its cells; expose each stock radio cell through the same
+ * native action, state and component API used by a standalone button. */
+@interface NXTAccessibleRadioCell : NSObject {
+  NSMatrix *matrix;
+  NSButtonCell *cell;
+}
+- (id)initWithMatrix:(NSMatrix *)owner cell:(NSButtonCell *)button;
+- (BOOL)isAccessibilityFocused;
+- (BOOL)accessibilityPerformPress;
+- (BOOL)grabFocus;
+- (NSRect)screenRect:(BOOL)screen;
+@end
+@implementation NXTAccessibleRadioCell
+- (id)initWithMatrix:(NSMatrix *)owner cell:(NSButtonCell *)button {
+  if((self=[super init])){matrix=[owner retain];cell=[button retain];}return self;
+}
+- (void)dealloc {[matrix release];[cell release];[super dealloc];}
+- (NSString *)title {return [cell title];}
+- (NSString *)accessibilityRole {return NSAccessibilityRadioButtonRole;}
+- (NSArray *)accessibilityActionNames {return @[NSAccessibilityPressAction];}
+- (BOOL)isEnabled {return [cell isEnabled];}
+- (NSInteger)state {return [cell state];}
+- (NSWindow *)window {return [matrix window];}
+- (BOOL)isHiddenOrHasHiddenAncestor {return [matrix isHiddenOrHasHiddenAncestor];}
+- (BOOL)isAccessibilityFocused {return [[matrix window] firstResponder]==matrix&&[matrix keyCell]==cell;}
+- (BOOL)accessibilityPerformPress {
+  NSInteger row,column;
+  if(![cell isEnabled]||![matrix getRow:&row column:&column ofCell:cell])return NO;
+  [matrix selectCellAtRow:row column:column];[matrix sendAction];return YES;
+}
+- (BOOL)grabFocus {
+  if(![cell isEnabled]||![[matrix window] makeFirstResponder:matrix])return NO;
+  [matrix setKeyCell:cell];return [matrix keyCell]==cell;
+}
+- (NSRect)screenRect:(BOOL)screen {
+  NSInteger row,column;
+  if(![matrix getRow:&row column:&column ofCell:cell])return NSZeroRect;
+  NSRect rect=[matrix convertRect:[matrix cellFrameAtRow:row column:column] toView:nil];
+  return screen?[[matrix window] convertRectToScreen:rect]:rect;
+}
+@end
+
+static BOOL accessibleChoice(id object)
+{
+  return [object isKindOfClass:[NSButton class]]||[object isKindOfClass:[NXTAccessibleRadioCell class]];
+}
+static BOOL accessibleRadioMatrix(NSView *view)
+{
+  return [view isKindOfClass:[NSMatrix class]]&&[view respondsToSelector:@selector(_nxsRadioMatrix)]&&[(NSMatrix *)view _nxsRadioMatrix];
+}
+
 static NSString *const rootPath=@"/org/a11y/atspi/accessible/root";
 static NSString *const nullPath=@"/org/a11y/atspi/null";
 static const char *cachePath="/org/a11y/atspi/cache";
@@ -88,7 +143,12 @@ static const char xml[]=
 @implementation NXTAccessibleNode
 - (void)dealloc { [object release];[path release];[parent release];[children release];[super dealloc]; }
 - (NSUInteger)role {
-  if ([object isKindOfClass:[NSButton class]])return [[object accessibilityRole] isEqual:NSAccessibilityCheckBoxRole]?ATSPI_ROLE_CHECK_BOX:ATSPI_ROLE_PUSH_BUTTON;
+  if (accessibleChoice(object)) {
+    NSString *role=[object accessibilityRole];
+    if ([role isEqual:NSAccessibilityRadioButtonRole])return ATSPI_ROLE_RADIO_BUTTON;
+    if ([role isEqual:NSAccessibilityCheckBoxRole])return ATSPI_ROLE_CHECK_BOX;
+    return ATSPI_ROLE_PUSH_BUTTON;
+  }
   if ([object isKindOfClass:[NSWindow class]])return ATSPI_ROLE_FRAME;
   return ATSPI_ROLE_APPLICATION;
 }
@@ -97,7 +157,7 @@ static const char xml[]=
   return [[NSProcessInfo processInfo] processName];
 }
 - (NSArray *)actions {
-  if ([object isKindOfClass:[NSButton class]]) {
+  if (accessibleChoice(object)) {
     NSArray *native=[object accessibilityActionNames];
     return [native containsObject:NSAccessibilityShowMenuAction]?@[@"press",@"show menu"]:@[@"press"];
   }
@@ -160,14 +220,14 @@ static void state_bit(guint32 states[2],unsigned state) { states[state/32]|=1U<<
 static GVariant *nodeStates(NXTAccessibleNode *node)
 {
   guint32 bits[2]={0,0};
-  BOOL button=[node->object isKindOfClass:[NSButton class]];
+  BOOL button=accessibleChoice(node->object);
   if (!button || ![node->object isHiddenOrHasHiddenAncestor])state_bit(bits,ATSPI_STATE_VISIBLE);
   if (!button || (![node->object isHiddenOrHasHiddenAncestor] && [[node->object window] isVisible]))
     state_bit(bits,ATSPI_STATE_SHOWING);
   if (!button || [node->object isEnabled]) {state_bit(bits,ATSPI_STATE_ENABLED);state_bit(bits,ATSPI_STATE_SENSITIVE);}
   if (button) {
     state_bit(bits,ATSPI_STATE_FOCUSABLE);
-    if ([node role]==ATSPI_ROLE_CHECK_BOX) {
+    if ([node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON) {
       if ([node->object state]==NSOnState)state_bit(bits,ATSPI_STATE_CHECKED);
       if ([node->object state]==NSMixedState)state_bit(bits,ATSPI_STATE_INDETERMINATE);
     }
@@ -180,7 +240,7 @@ static GVariant *nodeInterfaces(NXTAccessibleNode *node)
 {
   GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("as"));
   g_variant_builder_add(&b,"s",accessibleInterface);
-  if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX) {
+  if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON) {
     g_variant_builder_add(&b,"s",actionInterface);
     g_variant_builder_add(&b,"s",componentInterface);
   } else if ([node role]==ATSPI_ROLE_APPLICATION)g_variant_builder_add(&b,"s",applicationInterface);
@@ -191,6 +251,7 @@ static BOOL containsAccessibleButton(NSView *view)
 {
   if ([view isHiddenOrHasHiddenAncestor]) return NO;
   if ([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])return YES;
+  if (accessibleRadioMatrix(view))return YES;
   for(NSView *child in [view subviews])if(containsAccessibleButton(child))return YES;
   return NO;
 }
@@ -200,7 +261,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
 {
   @autoreleasepool {
     NXTAccessibleNode *node=data;GVariant *result=NULL;gint index=0;
-    BOOL button=[node->object isKindOfClass:[NSButton class]];
+    BOOL button=accessibleChoice(node->object);
     if (!strcmp(interface,accessibleInterface)) {
       if (!strcmp(name,"GetChildren")) {
         GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a(so)"));
@@ -216,7 +277,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
         result=g_variant_new("(i)",value==NSNotFound?-1:(gint)value);
       } else if (!strcmp(name,"GetRole")) result=g_variant_new("(u)",(guint)[node role]);
       else if (!strcmp(name,"GetRoleName") || !strcmp(name,"GetLocalizedRoleName"))
-        result=g_variant_new("(s)",button?([node role]==ATSPI_ROLE_CHECK_BOX?"check box":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
+        result=g_variant_new("(s)",button?([node role]==ATSPI_ROLE_CHECK_BOX?"check box":[node role]==ATSPI_ROLE_RADIO_BUTTON?"radio button":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
       else if (!strcmp(name,"GetState")) {
         result=g_variant_new("(@au)",nodeStates(node));
       } else if (!strcmp(name,"GetInterfaces")) {
@@ -246,12 +307,12 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
       // no supplementary private peer connection.
       result=g_variant_new("(s)","");
     else if (!strcmp(interface,componentInterface) && button) {
-      NSButton *view=node->object;
-      if(!strcmp(name,"GrabFocus"))result=g_variant_new("(b)",[[view window] makeFirstResponder:view]);
+      id view=node->object;BOOL matrixCell=[view isKindOfClass:[NXTAccessibleRadioCell class]];
+      if(!strcmp(name,"GrabFocus"))result=g_variant_new("(b)",matrixCell?[view grabFocus]:[[view window] makeFirstResponder:view]);
       else if(!strcmp(name,"GetExtents")) {
         guint coord;g_variant_get(parameters,"(u)",&coord);
-        NSRect frame=[view convertRect:[view bounds] toView:nil];
-        if(coord==0)frame=[[view window] convertRectToScreen:frame];
+        NSRect frame=matrixCell?[view screenRect:coord==0]:[view convertRect:[view bounds] toView:nil];
+        if(!matrixCell&&coord==0)frame=[[view window] convertRectToScreen:frame];
         result=g_variant_new("((iiii))",(gint)NSMinX(frame),(gint)NSMinY(frame),(gint)NSWidth(frame),(gint)NSHeight(frame));
       }
     }
@@ -328,8 +389,8 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
   if(!node) {
     node=[NXTAccessibleNode new];node->bridge=self;node->object=[object retain];node->path=[path copy];
     node->children=[NSMutableArray new];nodes[path]=node;[node release];
-    const char *names[]={accessibleInterface,[object isKindOfClass:[NSButton class]]?actionInterface:
-      ([path isEqual:rootPath]?applicationInterface:NULL),[object isKindOfClass:[NSButton class]]?componentInterface:NULL};
+    const char *names[]={accessibleInterface,accessibleChoice(object)?actionInterface:
+      ([path isEqual:rootPath]?applicationInterface:NULL),accessibleChoice(object)?componentInterface:NULL};
     for(unsigned i=0;i<3;i++)if(names[i]) {
       GDBusInterfaceInfo *info=g_dbus_node_info_lookup_interface(interfaces,names[i]);
       node->registrations[i]=g_dbus_connection_register_object(bus,[path UTF8String],info,&vtable,node,NULL,NULL);
@@ -359,6 +420,20 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
     if(node->focused!=focused) {
       node->focused=focused;
       [self emitState:"focused" value:focused node:node];
+    }
+    return;
+  }
+  if(accessibleRadioMatrix(view)) {
+    for(NSButtonCell *cell in [(NSMatrix *)view cells]) {
+      if(![cell isKindOfClass:[NSButtonCell class]]||[cell image]!=[NSImage imageNamed:@"NSRadioButton"])continue;
+      NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/radio_%llx",(unsigned long long)(uintptr_t)cell];
+      NXTAccessibleRadioCell *choice=[[[NXTAccessibleRadioCell alloc] initWithMatrix:(NSMatrix *)view cell:cell] autorelease];
+      NXTAccessibleNode *node=[self addObject:choice path:path parent:parent->path];
+      [seen addObject:path];[parent->children addObject:path];
+      BOOL showing=![view isHiddenOrHasHiddenAncestor]&&[[view window] isVisible];
+      if(node->showing!=showing){node->showing=showing;[self emitState:"showing" value:showing node:node];[self emitState:"visible" value:showing node:node];}
+      BOOL focused=showing&&[choice isAccessibilityFocused];
+      if(node->focused!=focused){node->focused=focused;[self emitState:"focused" value:focused node:node];}
     }
     return;
   }

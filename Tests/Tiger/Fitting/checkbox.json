@@ -8,9 +8,9 @@
     18
   ],
   "input_sha256": {
-    "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
+    "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
     "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
-    "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178",
+    "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
     "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
     "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
     "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
@@ -432,12 +432,12 @@
       },
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
-        "Tests/Tiger/Fitting/caption_model.py": "1cf59aaae8b303f30ac6472ae1be8cf10230f7ca47fb5dd9cc38f15532920663",
-        "Tests/Tiger/Fitting/caption_reference.py": "f5b1d30783ee5aa00a03deede86fb89f32f4ea598ddf0b7eedfc2fdca86759ea",
-        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
-        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "44af9ea33762612840ef9529b47dc58d9acbea3f47d66ac79041f4ea953ef344",
-        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
@@ -506,7 +506,7 @@
         18
       ],
       "input_sha256": {
-        "Tests/Tiger/Fitting/focus_model.py": "54ea3e1eb39b4b4fe1e89b4b8c5096d225a84f07ddf64bd478b7a6fbdb48ca90",
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
         "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
         "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
@@ -514,10 +514,10 @@
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
-        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
-        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "c570e1dcaaca1c2bcb5c314382a8c49828c93fa1312a313c5855fbdb211e1021",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
         "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
-        "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178"
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5"
       },
       "core_adapter": "Fitting.checkbox_model",
       "core_sources": [
@@ -560,7 +560,7 @@
         18
       ],
       "input_sha256": {
-        "Tests/Tiger/Fitting/focus_model.py": "54ea3e1eb39b4b4fe1e89b4b8c5096d225a84f07ddf64bd478b7a6fbdb48ca90",
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
         "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
         "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
@@ -568,10 +568,10 @@
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
-        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
-        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "c570e1dcaaca1c2bcb5c314382a8c49828c93fa1312a313c5855fbdb211e1021",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
         "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
-        "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178"
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5"
       },
       "core_adapter": "Fitting.checkbox_model",
       "core_sources": [

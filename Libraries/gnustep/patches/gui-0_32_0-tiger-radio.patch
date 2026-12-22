@@ -1,0 +1,123 @@
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -631,7 +631,10 @@
+ - (BOOL) isAccessibilityElement { return [self _nxsThemedButton]; }
+ - (NSString *) accessibilityRole
+ {
+-  return [[GSTheme theme] selectedCheckboxThemeForCell: _cell] ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole;
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++    return [[_cell image] isEqual: [NSImage imageNamed: @"NSRadioButton"]] ?
++      NSAccessibilityRadioButtonRole : NSAccessibilityCheckBoxRole;
++  return NSAccessibilityButtonRole;
+ }
+ - (NSString *) accessibilityLabel { return [self title]; }
+ - (NSString *) accessibilityTitle { return [self title]; }
+--- a/Source/NSMatrix.m
++++ b/Source/NSMatrix.m
+@@ -76,6 +76,12 @@
+ #import "AppKit/NSKeyValueBinding.h"
+ #import "AppKit/NSMatrix.h"
+ #import "AppKit/NSWindow.h"
++#import "AppKit/NSImage.h"
++#import "GNUstepGUI/GSTheme.h"
++
++@interface GSTheme (NXTRadioMatrix)
++- (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
++@end
+ #import "GSCodingFlags.h"
+ 
+ #include <math.h>
+@@ -2009,6 +2015,28 @@
+   [_cellPrototype setScrollable: flag];
+ }
+ 
++// An ordinary radio matrix shares the theme's existing indicator renderer.
++- (BOOL) _nxsRadioMatrix
++{
++  if (_mode != NSRadioModeMatrix || !_numRows || !_numCols) return NO;
++  NSCell *cell = _cells[0][0];
++  return [cell image] == [NSImage imageNamed: @"NSRadioButton"] &&
++    [[GSTheme theme] selectedCheckboxThemeForCell: cell] != nil;
++}
++
++- (BOOL) wantsDefaultClipping
++{
++  return [self _nxsRadioMatrix] ? NO : [super wantsDefaultClipping];
++}
++
++- (void) setNeedsDisplayInRect: (NSRect)rect
++{
++  [super setNeedsDisplayInRect: rect];
++  if ([self superview] && [self _nxsRadioMatrix])
++    [[self superview] setNeedsDisplayInRect:
++       [self convertRect: NSInsetRect(rect, -3, -3) toView: [self superview]]];
++}
++
+ - (void) drawRect: (NSRect)rect
+ {
+   NSInteger i, j;
+@@ -2250,6 +2278,40 @@
+     return NO;
+   else
+     return YES;
++}
++
++// Keep the selection stable during tracking; only release in the original
++// cell commits. Crossing into another row doesn't retarget the gesture.
++- (void) _nxsTrackRadio: (NSEvent *)event
++{
++  NSInteger row, column;
++  NSPoint location = [self convertPoint: [event locationInWindow] fromView: nil];
++  if (![self getRow: &row column: &column forPoint: location]) return;
++  NSCell *cell = [self cellAtRow: row column: column];
++  if (![cell isEnabled]) return;
++  NSRect bounds = [self cellFrameAtRow: row column: column];
++  NSUInteger mask = NSLeftMouseUpMask | NSLeftMouseDraggedMask | NSMouseMovedMask;
++  BOOL inside;
++  do
++    {
++      location = [self convertPoint: [event locationInWindow] fromView: nil];
++      inside = NSPointInRect(location, bounds);
++      [self highlightCell: inside atRow: row column: column];
++      [self displayIfNeeded];
++      [_window flushWindow];
++      if ([event type] == NSLeftMouseUp) break;
++      event = [NSApp nextEventMatchingMask: mask untilDate: [NSDate distantFuture]
++        inMode: NSEventTrackingRunLoopMode dequeue: YES];
++    }
++  while (event);
++  [self highlightCell: NO atRow: row column: column];
++  if (event && inside)
++    {
++      [self selectCellAtRow: row column: column];
++      [self sendAction];
++    }
++  [self displayIfNeeded];
++  [_window flushWindow];
+ }
+ 
+ - (void) _mouseDownNonListMode: (NSEvent *)theEvent
+@@ -2514,6 +2576,12 @@
+       return; 
+     }
+ 
++  if ([self _nxsRadioMatrix])
++    {
++      [self _nxsTrackRadio: theEvent];
++      return;
++    }
++
+   // Manage multi-click events
+   clickCount = [theEvent clickCount];
+ 
+@@ -3762,7 +3830,9 @@
+ 
+     case NSUpArrowFunctionKey:
+     case NSDownArrowFunctionKey:
+-      if (modifiers & NSShiftKeyMask)
++      if ((modifiers & NSCommandKeyMask) && [self _nxsRadioMatrix])
++        [self _altModifier: character];
++      else if (modifiers & NSShiftKeyMask)
+ 	[self _shiftModifier: character];
+       else if (modifiers & NSAlternateKeyMask)
+ 	[self _altModifier: character];

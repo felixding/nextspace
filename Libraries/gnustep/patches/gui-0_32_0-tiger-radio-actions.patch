@@ -1,0 +1,54 @@
+--- a/Source/NSMatrix.m
++++ b/Source/NSMatrix.m
+@@ -2307,8 +2307,17 @@
+   [self highlightCell: NO atRow: row column: column];
+   if (event && inside)
+     {
++      // Tiger selects the new cell before dispatch but clears the former
++      // radio state only after the action returns.
++      NSCell *previous = RETAIN(_selectedCell);
+       [self selectCellAtRow: row column: column];
+-      [self sendAction];
++      if (previous != cell) [previous setState: NSOnState];
++      @try { [self sendAction]; }
++      @finally
++        {
++          if (previous != _selectedCell) [previous setState: NSOffState];
++          RELEASE(previous);
++        }
+     }
+   [self displayIfNeeded];
+   [_window flushWindow];
+@@ -3776,6 +3785,23 @@
+   [self performClick: self];
+ }
+ 
++- (void) _nxsMoveRadioKey: (unichar)character
++{
++  NSInteger row = _dottedRow, column = _dottedColumn;
++  NSInteger dy = character == NSUpArrowFunctionKey ? -1 : character == NSDownArrowFunctionKey ? 1 : 0;
++  NSInteger dx = character == NSLeftArrowFunctionKey ? -1 : character == NSRightArrowFunctionKey ? 1 : 0;
++  if (row < 0 || column < 0 || (!dx && !dy)) return;
++  do
++    {
++      row += dy; column += dx;
++      if (row < 0 || row >= _numRows || column < 0 || column >= _numCols) return;
++    }
++  while (![_cells[row][column] isEnabled] || ![_cells[row][column] acceptsFirstResponder]);
++  [self _setKeyRow: row column: column];
++  [self displayIfNeeded];
++  [_window flushWindow];
++}
++
+ - (void) keyDown: (NSEvent *)theEvent
+ {
+   NSString *characters = [theEvent characters];
+@@ -3831,7 +3857,7 @@
+     case NSUpArrowFunctionKey:
+     case NSDownArrowFunctionKey:
+       if ((modifiers & NSCommandKeyMask) && [self _nxsRadioMatrix])
+-        [self _altModifier: character];
++        [self _nxsMoveRadioKey: character];
+       else if (modifiers & NSShiftKeyMask)
+ 	[self _shiftModifier: character];
+       else if (modifiers & NSAlternateKeyMask)

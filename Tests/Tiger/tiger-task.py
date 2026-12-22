@@ -27,6 +27,14 @@ TASKS = {
     'regular-checkbox-appkit': 'checkbox-draw-trace/appkit.py',
     'regular-checkbox-input': 'stock-checkbox/input-reference.py',
     'regular-checkbox-services': 'stock-checkbox/services.py',
+    'regular-radio-intel-reference': 'radio-intel-reference/verify.py',
+    'stock-radio-size-reference': 'radio-intel-reference/sizes.py',
+    'stock-radio-action-reference': 'radio-intel-reference/action-reentry.py',
+    'stock-radio-caption-reference': 'radio-intel-reference/captions.py',
+    'stock-radio-constrained-caption-reference': 'radio-intel-reference/constrained-caption.py',
+    'stock-radio-grid-reference': 'radio-intel-reference/grid.py',
+    'stock-radio-horizontal-reference': 'radio-intel-reference/horizontal.py',
+    'stock-radio-navigation-reference': 'radio-intel-reference/navigation.py',
 }
 VERDICT = 'Tiger trace verified'
 INPUTS = ROOT / 'docs/tiger/reference-inputs.json'
