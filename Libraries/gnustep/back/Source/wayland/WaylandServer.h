@@ -248,6 +248,8 @@ struct window
   struct xdg_surface	     *xdg_surface;
   struct xdg_toplevel	      *toplevel;
   struct xdg_popup		   *popup;
+  BOOL aqua_popup_shadow;
+  int aqua_popup_extra_width, aqua_popup_extra_height;
   struct xdg_positioner	*positioner;
   struct zwlr_layer_surface_v1 *layer_surface;
   struct output		*output;

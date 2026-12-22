@@ -21,7 +21,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
   </copyright>
-  <interface name="nextspace_application_v1" version="11">
+  <interface name="nextspace_application_v1" version="12">
     <description summary="application-owned window placement">
       This interface controls only a client's own xdg toplevels. It grants no
       authority over other clients, the desktop shell, activation or output settings.
@@ -61,8 +61,18 @@
       <arg name="id" type="new_id" interface="nextspace_surface_geometry_v1"/>
       <arg name="surface" type="object" interface="wl_surface"/>
     </request>
+    <request name="set_translucent_shadow" since="12">
+      <description summary="compose an owned translucent popup with its alpha-derived shadow">
+        The client supplies the content with transparent margins. The compositor
+        applies the declared logical shadow profile and device-space quantizer.
+        This request is only available on a compositor supporting this blend.
+      </description>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="radius" type="uint"/><arg name="offset" type="uint"/>
+      <arg name="opacity" type="uint"/><arg name="threshold" type="uint"/>
+    </request>
   </interface>
-  <interface name="nextspace_window_v1" version="11">
+  <interface name="nextspace_window_v1" version="12">
     <description summary="asynchronous logical window position">
       Positions use the top-left of the complete logical window frame in desktop
       units. With client-side decorations this is xdg window geometry; with

@@ -31,7 +31,10 @@ def load_native_layer(directory,stem):
     width,height=metadata['pixel_size']
     actual=np.frombuffer((directory/(stem+'-crop.rgb')).read_bytes(),np.uint8).reshape(height,width,3)
     logical_width=round(metadata['rect'][2])
-    background=np.ascontiguousarray(np.repeat(np.asarray(metadata['backing'],np.uint8)[:,None],logical_width,axis=1))
+    if 'backing_rgb' in metadata:
+        background=np.ascontiguousarray(metadata['backing_rgb'],dtype=np.uint8)
+    else:
+        background=np.ascontiguousarray(np.repeat(np.asarray(metadata['backing'],np.uint8)[:,None],logical_width,axis=1))
     return metadata,actual,background
 
 
@@ -127,15 +130,14 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
         fixture=Path(__file__).resolve().parent
         payload=io.BytesIO()
         with tarfile.open(fileobj=payload,mode="w:gz") as stream:
-            stream.add(fixture/"guest_cancel.py",arcname="guest_cancel.py")
-            if guest_adapter!="guest_cancel.py":
-                stream.add(fixture/guest_adapter,arcname=guest_adapter)
+            for adapter in sorted(fixture.glob("guest_*.py")):
+                stream.add(adapter,arcname=adapter.name)
             stream.add(fixture/"measurements.py",arcname="measurements.py")
             for path in sorted((fixture/"probes").iterdir()):
                 if path.is_file():stream.add(path,arcname="probes/"+path.name)
         guest(["tar","-xzf","-","-C",work],input=payload.getvalue())
         application=root/".build/tiger/fixture-apps/mousepad.tar.gz"
-        if application.is_file() and (operations is None or "real_application" in operations):
+        if application.is_file() and (operations is None or "real_application" in operations) and (toolkits is None or any(t!="GNUstep" for t in toolkits)):
             # The stock distro application can be qualified from a private
             # package extraction when the optional GUI app is absent.
             with tarfile.open(application,"r:gz") as app_archive:

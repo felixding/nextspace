@@ -1,0 +1,97 @@
+--- a/Source/NSMenuView.m
++++ b/Source/NSMenuView.m
+@@ -70,6 +70,11 @@
+ #undef GSIArray
+ #endif
+ #include <GNUstepBase/GSIArray.h>
++
++/* Only the press handed off by a pop-up button is eligible for the
++ * first-release rule. A later menu click must always select or dismiss. */
++static NSEvent *openingPopupPress;
++static NSPoint openingPopupPoint;
+ 
+ static NSMapTable *viewInfo = 0;
+ static NSMapTable *shortcutHighlights = 0;
+@@ -1708,6 +1713,8 @@
+     NSInterfaceStyleForKey(@"NSMenuInterfaceStyle", self);
+   NSEvent *original;
+   NSEventType type;
++  BOOL firstPopupRelease = event == openingPopupPress;
++  NSPoint popupStart = openingPopupPoint;
+ 
+   /*
+    * The original event is unused except to determine whether the method
+@@ -1774,7 +1781,11 @@
+   do
+     {
+       if (type == NSKeyDown)
+-        [self keyDown: event];
++        {
++          [self keyDown: event];
++          if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++            { [NSEvent stopPeriodicEvents]; return NO; }
++        }
+ 
+       if (type == NSFlagsChanged)
+ 	{
+@@ -1997,6 +2008,19 @@
+ 	  type = [event type];
+     if (type == NSLeftMouseUp || type == NSRightMouseUp || type == NSOtherMouseUp)
+       {
++        if (firstPopupRelease)
++          {
++            NSPoint point = [[event window] convertBaseToScreen:[event locationInWindow]];
++            NSTimeInterval elapsed = [event timestamp]-[original timestamp];
++            firstPopupRelease = NO;
++            if (type == NSLeftMouseUp && [event window] && elapsed >= 0 && elapsed < 1./3.
++                && point.x-popupStart.x >= -6 && point.x-popupStart.x < 6
++                && point.y-popupStart.y >= -6 && point.y-popupStart.y < 6)
++              {
++                shouldFinish = NO;
++                break;
++              }
++          }
+         shouldFinish = YES;
+         /* A fast release can arrive before the next tracking tick. Use its
+          * own location to select an action or attach its submenu. */
+@@ -2180,6 +2204,14 @@
+    the menu will automatillay move when parts are outside the screen and 
+          the user move the mouse pointer to the edge of the screen.
+ */
++- (void) nxsMouseDownFromPopUp: (NSEvent *)event atScreenPoint:(NSPoint)point
++{
++  openingPopupPress = event;
++  openingPopupPoint = point;
++  @try { [self mouseDown:event]; }
++  @finally { openingPopupPress = nil; }
++}
++
+ - (void) mouseDown: (NSEvent*)theEvent
+ {
+   NSPoint originalTopLeft = NSZeroPoint; /* Silence compiler.  */
+--- a/Source/NSPopUpButtonCell.m
++++ b/Source/NSPopUpButtonCell.m
+@@ -55,6 +55,10 @@
+ 
+ @interface NSPopUpButtonCell (CocoaExtensions)
+ - (void) _popUpItemAction: (id)sender;
++@end
++
++@interface NSMenuView (NXTPopupTracking)
++- (void)nxsMouseDownFromPopUp:(NSEvent *)event atScreenPoint:(NSPoint)point;
+ @end
+ 
+ @interface GSTheme (NXTPopup)
+@@ -1059,7 +1063,11 @@
+ 
+   // Send the event directly to the popup window, as it may not be located
+   // at the event position.
+-  [mr mouseDown: e];
++  if ([[GSTheme theme] selectedPopupThemeForCell:self])
++    [mr nxsMouseDownFromPopUp:e atScreenPoint:
++      [[controlView window] convertBaseToScreen:[theEvent locationInWindow]]];
++  else
++    [mr mouseDown:e];
+   
+   // End of mouse tracking here -- dismiss popup
+   // No synchronization needed here

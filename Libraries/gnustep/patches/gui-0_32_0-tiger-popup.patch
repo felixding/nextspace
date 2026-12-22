@@ -1,0 +1,195 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector: @selector(popupThemeForCell:)] &&
++    [theme performSelector: @selector(popupThemeForCell:) withObject: cell] != nil ? theme : nil;
++}
++
+ - (GSTheme *)selectedCheckboxThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme = [self tigerPushButtonTheme];
+--- a/Source/NSPopUpButtonCell.m
++++ b/Source/NSPopUpButtonCell.m
+@@ -55,6 +55,12 @@
+ 
+ @interface NSPopUpButtonCell (CocoaExtensions)
+ - (void) _popUpItemAction: (id)sender;
++@end
++
++@interface GSTheme (NXTPopup)
++- (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell;
++- (BOOL)drawPopup:(NSPopUpButtonCell *)cell frame:(NSRect)frame view:(NSView *)view;
++- (NSSize)popupSize:(NSPopUpButtonCell *)cell;
+ @end
+ 
+ @implementation NSPopUpButtonCell
+@@ -913,6 +919,13 @@
+   NSMenuView            *mr = [_menu menuRepresentation];
+   NSInteger                   selectedItem;
+ 
++  if ([[GSTheme theme] selectedPopupThemeForCell:self])
++    {
++      [self setHighlighted:YES];
++      [controlView setNeedsDisplay:YES];
++      [controlView displayIfNeeded];
++      [cvWin flushWindow];
++    }
+   [nc postNotificationName: NSPopUpButtonCellWillPopUpNotification
+                     object: self];
+ 
+@@ -934,7 +947,7 @@
+ 	}
+     }
+ 
+-  if (selectedItem > 0)
++  if (selectedItem >= 0)
+     {
+       [mr setHighlightedItemIndex: selectedItem];
+     }
+@@ -981,6 +994,13 @@
+   // remove from main window
+   mWin = [mr window];
+   [[mWin parentWindow] removeChildWindow: mWin];
++  if ([[GSTheme theme] selectedPopupThemeForCell:self])
++    {
++      [self setHighlighted:NO];
++      [[self controlView] setNeedsDisplay:YES];
++      [[self controlView] displayIfNeeded];
++      [[[self controlView] window] flushWindow];
++    }
+ }
+ 
+ /* Private method handles all cases after doing a selection from 
+@@ -1062,6 +1082,17 @@
+   [self attachPopUpWithFrame: frame inView: controlView];
+ }
+ 
++- (void) drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme = [[GSTheme theme] selectedPopupThemeForCell:self];
++  if (theme)
++    {
++      [self setControlView:view];
++      if ([theme drawPopup:self frame:frame view:view]) return;
++    }
++  [super drawWithFrame:frame inView:view];
++}
++
+ /*
+  * Override the implementation in NSMenuItemCell to behave the same
+  * as superclass NSButtonCell's implementation, since our direct
+@@ -1125,6 +1156,8 @@
+  */
+ - (NSSize) cellSize
+ {
++  GSTheme *theme = [[GSTheme theme] selectedPopupThemeForCell:self];
++  if (theme) return [theme popupSize:self];
+   NSSize s;
+   NSSize imageSize;
+   NSSize titleSize;
+--- a/Source/NSPopUpButton.m
++++ b/Source/NSPopUpButton.m
+@@ -37,6 +37,8 @@
+ #import "AppKit/NSKeyValueBinding.h"
+ #import "AppKit/NSPopUpButton.h"
+ #import "AppKit/NSPopUpButtonCell.h"
++#import "AppKit/NSAccessibilityConstants.h"
++#import "GNUstepGUI/GSTheme.h"
+ #import "AppKit/NSMenu.h"
+ #import "AppKit/NSMenuItem.h"
+ #import "AppKit/NSMenuView.h"
+@@ -50,6 +52,10 @@
+ /*
+  * NSPopUpButton implementation
+  */
++
++@interface GSTheme (NXTPopup)
++- (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell;
++@end
+ 
+ @implementation NSPopUpButton
+ 
+@@ -448,6 +454,59 @@
+ 	}
+     }
+   return NO;
++}
++
++- (BOOL) _nxsThemedPopup
++{
++  return [[GSTheme theme] selectedPopupThemeForCell:_cell] != nil;
++}
++
++- (BOOL) wantsDefaultClipping
++{
++  return [self _nxsThemedPopup] ? NO : [super wantsDefaultClipping];
++}
++
++- (void) setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if (flag && [self _nxsThemedPopup] && [self superview])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect:NSInsetRect([self bounds],-3,-3) toView:[self superview]]];
++}
++
++- (BOOL) isAccessibilityElement
++{
++  return [self _nxsThemedPopup] || [super isAccessibilityElement];
++}
++- (NSString *) accessibilityRole
++{
++  return [self _nxsThemedPopup] ? NSAccessibilityPopUpButtonRole : [super accessibilityRole];
++}
++- (NSArray *) accessibilityAttributeNames
++{
++  NSArray *names=[super accessibilityAttributeNames];
++  return [self _nxsThemedPopup] ? [names arrayByAddingObject:NSAccessibilityValueAttribute] : names;
++}
++- (id) accessibilityAttributeValue:(NSString *)name
++{
++  if ([self _nxsThemedPopup] && [name isEqual:NSAccessibilityValueAttribute]) return [self titleOfSelectedItem] ?: @"";
++  return [super accessibilityAttributeValue:name];
++}
++- (NSArray *) accessibilityActionNames
++{
++  return [self _nxsThemedPopup] ? @[NSAccessibilityPressAction,NSAccessibilityShowMenuAction] : [super accessibilityActionNames];
++}
++- (BOOL) accessibilityPerformPress
++{
++  if (![self _nxsThemedPopup])return [super accessibilityPerformPress];
++  if (![self isEnabled] || [self numberOfItems]==0)return NO;
++  if (![[[[_cell menu] menuRepresentation] window] isVisible])
++    [_cell attachPopUpWithFrame:[self bounds] inView:self];
++  return YES;
++}
++- (BOOL) accessibilityPerformShowMenu
++{
++  return [self _nxsThemedPopup] ? [self accessibilityPerformPress] : [super accessibilityPerformShowMenu];
+ }
+ 
+ - (void) mouseDown: (NSEvent*)theEvent
+@@ -519,6 +578,8 @@
+ 	  return;
+ 	case NSUpArrowFunctionKey:
+ 	  {
++            if ([self _nxsThemedPopup] && ![[[[_cell menu] menuRepresentation] window] isVisible])
++              { [_cell attachPopUpWithFrame:_bounds inView:self]; return; }
+ 	    NSMenuView *menuView;
+ 	    NSInteger selectedIndex, numberOfItems;
+ 
+@@ -543,6 +604,8 @@
+ 	  return;
+ 	case NSDownArrowFunctionKey:
+ 	  {
++            if ([self _nxsThemedPopup] && ![[[[_cell menu] menuRepresentation] window] isVisible])
++              { [_cell attachPopUpWithFrame:_bounds inView:self]; return; }
+ 	    NSMenuView *menuView;
+ 	    NSInteger selectedIndex, numberOfItems;
+ 

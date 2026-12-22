@@ -32,3 +32,11 @@ patches/gui-0_32_0-tiger-radio.patch
 patches/gui-0_32_0-tiger-radio-actions.patch
 patches/gui-0_32_0-tiger-radio-modifiers.patch
 patches/gui-0_32_0-tiger-radio-focus.patch
+patches/gui-0_32_0-tiger-popup.patch
+patches/gui-0_32_0-tiger-popup-tracking.patch
+patches/gui-0_32_0-tiger-popup-dismiss.patch
+patches/gui-0_32_0-tiger-open-popup.patch
+patches/gui-0_32_0-tiger-open-popup-accessibility.patch
+patches/gui-0_32_0-tiger-accessible-custom-button.patch
+patches/gui-0_32_0-tiger-slider.patch
+patches/gui-0_32_0-tiger-segment.patch

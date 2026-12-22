@@ -1,0 +1,663 @@
+{
+  "name": "aqua-open-menu",
+  "reference_adapter": "Fitting.menu_reference",
+  "periodic_export_symbol": "menu",
+  "caption_export_symbol": "menu_caption",
+  "cases": [
+    {
+      "id": "fill",
+      "name": "menu-fill",
+      "cell_size": [
+        8,
+        8
+      ],
+      "model": "periodic-layer",
+      "model_adapter": "Fitting.periodic_model",
+      "export_adapter": "Fitting.periodic_model",
+      "period": 8,
+      "input_sha256": {
+        "Tests/Tiger/Fitting/periodic_model.py": "3934cd4fffed6c0885b761568e9ef9a9b58a9279a87aa060cc9f168b80183530",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
+        "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.c": "1ce123f53d68620558f292aeab2c42afb42c98afaadf425d468a309524da1bca",
+        "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.h": "bfcaf21aa4490bd826466ea07a907e5ccd22e5ea63e131c03e2f4ebe5d425eaf",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference": {
+        "kind": "periodic",
+        "source": "menu-fill",
+        "backing": 170,
+        "sha256": "71c29e6161d7e26031bc4e3a777d440d179dc3a3a1746ee74a671c1d7a42cf11",
+        "backdrop_sha256": "1052ae7ed79c25c278caa51190d294ed118568138695679b4eef6ede6a0a75fd",
+        "layer_sha256": "40ab3790749121809b3a85ef5b13df94b5e371d66bf86defceb62d41cdd0f2d2"
+      },
+      "expected_native_sha256": {
+        "100": "71c29e6161d7e26031bc4e3a777d440d179dc3a3a1746ee74a671c1d7a42cf11",
+        "125": "e1c0ee8bcc7bfc2f58f2549b29f46138377fc5609d273b581d15048f0c87b9d4",
+        "150": "e6d6386e6534ecd2533948e64d107410d775650ec321e84c35e589f6e44850a4",
+        "175": "be78bcf2219db0aabceeb38570f046e330901d7111ce237f7c42df62001161e0",
+        "200": "981aa06794c14d3b84b15f00efb82e2da1be22f71a425d64b45eb241a9a42821"
+      }
+    },
+    {
+      "id": "selection",
+      "name": "menu-selection",
+      "cell_size": [
+        8,
+        8
+      ],
+      "model": "periodic-layer",
+      "model_adapter": "Fitting.periodic_model",
+      "export_adapter": "Fitting.periodic_model",
+      "period": 8,
+      "input_sha256": {
+        "Tests/Tiger/Fitting/periodic_model.py": "3934cd4fffed6c0885b761568e9ef9a9b58a9279a87aa060cc9f168b80183530",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
+        "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.c": "1ce123f53d68620558f292aeab2c42afb42c98afaadf425d468a309524da1bca",
+        "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.h": "bfcaf21aa4490bd826466ea07a907e5ccd22e5ea63e131c03e2f4ebe5d425eaf",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference": {
+        "kind": "periodic",
+        "source": "menu-selection",
+        "backing": 170,
+        "sha256": "125cb69ecd57183d70e7b6bf24de138d18c1da3edebd390309749e477df6ef12",
+        "backdrop_sha256": "1052ae7ed79c25c278caa51190d294ed118568138695679b4eef6ede6a0a75fd",
+        "layer_sha256": "c74d920e79cc59daf727cd594b44f719820a020ce62cff21edbd2fa445811187"
+      },
+      "expected_native_sha256": {
+        "100": "125cb69ecd57183d70e7b6bf24de138d18c1da3edebd390309749e477df6ef12",
+        "125": "d7c7f7cf18c54cd89bc27215f52a16232c625d4234cec7f36130ae5496812725",
+        "150": "dab01b350177750e9899226166f41d8230ffd9b22f7ea79c6b347b410a7ab8c9",
+        "175": "252bbd327d6fe53bac33761c735cfd61e309991b07447408f402026e235411f1",
+        "200": "8b9c9cd526854ad2f03cb3aa0d46915fa7cd7f4d5bd6fe6bb4d104b8bc6450df"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-0",
+      "name": "menu-caption-0",
+      "title": "None",
+      "caption": "None",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "b7ea20f6f221251a21a7c3b6d06bc8569fbd4ab426490daa7856b43e7685cd53",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "f4eac476ee8d1de494d0a1c31db6b6ce0a75770a9b029e996c3ad7b396af1175",
+        "glyph_ink_sha256": "5c73fdfd54b942f35472684c9a4eae36d614ed1b432a990405be116ec25d1dc0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-0.json",
+          "sha256": "4ef28a05c295d3d26df10119cb558f8c705918360fb9f24770cf9a41b9152d4e"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "b7ea20f6f221251a21a7c3b6d06bc8569fbd4ab426490daa7856b43e7685cd53",
+        "125": "1805066714289637c6637638b2e929c3366b6ec01fcb8c2ed47f842c2257ed9b",
+        "150": "fe842edecb4cb2b303085feb5f857ac31cbda27d612c1847bda95c45299d7010",
+        "175": "46ed4d983c1cd95aaeaec4fead0f06341dc7b46321572d874aea936dc2c6847e",
+        "200": "b2cff6453780107b831d5d5ef820882a75e039f2544f4900ce939ea307d2c61e"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-1",
+      "name": "menu-caption-1",
+      "title": "5",
+      "caption": "5",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "c3607429371c9e43b504a58bbc9ccaa9558e97cdbd7f7df52297d4a6505503b5",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "09090656c2f23cf6041a852626649cdba853f3af4368674eaf62adafaa397348",
+        "glyph_ink_sha256": "09090656c2f23cf6041a852626649cdba853f3af4368674eaf62adafaa397348"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-1.json",
+          "sha256": "547b46d97ef270e7f603e72c8766059304922360844ea43b3592e55194b1791a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c3607429371c9e43b504a58bbc9ccaa9558e97cdbd7f7df52297d4a6505503b5",
+        "125": "bf3bd9486b18ec48cc84cda3273a2496e2c99858b5ccc30bfd57d5c0c1250952",
+        "150": "25ea459c133df75d50577775aa555ead63d60cfc095a4f5ef97970571c38ef4d",
+        "175": "9a3357bff1c36ceab063f79c8563e909432814d6f82742e2ee542b49797bda5e",
+        "200": "55e3d33eaf8de7004990659aa7587632b685f1f9637d5eb90540428a775ff679"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-2",
+      "name": "menu-caption-2",
+      "title": "10",
+      "caption": "10",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "4040d4c6bc3c36892c7125b84e1942981647d67faed7ed2410222dcdde60c1c7",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "853723e5032e33250ee593297033a2bb7aed704956901afe14c385fc2936c471",
+        "glyph_ink_sha256": "1bb8e307f87bab54550b05b9ea8de9d84986d356bdcef626f5fcd1ada839d852"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-2.json",
+          "sha256": "a639f2fc5dbbf004c33a8e386f3ef721df15de7f10babdc667d4e7755396e384"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "4040d4c6bc3c36892c7125b84e1942981647d67faed7ed2410222dcdde60c1c7",
+        "125": "218d7f68c117cbc7de80104a278efe79dbf4574df9e92ae43a07228bd738e7bb",
+        "150": "1d46a9f62f36906ac68964332a063f9f2186a9d9a7d858e39f67b6103d11c321",
+        "175": "d1ae6d1a641f5c4e06ce4f9f34aa3b8a8dd2cca9fe03cd0a7e86e76d76566ae8",
+        "200": "4cde1b8c6051cdb455177e139b694638a1af4dd27d32ced15ba2a481d3b12814"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-3",
+      "name": "menu-caption-3",
+      "title": "15",
+      "caption": "15",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "5e8da3b290b40b0b7368cff16184f37296598eff3c3fc01389da7f7d7e58c4b0",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "e5f08a092cec637d3b0cb8563774c8e5b0522fa7206fad40eeae09cc770bc07c",
+        "glyph_ink_sha256": "6479b9e5f8ed209ce712d0ff2a09aa55d8d2c21d6cb6692657297d600fb45288"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-3.json",
+          "sha256": "79f0330ff2127cb6b2405c928cdb4f757792beffe38269c6164b34620c5166a1"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "5e8da3b290b40b0b7368cff16184f37296598eff3c3fc01389da7f7d7e58c4b0",
+        "125": "30211b0bbd63fca370bf11fd803181c0df7b8f12de764d02a18edf71b2fce090",
+        "150": "b4642a6ab955e592e17b1447867270ee4c87a4676303dce71c7c43a54096f5a6",
+        "175": "b611a810a34ed610aaf29d768d500b345b6d5aa0e7ed85b97c01b08b4fe33ab8",
+        "200": "69820763c5028d0183699d9d50abdf7f2f918edb40b9c57de58823ef46bbfd6c"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-4",
+      "name": "menu-caption-4",
+      "title": "20",
+      "caption": "20",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "365bef4a14cb2374798951a167ee057c561cf4c24ed3f430c9beca49c7777796",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "df3456f93f85a4f61e1cfc9f3601fa867dfc978b39a71000c1ac5082a5ab57cc",
+        "glyph_ink_sha256": "9b8b998325f5778e12dd75fc8fc3fe43b236453a2cea74f13d8699cab45d2f95"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-4.json",
+          "sha256": "f03aab6cc79494142bfe4cf7a2c3567ee8d23429bac47ea63a29208df8e67218"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "365bef4a14cb2374798951a167ee057c561cf4c24ed3f430c9beca49c7777796",
+        "125": "04dee966e7b808c35fde144ce0d8266a62b4a84a969a45a84555d01cd2f18785",
+        "150": "8ccde1e3be93a6dfbe8a05753557e3c504c10e893d185db84e3b0c106e599b00",
+        "175": "d51077b2bfd34768ae9b3fa83d14883851518f295fcfb74c53325815ff84f113",
+        "200": "4e4b3d68becc6777334dbe00d2d8db8809e018d9055450e8012b5c26b9ac3ce1"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-5",
+      "name": "menu-caption-5",
+      "title": "30",
+      "caption": "30",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "a4c5135d80bf7cdacc196c5256f1baab79b9947a6e901ce8a1168c96d83bdcdd",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "5821f732beaf8b719b2c970c7c8c423c9f043518290821f8cdb089542bca2af9",
+        "glyph_ink_sha256": "cc3efd2771bd019ee9dd7e940ef83ece6e841f7a369df750206d51cf9d2881b7"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-5.json",
+          "sha256": "451540386aad384915b7b48d840f527209cddcd389a75e1c7c82bf8bd482eb0d"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "a4c5135d80bf7cdacc196c5256f1baab79b9947a6e901ce8a1168c96d83bdcdd",
+        "125": "b890ce2d7b5c9f19aebd3ff42d4cfbd5a8696e5c9162ada1619d46631088a65b",
+        "150": "a7507edd5c6764da0407b116a1a9b3f81f628e9cb5cd8b24fbc33a8d548bdb60",
+        "175": "044688192be1309f359e78d589d21657be53b8b494a8697af9f0b60afd9793d7",
+        "200": "de11c98be79515882bbcde22b3ee89acd7014fe982716703f0656c28b34eda9a"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "text-6",
+      "name": "menu-caption-6",
+      "title": "50",
+      "caption": "50",
+      "cell_size": [
+        54,
+        19
+      ],
+      "reference": {
+        "kind": "caption",
+        "sha256": "df83032c54f6e4239f67799ab9200272ca0d5b9b5196be4d3708955c053995fe",
+        "backdrop_sha256": "c84f544decee7f585ba07250f335a2db66f5edd3c814ea23d383bf80d2f7adac",
+        "ink_sha256": "e844cd6ed27e54bebcff59efd0f2c0159f67cd2a175d62abddf788170ccafbef",
+        "glyph_ink_sha256": "bc1497e146f06b4605d13c017785f1cbc6116996413d74555a8844de5a862558"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/text-6.json",
+          "sha256": "a1a28ec349fac93041c8a98599e5a9ea25de9608da9ba7abb53ad7dccd28a2d6"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "df83032c54f6e4239f67799ab9200272ca0d5b9b5196be4d3708955c053995fe",
+        "125": "b6b6e14161eb2879f5d5a53ac5848bbd2ccfe4425547957489eef90f45b8b639",
+        "150": "208aeddb3b1bfdd135c8aad9fe6ae7fff6f9a20ea014b4274095d82df63e0eb8",
+        "175": "10b1f08ee716892be5cdf854c030a1a5caec328e8e8295ae8e3d9b33a556b546",
+        "200": "3f49d54fe715e3e81566131fdf43f77f4873afaf560c8c6ac539bb3f121c7634"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
+      },
+      "id": "mark",
+      "name": "menu-caption-7",
+      "title": "✓",
+      "caption": "√",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "kind": "mark",
+        "sha256": "c8187a8376c0dbd7bdb115c25c2195f4a3828b9002203147b9d418b8e7467380",
+        "backdrop_sha256": "d169f6754229c200ba4838a38e4894c03c47ce8939db4b7a11c224921b982521",
+        "ink_sha256": "fc8bcca552eff5043586f002571c5b1540a535805f939b9f21dac7d143bd75a3",
+        "glyph_ink_sha256": "fc8bcca552eff5043586f002571c5b1540a535805f939b9f21dac7d143bd75a3"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/open-menu/mark.json",
+          "sha256": "81a5d2fde2c6258f30a08359fcc47587b3142eab424b646ca519d8b7b26b2d72"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c8187a8376c0dbd7bdb115c25c2195f4a3828b9002203147b9d418b8e7467380",
+        "125": "f5a433d5c9899db23836664f3549dad093aa0bf6368bd820cc26242d579f17e8",
+        "150": "05e48e0906627e94b7b74ddda3e6cdd73ce566cb314ce75d4a172f7e3505896a",
+        "175": "dac2c89fcc480802b9d6812abce56afd854f31a1121b59ba7c0e524d061e13be",
+        "200": "ba554430cefa2c95f400ffb0a9d1731cf0bb792016cadb80fb1960e7c8c5f8ff"
+      }
+    },
+    {
+      "id": "transfer",
+      "name": "menu-checkmark-optical-transfer",
+      "cell_size": [
+        14,
+        1
+      ],
+      "degree": 4,
+      "model": "coverage-transfer",
+      "model_adapter": "Fitting.coverage_model",
+      "export_adapter": "Fitting.coverage_model",
+      "input_sha256": {
+        "Tests/Tiger/Fitting/coverage_model.py": "54e895210acaf7fe4531b07ce452b7659510d4c7ea0ee04e9e3e0d0f8eb2fadf",
+        "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
+        "Libraries/NativeUI/Tiger/Fitted/CoverageTransfer.c": "656e4a175e143e251b9fe04fc212fc62d48829b8b0bbb5f495360f2b0629eea5",
+        "Libraries/NativeUI/Tiger/Fitted/CoverageTransfer.h": "788c2c946424b8d4805f3fe5c5bff108805e54ad6476c48895620682789316be",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "169340807bc3d847c24685101fcb324d8261a60ab9799a4a7b197b7e052952af",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference": {
+        "kind": "coverage-transfer",
+        "sha256": "0456adbc9f96ba94537b3ff071e742085f17f3319a924987dfb14ebceab6b354",
+        "backdrop_sha256": "094c4931fdb2f2af417c9e0322a9716006e8211fe9017f671ac6e3251300acca",
+        "coverage_sha256": "83c3275fc76a86becabe9066206a73ff3fc01b9d642e628253d54fbacd4d2cc2"
+      },
+      "expected_native_sha256": {
+        "100": "0456adbc9f96ba94537b3ff071e742085f17f3319a924987dfb14ebceab6b354",
+        "125": "f998e99c47edb89edec9e4585a3f2bb6ab8841a4f9c917bbd8054a4129e3823b",
+        "150": "2355a83a8805a98baa358ff9b838fbd59e48efc292f7ec2729a59bc6a848598b",
+        "175": "991477c7b444b9116b4a43f1a3d85a56148dfc5c047690474626f85c0519b7b1",
+        "200": "4bd3e155ed4790f866e0f3532135d0ab3d7b992573ade412ba7ef7a8121ad3dd"
+      }
+    },
+    {
+      "id": "compositor",
+      "name": "device-compositor-quantizer",
+      "cell_size": [
+        16,
+        16
+      ],
+      "model": "device-transfer",
+      "device_space": true,
+      "reference_adapter": "Fitting.compositor_reference",
+      "model_adapter": "Fitting.compositor_model",
+      "export_adapter": "Fitting.compositor_model",
+      "reference": {
+        "kind": "synthetic-translucent-compositor",
+        "binaries": {
+          "AppKit": "56acbaf91cec2e464ead8d86d4f8689a1cbb5f438073545ccb466153139b21eb",
+          "CoreGraphics": "b74cd494917a9126fd978e225fb5f67ffb3b7e9deffa504423b1780a96e0e2ef"
+        },
+        "sha256": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",
+        "backdrop_sha256": "ef115a0e0c15cdc41958ca46b5b14b456115f4baec5e3ca68599d2a8f435e3b8",
+        "observations_sha256": "494464c62dbcd7dbd064ffdd9c99387b1802883e06504da0731de675fb2ced92"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/compositor_reference.py": "c7c65d13b7fdd71055467c83390f2de0edb59dda849df08ae66c0ef8827c2ece",
+        "Tests/Tiger/Fitting/compositor_model.py": "a724414c0ff1d6ea7553dc39a59d1ece8872807f5a772b99634f9336e14a4c22",
+        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.c": "c9a67e8c1b15beae7e871ef15dbb3a137633e14852d1a9d4e3bc32fc7443ba75",
+        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h": "ec5c965df618c1c0f3864a48748457b803fd3151b3f9989e0616d85ee32834e0"
+      },
+      "expected_native_sha256": {
+        "100": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",
+        "125": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",
+        "150": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",
+        "175": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",
+        "200": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376"
+      }
+    }
+  ],
+  "installed_adapter": "Fitting.menu_installed",
+  "qualification": {
+    "original_replays": [
+      "regular-popup-intel-reference",
+      "open-menu-caption-reference",
+      "popup-native-dismissal-reference",
+      "popup-native-work-area-reference",
+      "popup-viewport-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "popup_open",
+        "all_scales": true
+      },
+      {
+        "name": "popup_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "installed_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_hover_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_selection",
+        "all_scales": true
+      },
+      {
+        "name": "drag_selection",
+        "all_scales": true
+      },
+      {
+        "name": "outside_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "desktop_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "escape_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_selection",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "shadow_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "original_menu_pixels",
+        "all_scales": false
+      },
+      {
+        "name": "original_source_selected",
+        "all_scales": true
+      },
+      {
+        "name": "original_source_hover",
+        "all_scales": true
+      },
+      {
+        "name": "original_shadow_selected",
+        "all_scales": true
+      },
+      {
+        "name": "original_shadow_hover",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      },
+      {
+        "name": "custom_button_accessibility",
+        "all_scales": false
+      }
+    ]
+  },
+  "coverage_export_symbol": "menu_mark"
+}

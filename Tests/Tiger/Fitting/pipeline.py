@@ -22,18 +22,18 @@ def source_path(root,case,name):
     return path
 
 
-def evaluate(render,backdrop,reference,output=None,render_ratio=None):
+def evaluate(render,backdrop,reference,output=None,render_ratio=None,device_space=False):
     """Measure actual deterministic device rasters independently of geometry."""
     anchor=render(backdrop,1.)
     layout=np.zeros(reference.shape[:2],np.uint8)
     records=[]
     for scale in SCALES:
         pixels=render(backdrop,scale);prior=render(backdrop,scale)
-        expected_shape=(*[math.ceil(d*scale) for d in layout.shape],3)
+        expected_shape=reference.shape if device_space else (*[math.ceil(d*scale) for d in layout.shape],3)
         if pixels.shape!=expected_shape or pixels.dtype!=np.uint8:
             raise ValueError(f"Renderer returned invalid {scale:g}x device allocation")
-        box=np.stack([box_average(pixels[:,:,c],layout,scale) for c in range(3)],axis=2)
-        restored=box if scale in (1.,2.) else np.stack([reconstruct(pixels[:,:,c],prior[:,:,c],anchor[:,:,c],layout,scale) for c in range(3)],axis=2)
+        box=pixels if device_space else np.stack([box_average(pixels[:,:,c],layout,scale) for c in range(3)],axis=2)
+        restored=box if device_space or scale in (1.,2.) else np.stack([reconstruct(pixels[:,:,c],prior[:,:,c],anchor[:,:,c],layout,scale) for c in range(3)],axis=2)
         tag=int(scale*100)
         comparison=compare_pixels(restored,reference,output/f"diff-{tag}.png" if output is not None else None)
         if output is not None:
@@ -122,11 +122,11 @@ def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_override
     reference=arrays["reference"];backdrop=arrays["backdrop"]
     render_ratio=fitted.get("render_ratio")
     if not callable(render_ratio):raise ValueError("The model adapter must expose its native rational scale entry point")
-    rows=evaluate(render,backdrop,reference,output,render_ratio)
+    rows=evaluate(render,backdrop,reference,output,render_ratio,case.get("device_space",False))
     y,x=np.indices(reference.shape[:2]);alternate=np.ascontiguousarray(232+((y//3+x//3)%2)*14,dtype=np.uint8)
     if backdrop.ndim==3:alternate=np.repeat(alternate[:,:,None],backdrop.shape[2],axis=2)
     anchor=render(alternate,1.)
-    generated=evaluate(render,alternate,anchor,render_ratio=render_ratio)
+    generated=evaluate(render,alternate,anchor,render_ratio=render_ratio,device_space=case.get("device_space",False))
     allocations=[]
     for allocation in case.get('allocation_checks',[]):
         x,y,w,h=allocation['reference_rect']

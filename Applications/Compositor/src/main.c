@@ -282,6 +282,8 @@ struct nextspace_server {
 	struct wl_list popups;
   struct wl_list layers;
   struct wl_list shadow_buffers;
+  struct wl_list translucent_surfaces;
+  bool exact_translucency;
 
 	struct wlr_cursor *cursor;
 	struct wlr_xcursor_manager *cursor_mgr;
@@ -439,6 +441,16 @@ struct nextspace_toplevel {
 	struct wl_listener request_resize;
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
+};
+
+struct nextspace_translucent_surface {
+  struct wl_list link;
+  struct wl_listener destroy;
+  struct wlr_surface *surface;
+  unsigned radius, offset, opacity, threshold;
+  uint32_t sequence;
+  uint8_t *mask;
+  int mask_width, mask_height;
 };
 
 struct nextspace_popup {
@@ -2841,6 +2853,7 @@ int main(int argc, char *argv[]) {
   server.background = wlr_scene_rect_create(server.desktop_tree, 1, 1, default_background_color);
   wl_list_init(&server.layers);
   wl_list_init(&server.shadow_buffers);
+  wl_list_init(&server.translucent_surfaces);
 	server.scene_layout = wlr_scene_attach_output_layout(server.scene, server.output_layout);
 
 	/* Set up xdg-shell version 3. The xdg-shell is a Wayland protocol which is
@@ -3056,6 +3069,12 @@ shutdown:
   wl_list_remove(&server.cursor_button.link);
   wl_list_remove(&server.cursor_axis.link);
   wl_list_remove(&server.cursor_frame.link);
+  wl_list_remove(&server.swipe_begin.link);
+  wl_list_remove(&server.swipe_update.link);
+  wl_list_remove(&server.swipe_end.link);
+  wl_list_remove(&server.pinch_begin.link);
+  wl_list_remove(&server.pinch_update.link);
+  wl_list_remove(&server.pinch_end.link);
 	wlr_xcursor_manager_destroy(server.cursor_mgr);
 	wlr_cursor_destroy(server.cursor);
 	if (control_fd >= 0) wlr_keyboard_finish(&server.control_keyboard);

@@ -1,0 +1,300 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedSliderThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector: @selector(sliderThemeForCell:)] &&
++    [theme performSelector: @selector(sliderThemeForCell:) withObject: cell] != nil ? theme : nil;
++}
++
+ - (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme = [self tigerPushButtonTheme];
+--- a/Source/NSSliderCell.m
++++ b/Source/NSSliderCell.m
+@@ -45,6 +45,15 @@
+ #import <GNUstepGUI/GSTheme.h>
+ 
+ #import "GSGuiPrivate.h"
++#import <Foundation/NSDate.h>
++
++@interface GSTheme (NXTSlider)
++- (GSTheme *)selectedSliderThemeForCell:(NSCell *)cell;
++- (BOOL)drawSlider:(NSSliderCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++@interface NSCell (NXTSliderAction)
++- (BOOL)_sendActionFrom:(id)sender;
++@end
+ 
+ #ifndef HAVE_ATAN2F
+ #define atan2f atan2
+@@ -267,6 +276,12 @@
+   only.</p> */
+ - (NSRect) knobRectFlipped: (BOOL)flipped
+ {
++  if ([[GSTheme theme] selectedSliderThemeForCell:self] && NSWidth(_trackRect)>=21)
++    {
++      float fraction = _maxValue>_minValue ? (float)((_value-_minValue)/(_maxValue-_minValue)) : 0;
++      return NSMakeRect(NSMinX(_trackRect)+floorf(fraction*(NSWidth(_trackRect)-21)+.5f),
++                        NSMidY(_trackRect)-10.5,21,21);
++    }
+   NSImage *image = [_knobCell image];
+   NSSize size;
+   NSPoint origin;
+@@ -339,8 +354,25 @@
+   [_knobCell drawInteriorWithFrame: knobRect inView: _control_view];
+ }
+ 
++- (BOOL) _nxsDrawSlider:(NSRect)frame inView:(NSView *)view
++{
++  [self setControlView:view];
++  GSTheme *theme=[[GSTheme theme] selectedSliderThemeForCell:self];
++  if (!theme || ![theme drawSlider:self frame:frame view:view])return NO;
++  _trackRect=frame;
++  _isVertical=NO;
++  return YES;
++}
++
++- (void) drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if (![self _nxsDrawSlider:frame inView:view])
++    [super drawWithFrame:frame inView:view];
++}
++
+ - (void) drawInteriorWithFrame: (NSRect)cellFrame inView: (NSView*)controlView
+ {
++  if ([self _nxsDrawSlider:cellFrame inView:controlView])return;
+   cellFrame = [self drawingRectForBounds: cellFrame];
+   _trackRect = cellFrame;
+ 
+@@ -425,7 +457,7 @@
+     {
+       BOOL vertical = (cellFrame.size.height > cellFrame.size.width);
+ 
+-      if (vertical != _isVertical)
++      if (vertical != _isVertical || ![_knobCell image])
+ 	{
+ 	  NSImage *image;
+ 	  if (vertical == YES)
+@@ -464,6 +496,7 @@
+ */
+ - (CGFloat) knobThickness
+ {
++  if ([[GSTheme theme] selectedSliderThemeForCell:self])return 21;
+   NSImage *image = [_knobCell image];
+   NSSize size;
+ 
+@@ -970,6 +1003,52 @@
+     return _minValue + index * (_maxValue - _minValue) / (_numberOfTickMarks - 1);
+ 
+   return 0.0;
++}
++
++- (BOOL) trackMouse:(NSEvent *)event inRect:(NSRect)frame
++                ofView:(NSView *)view untilMouseUp:(BOOL)untilUp
++{
++  if (![[GSTheme theme] selectedSliderThemeForCell:self])
++    return [super trackMouse:event inRect:frame ofView:view untilMouseUp:untilUp];
++  if (![self isEnabled] || NSWidth(frame)<21)return NO;
++  _trackRect=frame;_isVertical=NO;
++  NSPoint point=[view convertPoint:[event locationInWindow] fromView:nil];
++  if (![view mouse:point inRect:frame])return NO;
++  NSRect knob=[self knobRectFlipped:[view isFlipped]];
++  double initial=[self doubleValue],travel=NSWidth(frame)-21;
++  CGFloat offset=NSPointInRect(point,knob)?(int)(NSMidX(knob)-point.x):0;
++  double alternate=[self altIncrementValue];
++  BOOL continuous=[self isContinuous],first=YES;
++  RETAIN(self);RETAIN(view);
++  [self setHighlighted:YES];
++  for (;;)
++    {
++      if ([event type]==NSLeftMouseUp)break;
++      BOOL option=([event modifierFlags]&NSAlternateKeyMask)!=0 && alternate>0;
++      if (option)
++        {
++          if (first && !NSPointInRect(point,knob))
++            [self setDoubleValue:MAX(_minValue,MIN(_maxValue,initial+(point.x<NSMidX(knob)?-alternate:alternate)))];
++        }
++      else if (point.y<NSMinY(frame)-16 || point.y>NSMaxY(frame)+16)
++        [self setDoubleValue:initial];
++      else
++        {
++          float fraction=travel>0?(float)MAX(0,MIN(1,(point.x-NSMinX(frame)-10.5+offset)/travel)):0;
++          [self setDoubleValue:_minValue+(_maxValue-_minValue)*fraction];
++        }
++      [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++      if (continuous)[self _sendActionFrom:view];
++      first=NO;
++      event=[NSApp nextEventMatchingMask:(NSLeftMouseDraggedMask|NSLeftMouseUpMask)
++                            untilDate:[NSDate distantFuture] inMode:NSEventTrackingRunLoopMode dequeue:YES];
++      point=[view convertPoint:[event locationInWindow] fromView:nil];
++    }
++  [self setHighlighted:NO];
++  [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++  [self _sendActionFrom:view];
++  RELEASE(view);RELEASE(self);
++  return YES;
+ }
+ 
+ - (BOOL) startTrackingAt: (NSPoint)startPoint inView: (NSView*)controlView
+--- a/Source/NSSlider.m
++++ b/Source/NSSlider.m
+@@ -32,6 +32,14 @@
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSSlider.h"
+ #import "AppKit/NSSliderCell.h"
++#import "AppKit/NSWindow.h"
++#import <Foundation/NSValue.h>
++#import "AppKit/NSAccessibilityConstants.h"
++#import "GNUstepGUI/GSTheme.h"
++
++@interface GSTheme (NXTSlider)
++- (GSTheme *)selectedSliderThemeForCell:(NSCell *)cell;
++@end
+ 
+ /**
+   <unit>
+@@ -261,6 +269,115 @@
+ - (BOOL) acceptsFirstMouse: (NSEvent *)theEvent
+ {
+   return YES;
++}
++
++- (BOOL) _nxsThemedSlider
++{
++  return [[GSTheme theme] selectedSliderThemeForCell:_cell]!=nil;
++}
++- (BOOL) wantsDefaultClipping
++{
++  return [self _nxsThemedSlider]?NO:[super wantsDefaultClipping];
++}
++- (void) setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag && [self _nxsThemedSlider] && [self superview])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect:NSInsetRect([self bounds],-3,-3) toView:[self superview]]];
++}
++- (BOOL) becomeFirstResponder
++{
++  if(![self _nxsThemedSlider])return [super becomeFirstResponder];
++  if(![self isEnabled])return NO;
++  [_cell setShowsFirstResponder:YES];[self setNeedsDisplay:YES];return YES;
++}
++- (BOOL) resignFirstResponder
++{
++  if(![self _nxsThemedSlider])return [super resignFirstResponder];
++  [_cell setShowsFirstResponder:NO];[self setNeedsDisplay:YES];return YES;
++}
++- (void) becomeKeyWindow
++{
++  [self setNeedsDisplay:YES];
++}
++- (void) resignKeyWindow
++{
++  [self setNeedsDisplay:YES];
++}
++- (BOOL) acceptsFirstResponder
++{
++  return [self _nxsThemedSlider]?[self isEnabled]:[super acceptsFirstResponder];
++}
++- (BOOL) isAccessibilityFocused
++{
++  return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;
++}
++- (BOOL) isAccessibilityElement
++{
++  return [self _nxsThemedSlider];
++}
++- (NSString *) accessibilityRole {return NSAccessibilitySliderRole;}
++- (NSString *) accessibilityLabel {return [self toolTip]?:@"Slider";}
++- (BOOL) isAccessibilityEnabled {return [self isEnabled];}
++- (id) accessibilityParent {return [self superview];}
++- (NSRect) accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (NSArray *) accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityTitleAttribute,NSAccessibilityValueAttribute,
++    NSAccessibilityMinValueAttribute,NSAccessibilityMaxValueAttribute,NSAccessibilityEnabledAttribute,
++    NSAccessibilityFocusedAttribute,NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute];
++}
++- (id) accessibilityAttributeValue:(NSString *)name
++{
++  if([name isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([name isEqual:NSAccessibilityTitleAttribute])return [self accessibilityLabel];
++  if([name isEqual:NSAccessibilityValueAttribute])return @([self doubleValue]);
++  if([name isEqual:NSAccessibilityMinValueAttribute])return @([self minValue]);
++  if([name isEqual:NSAccessibilityMaxValueAttribute])return @([self maxValue]);
++  if([name isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([name isEqual:NSAccessibilityFocusedAttribute])return @([self isAccessibilityFocused]);
++  if([name isEqual:NSAccessibilityParentAttribute])return [self accessibilityParent];
++  if([name isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([name isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return nil;
++}
++- (BOOL) accessibilityIsAttributeSettable:(NSString *)name
++{
++  return [name isEqual:NSAccessibilityValueAttribute]&&[self isEnabled];
++}
++- (void) accessibilitySetValue:(id)value forAttribute:(NSString *)name
++{
++  if([self accessibilityIsAttributeSettable:name] && [value respondsToSelector:@selector(doubleValue)]){
++    double number=[value doubleValue];
++    if(isfinite(number)&&number>=[self minValue]&&number<=[self maxValue]){
++      [self setDoubleValue:number];[self sendAction:[self action] to:[self target]];
++    }
++  }
++}
++- (NSArray *) accessibilityActionNames
++{
++  return @[NSAccessibilityIncrementAction,NSAccessibilityDecrementAction];
++}
++- (BOOL) accessibilityPerformIncrement
++{
++  if(![self isEnabled])return NO;
++  double step=([self maxValue]-[self minValue])/20.;
++  [self accessibilitySetValue:@(MIN([self maxValue],[self doubleValue]+step)) forAttribute:NSAccessibilityValueAttribute];return YES;
++}
++- (BOOL) accessibilityPerformDecrement
++{
++  if(![self isEnabled])return NO;
++  double step=([self maxValue]-[self minValue])/20.;
++  [self accessibilitySetValue:@(MAX([self minValue],[self doubleValue]-step)) forAttribute:NSAccessibilityValueAttribute];return YES;
++}
++- (void) accessibilityPerformAction:(NSString *)action
++{
++  if([action isEqual:NSAccessibilityIncrementAction])[self accessibilityPerformIncrement];
++  else if([action isEqual:NSAccessibilityDecrementAction])[self accessibilityPerformDecrement];
+ }
+ 
+ - (void) keyDown: (NSEvent *)ev
+@@ -277,7 +394,8 @@
+   double diff;
+   
+   
+-  if (alt_down && altValue != -1)
++  if ([self _nxsThemedSlider] && ![self isEnabled])return;
++  if (alt_down && ([self _nxsThemedSlider]?altValue>0:altValue != -1))
+     {
+       diff = altValue;
+     }
+@@ -314,11 +432,11 @@
+ 		valueChanged = YES;
+ 	     break;
+ 	   case NSPageDownFunctionKey:
+-		value -= diff * 2;
++		value = [self _nxsThemedSlider] ? min : value-diff*2;
+ 		valueChanged = YES;
+ 	     break;
+ 	   case NSPageUpFunctionKey:
+-		value += diff * 2;
++		value = [self _nxsThemedSlider] ? max : value+diff*2;
+ 		valueChanged = YES;
+ 	     break;
+ 	   case NSHomeFunctionKey:

@@ -313,8 +313,8 @@ same spanning window between outputs without changing its backing preference.
 
 ## Owned window placement
 
-`nextspace_application_v1` accepts only an owned `xdg_toplevel` surface. Each
-surface has at most one window object. `set_position` requests logical top-left
+Placement through `nextspace_application_v1` accepts an owned `xdg_toplevel`
+surface. Each surface has at most one window object. `set_position` requests logical top-left
 coordinates; the compositor returns its authoritative position and preferred
 output name. These names match xdg-output names. Requests must retain an accessible
 title strip; invalid or disconnected-output positions recover onto an enabled
@@ -323,6 +323,12 @@ receives pointer input while its application's document keeps the keyboard;
 the hint cannot activate another window or application. Version 1 placement
 clients remain supported. The extension grants no access to other clients or
 output settings.
+
+Version 12 adds an owned-popup translucent shadow profile. Clients use a
+transparent content margin and provide the logical radius, offset, opacity and
+threshold. The capable compositor derives coverage from the actual surface alpha
+and quantizes the retained destination at native device coordinates. Older
+compositors retain the normal client-drawn shadow fallback.
 
 Version 10 adds `get_surface_geometry`, a read-only observer of an owned xdg
 toplevel. It can coexist with the placement object and other observers. It

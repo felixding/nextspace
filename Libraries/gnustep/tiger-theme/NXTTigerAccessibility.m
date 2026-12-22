@@ -5,6 +5,7 @@
 #import "NXTTigerAccessibility.h"
 #include <gio/gio.h>
 #include <atspi/atspi-constants.h>
+#include <math.h>
 
 @interface NSButton (NXTAccessibleButton)
 - (BOOL)isAccessibilityElement;
@@ -13,6 +14,13 @@
 - (NSArray *)accessibilityActionNames;
 - (BOOL)accessibilityPerformPress;
 - (BOOL)accessibilityPerformShowMenu;
+@end
+
+@interface NSSlider (NXTRangeAccessibility)
+- (NSString *)accessibilityLabel;
+- (BOOL)accessibilityPerformIncrement;
+- (BOOL)accessibilityPerformDecrement;
+- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute;
 @end
 
 @interface NSMatrix (NXTRadioAccessibility)
@@ -61,9 +69,84 @@
 }
 @end
 
+@interface NSSegmentedControl (NXTSegmentAccessibility)
+- (BOOL)nxsThemedSegments;
+- (NSRect)nxsSegmentRect:(NSInteger)index;
+- (NSInteger)nxsKeySegment;
+- (BOOL)nxsFocusSegment:(NSInteger)index;
+- (BOOL)nxsActivateSegment:(NSInteger)index;
+@end
+
+@interface NXTAccessibleSegmentCell : NSObject {
+  NSSegmentedControl *control;
+  NSInteger index;
+}
+- (id)initWithControl:(NSSegmentedControl *)owner index:(NSInteger)segment;
+- (BOOL)grabFocus;
+- (NSRect)screenRect:(BOOL)screen;
+@end
+@implementation NXTAccessibleSegmentCell
+- (id)initWithControl:(NSSegmentedControl *)owner index:(NSInteger)segment
+{
+  if((self=[super init])){control=[owner retain];index=segment;}return self;
+}
+- (void)dealloc {[control release];[super dealloc];}
+- (NSString *)title
+{
+  NSString *label=[control labelForSegment:index];return label.length?label:[NSString stringWithFormat:@"Segment %ld",(long)index+1];
+}
+- (NSString *)accessibilityRole
+{
+  NSSegmentSwitchTracking mode=[(NSSegmentedCell *)[control cell] trackingMode];
+  return mode==NSSegmentSwitchTrackingSelectAny?NSAccessibilityCheckBoxRole:
+    mode==NSSegmentSwitchTrackingMomentary?NSAccessibilityButtonRole:NSAccessibilityRadioButtonRole;
+}
+- (NSArray *)accessibilityActionNames
+{
+  return [control menuForSegment:index]?@[NSAccessibilityPressAction,NSAccessibilityShowMenuAction]:@[NSAccessibilityPressAction];
+}
+- (BOOL)isEnabled {return [control isEnabled]&&[control isEnabledForSegment:index];}
+- (NSInteger)state {return [control isSelectedForSegment:index]?NSOnState:NSOffState;}
+- (NSWindow *)window {return [control window];}
+- (BOOL)isHiddenOrHasHiddenAncestor {return [control isHiddenOrHasHiddenAncestor];}
+- (BOOL)isAccessibilityFocused
+{
+  return [[control window] isKeyWindow]&&[[control window] firstResponder]==control&&[control nxsKeySegment]==index;
+}
+- (void)openMenu:(id)unused {[control nxsActivateSegment:index];}
+- (BOOL)accessibilityPerformPress
+{
+  if(![self isEnabled])return NO;
+  if([control menuForSegment:index]){
+    [self performSelector:@selector(openMenu:) withObject:nil afterDelay:0];return YES;
+  }
+  return [control nxsActivateSegment:index];
+}
+- (BOOL)accessibilityPerformShowMenu
+{
+  return [control menuForSegment:index]&&[self accessibilityPerformPress];
+}
+- (BOOL)grabFocus {return [control nxsFocusSegment:index];}
+- (NSRect)screenRect:(BOOL)screen
+{
+  NSRect rect=[control convertRect:[control nxsSegmentRect:index] toView:nil];
+  return screen?[[control window] convertRectToScreen:rect]:rect;
+}
+@end
+
+static BOOL accessibleSegmentGroup(id object)
+{
+  return [object isKindOfClass:[NSSegmentedControl class]]&&[object nxsThemedSegments];
+}
+
+static BOOL accessibleSlider(id object)
+{
+  return [object isKindOfClass:[NSSlider class]]&&[object isAccessibilityElement];
+}
+
 static BOOL accessibleChoice(id object)
 {
-  return [object isKindOfClass:[NSButton class]]||[object isKindOfClass:[NXTAccessibleRadioCell class]];
+  return [object isKindOfClass:[NSButton class]]||[object isKindOfClass:[NXTAccessibleRadioCell class]]||accessibleSlider(object)||accessibleSegmentGroup(object)||[object isKindOfClass:[NXTAccessibleSegmentCell class]];
 }
 static BOOL accessibleRadioMatrix(NSView *view)
 {
@@ -79,6 +162,7 @@ static const char *accessibleInterface="org.a11y.atspi.Accessible";
 static const char *actionInterface="org.a11y.atspi.Action";
 static const char *applicationInterface="org.a11y.atspi.Application";
 static const char *componentInterface="org.a11y.atspi.Component";
+static const char *valueInterface="org.a11y.atspi.Value";
 
 static const char xml[]=
 "<node>"
@@ -116,6 +200,13 @@ static const char xml[]=
 "<method name='GetExtents'><arg type='u' direction='in'/><arg type='(iiii)' direction='out'/></method>"
 "<method name='GrabFocus'><arg type='b' direction='out'/></method>"
 "</interface>"
+"<interface name='org.a11y.atspi.Value'>"
+"<property name='MinimumValue' type='d' access='read'/>"
+"<property name='MaximumValue' type='d' access='read'/>"
+"<property name='MinimumIncrement' type='d' access='read'/>"
+"<property name='CurrentValue' type='d' access='readwrite'/>"
+"<property name='Text' type='s' access='read'/>"
+"</interface>"
 "<interface name='org.a11y.atspi.Cache'>"
 "<method name='GetItems'><arg type='a(" CACHE_ITEM ")' direction='out'/></method>"
 "<signal name='AddAccessible'><arg type='(" CACHE_ITEM ")'/></signal>"
@@ -130,7 +221,7 @@ static const char xml[]=
   id object;
   NSString *path, *parent;
   NSMutableArray *children;
-  guint registrations[3];
+  guint registrations[4];
   BOOL focused;
   BOOL showing;
   BOOL cached;
@@ -143,9 +234,12 @@ static const char xml[]=
 @implementation NXTAccessibleNode
 - (void)dealloc { [object release];[path release];[parent release];[children release];[super dealloc]; }
 - (NSUInteger)role {
+  if(accessibleSlider(object))return ATSPI_ROLE_SLIDER;
+  if(accessibleSegmentGroup(object))return ATSPI_ROLE_PANEL;
   if (accessibleChoice(object)) {
     NSString *role=[object accessibilityRole];
     if ([role isEqual:NSAccessibilityRadioButtonRole])return ATSPI_ROLE_RADIO_BUTTON;
+    if ([role isEqual:NSAccessibilityPopUpButtonRole])return ATSPI_ROLE_COMBO_BOX;
     if ([role isEqual:NSAccessibilityCheckBoxRole])return ATSPI_ROLE_CHECK_BOX;
     return ATSPI_ROLE_PUSH_BUTTON;
   }
@@ -153,10 +247,14 @@ static const char xml[]=
   return ATSPI_ROLE_APPLICATION;
 }
 - (NSString *)name {
+  if(accessibleSegmentGroup(object))return @"Segments";
+  if(accessibleSlider(object))return [object accessibilityLabel]?:([object toolTip]?:@"Slider");
   if ([object respondsToSelector:@selector(title)])return [object title]?:@"";
   return [[NSProcessInfo processInfo] processName];
 }
 - (NSArray *)actions {
+  if(accessibleSlider(object))return @[@"increment",@"decrement"];
+  if(accessibleSegmentGroup(object))return @[];
   if (accessibleChoice(object)) {
     NSArray *native=[object accessibilityActionNames];
     return [native containsObject:NSAccessibilityShowMenuAction]?@[@"press",@"show menu"]:@[@"press"];
@@ -201,6 +299,14 @@ static GVariant *property(GDBusConnection *connection,const gchar *sender,const 
     if (!strcmp(name,"AtspiVersion"))return g_variant_new_string("2.0");
     if (!strcmp(name,"Id"))return g_variant_new_int32([node->bridge applicationID]);
   }
+  if (!strcmp(interface,valueInterface)&&accessibleSlider(node->object)) {
+    NSSlider *slider=node->object;
+    if(!strcmp(name,"MinimumValue"))return g_variant_new_double([slider minValue]);
+    if(!strcmp(name,"MaximumValue"))return g_variant_new_double([slider maxValue]);
+    if(!strcmp(name,"MinimumIncrement"))return g_variant_new_double(([slider maxValue]-[slider minValue])/20.);
+    if(!strcmp(name,"CurrentValue"))return g_variant_new_double([slider doubleValue]);
+    if(!strcmp(name,"Text"))return g_variant_new_string([[NSString stringWithFormat:@"%g",[slider doubleValue]] UTF8String]);
+  }
   g_set_error(error,G_IO_ERROR,G_IO_ERROR_NOT_SUPPORTED,"Unknown accessibility property: %s",name);
   return NULL;
 }
@@ -211,6 +317,11 @@ static gboolean set_property(GDBusConnection *connection,const gchar *sender,con
   NXTAccessibleNode *node=data;
   if (!strcmp(interface,applicationInterface) && !strcmp(name,"Id")) {
     [node->bridge setApplicationID:g_variant_get_int32(value)];return TRUE;
+  }
+  if(!strcmp(interface,valueInterface)&&!strcmp(name,"CurrentValue")&&accessibleSlider(node->object)){
+    NSSlider *slider=node->object;double newValue=g_variant_get_double(value);
+    if(![slider isEnabled]||!isfinite(newValue)||newValue<[slider minValue]||newValue>[slider maxValue])return FALSE;
+    [slider accessibilitySetValue:@(newValue) forAttribute:NSAccessibilityValueAttribute];return TRUE;
   }
   return FALSE;
 }
@@ -240,17 +351,22 @@ static GVariant *nodeInterfaces(NXTAccessibleNode *node)
 {
   GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("as"));
   g_variant_builder_add(&b,"s",accessibleInterface);
-  if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON) {
+  if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON || [node role]==ATSPI_ROLE_COMBO_BOX) {
     g_variant_builder_add(&b,"s",actionInterface);
     g_variant_builder_add(&b,"s",componentInterface);
-  } else if ([node role]==ATSPI_ROLE_APPLICATION)g_variant_builder_add(&b,"s",applicationInterface);
+  } else if ([node role]==ATSPI_ROLE_SLIDER){
+    g_variant_builder_add(&b,"s",actionInterface);
+    g_variant_builder_add(&b,"s",componentInterface);
+    g_variant_builder_add(&b,"s",valueInterface);
+  } else if ([node role]==ATSPI_ROLE_PANEL)g_variant_builder_add(&b,"s",componentInterface);
+  else if ([node role]==ATSPI_ROLE_APPLICATION)g_variant_builder_add(&b,"s",applicationInterface);
   return g_variant_builder_end(&b);
 }
 
 static BOOL containsAccessibleButton(NSView *view)
 {
   if ([view isHiddenOrHasHiddenAncestor]) return NO;
-  if ([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])return YES;
+  if (([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])||accessibleSlider(view)||accessibleSegmentGroup(view))return YES;
   if (accessibleRadioMatrix(view))return YES;
   for(NSView *child in [view subviews])if(containsAccessibleButton(child))return YES;
   return NO;
@@ -277,7 +393,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
         result=g_variant_new("(i)",value==NSNotFound?-1:(gint)value);
       } else if (!strcmp(name,"GetRole")) result=g_variant_new("(u)",(guint)[node role]);
       else if (!strcmp(name,"GetRoleName") || !strcmp(name,"GetLocalizedRoleName"))
-        result=g_variant_new("(s)",button?([node role]==ATSPI_ROLE_CHECK_BOX?"check box":[node role]==ATSPI_ROLE_RADIO_BUTTON?"radio button":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
+        result=g_variant_new("(s)",button?([node role]==ATSPI_ROLE_CHECK_BOX?"check box":[node role]==ATSPI_ROLE_RADIO_BUTTON?"radio button":[node role]==ATSPI_ROLE_COMBO_BOX?"combo box":[node role]==ATSPI_ROLE_SLIDER?"slider":[node role]==ATSPI_ROLE_PANEL?"panel":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
       else if (!strcmp(name,"GetState")) {
         result=g_variant_new("(@au)",nodeStates(node));
       } else if (!strcmp(name,"GetInterfaces")) {
@@ -295,8 +411,11 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
         g_variant_get(parameters,"(i)",&index);
         BOOL valid=index>=0&&(NSUInteger)index<[actions count];
         if(!strcmp(name,"DoAction")) {
-          BOOL accepted=valid && ![node->object isHiddenOrHasHiddenAncestor] &&
-            (index==0?[node->object accessibilityPerformPress]:[node->object accessibilityPerformShowMenu]);
+          BOOL accepted=valid && ![node->object isHiddenOrHasHiddenAncestor];
+          if(accepted&&accessibleSlider(node->object)){
+            NSSlider *slider=node->object;
+            accepted=index==0?[slider accessibilityPerformIncrement]:[slider accessibilityPerformDecrement];
+          }else if(accepted)accepted=(index==0?[node->object accessibilityPerformPress]:[node->object accessibilityPerformShowMenu]);
           result=g_variant_new("(b)",accepted);
         } else if(!strcmp(name,"GetName")||!strcmp(name,"GetDescription")||!strcmp(name,"GetLocalizedName"))
           result=g_variant_new("(s)",valid?[actions[index] UTF8String]:"");
@@ -307,7 +426,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
       // no supplementary private peer connection.
       result=g_variant_new("(s)","");
     else if (!strcmp(interface,componentInterface) && button) {
-      id view=node->object;BOOL matrixCell=[view isKindOfClass:[NXTAccessibleRadioCell class]];
+      id view=node->object;BOOL matrixCell=[view isKindOfClass:[NXTAccessibleRadioCell class]]||[view isKindOfClass:[NXTAccessibleSegmentCell class]];
       if(!strcmp(name,"GrabFocus"))result=g_variant_new("(b)",matrixCell?[view grabFocus]:[[view window] makeFirstResponder:view]);
       else if(!strcmp(name,"GetExtents")) {
         guint coord;g_variant_get(parameters,"(u)",&coord);
@@ -389,9 +508,10 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
   if(!node) {
     node=[NXTAccessibleNode new];node->bridge=self;node->object=[object retain];node->path=[path copy];
     node->children=[NSMutableArray new];nodes[path]=node;[node release];
-    const char *names[]={accessibleInterface,accessibleChoice(object)?actionInterface:
-      ([path isEqual:rootPath]?applicationInterface:NULL),accessibleChoice(object)?componentInterface:NULL};
-    for(unsigned i=0;i<3;i++)if(names[i]) {
+    const char *names[]={accessibleInterface,accessibleChoice(object)&&!accessibleSegmentGroup(object)?actionInterface:
+      ([path isEqual:rootPath]?applicationInterface:NULL),accessibleChoice(object)?componentInterface:NULL,
+      accessibleSlider(object)?valueInterface:NULL};
+    for(unsigned i=0;i<4;i++)if(names[i]) {
       GDBusInterfaceInfo *info=g_dbus_node_info_lookup_interface(interfaces,names[i]);
       node->registrations[i]=g_dbus_connection_register_object(bus,[path UTF8String],info,&vtable,node,NULL,NULL);
     }
@@ -406,8 +526,8 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
     g_variant_new("(siiv@a{sv})",state,(gint)value,0,g_variant_new_int32(0),g_variant_builder_end(&props)),NULL);
 }
 - (void)scanView:(NSView *)view parent:(NXTAccessibleNode *)parent seen:(NSMutableSet *)seen {
-  if([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement]) {
-    NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/button_%llx",(unsigned long long)(uintptr_t)view];
+  if(([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])||accessibleSlider(view)) {
+    NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/%@_%llx",accessibleSlider(view)?@"slider":@"button",(unsigned long long)(uintptr_t)view];
     NXTAccessibleNode *node=[self addObject:view path:path parent:parent->path];
     [seen addObject:path];[parent->children addObject:path];
     BOOL showing=![view isHiddenOrHasHiddenAncestor] && [[view window] isVisible];
@@ -420,6 +540,23 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
     if(node->focused!=focused) {
       node->focused=focused;
       [self emitState:"focused" value:focused node:node];
+    }
+    return;
+  }
+  if(accessibleSegmentGroup(view)){
+    NSSegmentedControl *control=(NSSegmentedControl *)view;
+    NSString *groupPath=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/segments_%llx",(unsigned long long)(uintptr_t)view];
+    NXTAccessibleNode *group=[self addObject:control path:groupPath parent:parent->path];
+    [seen addObject:groupPath];[parent->children addObject:groupPath];
+    for(NSInteger i=0;i<[control segmentCount];i++){
+      NSString *path=[NSString stringWithFormat:@"%@/segment_%ld",groupPath,(long)i];
+      NXTAccessibleSegmentCell *choice=[[[NXTAccessibleSegmentCell alloc] initWithControl:control index:i] autorelease];
+      NXTAccessibleNode *node=[self addObject:choice path:path parent:groupPath];
+      [seen addObject:path];[group->children addObject:path];
+      BOOL showing=![view isHiddenOrHasHiddenAncestor]&&[[view window] isVisible];
+      if(node->showing!=showing){node->showing=showing;[self emitState:"showing" value:showing node:node];[self emitState:"visible" value:showing node:node];}
+      BOOL focused=showing&&[choice isAccessibilityFocused];
+      if(node->focused!=focused){node->focused=focused;[self emitState:"focused" value:focused node:node];}
     }
     return;
   }
@@ -462,7 +599,7 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
       NXTAccessibleNode *node=nodes[path];
       if(node->cached)g_dbus_connection_emit_signal(bus,NULL,cachePath,cacheInterface,"RemoveAccessible",
         g_variant_new("(@(so))",[self reference:path]),NULL);
-      for(unsigned i=0;i<3;i++)if(node->registrations[i])g_dbus_connection_unregister_object(bus,node->registrations[i]);
+      for(unsigned i=0;i<4;i++)if(node->registrations[i])g_dbus_connection_unregister_object(bus,node->registrations[i]);
       [nodes removeObjectForKey:path];
     }
     for(NXTAccessibleNode *node in [nodes allValues])if(!node->cached) {
@@ -484,7 +621,7 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
     if(bus) {
       if(cacheRegistration)g_dbus_connection_unregister_object(bus,cacheRegistration);
       cacheRegistration=0;
-      for(NXTAccessibleNode *node in [nodes allValues])for(unsigned i=0;i<3;i++)
+      for(NXTAccessibleNode *node in [nodes allValues])for(unsigned i=0;i<4;i++)
         if(node->registrations[i])g_dbus_connection_unregister_object(bus,node->registrations[i]);
       [nodes removeAllObjects];g_dbus_connection_close(bus,NULL,NULL,NULL);g_object_unref(bus);bus=NULL;
     }

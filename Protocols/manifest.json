@@ -77,8 +77,8 @@
     },
     {
       "path": "Libraries/gnustep/back/Source/wayland/protocols/nextspace-application-v1.xml",
-      "sha256": "7c122bd02c884039d8e1cc59edcfe8e0e2109d1be179408db229be8fa0a9bd4f",
-      "source": "NEXTSPACE application extension versions 1-11",
+      "sha256": "6ef0750de8122db4900bcc40aaec8e36dbb926732ba426aa30f8e067a30a1a3a",
+      "source": "NEXTSPACE application extension versions 1-12",
       "license": "MIT"
     },
     {

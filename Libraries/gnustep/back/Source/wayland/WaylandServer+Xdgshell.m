@@ -32,10 +32,15 @@
 #include <AppKit/NSWindow.h>
 #include <AppKit/NSMenu.h>
 #include <AppKit/NSMenuView.h>
+#include <AppKit/NSPopUpButtonCell.h>
 #include <math.h>
 
 @interface NSWindow (WaylandFullscreen)
 - (void) _backendSetFullscreen: (BOOL)fullscreen;
+@end
+
+@interface NSMenu (WaylandPopupOwner)
+- (NSPopUpButtonCell *)_owningPopUp;
 @end
 
 void WaylandApplySizeHints(struct window *window)
@@ -95,6 +100,10 @@ xdg_surface_on_configure(void *data, struct xdg_surface *xdg_surface,
   }
   int width = window->pending_width, height = window->pending_height;
   window->pending_width = window->pending_height = 0;
+  if(window->popup && window->aqua_popup_shadow) {
+    if(width>0)width+=window->aqua_popup_extra_width;
+    if(height>0)height+=window->aqua_popup_extra_height;
+  }
   if (window->toplevel) {
     struct ns_frame_extents frame = WaylandFrameInsets(window);
     if (width > 0) width += ns_frame_horizontal(frame);
@@ -198,7 +207,9 @@ xdg_popup_done(void *data, struct xdg_popup *xdg_popup)
           {
             [menu retain];
             @try {
-              if ([menu isTransient]) [menu closeTransient];
+              NSPopUpButtonCell *owner = [menu _owningPopUp];
+              if (owner) [owner dismissPopUp];
+              else if ([menu isTransient]) [menu closeTransient];
               else [menu close];
             } @finally { [menu release]; }
             return;

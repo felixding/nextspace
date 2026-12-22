@@ -1,0 +1,32 @@
+--- a/Source/NSMenuView.m
++++ b/Source/NSMenuView.m
+@@ -1780,6 +1780,10 @@
+     }
+   do
+     {
++      /* The compositor can dismiss a grabbing popup with no mouse-up
++       * delivered to this client. End the local tracker on that closure. */
++      if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++        { [NSEvent stopPeriodicEvents]; return NO; }
+       if (type == NSKeyDown)
+         {
+           [self keyDown: event];
+@@ -2008,6 +2012,8 @@
+ 	  type = [event type];
+     if (type == NSLeftMouseUp || type == NSRightMouseUp || type == NSOtherMouseUp)
+       {
++        if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++          { [NSEvent stopPeriodicEvents]; return NO; }
+         if (firstPopupRelease)
+           {
+             NSPoint point = [[event window] convertBaseToScreen:[event locationInWindow]];
+--- a/Source/NSPopUpButtonCell.m
++++ b/Source/NSPopUpButtonCell.m
+@@ -1000,6 +1000,7 @@
+   [[mWin parentWindow] removeChildWindow: mWin];
+   if ([[GSTheme theme] selectedPopupThemeForCell:self])
+     {
++      [mr setHighlightedItemIndex:-1];
+       [self setHighlighted:NO];
+       [[self controlView] setNeedsDisplay:YES];
+       [[self controlView] displayIfNeeded];

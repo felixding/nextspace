@@ -84,3 +84,18 @@ def self_test():
                    "window": framed, "output_scale": 2}
     check_recorded_backing([wrong_scale])
     assert wrong_scale["status"] == "failed"
+
+
+def rgb_layer_capture(image,rect,ticks,backing_rect,window=None):
+    """Measure an RGB layer and a corresponding exposed substrate allocation."""
+    left,top,width,height=native_device_rect(rect,ticks,window)
+    bx,by,bw,bh=native_device_rect(backing_rect,ticks,window)
+    scale=ticks/120
+    crop=image.crop((left,top,left+width,top+height))
+    backing=[]
+    for y in range(int(rect[3])):
+        py=by+min(bh-1,int(math.floor((y+.5)*scale)))
+        backing.append([image.getpixel((bx+min(bw-1,int(math.floor((x+.5)*scale))),py))[:3]
+                        for x in range(int(rect[2]))])
+    return crop,{'rect':list(rect),'scale':ticks,'pixel_size':list(crop.size),
+                 'backing_rgb':backing,'crop_origin':[left,top]}

@@ -35,6 +35,17 @@ TASKS = {
     'stock-radio-grid-reference': 'radio-intel-reference/grid.py',
     'stock-radio-horizontal-reference': 'radio-intel-reference/horizontal.py',
     'stock-radio-navigation-reference': 'radio-intel-reference/navigation.py',
+    'regular-segment-intel-reference': 'segment-intel-reference/verify.py',
+    'regular-slider-intel-reference': 'slider-intel-reference/gate.py',
+    'regular-popup-intel-reference': 'popup-choice-intel-reference/verify.py',
+    'closed-popup-caption-reference': 'closed-popup-caption/verify.py',
+    'closed-popup-state-reference': 'closed-popup-state-reference/verify.py',
+    'stock-closed-popup-reference': 'stock-closed-popup/original.py',
+    'stock-popup-focus-reference': 'stock-popup-focus/original.py',
+    'popup-native-dismissal-reference': 'popup-native-dismissal/verify.py',
+    'popup-native-work-area-reference': 'popup-native-work-area/verify.py',
+    'open-menu-caption-reference': 'menu-caption-reference/verify.py',
+    'popup-viewport-reference': 'popup-viewport-intel/verify.py',
 }
 VERDICT = 'Tiger trace verified'
 INPUTS = ROOT / 'docs/tiger/reference-inputs.json'
@@ -91,10 +102,14 @@ def verify(name):
     elif name in ('stock-controls-coverage', 'stock-controls-milestone'):
         check = 'coverage' if name.endswith('coverage') else 'milestone'
         subprocess.run([sys.executable, '-I', '-B', str(ROOT / 'Tests/Tiger/stock-controls.py'), check], check=True)
-    elif name == "default-button-intel-timing":
+    elif name in ("default-button-intel-timing", "regular-slider-intel-reference"):
         verify_pin(".aqua-tab-input/" + TASKS[name])
         if runpy.run_path(str(EVIDENCE / TASKS[name]))["verify"]() is not True:
-            raise RuntimeError("Original timing replay did not pass")
+            raise RuntimeError("Original control replay did not pass")
+    elif name == "open-menu-caption-reference":
+        verify_pin(".aqua-tab-input/" + TASKS[name])
+        if runpy.run_path(str(EVIDENCE / TASKS[name]))["verify"](Path(os.environ["TMPDIR"])) is not True:
+            raise RuntimeError("Original menu caption replay did not pass")
     else:
         verify_pin(".aqua-tab-input/" + TASKS[name])
         script = EVIDENCE / TASKS[name]

@@ -336,7 +336,24 @@ class Accessibility:
             queue.extend(self.children(s,p))
 
     def find(self,pid,name):
-        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in ("push button","button","check box","radio button")),None)
+        roles=("push button","button","check box","radio button","combo box","slider")
+        # AT-SPI supplies a cache snapshot so searching a complete real app
+        # does not incur multiple blocking calls for every unrelated node.
+        roots=self.children("org.a11y.atspi.Registry","/org/a11y/atspi/accessible/root")
+        for service,_ in roots:
+            try:
+                owner,=self.call(self.bus,"org.freedesktop.DBus","/org/freedesktop/DBus","org.freedesktop.DBus","GetConnectionUnixProcessID",self.GLib.Variant("(s)",(service,)))
+            except self.GLib.Error:continue
+            if owner!=pid:continue
+            try:
+                items,=self.call(self.bus,service,"/org/a11y/atspi/cache","org.a11y.atspi.Cache","GetItems")
+                for item in items:
+                    if len(item)!=10 or item[6]!=name:continue
+                    s,p=item[0];s=s or service
+                    role,=self.call(self.bus,s,p,"org.a11y.atspi.Accessible","GetRoleName")
+                    if role in roles:return s,p,role
+            except self.GLib.Error:continue
+        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in roles),None)
 
     def button(self,pid,name,press=False):
         s,p,role=wait_until(lambda:self.find(pid,name),4)

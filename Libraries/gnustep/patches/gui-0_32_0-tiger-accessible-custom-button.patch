@@ -1,0 +1,7 @@
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -631,1 +631,3 @@
+-- (BOOL) isAccessibilityElement { return [self _nxsThemedButton]; }
++/* Accessibility describes the native control and its actions independently
++   of which cell draws its visual appearance. */
++- (BOOL) isAccessibilityElement { return YES; }
