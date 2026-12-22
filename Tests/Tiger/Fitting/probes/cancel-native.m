@@ -120,6 +120,8 @@ static void emit(NSDictionary *record) {
   else if ([line isEqual:@"ax-show-menu"] && [cancel respondsToSelector:@selector(accessibilityPerformShowMenu)]) [cancel accessibilityPerformShowMenu];
   else if ([line isEqual:@"promote"]) [window setDefaultButtonCell:[cancel cell]];
   else if ([line isEqual:@"demote"]) [window setDefaultButtonCell:[save cell]];
+  else if ([line isEqual:@"disable-save"]) [save setEnabled:NO];
+  else if ([line isEqual:@"enable-save"]) [save setEnabled:YES];
   else if ([line isEqual:@"menu-on"]) {
     appMenu=YES;[cancel setMenu:[self appMenu:@"Application view menu"]];
     if ([[cancel cell] respondsToSelector:@selector(setMenu:)]) [[cancel cell] setMenu:[self appMenu:@"Application cell menu"]];
@@ -159,6 +161,7 @@ static void emit(NSDictionary *record) {
     styleMask:NSTitledWindowMask|NSClosableWindowMask backing:NSBackingStoreBuffered defer:NO];
   [window setTitle:@"Cancel Qualification GNUstep"];[window setDelegate:self];
   cancel=[self button:@"Cancel" x:12];save=[self button:@"Save" x:122];disabled=[self button:@"Disabled" x:232];
+  [save setFrameSize:NSMakeSize(91,34)];
   [disabled setEnabled:NO];[window setDefaultButtonCell:[save cell]];
   [cancel setKeyEquivalent:@"\e"];
   entry=[[NSTextField alloc] initWithFrame:NSMakeRect(12,45,310,24)];[entry setStringValue:@"Unsaved text"];

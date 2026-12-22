@@ -1,4 +1,36 @@
 """Checks that can be repeated from the installed compositor observations."""
+import math
+
+
+def native_device_rect(rect,ticks,window=None):
+    """Align the native client buffer, then project its viewport onto the output."""
+    x,y,w,h=rect
+    scale=ticks/120
+    def aligned(value):return math.floor(value*scale+.5)
+    left,top=aligned(x),aligned(y)
+    source=window.get('viewport_source') if window else None
+    if source and len(source)==4 and window.get('server_decorated'):
+        # GNUstep draws in the independently aligned decorated buffer. The
+        # compositor places its cropped client surface on the output grid.
+        left=aligned(window['x']+window['frame_left'])+aligned(x-window['x'])-round(source[0])
+        top=aligned(window['y']+window['frame_top'])+aligned(y-window['y'])-round(source[1])
+    return left,top,math.ceil(w*scale),math.ceil(h*scale)
+
+
+def neutral_layer_capture(image,rect,ticks,backing_x,window=None):
+    """Measure a layer and neutral backing in the same compositor capture."""
+    left,top,width,height=native_device_rect(rect,ticks,window)
+    scale=ticks/120
+    strip=native_device_rect((backing_x,rect[1],1,1),ticks,window)[0]
+    crop=image.crop((left,top,left+width,top+height))
+    paper=[]
+    for row in range(int(rect[3])):
+        py=top+min(height-1,int(math.floor((row+.5)*scale)))
+        color=image.getpixel((strip,py))
+        if not color[0]==color[1]==color[2]:raise ValueError('Layer backing is not neutral')
+        paper.append(color[0])
+    return crop,{'rect':list(rect),'scale':ticks,'pixel_size':list(crop.size),
+                 'backing':paper,'crop_origin':[left,top]}
 
 
 def backing_measurement(window, ticks):
@@ -37,6 +69,11 @@ def check_recorded_backing(checks):
 
 
 def self_test():
+    assert native_device_rect((1314,849,18,18),150)==(1643,1061,23,23)
+    window={'x':1273,'y':794,'frame_left':1,'frame_top':23,'server_decorated':True,
+            'viewport_source':[1,29,330,235]}
+    assert native_device_rect((1311,846,24,24),150,window)==(1640,1057,30,30)
+    assert native_device_rect((1335,849,76,18),150,window)==(1670,1061,95,23)
     framed = {"surface_width": 340, "surface_height": 150,
               "buffer_width": 599, "buffer_height": 305,
               "viewport_source": [2, 40, 595, 263]}

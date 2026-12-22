@@ -616,8 +616,13 @@ def main():
             output=project_output(args.output)
             reference=args.reference or output/"reference.npz"
             if args.reference is None:prepare(args.case,reference)
+            if args.full_fit and args.reuse_fit:
+                parser.error("Choose full fitting or reuse of the previous fitting receipt")
+            if args.resume_installed and not (args.installed and args.reuse_fit):
+                parser.error("--resume-installed requires --installed and --reuse-fit")
             result=pipeline.qualify_control(case,ROOT,reference.resolve(),output,full_fit=args.full_fit,
-                verify_accepted=args.verify_accepted,installed=args.installed,wait_seconds=args.wait_preview_seconds)
+                verify_accepted=args.verify_accepted,installed=args.installed,wait_seconds=args.wait_preview_seconds,
+                reuse_fit=args.reuse_fit,resume=args.resume_installed)
             print(f"Complete control qualification: {result['status']}")
             return 0 if result["status"]=="passed" else 1
         if args.full_fit and args.reuse_fit:

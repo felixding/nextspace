@@ -24,6 +24,9 @@ TASKS = {
     'shared-appkit-small-button-layout': 'shared-general-caption/small_button_layout.py',
     'default-button-intel-timing': 'default-button-intel-qa/gate.py',
     'shared-caption-scale': 'shared-caption-scale/verify.py',
+    'regular-checkbox-appkit': 'checkbox-draw-trace/appkit.py',
+    'regular-checkbox-input': 'stock-checkbox/input-reference.py',
+    'regular-checkbox-services': 'stock-checkbox/services.py',
 }
 VERDICT = 'Tiger trace verified'
 INPUTS = ROOT / 'docs/tiger/reference-inputs.json'

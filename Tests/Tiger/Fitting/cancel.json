@@ -10,7 +10,7 @@
     "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
   },
   "input_sha256": {
-    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "61b02fd02fdfe38452d400fcea4830d47a0756ab66ec272b34718bafcd6a5828",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
     "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
     "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
     "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
@@ -22,11 +22,14 @@
     "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
     "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
     "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
-    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "23488552107faa1e980343a467ff1ce60c96cce10bd97298c149b7fdca8368a0",
-    "Tests/Tiger/Fitting/ColorButton.c": "08cd4e40d8cab0cc1da4e6cc273d98972a048730d516f805234fc48fde6736b5",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
     "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
     "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
-    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52"
+    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b"
   },
   "fill_probe_x": 25,
   "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",

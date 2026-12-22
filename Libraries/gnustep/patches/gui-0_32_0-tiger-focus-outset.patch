@@ -1,0 +1,61 @@
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -457,16 +457,31 @@
+ {
+   [_cell setKeyEquivalentModifierMask: mask];
+ }
+ 
++// The themed focus layer extends beyond the control's hit rectangle.
++- (BOOL) wantsDefaultClipping
++{
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell]) return NO;
++  return [super wantsDefaultClipping];
++}
++
++- (void) _nxsInvalidateExteriorFocus
++{
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell] && [self superview])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect: NSInsetRect([self bounds], -3, -3) toView: [self superview]]];
++}
++
+ //
+ // Determining the first responder
+ //
+ - (BOOL) becomeFirstResponder
+ {
+   [_window disableKeyEquivalentForDefaultButtonCell];
+   [_cell setShowsFirstResponder: YES];
+   [self setNeedsDisplay: YES];
++  [self _nxsInvalidateExteriorFocus];
+   if ([self _nxsThemedButton])
+     NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
+ 
+   return YES;
+@@ -476,8 +491,9 @@
+ {
+   [_window enableKeyEquivalentForDefaultButtonCell];
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
++  [self _nxsInvalidateExteriorFocus];
+   if ([self _nxsThemedButton])
+     NSAccessibilityPostNotification(self, NSAccessibilityFocusedUIElementChangedNotification);
+ 
+   return YES;
+@@ -486,14 +502,16 @@
+ - (void) becomeKeyWindow
+ {
+   [_cell setShowsFirstResponder: YES];
+   [self setNeedsDisplay: YES];
++  [self _nxsInvalidateExteriorFocus];
+ }
+ 
+ - (void) resignKeyWindow
+ {
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
++  [self _nxsInvalidateExteriorFocus];
+ }
+ 
+ - (void) mouseDown: (NSEvent *)event
+ {

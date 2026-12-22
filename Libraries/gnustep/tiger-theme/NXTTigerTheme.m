@@ -7,6 +7,10 @@
 #include <dlfcn.h>
 #include <fontconfig/fontconfig.h>
 #import "TigerPushButton.h"
+#import "Fitted/CheckboxRenderer.h"
+#import "Fitted/CheckboxFocus.h"
+#import "Fitted/CaptionLayer.h"
+#import "Fitted/RoundedLayer.h"
 #import "NXTTigerAccessibility.h"
 #include <math.h>
 #include <string.h>
@@ -35,6 +39,8 @@
 - (BOOL)setActive:(BOOL)value;
 - (void)refresh;
 - (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style;
+- (id)checkboxThemeForCell:(NSCell *)cell;
+- (BOOL)supportsCheckbox:(NSCell *)cell;
 - (NSSize)buttonSize:(NSButtonCell *)cell content:(NSSize)content;
 - (NSAttributedString *)buttonTitle:(NSAttributedString *)title cell:(NSButtonCell *)cell;
 - (NSRect)buttonContentRect:(NSButtonCell *)cell bounds:(NSRect)bounds;
@@ -109,9 +115,9 @@ static BOOL smallButton(NSCell *cell)
   return [cell controlSize] != NSControlSizeRegular;
 }
 
-static BOOL usesFittedCaption(NSButtonCell *cell)
+static BOOL plainRegularCaption(NSButtonCell *cell)
 {
-  if (smallButton(cell) || suppliedButtonImage(cell) || ![[cell title] isEqualToString:@"Cancel"] ||
+  if (smallButton(cell) ||
       fabs([[cell font] pointSize]-[NSFont systemFontSize])>=.01 ||
       ![[[cell font] fontName] isEqual:[[NSFont systemFontOfSize:[NSFont systemFontSize]] fontName]]) return NO;
   // The fitted caption is only for a stock title. Applications can supply
@@ -120,6 +126,11 @@ static BOOL usesFittedCaption(NSButtonCell *cell)
   NSAttributedString *plain=[[[NSAttributedString alloc] initWithString:[cell title] attributes:attributes] autorelease];
   [attributes release];
   return [[cell attributedTitle] isEqualToAttributedString:plain];
+}
+
+static BOOL usesFittedCaption(NSButtonCell *cell)
+{
+  return !suppliedButtonImage(cell) && [[cell title] isEqualToString:@"Cancel"] && plainRegularCaption(cell);
 }
 
 static NSRect fromTigerRect(NXTTigerRect rect, NSRect bounds, BOOL flipped)
@@ -132,7 +143,7 @@ static void invalidateButtons(NSView *view, NXTTigerTheme *theme)
 {
   if ([view isKindOfClass:[NSButton class]]) {
     NSButtonCell *cell = [(NSButton *)view cell];
-    if ([theme supportsButton:cell style:[cell bezelStyle]]) {
+    if ([theme supportsButton:cell style:[cell bezelStyle]] || [theme supportsCheckbox:cell]) {
       [view setNeedsDisplay:YES];
       if ([view respondsToSelector:@selector(invalidateIntrinsicContentSize)])
         [view performSelector:@selector(invalidateIntrinsicContentSize)];
@@ -165,29 +176,9 @@ static NSImage *fittedCancelImage(int width,int height,int numerator,int denomin
   return image;
 }
 
-static BOOL drawFittedCancel(NSRect frame, NSView *view, BOOL held, BOOL disabled, BOOL focused)
+static NSMutableData *buttonBacking(NSGraphicsContext *context,NSRect destination,NSView *view,
+                                    int logicalWidth,int logicalHeight,NSInteger pixelWidth,NSInteger pixelHeight,CGFloat density)
 {
-  NSGraphicsContext *context = [NSGraphicsContext currentContext];
-  id target = [[context attributes] objectForKey:NSGraphicsContextDestinationAttributeName];
-  NSWindow *window = [target isKindOfClass:[NSWindow class]] ? target : [view window];
-  CGFloat density = window ? [window backingScaleFactor] : 1;
-  int width = (int)round(NSWidth(frame)), height = (int)round(NSHeight(frame));
-  if (!isfinite(density) || density<1 || density>2 || width<40 || height<32 ||
-      width>4096 || height>4096 || fabs(NSWidth(frame)-width)>.001 || fabs(NSHeight(frame)-height)>.001)
-    return NO;
-  int numerator = (int)round(density*4), denominator = 4;
-  if (fabs(density-(CGFloat)numerator/denominator)>.001) return NO;
-  int logicalWidth=width+6, logicalHeight=height+6;
-  NSInteger pixelWidth=(NSInteger)ceil(logicalWidth*density), pixelHeight=(NSInteger)ceil(logicalHeight*density);
-  if (pixelWidth*pixelHeight>8*1024*1024) return NO;
-  NSRect destination = NSInsetRect(frame,-3,-3);
-  NSRect aligned;
-  if ([context respondsToSelector:@selector(GSBackingAlignedRect:result:)] &&
-      [context GSBackingAlignedRect:destination result:&aligned]) {
-    destination.origin=aligned.origin;
-  }
-  destination.size=NSMakeSize(pixelWidth/density,pixelHeight/density);
-
   // The standard desktop backing is constant along each row. Measure the
   // pixels outside the cell so a repaint cannot sample its previous face.
   NSMutableData *backing=nil;
@@ -227,6 +218,59 @@ static BOOL drawFittedCancel(NSRect frame, NSView *view, BOOL held, BOOL disable
       memset([backing mutableBytes],(int)lround([color redComponent]*255),[backing length]);
     }
   }
+  return backing;
+}
+
+static NSData *roundedBacking(NSGraphicsContext *context, NSRect destination, NSView *view,
+                             int width,int height,int pixelWidth,int pixelHeight,CGFloat density)
+{
+  NSData *backing=buttonBacking(context,destination,view,width,height,pixelWidth,pixelHeight,density);
+  if(backing)return backing;
+  // Shrinking a cell can leave part of its preceding cap in the right
+  // readback margin until the enclosing view repaints. Verify the outside
+  // strip against the window's neutral background before using it.
+  NSColor *color=[[[view window] backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!color||[color alphaComponent]!=1||[color redComponent]!=[color greenComponent]||
+     [color redComponent]!=[color blueComponent]||
+     ![context respondsToSelector:@selector(GSReadRectAtBackingScale:)])return nil;
+  unsigned gray=(unsigned)lround([color redComponent]*255);
+  NSDictionary *read=[context GSReadRectAtBackingScale:NSMakeRect(NSMinX(destination)-2,
+    NSMinY(destination),1,NSHeight(destination))];
+  NSSize size=[[read objectForKey:@"Size"] sizeValue];
+  NSData *data=[read objectForKey:@"Data"];
+  if(size.width<1||size.height<1||[data length]!=(NSUInteger)(size.width*size.height*4))return nil;
+  const uint8_t *samples=[data bytes];
+  for(NSUInteger i=0;i<[data length];i+=4)
+    if(samples[i]!=gray||samples[i+1]!=gray||samples[i+2]!=gray||samples[i+3]!=255)return nil;
+  NSMutableData *neutral=[NSMutableData dataWithLength:(NSUInteger)width*height];
+  memset([neutral mutableBytes],gray,[neutral length]);
+  return neutral;
+}
+
+static BOOL drawFittedCancel(NSRect frame, NSView *view, BOOL held, BOOL disabled, BOOL focused)
+{
+  NSGraphicsContext *context = [NSGraphicsContext currentContext];
+  id target = [[context attributes] objectForKey:NSGraphicsContextDestinationAttributeName];
+  NSWindow *window = [target isKindOfClass:[NSWindow class]] ? target : [view window];
+  CGFloat density = window ? [window backingScaleFactor] : 1;
+  int width = (int)round(NSWidth(frame)), height = (int)round(NSHeight(frame));
+  if (!isfinite(density) || density<1 || density>2 || width<40 || height<24 ||
+      width>4096 || height>4096 || fabs(NSWidth(frame)-width)>.001 || fabs(NSHeight(frame)-height)>.001)
+    return NO;
+  int numerator = (int)round(density*4), denominator = 4;
+  if (fabs(density-(CGFloat)numerator/denominator)>.001) return NO;
+  int logicalWidth=width+6, logicalHeight=height+6;
+  NSInteger pixelWidth=(NSInteger)ceil(logicalWidth*density), pixelHeight=(NSInteger)ceil(logicalHeight*density);
+  if (pixelWidth*pixelHeight>8*1024*1024) return NO;
+  NSRect destination = NSInsetRect(frame,-3,-3);
+  NSRect aligned;
+  if ([context respondsToSelector:@selector(GSBackingAlignedRect:result:)] &&
+      [context GSBackingAlignedRect:destination result:&aligned]) {
+    destination.origin=aligned.origin;
+  }
+  destination.size=NSMakeSize(pixelWidth/density,pixelHeight/density);
+
+  NSMutableData *backing=buttonBacking(context,destination,view,logicalWidth,logicalHeight,pixelWidth,pixelHeight,density);
   static NSCache *images;
   if (!images) {
     images=[NSCache new];[images setCountLimit:32];[images setTotalCostLimit:8*1024*1024];
@@ -267,12 +311,87 @@ static BOOL drawFittedCancel(NSRect frame, NSView *view, BOOL held, BOOL disable
   [image drawInRect:destination fromRect:NSZeroRect operation:NSCompositeSourceOver
            fraction:1 respectFlipped:YES hints:nil];
   [NSGraphicsContext restoreGraphicsState];
+  if(getenv("NEXTSPACE_TIGER_CONTROL_TRACE")) {
+    NSRect base=[view convertRect:frame toView:nil];
+    fprintf(stderr,"NXT_TIGER fitted allocation Cancel %d %d %.2f %d %d %d base %.3f %.3f\n",
+        width,height,density,held,disabled,focused,NSMinX(base),NSMinY(base));
+  }
   return YES;
 }
 
 /* Allocate the image on the destination's physical pixel grid. A control at
  * a fractional window coordinate occupies the intersecting backing pixels;
  * the rasterizer samples the original cell within that allocation. */
+@interface NXTTigerRoundedFrameOwner : NSObject {
+@public NXTTigerRoundedFrame *frame;
+}
+@end
+@implementation NXTTigerRoundedFrameOwner
+- (void)dealloc {NXTTigerReleaseRoundedFrame(frame);[super dealloc];}
+@end
+
+static BOOL paintLayer(NSGraphicsContext *,NSData *,NSRect,int,int,int,CGFloat);
+
+static NXTTigerRoundedFrameOwner *roundedFrameOwner(NSCache *frames,const NXTTigerRoundedModel *model,
+    const NXTTigerRoundedVariant *variant,int width,int height,int p,int q,NSData *backing)
+{
+  NSArray *key=@[[NSString stringWithUTF8String:model->title],[NSString stringWithUTF8String:variant->name],@(width),@(height),@(p),backing];
+  NXTTigerRoundedFrameOwner *owner=[frames objectForKey:key];
+  if(owner)return owner;
+  owner=[[[NXTTigerRoundedFrameOwner alloc]init]autorelease];
+  owner->frame=NXTTigerPrepareRoundedFrame(model,variant,width,height,p,q,[backing bytes]);
+  if(!owner->frame)return nil;
+  NSUInteger logical=(NSUInteger)(width+6)*(height+6),device=(NSUInteger)((width+6)*p+q-1)/q*((height+6)*p+q-1)/q;
+  [frames setObject:owner forKey:key cost:8*logical+6*device];
+  return owner;
+}
+
+static BOOL drawFittedRounded(const NXTTigerRoundedModel *model,const NXTTigerRoundedVariant *variant,
+                              NSRect frame,NSView *view,int phase,int steps)
+{
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  id target=[[context attributes] objectForKey:NSGraphicsContextDestinationAttributeName];
+  NSWindow *window=[target isKindOfClass:[NSWindow class]]?target:[view window];
+  CGFloat density=window?[window backingScaleFactor]:1;
+  int width=(int)round(NSWidth(frame)),height=(int)round(NSHeight(frame));
+  if(!isfinite(density)||density<1||density>2||width<40||height<24||width>4096||height>4096||
+     fabs(NSWidth(frame)-width)>.001||fabs(NSHeight(frame)-height)>.001)return NO;
+  int p=(int)round(density*4),q=4;
+  if(fabs(density-(CGFloat)p/q)>.001)return NO;
+  int logicalWidth=width+6,logicalHeight=height+6,deviceWidth=(logicalWidth*p+q-1)/q,deviceHeight=(logicalHeight*p+q-1)/q;
+  NSRect destination=NSInsetRect(frame,-3,-3),aligned;
+  if([context respondsToSelector:@selector(GSBackingAlignedRect:result:)]&&
+     [context GSBackingAlignedRect:destination result:&aligned])destination.origin=aligned.origin;
+  destination.size=NSMakeSize(deviceWidth/density,deviceHeight/density);
+  NSData *backing=roundedBacking(context,destination,view,logicalWidth,logicalHeight,deviceWidth,deviceHeight,density);
+  if(!backing) {
+    if(getenv("NEXTSPACE_TIGER_CONTROL_TRACE"))
+      fprintf(stderr,"NXT_TIGER rounded backing unavailable %s %d %d %.2f\n",model->title,width,height,density);
+    return NO;
+  }
+  static NSCache *frames;
+  if(!frames){frames=[NSCache new];[frames setCountLimit:24];[frames setTotalCostLimit:16*1024*1024];}
+  NXTTigerRoundedFrameOwner *owner=roundedFrameOwner(frames,model,variant,width,height,p,q,backing);
+  if(!owner)return NO;
+  if(!strcmp(variant->name,"pulse")||!strcmp(variant->name,"focused-pulse")) {
+    BOOL focused=!strcmp(variant->name,"focused-pulse");
+    const char *trackingStates[]={focused?"focused-paused":"paused",focused?"focused-held":"held"};
+    for(int i=0;i<2;i++) {
+      const NXTTigerRoundedVariant *tracking=NXTTigerRoundedVariantNamed(model,trackingStates[i]);
+      if(tracking)roundedFrameOwner(frames,model,tracking,width,height,p,q,backing);
+    }
+  }
+  NSMutableData *pixels=[NSMutableData dataWithLength:(NSUInteger)deviceWidth*deviceHeight*3];
+  BOOL painted=NXTTigerDrawRoundedFrame(owner->frame,phase,steps,[pixels mutableBytes])&&
+    paintLayer(context,pixels,destination,deviceWidth,deviceHeight,3,density);
+  if(painted&&getenv("NEXTSPACE_TIGER_CONTROL_TRACE")) {
+    NSRect base=[view convertRect:frame toView:nil];
+    fprintf(stderr,"NXT_TIGER rounded allocation %s %d %d %.2f %d base %.3f %.3f\n",
+      model->title,width,height,density,((const uint8_t *)[backing bytes])[0],NSMinX(base),NSMinY(base));
+  }
+  return painted;
+}
+
 static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enabled,
                              BOOL accent, BOOL focused, CGFloat pulse)
 {
@@ -491,15 +610,193 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   }
 }
 
+- (BOOL)supportsCheckbox:(NSCell *)cell
+{
+  if (![cell isKindOfClass:[NSButtonCell class]] || [cell isBordered] ||
+      [cell controlSize]!=NSControlSizeRegular || [cell isKindOfClass:[NSPopUpButtonCell class]]) return NO;
+  NSButtonCell *button=(NSButtonCell *)cell;
+  return [button image]==[NSImage imageNamed:@"NSSwitch"] &&
+         [button showsStateBy]==NSContentsCellMask &&
+         [button highlightsBy]==NSContentsCellMask &&
+         ![button isTransparent] &&
+         ([button imagePosition]==NSImageLeft || [button imagePosition]==NSImageOnly);
+}
+
+- (id)checkboxThemeForCell:(NSCell *)cell
+{
+  return [self supportsCheckbox:cell] ? self : nil;
+}
+
+- (NSAttributedString *)checkboxTitle:(NSButtonCell *)cell
+{
+  NSMutableAttributedString *title=[[[cell attributedTitle] mutableCopy] autorelease];
+  NSRange range=NSMakeRange(0,[title length]);
+  if (!range.length) return title;
+  NSFont *font=[cell font];
+  if (regularCaptionFont && fabs([font pointSize]-[NSFont systemFontSize])<.01 &&
+      [[font fontName] isEqual:[[NSFont systemFontOfSize:[NSFont systemFontSize]] fontName]])
+    [title addAttribute:NSFontAttributeName value:regularCaptionFont range:range];
+  if (![cell isEnabled]) [title addAttribute:NSForegroundColorAttributeName value:rgb(.5,.5,.5,1) range:range];
+  return title;
+}
+
+- (NSSize)checkboxSize:(NSButtonCell *)cell
+{
+  NSAttributedString *title=[self checkboxTitle:cell];
+  return NSMakeSize([title length] ? 21+ceil([title size].width) : 18,18);
+}
+
+/* Read the control's neutral substrate outside its entire drawing allocation. */
+static void neutralRows(NSGraphicsContext *context, NSRect area, CGFloat density,
+                        CGFloat stripX, unsigned gray, uint8_t *background, int width, int height)
+{
+  memset(background,gray,(size_t)width*height);
+  if (![context respondsToSelector:@selector(GSReadRectAtBackingScale:)]) return;
+  NSRect strip=NSMakeRect(stripX,NSMinY(area),1,height);
+  NSDictionary *read=[context GSReadRectAtBackingScale:strip];
+  NSSize size=[[read objectForKey:@"Size"] sizeValue];
+  NSData *data=[read objectForKey:@"Data"];
+  if (size.width<1 || size.height<1 || [data length]!=(NSUInteger)(size.width*size.height*4)) return;
+  const uint8_t *pixels=[data bytes];
+  for(int y=0;y<height;y++) {
+    int row=MIN((int)size.height-1,(int)floor((y+.5)*density));
+    const uint8_t *value=pixels+row*(int)size.width*4;
+    memset(background+y*width,(value[0]+value[1]+value[2])/3,width);
+  }
+}
+
+static NSRect alignedLayer(NSGraphicsContext *context, NSRect rect)
+{
+  NSRect aligned;
+  if ([context respondsToSelector:@selector(GSBackingAlignedRect:result:)] &&
+      [context GSBackingAlignedRect:rect result:&aligned]) rect.origin=aligned.origin;
+  return rect;
+}
+
+static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
+                       int width,int height,int channels,CGFloat density)
+{
+  NSBitmapImageRep *bitmap=[[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:width pixelsHigh:height
+    bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace
+    bytesPerRow:width*4 bitsPerPixel:32] autorelease];
+  if (!bitmap) return NO;
+  const uint8_t *source=[pixels bytes];uint8_t *dest=[bitmap bitmapData];
+  for(int i=0;i<width*height;i++) {
+    if(channels==3) memcpy(dest+i*4,source+i*3,3);
+    else memset(dest+i*4,source[i],3);
+    dest[i*4+3]=255;
+  }
+  rect.size=NSMakeSize(width/density,height/density);
+  [bitmap setSize:rect.size];
+  NSImage *image=[[[NSImage alloc] initWithSize:rect.size] autorelease];
+  [image setCacheMode:NSImageCacheNever];[image addRepresentation:bitmap];
+  [NSGraphicsContext saveGraphicsState];[context setImageInterpolation:NSImageInterpolationNone];
+  [image drawInRect:rect fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1 respectFlipped:YES hints:nil];
+  [NSGraphicsContext restoreGraphicsState];
+  return YES;
+}
+
+- (BOOL)drawCheckbox:(NSButtonCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  if (!isfinite(density) || density<1 || density>2 || NSHeight(frame)<18 || NSWidth(frame)<18) return NO;
+  int p=(int)round(density*4),q=4;
+  if (fabs((CGFloat)p/q-density)>.001) return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect raw=NSMakeRect(NSMinX(frame),NSMidY(frame)-9,18,18);
+  NSRect indicator=alignedLayer(context,raw);
+  uint8_t background[18*18];
+  NSColor *paper=[[[view window] backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  unsigned gray=paper?(unsigned)lround(([paper redComponent]+[paper greenComponent]+[paper blueComponent])/3*255):236;
+  neutralRows(context,indicator,density,NSMinX(indicator)-5,gray,background,18,18);
+  int state=[cell state]==NSMixedState?-1:([cell state]==NSOnState?1:0);
+  BOOL focused=[cell isEnabled] && [cell showsFirstResponder] && activeButtonWindow([view window]);
+  BOOL exterior=focused && ![cell isHighlighted] && state>=0;
+  static NSCache *switchRasters,*captionRasters;
+  if(!switchRasters) {switchRasters=[NSCache new];[switchRasters setCountLimit:128];}
+  if(!captionRasters) {captionRasters=[NSCache new];[captionRasters setCountLimit:64];}
+  int logicalSide=exterior?24:18,side=(logicalSide*p+q-1)/q;
+  NSRect allocation=exterior?alignedLayer(context,NSInsetRect(raw,-3,-3)):indicator;
+  uint8_t outside[24*24];
+  if(exterior) neutralRows(context,allocation,density,NSMinX(indicator)-5,gray,outside,24,24);
+  NSData *substrate=[NSData dataWithBytes:exterior?outside:background length:exterior?sizeof(outside):sizeof(background)];
+  NSArray *key=@[@(state),@([cell isHighlighted]),@([cell isEnabled]),@(focused),@(p),substrate];
+  NSData *pixels=[switchRasters objectForKey:key];
+  if(!pixels) {
+    NSMutableData *rendered=[NSMutableData dataWithLength:side*side*3];
+    BOOL ok=exterior?NXTTigerRasterCheckboxFocus(state,p,q,outside,[rendered mutableBytes]):
+      NXTTigerRasterCheckbox(state,[cell isHighlighted],[cell isEnabled],focused,p,q,background,side,side,[rendered mutableBytes]);
+    if(!ok)return NO;
+    [switchRasters setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+    if([cell isEnabled] && ![cell isHighlighted] && !focused) {
+      NSArray *heldKey=@[@(state),@YES,@YES,@NO,@(p),substrate];
+      if(![switchRasters objectForKey:heldKey]) {
+        NSMutableData *heldPixels=[NSMutableData dataWithLength:side*side*3];
+        if(NXTTigerRasterCheckbox(state,YES,YES,NO,p,q,background,side,side,[heldPixels mutableBytes]))
+          [switchRasters setObject:heldPixels forKey:heldKey cost:heldPixels.length];
+      }
+    }
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview]) NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  if(focused && !exterior) {
+    NSBezierPath *ring=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(indicator,-1,-1) xRadius:4 yRadius:4];
+    [rgb(.29,.57,.95,.58) setStroke];[ring setLineWidth:3.5];[ring stroke];
+  }
+  BOOL drawn=paintLayer(context,pixels,allocation,side,side,3,density);
+  [NSGraphicsContext restoreGraphicsState];
+  if(!drawn)return NO;
+  if ([cell imagePosition]!=NSImageOnly && NSWidth(frame)>20) {
+    NSRect caption=NSMakeRect(NSMinX(frame)+20,NSMinY(frame),NSWidth(frame)-20,NSHeight(frame));
+    NSAttributedString *title=[self checkboxTitle:cell];
+    const NXTTigerCaptionModel *model=[cell isEnabled] && plainRegularCaption(cell) ?
+          NXTTigerCaptionForTitle([[cell title] UTF8String]):NULL;
+    if(model && NSWidth(frame)>=21+model->width) {
+      NSRect area=alignedLayer(context,NSMakeRect(NSMinX(raw)+21,NSMinY(raw),model->width,model->height));
+      int w=(model->width*p+q-1)/q,h=(model->height*p+q-1)/q;
+      NSMutableData *backing=[NSMutableData dataWithLength:model->width*model->height];
+      neutralRows(context,area,density,NSMinX(indicator)-5,gray,[backing mutableBytes],model->width,model->height);
+      NSArray *captionKey=@[[cell title],@(p),backing];NSData *data=[captionRasters objectForKey:captionKey];
+      if(!data) {
+        NSMutableData *rendered=[NSMutableData dataWithLength:w*h];
+        if(NXTTigerRasterCaption(model,p,q,[backing bytes],[rendered mutableBytes])) {
+          [captionRasters setObject:rendered forKey:captionKey cost:rendered.length];data=rendered;
+        }
+      }
+      if(data) {
+        CGFloat right=NSMinX(area)+w/density;
+        if(right<NSMaxX(caption))for(int row=0;row<18;row++) {
+          CGFloat y=[view isFlipped]?NSMidY(frame)-9+row:NSMidY(frame)+8-row;
+          [[NSColor colorWithDeviceWhite:background[row*18]/255. alpha:1] setFill];
+          NSRectFill(NSMakeRect(right,y,NSMaxX(caption)-right,1));
+        }
+        if(paintLayer(context,data,area,w,h,1,density))return YES;
+      }
+    }
+    if ([title length]) {
+      for(int row=0;row<18;row++) {
+        CGFloat y=[view isFlipped]?NSMidY(frame)-9+row:NSMidY(frame)+8-row;
+        [[NSColor colorWithDeviceWhite:background[row*18]/255. alpha:1] setFill];
+        NSRectFill(NSMakeRect(NSMinX(caption),y,NSWidth(caption),1));
+      }
+      [cell drawTitle:title withFrame:caption inView:view];
+    }
+  }
+  return YES;
+}
+
 - (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style
 {
   if (![cell isKindOfClass:[NSButtonCell class]] || ![cell isBordered] ||
       [cell isKindOfClass:[NSPopUpButtonCell class]]) return NO;
   NSButtonCell *button = (NSButtonCell *)cell;
-  // Custom button cells keep their own bezel, tracking and text paths.
+  // Custom button layouts keep their own drawing and hit geometry.
   if ([button methodForSelector:@selector(drawBezelWithFrame:inView:)] !=
-      [NSButtonCell instanceMethodForSelector:@selector(drawBezelWithFrame:inView:)]) return NO;
-  if ([button isTransparent] || [button imagePosition] == NSImageOnly) return NO;
+      [NSButtonCell instanceMethodForSelector:@selector(drawBezelWithFrame:inView:)] ||
+      [button methodForSelector:@selector(drawInteriorWithFrame:inView:)] !=
+      [NSButtonCell instanceMethodForSelector:@selector(drawInteriorWithFrame:inView:)]) return NO;
+  if ([button isTransparent] || [button showsBorderOnlyWhileMouseInside] ||
+      [button imagePosition] == NSImageOnly) return NO;
   NSInteger highlights = [button highlightsBy];
   NSInteger showsState = [button showsStateBy];
   // Older Gorm archives represent plain push buttons with the legacy
@@ -598,9 +895,14 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
     BOOL embedded = embeddedWindow(window);
     NSButtonCell *cell = [(NSButton *)view cell];
     NSButtonCell *defaultCell = [window defaultButtonCell];
-    if (!window || (![window isVisible] && !embedded) ||
-        (defaultCell != cell && (defaultCell || ![[cell keyEquivalent] isEqualToString:@"\r"]))) {
+    if (!window || (![window isVisible] && !embedded)) {
       [defaultViews removeObject:view];
+    } else if (defaultCell != cell && (defaultCell || ![[cell keyEquivalent] isEqualToString:@"\r"])) {
+      // The window can transfer its default role while the focused cell's
+      // Return equivalent is temporarily disabled. Retire the old pulse
+      // only after scheduling its ordinary (possibly focused) face.
+      [defaultViews removeObject:view];
+      [view setNeedsDisplay:YES];
     } else if (activeButtonWindow(window) &&
                (!trackingButton || [trackingButton window]!=window || trackingButton==view)) {
       [view setNeedsDisplay:YES];
@@ -640,6 +942,20 @@ static void drawRasterButton(NSRect frame, NSView *view, BOOL small, BOOL enable
   // Pointer-down selects the accent palette. The heartbeat stops while held.
   CGFloat tint = held ? 0 : .5+.5*sin([NSDate timeIntervalSinceReferenceDate]*4.0);
   NSButtonCell *button=(NSButtonCell *)cell;
+  const NXTTigerRoundedModel *rounded=!suppliedButtonImage(button)&&plainRegularCaption(button)?
+    NXTTigerRoundedForTitle([[button title] UTF8String]):NULL;
+  if(rounded) {
+    const char *name=!enabled?"disabled":focused?
+      (held?"focused-held":isDefault?"focused-pulse":"focused-paused"):
+      (held?"held":isDefault?"pulse":"paused");
+    const NXTTigerRoundedVariant *variant=NXTTigerRoundedVariantNamed(rounded,name);
+    int phase=(int)lround(tint*47);
+    if(variant&&drawFittedRounded(rounded,variant,frame,view,phase,47)) {
+      if(getenv("NEXTSPACE_TIGER_CONTROL_TRACE"))fprintf(stderr,"NXT_TIGER rounded %s %s %d/47\n",rounded->title,name,phase);
+      fittedCaptionCell=button;
+      return;
+    }
+  }
   if (getenv("NEXTSPACE_TIGER_CONTROL_TRACE") && usesFittedCaption(button))
     fprintf(stderr,"NXT_TIGER button draw %s %s\n",[NSStringFromClass([view class]) UTF8String],
         [[button title] UTF8String]);

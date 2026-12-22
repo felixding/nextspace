@@ -1,76 +1,1656 @@
 {
-  "name": "regular-default-save-pulse",
-  "reference": {
-    "role": "regular-save",
-    "capture": "aqua-save-pulse-1",
-    "state": "pulse",
-    "phase": 0.9574468085106383,
-    "tint": 1,
-    "focused": false,
-    "sha256": "17fe297977c269b71df1ed36c6bbf8a45a9f22fb5d417b240fa972846817369d",
-    "face_sha256": "dcc69c4e1e2ee6b6cf71ce6baa167fa1ce3c974601a63b7bb6799bd29a3b12f9",
-    "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
-    "backdrop_sha256": "aec42234ef35856b39b74e2ae057e6959403241f206f8447a92041ffd86040ae",
-    "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e"
-  },
-  "cell_size": [
-    91,
-    34
-  ],
-  "caption": "Save",
-  "font": {
-    "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
-    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
-  },
-  "input_sha256": {
-    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "61b02fd02fdfe38452d400fcea4830d47a0756ab66ec272b34718bafcd6a5828",
-    "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
-    "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
-    "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
-    "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
-    "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
-    "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
-    "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
-    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "23488552107faa1e980343a467ff1ce60c96cce10bd97298c149b7fdca8368a0",
-    "Tests/Tiger/Fitting/ColorButton.c": "08cd4e40d8cab0cc1da4e6cc273d98972a048730d516f805234fc48fde6736b5",
-    "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
-    "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
-    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52"
-  },
-  "caption_fit": {
-    "preferred_contour_spacing": [
-      0.75,
-      0.6,
-      0.75,
-      0.75
-    ]
-  },
-  "fill_probe_x": 25,
-  "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
-  "source_relocations": {
-    "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
-    "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
-  },
-  "expected_native_sha256": {
-    "100": "17fe297977c269b71df1ed36c6bbf8a45a9f22fb5d417b240fa972846817369d",
-    "125": "b7cf03104fdbccf241ebe04162bcc35c409817c7ea533f0bfcb311b6244af145",
-    "150": "1f6c3dbf3c3b15e4928eb66c42129a294a92e0e0ada0a16886c592be8e2dbac7",
-    "175": "52dc75af95f0b00ef456e30effa6fe78d4c47d798f0d57f912884cd18f9577c7",
-    "200": "b9c54c4043a6b2258c4e60cfe37b2df66c39622ffa1b4dfc3360036b61ec4af1"
-  },
+  "name": "regular-default-save",
   "model": "rounded-button",
-  "reference_adapter": "Fitting.rounded_reference",
-  "model_adapter": "Fitting.color",
-  "parameter_seeds": {
-    "caption": {
-      "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
-      "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+  "cases": [
+    {
+      "name": "save-pulse-1",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "screen-pulse-1",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-1",
+        "state": "pulse",
+        "tint": 1,
+        "focused": false,
+        "phase": 0.9574468085106383,
+        "sha256": "17fe297977c269b71df1ed36c6bbf8a45a9f22fb5d417b240fa972846817369d",
+        "face_sha256": "dcc69c4e1e2ee6b6cf71ce6baa167fa1ce3c974601a63b7bb6799bd29a3b12f9",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "aec42234ef35856b39b74e2ae057e6959403241f206f8447a92041ffd86040ae"
+      },
+      "id": "screen-pulse-1",
+      "export_adapter": "Fitting.rounded_layers",
+      "composition": "calibrated-premultiplied",
+      "expected_native_sha256": {
+        "100": "17fe297977c269b71df1ed36c6bbf8a45a9f22fb5d417b240fa972846817369d",
+        "125": "7b4b33b6efc4c06645c4e6ea47b97b7d0025f40b50c518c7e6390c6e05615c43",
+        "150": "2d449cf3a9a9fe5562e17dc718e2cf13013c74019eda02342fd4f8bf5eddae00",
+        "175": "b7548f1db8421285cfd53e55f2c166267ef6888faca1d44e0747f2ac104a6f5d",
+        "200": "ed5b91ec2013aa6051cf2d7bf7f6dafaa0edef7f533c46205999f9f9106590be"
+      }
+    },
+    {
+      "name": "save-replay-pulse-1",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "pulse",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-1",
+        "state": "pulse",
+        "tint": 1,
+        "focused": false,
+        "phase": 0.9574468085106383,
+        "sha256": "862989b7e8dce71030f2f8993f1211989648ed84b4ee656f531af6ec66f611f2",
+        "face_sha256": "dcc69c4e1e2ee6b6cf71ce6baa167fa1ce3c974601a63b7bb6799bd29a3b12f9",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "endpoints_sha256": "820a9a9b1f03b60f8db07b8be0b49e95d8fe7fc76341a98a68e3740dff30ba5e"
+      },
+      "id": "replay-pulse-1",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "phase_steps": 47,
+      "expected_native_sha256": {
+        "100": "862989b7e8dce71030f2f8993f1211989648ed84b4ee656f531af6ec66f611f2",
+        "125": "57650d09076ad93a2759c6b2c91a6ab13e87089b4373c189ec33829ddc582182",
+        "150": "20f1952fb39cc6a0581d1b220ce6a891039629aa27901c5e4979b9f378cfaece",
+        "175": "d1c0e44278877edf9e3eab0a26c75fc65b6f550bda2ea16151b9c26d96264ba3",
+        "200": "e775577251a4ba05096f0a7f8181086a61217e93326a79b862a4e366bfe00a3a"
+      },
+      "expected_animation_sha256": {
+        "100": "abcb11804549b84591989dcf8dc2100801d0bb037dc3ed1210942addbe49bd14",
+        "125": "74cd03ac302f336dff7dd0b4fd5709bc4d4a30274a34d229e90e94c82ba7473c",
+        "150": "a7ac9c48c35c8f5c97518c225cc104ac5cef88e9a690effc3a44e2ff3284d2e3",
+        "175": "c67a44c0e6a0d8bb0b869054fb74371793f7d26916a5b2b36ab30491a0927365",
+        "200": "a808313aaececafe1d4418aff6074c7ea5c21bdbf5d722ede554c8758152f4f3"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-pulse-2",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "screen-pulse-2",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-2",
+        "state": "pulse",
+        "tint": 1,
+        "focused": false,
+        "phase": 0.0851063829787234,
+        "sha256": "35b94af29d1be9273f37758abb385458361ca7227404e939931b476c9e50daf2",
+        "face_sha256": "82ab7dbe0c802635d62e4e80e027619e728698449f0a11684316e62109339e78",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "aec42234ef35856b39b74e2ae057e6959403241f206f8447a92041ffd86040ae"
+      },
+      "id": "screen-pulse-2",
+      "export_adapter": "Fitting.rounded_layers",
+      "composition": "calibrated-premultiplied",
+      "expected_native_sha256": {
+        "100": "35b94af29d1be9273f37758abb385458361ca7227404e939931b476c9e50daf2",
+        "125": "77202f7f590dd8b647a7b32b6ff7d4380942cf4f3d0bb9c43e3f1da2d673e741",
+        "150": "b7e028e8e6cf39ec0bc43f60e87d68b5d60ca18b22772ae75cd4e329f5b13fd2",
+        "175": "a2266e6955f70fa3376fa4ddc685346dadd3c47d5a0e03bb7552eb31fe183155",
+        "200": "50b22d19619fc8e2dc099ab9424544cdf7b725fff9412ec2b949df7e49b59fa4"
+      }
+    },
+    {
+      "name": "save-replay-pulse-2",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "pulse",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-2",
+        "state": "pulse",
+        "tint": 1,
+        "focused": false,
+        "phase": 0.0851063829787234,
+        "sha256": "a5c0781ac6c4c8b44921c6ea83fd08c0e73d04925511c4e861c81274657e48cd",
+        "face_sha256": "82ab7dbe0c802635d62e4e80e027619e728698449f0a11684316e62109339e78",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "endpoints_sha256": "820a9a9b1f03b60f8db07b8be0b49e95d8fe7fc76341a98a68e3740dff30ba5e"
+      },
+      "id": "replay-pulse-2",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "a5c0781ac6c4c8b44921c6ea83fd08c0e73d04925511c4e861c81274657e48cd",
+        "125": "3fbf075d49497dfbf2bd372adc41fdd6d336a2f5e26d677686f906c4da270287",
+        "150": "f24165c7ddfe3ea2fb0d2f4a6b70e3091f45cecea81cbb951d3029c90e06c4c6",
+        "175": "1a052e6ff2835ac2dcc9643d36c83aab20874192c32acab827a2bbb68e2aaaad",
+        "200": "64d4ce23b9ed13b3a224962b89864fd0fcc7cb4fb80e9a66828691784aa96990"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-paused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "screen-paused",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-paused",
+        "state": "paused",
+        "tint": 1,
+        "focused": false,
+        "sha256": "d2016c541b0f4d53270626a719dc2d4dbecaaf6df9efa96c5a187bf49137656e",
+        "face_sha256": "84c55ec3aaa2175fa5114fb8210d725c3d13e0454056c79498586487edbca6d0",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "aec42234ef35856b39b74e2ae057e6959403241f206f8447a92041ffd86040ae"
+      },
+      "id": "screen-paused",
+      "export_adapter": "Fitting.rounded_layers",
+      "composition": "calibrated-premultiplied",
+      "expected_native_sha256": {
+        "100": "d2016c541b0f4d53270626a719dc2d4dbecaaf6df9efa96c5a187bf49137656e",
+        "125": "3ca333ccc278b7919595eae1b9fe9e7fabbbfb6a7c68f928bccb66fb77edf5eb",
+        "150": "395bfeb042d981f5a553af698427a831fb5117cf59f0b42837a2ae2c6afbf3e8",
+        "175": "fdf584fa9ae3e52dfa918281a12a64832b8d5bae2d4eeff8097eb0b19b6ce333",
+        "200": "d6363b0ab0797ad213bb02a26282bbbdbaaf142d809d85c210d9e05968978b06"
+      }
+    },
+    {
+      "name": "save-replay-paused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "paused",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-paused",
+        "state": "paused",
+        "tint": 1,
+        "focused": false,
+        "sha256": "18ed42f6488afee33e7c36889dfdc380ae036d3f0e8e454336c28f4758944e7c",
+        "face_sha256": "84c55ec3aaa2175fa5114fb8210d725c3d13e0454056c79498586487edbca6d0",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2"
+      },
+      "id": "replay-paused",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "18ed42f6488afee33e7c36889dfdc380ae036d3f0e8e454336c28f4758944e7c",
+        "125": "6b68fbedb1ce70170c61b099e3016e31b4915c23700f1aad2187abc47af372f2",
+        "150": "960bd176e61eabb4580f3c667080cbaa9182b06f73bcdb32b4ae8b625da8b27e",
+        "175": "5fb3b404693ffcedee6135c446af468aaea30db9630ad33a862104332839fb61",
+        "200": "f1f6f4f258328645f6f583d4e6ca027978f06b58fe5448891f3aafe5b7a45281"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-held",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "screen-held",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-held",
+        "state": "held-paused",
+        "tint": 1,
+        "focused": false,
+        "sha256": "6ffd9061920a1cc88830414e707ad4c9342bb59e3b3472a40ec8fb5aab9e7e13",
+        "face_sha256": "4b50e31af16dfc562d5a89d8542accabab41e89696210883fd118b84ebb23730",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "aec42234ef35856b39b74e2ae057e6959403241f206f8447a92041ffd86040ae",
+        "source_sha256": "ccde8f7be8c231093226a708f47890995f1c6be4de6d71e9c83c599eea1aa43d",
+        "occlusion_rects": [
+          [
+            84,
+            33,
+            92,
+            40
+          ]
+        ]
+      },
+      "id": "screen-held",
+      "export_adapter": "Fitting.rounded_layers",
+      "composition": "calibrated-premultiplied",
+      "expected_native_sha256": {
+        "100": "6ffd9061920a1cc88830414e707ad4c9342bb59e3b3472a40ec8fb5aab9e7e13",
+        "125": "07853363503b323b597d45e6cd0917d3e86c40b5cc0fdb9bfe7b08baad1ca305",
+        "150": "662e0c757365eb2da49a7f43f78fad6a2189ebf58baeb5276405cb64ff64e29c",
+        "175": "b6e5542e0ddb0de0ea3efd35907762b204b4a74fd649589bac6461b8125ad279",
+        "200": "4fe51965d4206936d095d680790bfdf9292e68cfe46dcf8013b941c84dc27416"
+      }
+    },
+    {
+      "name": "save-replay-held",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "held",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-held",
+        "state": "held-paused",
+        "tint": 1,
+        "focused": false,
+        "sha256": "40fd26bfbabfd843a9a061a524bb9576b4b15888d5b34ae79728189497cf290a",
+        "face_sha256": "4b50e31af16dfc562d5a89d8542accabab41e89696210883fd118b84ebb23730",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2"
+      },
+      "id": "replay-held",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "40fd26bfbabfd843a9a061a524bb9576b4b15888d5b34ae79728189497cf290a",
+        "125": "9766ce16589813472911ffd80930466456db6c2b28b3959da99cc31c35ca229e",
+        "150": "c4af767436cf23b3148eb4b1f091c9a2769d02f2851e7d0def21edc4a016b6c1",
+        "175": "f93077b1747b1425bd2c087947a6bf0377d06b5633de179ee700ac2873c0b479",
+        "200": "e954ac37b12a6412609b7dbe0c2bb7efff8c17def888037ea8fca0f95a6e6e5f"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-replay-pulse-1-focused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "focused-pulse",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-1",
+        "state": "pulse",
+        "tint": 1,
+        "focused": true,
+        "phase": 0.9574468085106383,
+        "sha256": "1ddc8a94a89395d06fcc57882a9aecbc3081a5b7e1136c9631752470bda57bcc",
+        "face_sha256": "dcc69c4e1e2ee6b6cf71ce6baa167fa1ce3c974601a63b7bb6799bd29a3b12f9",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "endpoints_sha256": "820a9a9b1f03b60f8db07b8be0b49e95d8fe7fc76341a98a68e3740dff30ba5e",
+        "halo_mask_sha256": "078b65828a4b66f16fa70c790ddc403c459ebc575d09d18934b3c8f464971584",
+        "halo_rgba_sha256": "483576f47d3cf205cb918890e5f2d1c1ed0568f291749e8aa7c71db8057ef719"
+      },
+      "id": "focused-pulse-1",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "phase_steps": 47,
+      "expected_native_sha256": {
+        "100": "1ddc8a94a89395d06fcc57882a9aecbc3081a5b7e1136c9631752470bda57bcc",
+        "125": "b547dd66b4098b44c814b2f5b0473a3ac72b1920fc51d5b0df9ae2b6b461b0a3",
+        "150": "5abcb495eb64695829892bddb9cdc1a71e5ec429f149a92c4ee7f47a65588132",
+        "175": "2534216078852580b3d5c9ba2e24ed19b73741233a6a7201622a34045a14c7dd",
+        "200": "d6f09576c375f70be448edd2cb2aa4944f60b0836252918193f4795dfab80975"
+      },
+      "expected_animation_sha256": {
+        "100": "b5aeb12d892e61713495f5b4f423168b49f28e638658b5c04b2884b35af0c3bb",
+        "125": "efd515440811add319e25ac3b7d982714e5f3266e9243f9fa392ca422a3eb198",
+        "150": "fec48666a7a49c85bc995cc62b4ffffbbc951933837b8037ec5b744fa699e2ef",
+        "175": "17d3988c3a96b3e40169c9d0ba6b07fd89de05c51ffe0a7bebf1952ea9469358",
+        "200": "6cbc84b1caac2b2a1ac5b44359ed009decc3ad8c5292fcaacff7f431b45d5605"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-replay-pulse-2-focused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "focused-pulse",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-pulse-2",
+        "state": "pulse",
+        "tint": 1,
+        "focused": true,
+        "phase": 0.0851063829787234,
+        "sha256": "c7aac73063e5259e362fa2de7e858e488acf4939011eae274cf2286c0ead4b02",
+        "face_sha256": "82ab7dbe0c802635d62e4e80e027619e728698449f0a11684316e62109339e78",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "endpoints_sha256": "820a9a9b1f03b60f8db07b8be0b49e95d8fe7fc76341a98a68e3740dff30ba5e",
+        "halo_mask_sha256": "078b65828a4b66f16fa70c790ddc403c459ebc575d09d18934b3c8f464971584",
+        "halo_rgba_sha256": "483576f47d3cf205cb918890e5f2d1c1ed0568f291749e8aa7c71db8057ef719"
+      },
+      "id": "focused-pulse-2",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "c7aac73063e5259e362fa2de7e858e488acf4939011eae274cf2286c0ead4b02",
+        "125": "4574878827eb9b6b3e4a852df348b73a93d6d206a26f26bc50fa9a7ef1c90e97",
+        "150": "a54ad25dca04e3e76b7d8a5439d3fcdace61b8277f62e12e8d6f857feed799d5",
+        "175": "e8e459d3d856d1de1f749558d2ded2d0c8e3c4b94a34a8920d29e460b2c831aa",
+        "200": "d932862499994be7ff0827fab896966f7c20c63d9141f376852e8be27bc2d54e"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-replay-paused-focused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "focused-paused",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-paused",
+        "state": "paused",
+        "tint": 1,
+        "focused": true,
+        "sha256": "68e9faba7b01807272ffd367b5e1763b456caca8a21204a484daacab4ceb3a70",
+        "face_sha256": "84c55ec3aaa2175fa5114fb8210d725c3d13e0454056c79498586487edbca6d0",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "halo_mask_sha256": "078b65828a4b66f16fa70c790ddc403c459ebc575d09d18934b3c8f464971584",
+        "halo_rgba_sha256": "483576f47d3cf205cb918890e5f2d1c1ed0568f291749e8aa7c71db8057ef719"
+      },
+      "id": "focused-paused",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "68e9faba7b01807272ffd367b5e1763b456caca8a21204a484daacab4ceb3a70",
+        "125": "02038fc8ebd864d8ef3ba07e8b7448ed4c9167a5132320bab182c83b8663ff8d",
+        "150": "40918024663b23a9617f67704e89be57b3ba97f9bb9bf338c447193f822ccc50",
+        "175": "ab6fa64df5dc1891188d57d9cf9b6fa1f69a2300e6fed7e36747faeada31a93a",
+        "200": "b386c46ed2390c879de3f43ab6a6b68be6b9f93d7f5b983c1312c21a16f1b25f"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-replay-disabled",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "disabled",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-paused",
+        "state": "paused",
+        "tint": 1,
+        "focused": false,
+        "replay_state": "disabled",
+        "sha256": "5c929739025294f8dd9827eaa2018fc5ae3ce3912e378f126d877db792d10726",
+        "face_sha256": "5b1bd8a8498fe09205f9f5b76e71c7956f656ba63d59f8ae6af09f374c3d06d9",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2"
+      },
+      "id": "replay-disabled",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "caption_gray": 127.505865,
+      "expected_native_sha256": {
+        "100": "5c929739025294f8dd9827eaa2018fc5ae3ce3912e378f126d877db792d10726",
+        "125": "7c69a68e943f1b68a633c3334eb6c8b5e643ba49e6924f8c8b87dee5454fa83f",
+        "150": "a8776511ae70fa5e7f9c3ef538e6949e620f5e1971a3b6dd131990687c6987d1",
+        "175": "9c9e617d18501a4603e579188ce9865a60af69db673bbe9e558a149e7efe5f5e",
+        "200": "81550ee4f1d5d7f69e2f9cbf2916119bff441465f881b8730d9e4fc716b31825"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "save-replay-held-focused",
+      "cell_size": [
+        91,
+        34
+      ],
+      "caption": "Save",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+        "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+        "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+        "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+        "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+        "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+        "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+        "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+        "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Tests/Tiger/Fitting/color.py": "41752a3ceea0380a1b838ac851e3ed5705d7040c961608902885fbd915efd09f",
+        "Tests/Tiger/Fitting/rounded_reference.py": "55961b757cedce6bb9e29b70d2d7c5b26e4ab7cfdcf6af02c75996f76e5ebe9e",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+        "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+        "Libraries/NativeUI/Tiger/Fitted/RoundedRegistry.c": "313d9ca3c882b9399ce3cbd190739f87e247cf0bb13ca59f67a03423483619b5"
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.6,
+          0.75,
+          0.75
+        ]
+      },
+      "fill_probe_x": 25,
+      "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+      "source_relocations": {
+        "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+        "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+      },
+      "model": "rounded-button",
+      "reference_adapter": "Fitting.rounded_reference",
+      "model_adapter": "Fitting.color",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-save/caption-seed.json",
+          "sha256": "a0e108920e92208e9dbb70cde60541c0e5b78a2110184c90a122421060c9face"
+        }
+      },
+      "title": "Save",
+      "variant": "focused-held",
+      "reference": {
+        "role": "regular-save",
+        "capture": "aqua-save-held",
+        "state": "held-paused",
+        "tint": 1,
+        "focused": true,
+        "sha256": "8128e6638d25b0aed5a7d00ccab4e045d268918c587b1c9a8572e73a521616ff",
+        "face_sha256": "4b50e31af16dfc562d5a89d8542accabab41e89696210883fd118b84ebb23730",
+        "ink_sha256": "0431ea38ad11354a5ad63f45a32e9d0285d4630ba27a309f7857fcc9180ef47d",
+        "glyph_ink_sha256": "544cbfee509ed67d91173a6f1e9cec675708c38c53916cb4c502fcd84fe4649e",
+        "backdrop_sha256": "08af46d794daaff52522e9759c30c21e7e3790d77877adb043664feb19dc79c2",
+        "halo_mask_sha256": "078b65828a4b66f16fa70c790ddc403c459ebc575d09d18934b3c8f464971584",
+        "halo_rgba_sha256": "483576f47d3cf205cb918890e5f2d1c1ed0568f291749e8aa7c71db8057ef719"
+      },
+      "id": "focused-held",
+      "replay_backing": 170,
+      "composition": "premultiplied",
+      "export_adapter": "Fitting.rounded_layers",
+      "expected_native_sha256": {
+        "100": "8128e6638d25b0aed5a7d00ccab4e045d268918c587b1c9a8572e73a521616ff",
+        "125": "a2ce1147beace4abb0d8029d4e21f36a1979aa9e2991c808105fdd195c3cc6cf",
+        "150": "386704effd7d8eee8fb549a0fcb7020b7060d8856e903d704365884a881186ac",
+        "175": "295beda7ccae40b1c0f49c647e6f267df5bcb2253112a97f0bdacbd72c228a54",
+        "200": "7ace205f4baf0c8d372fcfbfc3b1bfa4275220a828e164755888c4a82c56f8db"
+      },
+      "allocation_checks": [
+        {
+          "name": "compact",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ]
+        },
+        {
+          "name": "reflow",
+          "reference_rect": [
+            0,
+            5,
+            97,
+            30
+          ],
+          "allocation_size": [
+            100,
+            30
+          ],
+          "matches": [
+            {
+              "source": [
+                0,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                0,
+                0
+              ]
+            },
+            {
+              "source": [
+                74,
+                0,
+                23,
+                30
+              ],
+              "destination": [
+                77,
+                0
+              ]
+            }
+          ]
+        }
+      ]
     }
-  },
+  ],
   "qualification": {
     "original_replays": [
       "ordinary-push-button-intel",
@@ -193,6 +1773,249 @@
           "Libraries/NativeUI/Tiger/TigerPushButton.c"
         ]
       }
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "construction"
+      },
+      {
+        "name": "pointer",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "programmatic",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "tooltip",
+        "all_scales": true
+      },
+      {
+        "name": "default_return",
+        "all_scales": true
+      },
+      {
+        "name": "lifetime",
+        "all_scales": true
+      },
+      {
+        "name": "appearance_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "appkit_ownership"
+      },
+      {
+        "name": "exact_installed_pixels"
+      },
+      {
+        "name": "installed_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_held_pixels"
+      },
+      {
+        "name": "installed_held_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_disabled_pixels"
+      },
+      {
+        "name": "installed_disabled_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_focused_pixels"
+      },
+      {
+        "name": "installed_focused_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_notifications",
+        "all_scales": true
+      },
+      {
+        "name": "external_accessibility",
+        "all_scales": true,
+        "toolkits": [
+          "GNUstep"
+        ]
+      },
+      {
+        "name": "external_accessibility_notifications",
+        "all_scales": true,
+        "toolkits": [
+          "GNUstep"
+        ]
+      },
+      {
+        "name": "installed_rounded_pulse_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_paused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "save_pointer",
+        "all_scales": true
+      },
+      {
+        "name": "save_context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "save_disabled",
+        "all_scales": true
+      },
+      {
+        "name": "save_focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "save_accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_focused-pulse_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_focus-lost_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_focused-held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rounded_focused-paused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "toolkits": [
+          "GNUstep"
+        ]
+      },
+      {
+        "name": "real_alert_pixels",
+        "toolkits": [
+          "GNUstep"
+        ]
+      }
     ]
-  }
+  },
+  "installed_adapter": "Fitting.rounded_installed",
+  "installed_control": {
+    "title": "Save",
+    "prefix": "native-save",
+    "phase_steps": 47,
+    "stable_reference_cases": {
+      "paused": "replay-paused",
+      "held": "replay-held",
+      "disabled": "replay-disabled",
+      "focused-held": "focused-held",
+      "focused-paused": "focused-paused"
+    },
+    "driver_operations": [
+      "construction",
+      "pointer",
+      "native_backing",
+      "focus_keyboard",
+      "programmatic",
+      "accessibility",
+      "context_menu",
+      "tooltip",
+      "default_return",
+      "lifetime",
+      "appearance_roundtrip",
+      "appkit_ownership",
+      "exact_installed_pixels",
+      "installed_density_pixels",
+      "exact_installed_held_pixels",
+      "installed_held_density_pixels",
+      "exact_installed_disabled_pixels",
+      "installed_disabled_density_pixels",
+      "exact_installed_focused_pixels",
+      "installed_focused_density_pixels",
+      "accessibility_notifications",
+      "external_accessibility",
+      "external_accessibility_notifications",
+      "default_save_reference",
+      "real_application"
+    ],
+    "animations": [
+      {
+        "capture": "",
+        "state": "pulse",
+        "reference_cases": [
+          "replay-pulse-1",
+          "replay-pulse-2"
+        ]
+      },
+      {
+        "capture": "focused-pulse",
+        "state": "focused-pulse",
+        "reference_cases": [
+          "focused-pulse-1",
+          "focused-pulse-2"
+        ]
+      },
+      {
+        "capture": "focus-lost",
+        "state": "pulse"
+      }
+    ],
+    "real_application_pixels": true
+  },
+  "allocation_checks": [
+    {
+      "name": "compact",
+      "reference_rect": [
+        0,
+        5,
+        97,
+        30
+      ]
+    }
+  ]
 }

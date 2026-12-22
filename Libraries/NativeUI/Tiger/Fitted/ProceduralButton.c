@@ -15,11 +15,22 @@
 #include "focus_parameters.h"
 #include "focus_visual_parameters.h"
 
-enum { CAP=20, TILE=8, ART_HEIGHT=32, SAMPLES=4, BASIS_COUNT=617, HELD_BASIS_COUNT=997 };
+enum { CAP=20, TILE=8, ART_HEIGHT=24, SAMPLES=4, BASIS_COUNT=617, HELD_BASIS_COUNT=997 };
 
 static double clamp(double v,double lo,double hi)
 {
     return v<lo?lo:v>hi?hi:v;
+}
+
+/* Keep the fitted cap coordinates fixed while the central fill reflows.
+ * The optical correction uses reference coordinates, including the phase
+ * of the curved-edge coverage terms. The physical outline uses the caller's
+ * actual allocation. */
+static double fitted_x(double x,int width,int reference_width)
+{
+    if(width==reference_width||x<=CAP)return x;
+    if(x>=width-CAP)return x+reference_width-width;
+    return CAP+(x-CAP)*(reference_width-2*CAP)/(width-2*CAP);
 }
 
 static double bernstein(double t,const double *values,int n)
@@ -174,7 +185,7 @@ static int correction_basis(double x,double y,int width,double *basis)
 static void corrections(double x,double y,int width,double *p,double *a,int flat)
 {
     double basis[BASIS_COUNT];
-    if(correction_basis(x,y,width,basis)!=BASIS_COUNT)return;
+    if(correction_basis(fitted_x(x,width,96),y,96,basis)!=BASIS_COUNT)return;
     const double *p_coeff=flat==168?flat168_premul_coeff:flat==170?flat_premul_coeff:premul_coeff;
     const double *a_coeff=flat==168?flat168_alpha_coeff:flat==170?flat_alpha_coeff:alpha_coeff;
     for(int i=0;i<BASIS_COUNT;i++) {
@@ -266,7 +277,7 @@ static bool render_state_face(int width,int height,double scale,int pw,int ph,in
             p+=sp;a+=sa;
         }
         double basis[HELD_BASIS_COUNT];
-        held_basis((x+.5)/scale-3,(y+.5)/scale-3-vertical,width,basis);
+        held_basis(fitted_x((x+.5)/scale-3,width,96),(y+.5)/scale-3-vertical,96,basis);
         double base=p*255/(SAMPLES*SAMPLES)+shade*(1-a/(SAMPLES*SAMPLES));
         for(int c=0;c<channels;c++) {
             const double *coefficients=state==1?disabledProfiles[shade==168]:
@@ -533,4 +544,87 @@ int render_button_fields(double *pbase,double *abase,double *basis)
         if(correction_basis(x+.5-3,y+.5-3,96,basis+(size_t)i*BASIS_COUNT)!=BASIS_COUNT)return 0;
     }
     return BASIS_COUNT;
+}
+
+/* Shared premultiplied layer fields for independent rounded-control models.
+ * Color and coverage are fitted separately so the same control can be
+ * composited exactly over another neutral backing. */
+#include "RoundedLayer.h"
+
+static void rounded_exact_basis(double x,double y,int width,double *fields)
+{
+    held_basis(x,y,width,fields);
+    /* Ordered compositor quantization is periodic along the fill. The
+     * narrow rim and contact-shadow bands carry its independent phases. */
+    const double centers[]={3.5,5.5,8.5,23.5,26.5};
+    const double pi=3.14159265358979323846;
+    int k=HELD_BASIS_COUNT;
+    for(int b=0;b<5;b++) {
+        double weight=exp(-.5*pow((y-centers[b])/.55,2));
+        fields[k++]=weight;
+        for(int n=1;n<8;n++) {
+            double phase=2*pi*n*x/16;
+            fields[k++]=weight*cos(phase);fields[k++]=weight*sin(phase);
+        }
+        fields[k++]=weight*sin(pi*x);
+    }
+}
+
+int NXTTigerRoundedFields(int width,int height,double *base,double *basis,double *visual)
+{
+    if(width<2*CAP||height<ART_HEIGHT||!base||!basis||!visual)return 0;
+    const int w=width+6,h=height+6;
+    double vertical=(height-34)/2.;
+    for(int y=0;y<h;y++)for(int x=0;x<w;x++) {
+        size_t i=(size_t)y*w+x;
+        double a=0,p=0,*row=visual+i*HELD_VISUAL_COUNT;
+        memset(row,0,HELD_VISUAL_COUNT*sizeof(double));
+        for(int sy=0;sy<SAMPLES;sy++)for(int sx=0;sx<SAMPLES;sx++) {
+            double xx=x+(sx+.5)/SAMPLES-3,yy=y+(sy+.5)/SAMPLES-3-vertical;
+            double sa,sp,fields[HELD_VISUAL_COUNT];
+            sample(xx,yy,width,&sa,&sp);a+=sa;p+=sp;
+            held_visual_fields(xx,yy,width,&sa,fields);
+            for(int k=0;k<HELD_VISUAL_COUNT;k++)row[k]+=fields[k]/(SAMPLES*SAMPLES);
+        }
+        base[2*i]=p*255/(SAMPLES*SAMPLES);base[2*i+1]=a*255/(SAMPLES*SAMPLES);
+        rounded_exact_basis(x+.5-3,y+.5-3-vertical,width,basis+i*NXT_ROUNDED_EXACT_FIELDS);
+    }
+    return NXT_ROUNDED_EXACT_FIELDS;
+}
+
+bool NXTTigerRoundedProfileRaster(const NXTTigerRoundedProfile *profile,int width,int height,int reference_width,
+                                   double scale,int w,int h,bool visual,uint8_t *raw)
+{
+    if(!profile||!raw||width<2*CAP||height<ART_HEIGHT||!isfinite(scale)||scale<1||scale>8||
+       w!=(int)ceil((width+6)*scale)||h!=(int)ceil((height+6)*scale))return false;
+    double vertical=(height-34)/2.;
+    for(int y=0;y<h;y++)for(int x=0;x<w;x++) {
+        double v[4]={0};
+        if(visual) {
+            double fields[HELD_VISUAL_COUNT]={0};
+            for(int sy=0;sy<SAMPLES;sy++)for(int sx=0;sx<SAMPLES;sx++) {
+                double a,b[HELD_VISUAL_COUNT];
+                held_visual_fields((x+(sx+.5)/SAMPLES)/scale-3,(y+(sy+.5)/SAMPLES)/scale-3-vertical,width,&a,b);
+                for(int k=0;k<HELD_VISUAL_COUNT;k++)fields[k]+=b[k]/(SAMPLES*SAMPLES);
+            }
+            for(int c=0;c<4;c++)for(int k=0;k<HELD_VISUAL_COUNT;k++)v[c]+=fields[k]*profile->visual[c*HELD_VISUAL_COUNT+k];
+        } else {
+            double a=0,p=0,fields[NXT_ROUNDED_EXACT_FIELDS];
+            for(int sy=0;sy<SAMPLES;sy++)for(int sx=0;sx<SAMPLES;sx++) {
+                double sa,sp;
+                sample((x+(sx+.5)/SAMPLES)/scale-3,(y+(sy+.5)/SAMPLES)/scale-3-vertical,width,&sa,&sp);
+                a+=sa;p+=sp;
+            }
+            rounded_exact_basis(fitted_x((x+.5)/scale-3,width,reference_width),
+                                (y+.5)/scale-3-vertical,reference_width,fields);
+            for(int c=0;c<4;c++) {
+                v[c]=(c==3?a:p)/(SAMPLES*SAMPLES);
+                for(int k=0;k<NXT_ROUNDED_EXACT_FIELDS;k++)v[c]+=fields[k]*profile->exact[c*NXT_ROUNDED_EXACT_FIELDS+k];
+            }
+        }
+        size_t i=((size_t)y*w+x)*4;
+        raw[i+3]=(uint8_t)lround(clamp(v[3],0,1)*255);
+        for(int c=0;c<3;c++)raw[i+c]=(uint8_t)lround(clamp(v[c],0,clamp(v[3],0,1))*255);
+    }
+    return true;
 }

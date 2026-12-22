@@ -62,6 +62,35 @@ def write_png(path, image):
                            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
+def read_native_png(path):
+    """Read the lossless RGB evidence written by this tool."""
+    data=Path(path).read_bytes()
+    if data[:8]!=b"\x89PNG\r\n\x1a\n":raise ValueError("Invalid native evidence PNG")
+    position=8;compressed=[];width=height=channels=None
+    while position<len(data):
+        length,kind=struct.unpack_from(">I4s",data,position)
+        payload=data[position+8:position+8+length];position+=length+12
+        if kind==b"IHDR":
+            width,height,depth,color,_,_,interlace=struct.unpack(">IIBBBBB",payload)
+            if depth!=8 or color not in (2,6) or interlace:raise ValueError("Unsupported native evidence format")
+            channels=3 if color==2 else 4
+        elif kind==b"IDAT":compressed.append(payload)
+        elif kind==b"IEND":break
+    rows=np.frombuffer(zlib.decompress(b"".join(compressed)),np.uint8).reshape(height,1+width*channels)
+    if np.any(rows[:,0]):raise ValueError("Native evidence includes an unexpected PNG filter")
+    return np.ascontiguousarray(rows[:,1:].reshape(height,width,channels))
+
+
+def compare_pixels(actual,expected,diff_path=None):
+    if actual.shape!=expected.shape:raise ValueError("Native pixel allocations differ")
+    delta=np.abs(actual.astype(np.int16)-expected.astype(np.int16))
+    different=np.any(delta!=0,axis=2)
+    if diff_path is not None:
+        heat=np.zeros_like(actual);heat[different,0]=np.minimum(255,30+8*delta.max(axis=2)[different])
+        write_png(diff_path,heat)
+    return {"differing_pixels":int(different.sum()),"pixel_diff":metrics(actual,expected)}
+
+
 def roi(box):
     x0, y0, x1, y1 = box
     return slice(y0, y1), slice(x0, x1)

@@ -632,6 +632,62 @@
       "size": 41402,
       "tracked": "Tests/Tiger/Tools/replays/checkbox-focus-transition/verify.py"
     },
+    ".aqua-tab-input/checkbox-intel-qa/raw/accounts-disabled-idle.png": {
+      "sha256": "f15119e3388248f6363d2a0157fb558aaf243409b5462a28be30731c253bdd75",
+      "size": 446758
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-focus-off-after-space.png": {
+      "sha256": "9dbfbecf6685d5d12411ed4125df48f758cd9fafce24ec23d41e00ffbfd3a18f",
+      "size": 369300
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-focus-on-after-space.png": {
+      "sha256": "0cb83f1eaaf47a4bdb89328ce69a4fdb551686ff1438e7fcdd403bfdcccb766b",
+      "size": 369372
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-focus-on-fresh.png": {
+      "sha256": "f0ee42124a5a22126de1e8a0e53ed1399f38c81f6badc4105153448995bca278",
+      "size": 369373
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-idle-off.png": {
+      "sha256": "ad39e051ecc2872034d06a4cd9b864e845c8ab99a73f88bfba7b00988276630c",
+      "size": 369351
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-idle-on.png": {
+      "sha256": "512d33c79f848ea0dcdc661bb5404874cb40cc90393ac16bddb03808f079b305",
+      "size": 369007
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-off-after-cancel.png": {
+      "sha256": "d8628b90723c6e38fd0d7dfeb0fa24b0f883b3e3021179eaf6aad8a0c434326b",
+      "size": 369339
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-off-drag-out.png": {
+      "sha256": "1a4905ba341f77f9fc92576a507bfa7867e556687f9c5c4f99cdfa645397c03f",
+      "size": 369443
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-off-held.png": {
+      "sha256": "ee20b1e4eafaf49d51763c39f7502bec3f53ec2f3ee936f88d8ff055cb6a4e06",
+      "size": 369390
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-off-reentered.png": {
+      "sha256": "8af2f43ff1287cf4e70a0850008f59e530643413cf3d2f3979a676624871b0dc",
+      "size": 369501
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-on-drag-out.png": {
+      "sha256": "9a2fa094bd09557caea2bd2360615065b819cfae040ba17feaa84ab1a149486d",
+      "size": 369200
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-on-held.png": {
+      "sha256": "6206323c07cb3ee9c178fcd19f1943eee78f1a47d377eb04eef7b7431795af31",
+      "size": 369523
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-on-reentered.png": {
+      "sha256": "8326a880251419723ee419753b3f10726583fe311a243b4d80ffba5d9023e2ba",
+      "size": 369526
+    },
+    ".aqua-tab-input/checkbox-intel-qa/raw/find-tab-all-second.png": {
+      "sha256": "1c98a34f59e85663863b45de07ae4dc3f1c7c3d62bce5360995907a0ae72d94d",
+      "size": 369356
+    },
     ".aqua-tab-input/checkbox-intel-qa/raw/finder-ready.png": {
       "sha256": "70126582ef37a918242045f046bc91479bb41dfef3e13bda6ca010a61e99d0b2",
       "size": 495213
@@ -4252,6 +4308,18 @@
       "sha256": "6582bdbcbb0673234574d7b1c4474e16a4b6f9b8cdfcad7bb917533adfbd4b4a",
       "size": 276100
     },
+    ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-disabled-idle.png": {
+      "sha256": "8ed6f6c2202df04d0bcfa540c2b574e5894de0e98c1309ad4b5c4c54800bfeec",
+      "size": 2221
+    },
+    ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-held.png": {
+      "sha256": "9765c5414021ec01f3c549233b73cbacf794eed6b9e5800ac7ed2fdb2a51e419",
+      "size": 2403
+    },
+    ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-idle.png": {
+      "sha256": "c0a6a6e42d467a67156869ed773734a74db722d89ed03bff7762db747ade1c95",
+      "size": 2407
+    },
     ".aqua-tab-input/regular-checkbox-intel-mixed/receipt.json": {
       "sha256": "3afe1efd3ff9f60a1924ddb3e604de24e2988b59ad7314d95b657d06c4a3a925",
       "size": 55316
@@ -4850,6 +4918,16 @@
     ".aqua-tab-input/shared-general-caption/vm.py": {
       "sha256": "67c40a323ed9a9a232e20301a4df965313bc0a3c1a8bd667ce3426cc95eafcad",
       "size": 1267
+    },
+    ".aqua-tab-input/stock-checkbox/input-reference.py": {
+      "sha256": "00d5bdd1b8b719a7ce80a710a97e99b58f4453caf2dd9a998e3ad870107a22e8",
+      "size": 3390,
+      "tracked": "Tests/Tiger/Tools/replays/stock-checkbox/input-reference.py"
+    },
+    ".aqua-tab-input/stock-checkbox/services.py": {
+      "sha256": "d15456056534dbfd105fa5b541e79071429af9d7beacc4f9a3f53a9659139af6",
+      "size": 1440,
+      "tracked": "Tests/Tiger/Tools/replays/stock-checkbox/services.py"
     },
     ".aqua-tab-input/stock-control-proof/installed.log": {
       "sha256": "4a28659d1d8a339108d532782d6109f954329cb781e7de2a781ee118fa2f58a5",

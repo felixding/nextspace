@@ -211,6 +211,43 @@ def fit_glyph(points,topology,ink,gamma,maximum_iterations=(150,200,200),regular
     return result.tolist(),best[0],outline_crossings(result,topology)
 
 
+def recover_outline(points, topology, ink, gamma):
+    """Escape a zero-area derivative and remove small loops after refitting."""
+    points=np.asarray(points)
+    model=glyph_model(points,topology,ink)
+    area=caption.coverage(caption.t(points),model,ink.shape).numpy()
+    missing=np.argwhere((area<1e-8)&(ink>0))
+    candidates=[points]
+    for y,x in missing:
+        center=np.array([x+.5,y+.5])
+        distance=np.linalg.norm(points-center,axis=1)
+        closest=points[np.argmin(distance)]
+        direction=center-closest
+        if np.linalg.norm(direction)<1e-8:continue
+        direction/=np.linalg.norm(direction)
+        for radius in (.8,1.3,2.):
+            influence=np.exp(-.5*(distance/radius)**2)[:,None]
+            for step in (.9,1.5):
+                candidates.append(points+step*influence*direction)
+    score=glyph_score(points,topology,ink,gamma)
+    crossings=outline_crossings(points,topology)
+    best=((score[0],crossings,score[1],score[2]),points.tolist(),topology,score,crossings)
+    for candidate in candidates:
+        fitted,score,crossings=fit_glyph(candidate,topology,ink,gamma,
+            maximum_iterations=(140,180,200),regularization=.1)
+        current_topology=topology
+        if crossings:
+            clean,clean_topology=remove_outline_loops(fitted,topology)
+            clean_score=glyph_score(clean,clean_topology,ink,gamma)
+            clean_crossings=outline_crossings(clean,clean_topology)
+            if (clean_score[0],clean_crossings,clean_score[1])<(score[0],crossings,score[1]):
+                fitted,current_topology,score,crossings=clean,clean_topology,clean_score,clean_crossings
+        key=(score[0],crossings,score[1],score[2])
+        if key<best[0]:best=(key,fitted,current_topology,score,crossings)
+        if best[0][:2]==(0,0):break
+    return best[1:]
+
+
 def fit_caption(font,text,glyph_ink,settings,seed=None):
     """Fit each independent glyph against its own private evaluation coverage."""
     independent=initialize_caption(font,text,glyph_ink)
@@ -228,6 +265,8 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
             points=seed["points"][index];topology=seed["contours"][index]
             score=glyph_score(points,topology,ink,gamma)
             crossings=outline_crossings(points,topology)
+            if score[0] or crossings:
+                points,topology,score,crossings=recover_outline(points,topology,ink,gamma)
             if score[0]==0 and crossings==0:
                 result["points"].append(points);result["contours"].append(topology)
                 result["glyph_fits"].append({"glyph":character,"source":"verified-seed","score":score,"crossings":crossings})
@@ -254,6 +293,8 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
                 "contours":[independent["contours"][index]],"gamma":gamma},density)
             topology=glyph["contours"][0]
             points,score,crossings=fit_glyph(glyph["points"][0],topology,ink,gamma)
+            if score[0] or crossings:
+                points,topology,score,crossings=recover_outline(points,topology,ink,gamma)
             print(f"Signed glyph {character!r}, contour spacing {density:g}: {score[0]} differences, {crossings} crossings",flush=True)
             if crossings and score[0]<=3:
                 clean,clean_topology=remove_outline_loops(points,topology)

@@ -9,6 +9,7 @@ from hashlib import sha256
 import json
 import math
 import os
+import re
 import select
 import shlex
 import shutil
@@ -18,7 +19,7 @@ import sys
 import time
 
 from PIL import Image, ImageChops
-from measurements import backing_measurement
+from measurements import backing_measurement, native_device_rect
 
 TOOLKITS=("GNUstep","GTK 2","GTK 3","GTK 4","Qt Widgets")
 SCALES=(("100",120),("125",150),("150",180),("175",210),("200",240),("100-return",120))
@@ -131,6 +132,15 @@ class Seat:
         wait_until(lambda:self.head()["scale"]==ticks)
         time.sleep(.5)
 
+    def wait_native_backing(self,window,ticks,timeout=6):
+        def ready():
+            measured=backing_measurement(window(),ticks)
+            return measured if measured["status"]=="passed" else None
+        return wait_until(ready,timeout)
+
+    def native_device_rect(self,rect,ticks,window=None):
+        return native_device_rect(rect,ticks,window)
+
     def keep_visible(self,window):
         head=self.head()
         left,top=head.get("work_x",head["x"]),head.get("work_y",head["y"])
@@ -196,7 +206,7 @@ class Seat:
         return image.crop((round((x-margin)*s),round((y-margin)*s),
                            round((x+w+margin)*s),round((y+h+margin)*s)))
 
-    def alert_cancel_point(self,image,window):
+    def alert_button_point(self,image,window,index=0):
         # The native Close confirmation has three equally sized buttons in
         # its bottom row: Cancel, Don't Save, Save. Locate the actual faces
         # in the framebuffer, since the modal loop suspends NSConnection.
@@ -215,7 +225,7 @@ class Seat:
         faces=[(a,b) for a,b in runs if 48*scale<=b-a<=120*scale]
         if len(faces)!=3 or max(b-a for a,b in faces)-min(b-a for a,b in faces)>8*scale:
             raise RuntimeError(f"Could not locate the three rendered Close confirmation buttons: {runs}")
-        a,b=faces[0]
+        a,b=faces[index]
         return x+3+(a+b)/(2*scale),y+h-22
 
 
@@ -326,7 +336,7 @@ class Accessibility:
             queue.extend(self.children(s,p))
 
     def find(self,pid,name):
-        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in ("push button","button")),None)
+        return next(((s,p,role) for s,p,n,role in self.nodes(pid) if n==name and role in ("push button","button","check box")),None)
 
     def button(self,pid,name,press=False):
         s,p,role=wait_until(lambda:self.find(pid,name),4)
@@ -452,6 +462,29 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                 candidate=Path(line.split("=",1)[1])/"TextEdit.app/TextEdit"
                 if candidate.is_file():program=candidate
         if not program.is_file():return {"status":"open","reason":"TextEdit is unavailable"}
+        def alert_regions(tag,ticks,window,screen,trace):
+            density=ticks/120
+            rounded=re.findall(r'rounded allocation Save (\d+) (\d+) ([\d.]+) \d+ base ([-\d.]+) ([-\d.]+)',trace)
+            cancel=re.findall(r'fitted allocation Cancel (\d+) (\d+) ([\d.]+) (\d+) (\d+) (\d+) base ([-\d.]+) ([-\d.]+)',trace)
+            if not rounded or not cancel:raise AssertionError('The real alert did not enter both fitted control paths')
+            records={}
+            for name,match in (('save',rounded[-1]),('cancel',cancel[-1])):
+                width,height=map(int,match[:2])
+                if float(match[2])!=density:raise AssertionError('Actual alert backing has not settled')
+                x,y=map(float,match[-2:])
+                # The AppKit window-base conversion includes the decoration
+                # offsets. Project its bottom-left origin into the native
+                # decorated frame before applying the compositor viewport.
+                bounds=(window['x']+x,window['y']+window['frame_height']-y-height,width,height)
+                l,t,pw,ph=seat.native_device_rect((bounds[0]-3,bounds[1]-3,width+6,height+6),ticks,window)
+                stem=f'{tag}-alert-{name}';crop=screen.crop((l,t,l+pw,t+ph))
+                crop.save(work/(stem+'-crop.png'));(work/(stem+'-crop.rgb')).write_bytes(crop.tobytes())
+                state='pulse' if name=='save' else ('held' if match[3]=='1' else
+                    'disabled' if match[4]=='1' else 'focused' if match[5]=='1' else 'idle')
+                (work/(stem+'-rect.json')).write_text(json.dumps({'rect':bounds,'scale':ticks,
+                    'pixel_size':crop.size,'crop_origin':[l,t],'window':window,'state':state})+'\n')
+                records[name]=stem
+            return records
         def one(ticks,route):
             tag=f"textedit-{round(ticks/120*100)}-{route}"
             document=work/f"{tag}-document.txt"
@@ -466,7 +499,7 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
             seat.scale(120)
             with (work/f"{tag}.log").open("w") as log:
                 proc=subprocess.Popen([str(program),"-GSFilePath",str(document),"-NSUseRunningCopy","NO"],
-                                      env=native_env,stdout=log,stderr=log)
+                                      env=dict(native_env,NEXTSPACE_TIGER_CONTROL_TRACE="1"),stdout=log,stderr=log)
                 def app_windows():return [w for w in seat.command("windows") if w["pid"]==proc.pid and w["visible"]]
                 try:
                     main=wait_until(lambda:next((w for w in app_windows() if document.stem in w["title"]),None),15)
@@ -482,18 +515,31 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                     seat.pointer(current["x"]+current["frame_width"]-10,current["y"]+10);seat.mouse(272)
                     dialog=wait_until(lambda:next((w for w in app_windows() if w["id"]!=main["id"] and
                                       w["level"]>=100 and w["accepts_focus"]),None),8)
-                    dialog=seat.keep_visible(dialog);screen=seat.capture(tag+"-alert")
-                    if route=="pointer":
-                        x,y=seat.alert_cancel_point(screen,dialog);seat.pointer(x,y);seat.mouse(272)
+                    dialog=seat.keep_visible(dialog);seat.wait_native_backing(lambda:next(w for w in app_windows() if w['id']==dialog['id']),ticks)
+                    dialog=next(w for w in app_windows() if w['id']==dialog['id']);time.sleep(.15);screen=seat.capture(tag+"-alert")
+                    samples=alert_regions(tag,ticks,dialog,screen,(work/f"{tag}.log").read_text(errors="replace")) if selected_operations is not None and wants("default_save_reference") else {}
+                    if route in ("pointer","save"):
+                        x,y=seat.alert_button_point(screen,dialog,2 if route=="save" else 0)
+                        seat.pointer(x,y);seat.mouse(272)
                     else:seat.key(1)
                     wait_until(lambda:not any(w["id"]==dialog["id"] for w in app_windows()),6)
                     seat.capture(tag+"-after")
+                    if route=="save":
+                        # TextEdit's normal UTF-8 serializer adds a BOM.
+                        wait_until(lambda:document.read_text(encoding="utf-8-sig")==edited["text"],6)
+                        wait_until(lambda:not any(w["id"]==main["id"] for w in app_windows()),6)
+                        trace=(work/f"{tag}.log").read_text(errors="replace")
+                        if "NXT_TIGER rounded Save pulse" not in trace:
+                            raise AssertionError("The actual TextEdit default button did not enter the fitted runtime")
+                        return {"scale":round(ticks/120*100),"route":route,"status":"passed",
+                                "document_saved":True,"document_closed":True,"fitted_runtime":True,
+                                "capture":tag+"-alert.png","after":tag+"-after.png","native_samples":samples}
                     if not any(w["id"]==main["id"] for w in app_windows()):raise AssertionError("The Cancel route closed the edited document")
                     after=wait_until(lambda:(s.get("document") if (s:=state()) else None),8)
                     if after["text"]!=edited["text"] or not after["edited"] or document.read_text()!=original:
                         raise AssertionError("Cancelling the close alert changed the document or committed it")
                     return {"scale":round(ticks/120*100),"route":route,"status":"passed","document_preserved":True,
-                            "original_file_preserved":True,"capture":tag+"-alert.png","after":tag+"-after.png"}
+                            "original_file_preserved":True,"capture":tag+"-alert.png","after":tag+"-after.png","native_samples":samples}
                 except (RuntimeError,AssertionError,ValueError,OSError,subprocess.SubprocessError) as exc:
                     seat.capture(tag+"-failed")
                     return {"scale":round(ticks/120*100),"route":route,"status":"failed","error":str(exc),
@@ -502,7 +548,8 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                     proc.terminate()
                     try:proc.wait(timeout=4)
                     except subprocess.TimeoutExpired:proc.kill();proc.wait()
-        cases=[one(ticks,route) for ticks in (120,150,180,210,240) for route in ("pointer","escape")]
+        routes=("pointer","save") if selected_operations is not None and wants("default_save_reference") else ("pointer","escape")
+        cases=[one(ticks,route) for ticks in (120,150,180,210,240) for route in routes]
         return {"status":"passed" if all(c["status"]=="passed" for c in cases) else "failed",
                 "cases":cases,"executable":str(program)}
 
@@ -593,7 +640,7 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                     seat.keep_visible(win())
                     s=app.state()
                     if s["cancel"]["identity"]!=identity:raise AssertionError("Control instance changed on scale transition")
-                    if wants("native_backing"):measure(toolkit,"native_backing",lambda:backing_measurement(win(),ticks),case)
+                    if wants("native_backing"):measure(toolkit,"native_backing",lambda:seat.wait_native_backing(win,ticks),case)
                     if wants("pointer"):measure(toolkit,"pointer",lambda c=case:one_pointer(c),case)
                     def switch():
                         def frame(name):
@@ -1022,12 +1069,17 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                 if any(wants(op) for op in ("exact_installed_pixels","installed_density_pixels",
                                             "exact_installed_held_pixels","installed_held_density_pixels",
                                             "exact_installed_disabled_pixels","installed_disabled_density_pixels",
-                                            "exact_installed_focused_pixels","installed_focused_density_pixels")):
+                                            "exact_installed_focused_pixels","installed_focused_density_pixels",
+                                            "default_save_reference")):
                     if toolkit!="GNUstep":app.send("constrain");time.sleep(.35)
                     reference_label="native" if toolkit=="GNUstep" else label
                     app.send("demote");app.send("focus-entry");time.sleep(.2)
+                    capture_save=toolkit=="GNUstep" and selected_operations is not None and wants("default_save_reference")
                     for scale_case,ticks in SCALES:
                         seat.scale(ticks);window=seat.keep_visible(win())
+                        if toolkit=="GNUstep":
+                            seat.wait_native_backing(win,ticks)
+                            window=win()
                         seat.pointer(window["x"]+window["width"]-10,window["y"]+window["height"]-5)
                         time.sleep(.22)
                         s=app.state();window=win();bounds=seat.rect(window,s["cancel"])
@@ -1064,6 +1116,34 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                         (work/(name+"-rect.json")).write_text(json.dumps({"rect":bounds,"scale":ticks,
                             "pixel_size":crop.size,"crop_origin":[left,top],"focused":s["cancel"]["focused"],
                             "default":s["cancel"]["default"],"window":window})+"\n")
+                        if capture_save:
+                            save_bounds=seat.rect(window,s["save"])
+                            sx,sy,sw,sh=save_bounds
+                            allocation=(sx-3,sy-3,sw+6,sh+6)
+                            sl,st,pw,ph=seat.native_device_rect(allocation,ticks,window)
+                            def save_sample(prefix,frame=None,state=None):
+                                if frame is None:frame=seat.capture(prefix+"-screen")
+                                else:frame.save(work/(prefix+'-screen.png'))
+                                region=frame.crop((sl,st,sl+pw,st+ph))
+                                region.save(work/(prefix+"-crop.png"))
+                                (work/(prefix+"-crop.rgb")).write_bytes(region.tobytes())
+                                state=state or s["save"]
+                                (work/(prefix+"-rect.json")).write_text(json.dumps({"rect":save_bounds,"scale":ticks,
+                                    "pixel_size":region.size,"crop_origin":[sl,st],"focused":state["focused"],
+                                    "default":state["default"],"window":window})+"\n")
+                            for phase in range(36):
+                                save_sample(f"native-save-{scale_case}-{phase:02}")
+                                time.sleep(.035)
+                            before=actions();point('save');seat.mouse(272,True)
+                            try:
+                                time.sleep(.45);save_sample('native-save-held-'+scale_case)
+                            finally:
+                                seat.pointer(window['x']+window['width']-10,window['y']+window['height']-5);seat.mouse(272,False)
+                            time.sleep(.25);change(before,0);click('save');change(before)
+                            event=next(r for r in reversed(app.rows) if r.get('event')=='action')
+                            assert event['name']=='Save' and app.state()['unsaved_preserved']
+                            record(toolkit,'save_pointer','passed',scale_case,accepted_clicks=1,outside_release=0)
+                            app.send('focus-entry');time.sleep(.15)
                         if wants("exact_installed_held_pixels") or wants("installed_held_density_pixels"):
                             held_name=reference_label+"-held-reference"+("" if scale_case=="100" else "-"+scale_case)
                             before=actions();point();seat.mouse(272,True)
@@ -1078,6 +1158,7 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                                 # held framebuffer with the pinned state face.
                                 held_state=s["cancel"] if toolkit=="GNUstep" else app.state()["cancel"]
                                 held_screen=seat.capture(held_name+"-screen")
+                                if capture_save:save_sample('native-save-paused-'+scale_case,held_screen)
                             finally:
                                 seat.pointer(window["x"]+window["width"]-12,window["y"]+window["height"]-12)
                                 seat.mouse(272,False)
@@ -1089,6 +1170,71 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                                 "pixel_size":held_crop.size,"crop_origin":[left,top],"focused":held_state["focused"],
                                 "default":held_state["default"],"window":window,"state":"held"})+"\n")
                             app.send("focus-entry");time.sleep(.1)
+                        if capture_save:
+                            app.send('focus-entry');time.sleep(.12)
+                            before=actions();point('save');popups=seat.command('popups');seat.mouse(273);time.sleep(.15)
+                            assert seat.command('popups')==popups;change(before,0)
+                            record(toolkit,'save_context_menu','passed',scale_case,default_menu=False)
+                            app.send('disable-save');wait_until(lambda:not app.state()['save']['enabled'])
+                            try:
+                                click('save');change(before,0)
+                                save_sample('native-save-disabled-'+scale_case,state=app.state()['save'])
+                            finally:app.send('enable-save');wait_until(lambda:app.state()['save']['enabled'])
+                            record(toolkit,'save_disabled','passed',scale_case,disabled_clicks=0)
+                            app.send('focus-entry');time.sleep(.12)
+                            try:
+                                if not app.state()['full_keyboard_access']:
+                                    seat.shortcut(29,65);wait_until(lambda:app.state()['full_keyboard_access'])
+                                for _ in range(4):
+                                    seat.key(15);time.sleep(.08)
+                                    if app.state()['save']['focused']:break
+                                else:raise AssertionError('Ordinary Tab did not focus Save')
+                                focused_state=app.state()['save']
+                                seat.pointer(window['x']+window['width']-10,window['y']+window['height']-5)
+                                for index in range(36):
+                                    save_sample(f'native-save-focused-pulse-{scale_case}-{index:02}',state=focused_state)
+                                    time.sleep(.035)
+                                before=actions();point('save');seat.mouse(272,True)
+                                try:
+                                    time.sleep(.45);save_sample('native-save-focused-held-'+scale_case,state=focused_state)
+                                finally:
+                                    seat.pointer(window['x']+window['width']-10,window['y']+window['height']-5);seat.mouse(272,False)
+                                time.sleep(.2);change(before,0)
+                                assert app.state()['save']['focused']
+                                trace=work/f'{label}-stderr.log'
+                                token='NXT_TIGER rounded Save focused-paused'
+                                previous_paints=trace.read_text(errors='replace').count(token)
+                                app.send('promote')
+                                ordinary=wait_until(lambda:s if not (s:=app.state()['save'])['default'] else None)
+                                assert ordinary['focused']
+                                try:
+                                    wait_until(lambda:trace.read_text(errors='replace').count(token)>previous_paints,5)
+                                    # A completed native draw precedes the compositor's next
+                                    # presentation. Require a stable physical state after it.
+                                    prior=None
+                                    for index in range(10):
+                                        time.sleep(.08)
+                                        frame=seat.capture('native-role-transition')
+                                        current=frame.crop((sl,st,sl+pw,st+ph)).tobytes()
+                                        if prior==current:
+                                            save_sample('native-save-focused-paused-'+scale_case,frame,ordinary)
+                                            break
+                                        prior=current
+                                    else:raise AssertionError('The focused ordinary face did not settle after default-role transfer')
+                                finally:app.send('demote');wait_until(lambda:app.state()['save']['default'])
+                                before=actions();seat.key(57);time.sleep(.4);change(before)
+                                assert next(r for r in reversed(app.rows) if r.get('event')=='action')['name']=='Save'
+                                seat.key(15);wait_until(lambda:not app.state()['save']['focused'])
+                                unfocused=app.state()['save']
+                                for index in range(12):
+                                    save_sample(f'native-save-focus-lost-{scale_case}-{index:02}',state=unfocused)
+                                    time.sleep(.035)
+                                record(toolkit,'save_focus_keyboard','passed',scale_case,tab_focus=True,space_actions=1,ordinary_focus_loss=True)
+                            finally:app.send('restore-keyboard');app.send('focus-entry');app.state()
+                            client=Accessibility(envs[toolkit]);before=actions();service=client.button(app.proc.pid,'Save',True);time.sleep(.45);change(before)
+                            assert service['role'] in ('push button','button') and service['accepted'] and next(r for r in reversed(app.rows) if r.get('event')=='action')['name']=='Save'
+                            record(toolkit,'save_accessibility','passed',scale_case,role=service['role'],actions=1)
+                            app.send('focus-entry');time.sleep(.12)
                         if wants("exact_installed_disabled_pixels") or wants("installed_disabled_density_pixels"):
                             disabled_name=reference_label+"-disabled-reference"+("" if scale_case=="100" else "-"+scale_case)
                             app.send("disable-cancel")
@@ -1169,7 +1315,7 @@ def main():
         "default_return","lifetime","appkit_ownership","exact_installed_pixels","installed_density_pixels",
         "exact_installed_held_pixels","installed_held_density_pixels",
         "exact_installed_disabled_pixels","installed_disabled_density_pixels",
-        "exact_installed_focused_pixels","installed_focused_density_pixels","real_application"))
+        "exact_installed_focused_pixels","installed_focused_density_pixels","default_save_reference","real_application"))
     a=args.parse_args();a.work.mkdir(parents=True,exist_ok=True)
     if a.command=="compile":compile_probes(a.work)
     else:review(a.session,a.work,() if a.native_application_only else a.toolkit or TOOLKITS,a.operation)

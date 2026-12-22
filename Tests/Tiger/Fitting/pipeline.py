@@ -1,5 +1,6 @@
 """One reference, fitting and native verification pipeline for AppKit controls."""
 from hashlib import sha256
+from fractions import Fraction
 import json
 import math
 import subprocess
@@ -9,7 +10,7 @@ import numpy as np
 import torch
 
 from . import recipe
-from .common import SCALES, box_average, digest, metrics, reconstruct, write_json, write_png
+from .common import SCALES, box_average, compare_pixels, digest, metrics, reconstruct, scale_matrices, write_json, write_png
 
 
 def source_path(root,case,name):
@@ -21,7 +22,7 @@ def source_path(root,case,name):
     return path
 
 
-def evaluate(render,backdrop,reference,output=None):
+def evaluate(render,backdrop,reference,output=None,render_ratio=None):
     """Measure actual deterministic device rasters independently of geometry."""
     anchor=render(backdrop,1.)
     layout=np.zeros(reference.shape[:2],np.uint8)
@@ -34,17 +35,56 @@ def evaluate(render,backdrop,reference,output=None):
         box=np.stack([box_average(pixels[:,:,c],layout,scale) for c in range(3)],axis=2)
         restored=box if scale in (1.,2.) else np.stack([reconstruct(pixels[:,:,c],prior[:,:,c],anchor[:,:,c],layout,scale) for c in range(3)],axis=2)
         tag=int(scale*100)
-        delta=np.abs(restored.astype(int)-reference.astype(int));mask=np.any(delta,axis=2)
-        diff=np.zeros_like(restored);diff[mask,0]=np.minimum(255,30+8*delta.max(2)[mask])
+        comparison=compare_pixels(restored,reference,output/f"diff-{tag}.png" if output is not None else None)
         if output is not None:
-            for name,image in (("native",pixels),("reconstructed",restored),("diff",diff)):
+            for name,image in (("native",pixels),("reconstructed",restored)):
                 write_png(output/f"{name}-{tag}.png",image)
-        record={"scale":scale,"shape":list(pixels.shape),"differing_pixels":int(mask.sum()),"pixel_diff":metrics(restored,reference),
+        ratio=Fraction(scale)
+        equivalent=np.array_equal(pixels,render_ratio(backdrop,4*ratio.numerator,4*ratio.denominator)) if render_ratio else False
+        record={"scale":scale,"shape":list(pixels.shape),**comparison,
                 "box_average_diff":metrics(box,reference),"repeat_byte_identical":np.array_equal(prior,pixels),"native_sha256":digest(pixels)}
+        record["equivalent_scale_byte_identical"]=bool(equivalent)
         records.append(record)
         if output is not None:
             print(f"{tag}%: {record['differing_pixels']} differing logical pixels, maximum {record['pixel_diff']['maximum']}",flush=True)
     if output is not None:write_png(output/"reference.png",reference)
+    return records
+
+
+def evaluate_animation(render,reference,backdrop,steps):
+    """Verify every registered animation step through the same native scale contract."""
+    records=[]
+    for scale in SCALES:
+        ratio=Fraction(scale);p,q=ratio.numerator,ratio.denominator
+        weights,area,_=scale_matrices(backdrop,scale);footprints=np.asarray(weights.sum(1)).ravel()
+        different=maximum=0;repeat=equivalent=True;hashes=sha256()
+        for phase in range(steps+1):
+            logical=reference(backdrop,phase,steps)
+            native=render(backdrop,p,q,phase,steps)
+            prior=render(backdrop,p,q,phase,steps)
+            repeat &= np.array_equal(native,prior)
+            equivalent &= np.array_equal(native,render(backdrop,p*4,q*4,phase,steps))
+            anchor=render(backdrop,1,1,phase,steps)
+            errors=np.abs(anchor.astype(np.int16)-logical.astype(np.int16))
+            different+=int(np.any(errors,axis=2).sum());maximum=max(maximum,int(errors.max()))
+            for channel in range(3):
+                plane=native[:,:,channel].ravel().astype(np.int64)
+                if q==1:
+                    restored=((2*(weights@plane)+area)//(2*area)).reshape(backdrop.shape)
+                else:
+                    # The deterministic repeat is the registered device
+                    # prior. Its zero residual reconstructs the exact anchor,
+                    # subject to the same saturated-footprint check.
+                    restored=anchor[:,:,channel].copy().ravel()
+                    restored[(weights@(plane==0).astype(np.int64))==footprints]=0
+                    restored[(weights@(plane==255).astype(np.int64))==footprints]=255
+                    restored=restored.reshape(backdrop.shape)
+                error=abs(restored.astype(np.int16)-logical[:,:,channel].astype(np.int16))
+                different+=int(np.count_nonzero(error));maximum=max(maximum,int(error.max()))
+            hashes.update(native.tobytes())
+        records.append({'scale':scale,'phases':steps+1,'differing_pixels':different,'maximum_channel_error':maximum,
+                        'repeat_byte_identical':bool(repeat),'equivalent_scale_byte_identical':bool(equivalent),'native_sha256':hashes.hexdigest()})
+        print(f'{int(scale*100)}%: {steps+1} animation steps, {different} differences',flush=True)
     return records
 
 
@@ -80,25 +120,82 @@ def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_override
     fitted=model(case,source_root,arrays,output,seeds,resolve)
     render=fitted["render"]
     reference=arrays["reference"];backdrop=arrays["backdrop"]
-    rows=evaluate(render,backdrop,reference,output)
+    render_ratio=fitted.get("render_ratio")
+    if not callable(render_ratio):raise ValueError("The model adapter must expose its native rational scale entry point")
+    rows=evaluate(render,backdrop,reference,output,render_ratio)
     y,x=np.indices(reference.shape[:2]);alternate=np.ascontiguousarray(232+((y//3+x//3)%2)*14,dtype=np.uint8)
     if backdrop.ndim==3:alternate=np.repeat(alternate[:,:,None],backdrop.shape[2],axis=2)
     anchor=render(alternate,1.)
-    generated=evaluate(render,alternate,anchor)
+    generated=evaluate(render,alternate,anchor,render_ratio=render_ratio)
+    allocations=[]
+    for allocation in case.get('allocation_checks',[]):
+        x,y,w,h=allocation['reference_rect']
+        if not (0<=x<x+w<=reference.shape[1] and 0<=y<y+h<=reference.shape[0]):
+            raise ValueError('Alternate allocation exceeds the registered original reference')
+        name=allocation['name']
+        if not name.isidentifier():
+            raise ValueError('Alternate allocation requires an identifier')
+        folder=output/('allocation-'+name);folder.mkdir(exist_ok=True)
+        substrate=np.ascontiguousarray(backdrop[y:y+h,x:x+w])
+        target=np.ascontiguousarray(reference[y:y+h,x:x+w])
+        if 'allocation_size' in allocation:
+            new_w,new_h=allocation['allocation_size']
+            if new_h!=h or new_w<=0 or substrate.ndim!=2 or np.any(substrate!=substrate[:,:1]):
+                raise ValueError('A horizontal reflow check requires a row-uniform backing and a fixed height')
+            substrate=np.ascontiguousarray(np.repeat(substrate[:,:1],new_w,axis=1))
+            original=target
+            target=render(substrate,1.).copy()
+            for region in allocation['matches']:
+                sx,sy,rw,rh=region['source'];dx,dy=region['destination']
+                if not (0<=sx<sx+rw<=w and 0<=sy<sy+rh<=h and
+                        0<=dx<dx+rw<=new_w and 0<=dy<dy+rh<=new_h):
+                    raise ValueError('Reflow comparison exceeds its registered allocation')
+                target[dy:dy+rh,dx:dx+rw]=original[sy:sy+rh,sx:sx+rw]
+        records=evaluate(render,substrate,target,folder,render_ratio)
+        allocations.append({'specification':allocation,'scales':records})
     expected=case.get("expected_native_sha256") if verify_accepted or case.get("expected_native_sha256") and not full_fit else None
     if verify_accepted and expected is None:raise ValueError("The recipe has no accepted native raster hashes")
     if expected is not None:
         for row in rows:row["accepted_native_byte_identical"]=row["native_sha256"]==expected[str(int(row["scale"]*100))]
     accepted=expected is not None and all(row["accepted_native_byte_identical"] for row in rows)
-    passed=fitted["valid"] and all(r["differing_pixels"]==0 and r["repeat_byte_identical"] for r in rows+generated)
+    passed=fitted["valid"] and all(r["differing_pixels"]==0 and r["repeat_byte_identical"] and r["equivalent_scale_byte_identical"] for r in rows+generated)
+    passed=passed and allocations_passed(case,{'allocations':allocations})
+    animation=[]
+    if case.get('phase_steps'):
+        if not callable(fitted.get('render_phase')) or not callable(fitted.get('phase_reference')):
+            raise ValueError('An animation case must expose native phases and original phase measurements')
+        animation=evaluate_animation(fitted['render_phase'],fitted['phase_reference'],backdrop,case['phase_steps'])
+        accepted_animation=case.get('expected_animation_sha256')
+        passed=passed and all(not r['differing_pixels'] and r['repeat_byte_identical'] and r['equivalent_scale_byte_identical'] and
+            (accepted_animation is None or accepted_animation[str(int(r['scale']*100))]==r['native_sha256']) for r in animation)
     result=dict(fitted["diagnostics"],status="passed" if passed and (expected is None or accepted) else "failed",
         name=case["name"],model=case["model"],fit_mode="full-optimization" if full_fit else "seeded",
         reference_sha256=digest(reference),elapsed_seconds=time.monotonic()-started,
         fixture_sha256=fixture_hash,input_sha256=case["input_sha256"],parameter_seed_sha256=seed_hashes,
         parameters_sha256={str(path.relative_to(output)):sha256(path.read_bytes()).hexdigest() for path in fitted["parameter_files"]},
         scales=rows,generated_backdrop=generated,accepted_native_byte_identical=accepted)
+    if animation:result['animation']=animation
+    if allocations:result['allocations']=allocations
     write_json(output/"fit-receipt.json",result)
     return result
+
+
+def export_models(recipe_data,output,results):
+    """Dispatch each registered component through its shared model exporter."""
+    registered=dict(recipe.cases(recipe_data))
+    groups={}
+    for result in results:
+        case=registered[result.get('id')]
+        exporter=case.get('export_adapter')
+        if exporter:groups.setdefault(exporter,[]).append(result)
+    artifacts={}
+    for name,group in groups.items():
+        exporter=recipe.adapter({'export_adapter':name},'export_adapter','export_model')
+        for path in exporter(recipe_data,output,group):
+            relative=str(path.relative_to(output))
+            if relative in artifacts:raise ValueError(f'Duplicate fitted export: {relative}')
+            artifacts[relative]=sha256(path.read_bytes()).hexdigest()
+    return artifacts
 
 
 def fit_control(recipe_data,root,fixture,output,**options):
@@ -110,15 +207,74 @@ def fit_control(recipe_data,root,fixture,output,**options):
             prefix=f"{name}::" if name is not None else ""
             arrays={key[len(prefix):]:np.ascontiguousarray(archive[key]) for key in archive.files if key.startswith(prefix)}
             result=fit_case(case,root,arrays,fixture_hash,output/name if name is not None else output,**options)
-            if name is None:return result
+            if name is None:
+                if result["status"]=="passed" and recipe_data.get("export_adapter"):
+                    result["export_sha256"]=export_models(recipe_data,output,[result])
+                    write_json(output/"fit-receipt.json",result)
+                return result
             results.append({"id":name,**result})
     result={"status":"passed" if all(r["status"]=="passed" for r in results) else "failed",
             "name":recipe_data["name"],"elapsed_seconds":time.monotonic()-started,"cases":results}
+    if result["status"]=="passed":
+        result["export_sha256"]=export_models(recipe_data,output,results)
+        result["elapsed_seconds"]=time.monotonic()-started
     write_json(output/"fit-receipt.json",result)
     return result
 
 
-def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_seconds=0,**options):
+def resume_fit(recipe_data,root,fixture,output):
+    """Reuse only the same verified reference, fitted source and output files."""
+    result=json.loads((output/"fit-receipt.json").read_text())
+    if result.get("status")!="passed":raise ValueError("No passed fitting receipt to resume")
+    fixture_hash=sha256(fixture.read_bytes()).hexdigest()
+    rows={row["id"]:row for row in result.get("cases",[])}
+    for identifier,case in recipe.cases(recipe_data):
+        row=rows.get(identifier) if identifier is not None else result
+        if not row or not row.get("accepted_native_byte_identical") or row["fixture_sha256"]!=fixture_hash or row["input_sha256"]!=case["input_sha256"] or row["reference_sha256"]!=case["reference"]["sha256"]:
+            raise ValueError("Saved fitting evidence differs from the registered reference or model")
+        for name,expected in case["input_sha256"].items():
+            if sha256(source_path(root,case,name).read_bytes()).hexdigest()!=expected:
+                raise ValueError(f"Fitted source changed: {name}")
+        if case.get("font") and sha256(source_path(root,case,case["font"]["path"]).read_bytes()).hexdigest()!=case["font"]["sha256"]:
+            raise ValueError("Independent font changed")
+        expected_native=case["expected_native_sha256"]
+        if any(value["differing_pixels"] or not value["repeat_byte_identical"] or not value.get("equivalent_scale_byte_identical") or value["native_sha256"]!=expected_native[str(int(value["scale"]*100))] for value in row["scales"]):
+            raise ValueError("Saved native fitting evidence differs from the accepted scales")
+        if any(value["differing_pixels"] or not value["repeat_byte_identical"] or not value.get("equivalent_scale_byte_identical") for value in row["generated_backdrop"]):
+            raise ValueError("Saved alternate-backing fitting evidence is incomplete")
+        if case.get('phase_steps') and not animation_passed(case,row):
+            raise ValueError('Saved animation evidence differs from the accepted phase matrix')
+        if not allocations_passed(case,row):
+            raise ValueError('Saved alternate-allocation evidence is incomplete')
+        directory=output/identifier if identifier is not None else output
+        for name,expected in row["parameters_sha256"].items():
+            path=(directory/name).resolve()
+            if not path.is_relative_to(directory.resolve()) or sha256(path.read_bytes()).hexdigest()!=expected:
+                raise ValueError(f"Saved parameters changed: {name}")
+    for name,expected in result.get("export_sha256",{}).items():
+        path=(output/name).resolve()
+        if not path.is_relative_to(output.resolve()) or sha256(path.read_bytes()).hexdigest()!=expected:
+            raise ValueError(f"Saved model export changed: {name}")
+    return result
+
+
+def animation_passed(case,row):
+    records=row.get('animation',[]);expected=case.get('expected_animation_sha256',{})
+    return len(records)==len(SCALES) and all(r['phases']==case['phase_steps']+1 and not r['differing_pixels'] and
+        not r['maximum_channel_error'] and r['repeat_byte_identical'] and r.get('equivalent_scale_byte_identical') and
+        r['native_sha256']==expected.get(str(int(r['scale']*100))) for r in records)
+
+def allocations_passed(case,row):
+    expected=case.get('allocation_checks',[]);actual=row.get('allocations',[])
+    return len(actual)==len(expected) and all(
+        measured['specification']==registered and
+        len(measured['scales'])==len(SCALES) and all(
+            not sample['differing_pixels'] and sample['repeat_byte_identical'] and
+            sample['equivalent_scale_byte_identical'] for sample in measured['scales'])
+        for measured,registered in zip(actual,expected))
+
+
+def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_seconds=0,reuse_fit=False,resume=False,**options):
     """Execute the same visual, original, host, installed and review gates.
 
     A recipe registers the original tasks and required operation matrix. A
@@ -137,7 +293,7 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
                 prefix=f"{identifier}::"
                 reference=directory/"reference.npz"
                 np.savez_compressed(reference,**{key[len(prefix):]:archive[key] for key in archive.files if key.startswith(prefix)})
-                result=qualify_control(case,root,reference,directory,installed=installed,wait_seconds=wait_seconds,**options)
+                result=qualify_control(case,root,reference,directory,installed=installed,wait_seconds=wait_seconds,reuse_fit=reuse_fit,resume=resume,**options)
                 results.append({"id":identifier,**result})
         status="failed" if any(row["status"]=="failed" for row in results) else "open"
         result={"status":status,"control":recipe_data["name"],"cases":results,
@@ -147,14 +303,15 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
     contract=recipe_data.get("qualification",{})
     result={"status":"running","control":recipe_data["name"]}
     path=output/"qualification-receipt.json"
+    original=qualification.resume_original(root,contract,output,json.loads(path.read_text())) if resume else None
     write_json(path,result)
-    result["original"]=qualification.original_checks(root,contract,output) if contract.get("original_replays") else []
+    result["original"]=original if resume else (qualification.original_checks(root,contract,output) if contract.get("original_replays") else [])
     result["host"]=qualification.host_checks(root,contract,output)
     if any(row["status"]=="failed" for row in result["original"]+result["host"]):
         result["fitting"]={"status":"open","reason":"Original or host qualification failed"}
     else:
         try:
-            result["fitting"]=fit_control(recipe_data,root,fixture,output/"fitted",**options)
+            result["fitting"]=resume_fit(recipe_data,root,fixture,output/"fitted") if reuse_fit else fit_control(recipe_data,root,fixture,output/"fitted",**options)
         except (ValueError,RuntimeError,OSError,subprocess.SubprocessError) as error:
             result["fitting"]={"status":"failed","reason":str(error)}
     operations=bool(contract.get("toolkits") and contract.get("operations"))
@@ -201,14 +358,22 @@ def finalize_control(root,recipe_data,prior_path,installed_path,review_path,outp
     if fit.get("status")!="passed" or json.loads(fit_path.read_text())!=fit:
         raise ValueError("Control fitting receipt is missing, changed or failed")
     rows={row["id"]:row for row in fit.get("cases",[])}
+    for name,expected in fit.get("export_sha256",{}).items():
+        path=(fit_dir/name).resolve()
+        if not path.is_relative_to(fit_dir.resolve()) or sha256(path.read_bytes()).hexdigest()!=expected:
+            raise ValueError(f"Exported control model changed: {name}")
     for identifier,case in recipe.cases(recipe_data):
         result=rows.get(identifier) if identifier is not None else fit
         if (not result or result["status"]!="passed" or result["model"]!=case["model"] or
             result["reference_sha256"]!=case["reference"]["sha256"] or result["input_sha256"]!=case["input_sha256"]):
             raise ValueError(f"Fitting evidence differs from control case {identifier or case['name']}")
         if not result.get("accepted_native_byte_identical") or any(
-            row["differing_pixels"] or not row["repeat_byte_identical"] for row in result["scales"]+result["generated_backdrop"]):
+            row["differing_pixels"] or not row["repeat_byte_identical"] or not row.get("equivalent_scale_byte_identical") for row in result["scales"]+result["generated_backdrop"]):
             raise ValueError(f"Native fitting checks are incomplete for {identifier or case['name']}")
+        if case.get('phase_steps') and not animation_passed(case,result):
+            raise ValueError('Native animation fitting checks are incomplete')
+        if not allocations_passed(case,result):
+            raise ValueError('Native alternate-allocation fitting checks are incomplete')
         directory=fit_dir/identifier if identifier is not None else fit_dir
         for name,expected in result["parameters_sha256"].items():
             path=(directory/name).resolve()

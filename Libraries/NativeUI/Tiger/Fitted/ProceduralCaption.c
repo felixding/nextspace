@@ -7,8 +7,9 @@
 #include <math.h>
 #include <stdlib.h>
 
-typedef struct { double x,y; } Point;
-typedef struct { Point a,b,c; bool line; } Segment;
+#include "CaptionLayer.h"
+typedef NXTTigerCaptionPoint Point;
+typedef NXTTigerCaptionSegment Segment;
 #include "caption_parameters.h"
 #include "held_caption_parameters.h"
 
@@ -88,6 +89,12 @@ static bool render_caption(uint8_t *gray,int width,int height,double scale,doubl
     }
     free(edges);
     return true;
+}
+
+bool NXTTigerDrawCaptionMask(uint8_t *gray,int width,int height,double scale,double x,double y,
+                            const Segment *outline,size_t count,const size_t *ends,size_t glyphs,double gamma)
+{
+    return render_caption(gray,width,height,scale,x,y,outline,count,ends,glyphs,gamma);
 }
 
 bool render_caption_gray(uint8_t *gray,int width,int height,double scale,double offset_x,double offset_y)

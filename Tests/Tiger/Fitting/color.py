@@ -22,19 +22,26 @@ def palette_fields(library,size,backdrop):
     return base,fields*255
 
 
-def native_raster(library,size,backdrop,scale):
+def native_raster_ratio(library,size,backdrop,p,q):
     fn=library.color_render_native
     fn.argtypes=(ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_int,UINT8,ctypes.c_int,ctypes.c_int,UINT8)
     fn.restype=ctypes.c_bool
-    ratio=Fraction(scale)
-    h,w=(math.ceil(d*scale) for d in backdrop.shape)
+    h,w=((d*p+q-1)//q for d in backdrop.shape)
     pixels=np.empty((h,w,3),np.uint8)
-    if not fn(*size,ratio.numerator,ratio.denominator,backdrop.ctypes.data_as(UINT8),w,h,pixels.ctypes.data_as(UINT8)):
+    if not fn(*size,p,q,backdrop.ctypes.data_as(UINT8),w,h,pixels.ctypes.data_as(UINT8)):
         raise RuntimeError("Rounded-button renderer rejected the native allocation")
     return pixels
 
 
+def native_raster(library,size,backdrop,scale):
+    ratio=Fraction(scale)
+    return native_raster_ratio(library,size,backdrop,ratio.numerator,ratio.denominator)
+
+
 def fit_model(case,root,arrays,output,seeds,resolve_source):
+    if case.get('composition') in ('premultiplied','calibrated-premultiplied'):
+        from . import rounded_layers
+        return rounded_layers.fit_model(case,root,arrays,output,seeds,resolve_source)
     reference,face,ink,glyph_ink,backdrop=(arrays[n] for n in ("reference","face","ink","glyph_ink","backdrop"))
     if len(glyph_ink)!=len(case["caption"]) or not np.array_equal(glyph_ink.sum(0),ink):
         raise ValueError("Original glyph evaluation does not reconstruct the reference caption")
@@ -81,6 +88,7 @@ def fit_model(case,root,arrays,output,seeds,resolve_source):
     crossings=[vector_caption.outline_crossings(points,topology) for points,topology in zip(fitted_caption["points"],fitted_caption["contours"])]
     return {
         "render": lambda background,scale: native_raster(library,tuple(case["cell_size"]),background,scale),
+        "render_ratio": lambda background,p,q: native_raster_ratio(library,tuple(case["cell_size"]),background,p,q),
         "parameter_files": [output/"color_caption.h",output/"color_parameters.h"],
         "valid": not any(crossings) and all(row["score"][0]==0 for row in profiles),
         "diagnostics": {

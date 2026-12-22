@@ -70,7 +70,7 @@ static int gcd_int(int a,int b){while(b){int r=a%b;a=b;b=r;}return a;}
 
 bool render_shared_button_surface_gray(int width,int height,int numerator,int denominator,const uint8_t *logical_background,int shared_width,int shared_height,uint8_t *surface)
 {
-    if(!logical_background||!surface||width<40||height<32||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
+    if(!logical_background||!surface||width<40||height<24||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
     int gcd=gcd_int(numerator,denominator),p=numerator/gcd;
     int w=width+6,h=height+6;
     if(p>8||shared_width!=w*p||shared_height!=h*p)return false;
@@ -103,7 +103,7 @@ bool sample_shared_surface_gray(const uint8_t *surface,int sw,int sh,int cell_wi
 
 bool render_shared_hidpi_button_gray(int width,int height,int numerator,int denominator,const uint8_t *logical_background,int pw,int ph,uint8_t *output)
 {
-    if(!logical_background||!output||width<40||height<32||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
+    if(!logical_background||!output||width<40||height<24||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
     int gcd=gcd_int(numerator,denominator),p=numerator/gcd,q=denominator/gcd;
     if(p>8)return false;
     int sw=(width+6)*p,sh=(height+6)*p;
@@ -120,7 +120,7 @@ bool preserve_reconstructed_residual_gray(uint8_t *pixels,const uint8_t *target,
  * calibration residual. It never uses the Tiger reference screenshot. */
 bool render_visual_prior_gray(int width,int height,int numerator,int denominator,const uint8_t *logical_background,int pw,int ph,uint8_t *output)
 {
-    if(!logical_background||!output||width<40||height<32||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
+    if(!logical_background||!output||width<40||height<24||width>4096||height>4096||denominator<=0||numerator<denominator||numerator>128)return false;
     int w=width+6,h=height+6;if(pw!=(w*numerator+denominator-1)/denominator||ph!=(h*numerator+denominator-1)/denominator)return false;
     if(numerator==denominator)return render_visual_on_background(width,height,1.,w,h,logical_background,output);
     uint8_t *back=malloc((size_t)pw*ph);if(!back)return false;

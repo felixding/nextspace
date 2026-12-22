@@ -24,7 +24,7 @@ bool NXTTigerRasterFittedCancel(int width,int height,int numerator,int denominat
                                int pixelWidth,int pixelHeight,uint8_t *rgba)
 {
   if (!rgba || numerator<=0 || denominator<=0 || pixelWidth<=0 || pixelHeight<=0 ||
-      width<40 || height<32 || pixelWidth>8192 || pixelHeight>8192 ||
+      width<40 || height<24 || pixelWidth>8192 || pixelHeight>8192 ||
       (size_t)pixelWidth*pixelHeight>8*1024*1024) return false;
   size_t count=(size_t)pixelWidth*pixelHeight;
   uint8_t *gray=malloc(count);
@@ -159,7 +159,7 @@ bool nxs_focus_visual_prior(int width,int height,int p,int q,int pw,int ph,int s
 static bool raster_state_cancel(int width,int height,int numerator,int denominator,
                                 const uint8_t *background,int pw,int ph,uint8_t *rgba,int state)
 {
-  if (!background||!rgba||width<40||width>4096||height<32||height>4096||
+  if (!background||!rgba||width<40||width>4096||height<24||height>4096||
       denominator<=0||numerator<denominator||numerator>128||
       pw<=0||ph<=0||pw>8192||ph>8192||(size_t)pw*ph>8*1024*1024) return false;
   int w=width+6,h=height+6;

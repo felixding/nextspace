@@ -8,6 +8,7 @@
 
 @interface NSButton (NXTAccessibleButton)
 - (BOOL)isAccessibilityElement;
+- (NSString *)accessibilityRole;
 - (BOOL)isAccessibilityFocused;
 - (NSArray *)accessibilityActionNames;
 - (BOOL)accessibilityPerformPress;
@@ -87,7 +88,7 @@ static const char xml[]=
 @implementation NXTAccessibleNode
 - (void)dealloc { [object release];[path release];[parent release];[children release];[super dealloc]; }
 - (NSUInteger)role {
-  if ([object isKindOfClass:[NSButton class]])return ATSPI_ROLE_PUSH_BUTTON;
+  if ([object isKindOfClass:[NSButton class]])return [[object accessibilityRole] isEqual:NSAccessibilityCheckBoxRole]?ATSPI_ROLE_CHECK_BOX:ATSPI_ROLE_PUSH_BUTTON;
   if ([object isKindOfClass:[NSWindow class]])return ATSPI_ROLE_FRAME;
   return ATSPI_ROLE_APPLICATION;
 }
@@ -166,6 +167,10 @@ static GVariant *nodeStates(NXTAccessibleNode *node)
   if (!button || [node->object isEnabled]) {state_bit(bits,ATSPI_STATE_ENABLED);state_bit(bits,ATSPI_STATE_SENSITIVE);}
   if (button) {
     state_bit(bits,ATSPI_STATE_FOCUSABLE);
+    if ([node role]==ATSPI_ROLE_CHECK_BOX) {
+      if ([node->object state]==NSOnState)state_bit(bits,ATSPI_STATE_CHECKED);
+      if ([node->object state]==NSMixedState)state_bit(bits,ATSPI_STATE_INDETERMINATE);
+    }
     if ([node->object isAccessibilityFocused])state_bit(bits,ATSPI_STATE_FOCUSED);
   }
   return g_variant_new_fixed_array(G_VARIANT_TYPE_UINT32,bits,2,sizeof(guint32));
@@ -175,7 +180,7 @@ static GVariant *nodeInterfaces(NXTAccessibleNode *node)
 {
   GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("as"));
   g_variant_builder_add(&b,"s",accessibleInterface);
-  if ([node role]==ATSPI_ROLE_PUSH_BUTTON) {
+  if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX) {
     g_variant_builder_add(&b,"s",actionInterface);
     g_variant_builder_add(&b,"s",componentInterface);
   } else if ([node role]==ATSPI_ROLE_APPLICATION)g_variant_builder_add(&b,"s",applicationInterface);
@@ -211,7 +216,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
         result=g_variant_new("(i)",value==NSNotFound?-1:(gint)value);
       } else if (!strcmp(name,"GetRole")) result=g_variant_new("(u)",(guint)[node role]);
       else if (!strcmp(name,"GetRoleName") || !strcmp(name,"GetLocalizedRoleName"))
-        result=g_variant_new("(s)",button?"push button":[node role]==ATSPI_ROLE_FRAME?"frame":"application");
+        result=g_variant_new("(s)",button?([node role]==ATSPI_ROLE_CHECK_BOX?"check box":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
       else if (!strcmp(name,"GetState")) {
         result=g_variant_new("(@au)",nodeStates(node));
       } else if (!strcmp(name,"GetInterfaces")) {

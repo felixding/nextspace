@@ -1,0 +1,603 @@
+{
+  "name": "regular-checkbox",
+  "model": "rounded-checkbox",
+  "reference_adapter": "Fitting.checkbox_reference",
+  "model_adapter": "Fitting.checkbox_model",
+  "cell_size": [
+    18,
+    18
+  ],
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+    "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178",
+    "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+  },
+  "qualification": {
+    "original_replays": [
+      "regular-checkbox-appkit",
+      "regular-checkbox-input",
+      "regular-checkbox-services"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "installed_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mixed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_mixed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_mixed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_toggle",
+        "all_scales": true
+      },
+      {
+        "name": "outside_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "reentry_toggle",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "mixed_cycle",
+        "all_scales": true
+      },
+      {
+        "name": "focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_held_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_held_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focus_cleared_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_off_exterior_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_on_exterior_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "focus_exterior_cleared",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_off_repeat_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_on_repeat_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_off_exterior_repeat_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_on_exterior_repeat_pixels",
+        "all_scales": true
+      }
+    ],
+    "original_contracts": {
+      "regular-checkbox-services": {
+        "role": "AXCheckBox",
+        "value_settable": false,
+        "title": "Ignore Case",
+        "attributes": [
+          "AXValue",
+          "AXEnabled",
+          "AXTitle"
+        ],
+        "actions": [
+          "AXPress"
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "off",
+      "name": "regular-checkbox-off",
+      "mark": 0,
+      "held": false,
+      "reference": {
+        "capture": "find-idle-off",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "994a809368323a0329342d6ab8d6918c1c7c72ca08051a2b39237ecb7e56a7cf",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "994a809368323a0329342d6ab8d6918c1c7c72ca08051a2b39237ecb7e56a7cf",
+        "125": "dfbcdf343c9652c8f77b142833f70f3a1a5cfa1a2e78bdc6d67977f7f4225131",
+        "150": "695976aa9ba116a3be9363027b5a050c6ac2636c094c92ff3cf8ca72617d5632",
+        "175": "45665c6f072a9d060e00d8644f647e9b68c7e42f953c07fefe8e0d5bcf62f19f",
+        "200": "b94e31bda014eb96459e880ee9d56f00f653ff853f929c57b1494e92d4633b79"
+      }
+    },
+    {
+      "id": "on",
+      "name": "regular-checkbox-on",
+      "mark": 1,
+      "held": false,
+      "reference": {
+        "capture": "find-idle-on",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "9555a3f594580df7979079e2d51380ab4395f35895febd74d23c1ea8c5ef88ef",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "9555a3f594580df7979079e2d51380ab4395f35895febd74d23c1ea8c5ef88ef",
+        "125": "f5b41ba6a3a207b5120a7c2b4cd9170869ed807d79a2c398767b49b14d95c272",
+        "150": "5e81926739fe73c3107f144c1343556d0b28870f06ab0f822d25ded8b7ef1e99",
+        "175": "3fac7738249270bb40d94ac95fdc16b75ff27aa0aa8d6cf0fe7852be12bf1a40",
+        "200": "cfd552f44af64e6d6bcdb38d8d9db8817da13c1bbbaad8bbc84f3ad99a2d3ae1"
+      }
+    },
+    {
+      "id": "held-off",
+      "name": "regular-checkbox-held-off",
+      "mark": 0,
+      "held": true,
+      "reference": {
+        "capture": "find-off-held",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "d15a5a6fa74ec4b3fa1c71687a3f4ea343426fdf7ed54becac8670a4d335262f",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "d15a5a6fa74ec4b3fa1c71687a3f4ea343426fdf7ed54becac8670a4d335262f",
+        "125": "4a27eab48eaced4a328a48190dba02b738cdf037785cbb0a798548b379418d19",
+        "150": "932763ee6fc7163f1807b73b8e67edd7d3e6ce578b57bb5087be6fd2c77dc9e6",
+        "175": "6f8449de34ac183110c5e67d0327fcce4a44161aa66bced985fa1e83e9467638",
+        "200": "1640280c7dac9e61f05f1e6b6e5d14dda50d60597c5622f8a5f60ba42f6c63c4"
+      }
+    },
+    {
+      "id": "held-on",
+      "name": "regular-checkbox-held-on",
+      "mark": 1,
+      "held": true,
+      "reference": {
+        "capture": "find-on-held",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "769f705394301458b64a70479f770c6201543aa3e02559a797f8b35290726150",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "769f705394301458b64a70479f770c6201543aa3e02559a797f8b35290726150",
+        "125": "03c242fbe27c7ce0e1d1b82d470a9383f09a3e655cbb7d0db331567a2665fdb2",
+        "150": "d101d2d4659a92d18593eb8394a3cc92da8b89c794d2ecffe414fc2027c8f278",
+        "175": "323fcd3ad5c7c0bdde67cb7215a63c5d8127485ae073b48c227c67771ac21c9d",
+        "200": "548d71c8197232d2814fdff98b4991db01b5771641700123ba674a40a94ab083"
+      }
+    },
+    {
+      "id": "mixed",
+      "name": "regular-checkbox-mixed",
+      "mark": -1,
+      "held": false,
+      "reference": {
+        "capture": "fx-aqua-idle",
+        "path": ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-idle.png",
+        "origin": [
+          20,
+          5
+        ],
+        "sha256": "884e19fe5b3b00e13fe2f64958ed02122b99afd062de8d4e8155af894476ca07",
+        "backdrop_sha256": "e4d539609c811d8560e1b0611fcdcddb182524058d70649aea9a81488a215025"
+      },
+      "expected_native_sha256": {
+        "100": "884e19fe5b3b00e13fe2f64958ed02122b99afd062de8d4e8155af894476ca07",
+        "125": "0ffb90bf6dc2c30f6542dc77565a5a989dfd42dc63588092a0ef823cf31f15ea",
+        "150": "2f8c7a2c31e39faf4b2236b2fdb1c4f3dc4bd38f5aa4f506573972b8c27df545",
+        "175": "8c288610ece1fea7ef91d05ac9e7f9a3c3a3f269f6d50886582209e3458a15a1",
+        "200": "0910189c53b7954a2ca564d8ee31f5860b68216082137be67bed5e2a677d7886"
+      }
+    },
+    {
+      "id": "held-mixed",
+      "name": "regular-checkbox-held-mixed",
+      "mark": -1,
+      "held": true,
+      "reference": {
+        "capture": "fx-aqua-held",
+        "path": ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-held.png",
+        "origin": [
+          20,
+          5
+        ],
+        "sha256": "c21cbce1317ea9faea2b4f1abdf2e47b3784e91d38f8a9e41e505252ece247e3",
+        "backdrop_sha256": "e4d539609c811d8560e1b0611fcdcddb182524058d70649aea9a81488a215025"
+      },
+      "expected_native_sha256": {
+        "100": "c21cbce1317ea9faea2b4f1abdf2e47b3784e91d38f8a9e41e505252ece247e3",
+        "125": "c9bde758da7b92eb512c8525a88427afd9700ee9fa57653b7bbf967b86bb3710",
+        "150": "131ece7f196e652faf2dee645a5f226c5e217ef1fa936962964c10b13eb9681e",
+        "175": "a8e53c12ab0eed73254ab3c64c0645b3b14084cf81bd3d23571ef98715d41d0d",
+        "200": "42842822a29c8a1c8e6fa74397c9bed206a39b9b3df18dd99f7c05ea62c47857"
+      }
+    },
+    {
+      "id": "disabled-mixed",
+      "name": "regular-checkbox-disabled-mixed",
+      "mark": -1,
+      "held": false,
+      "reference": {
+        "capture": "fx-aqua-disabled-idle",
+        "path": ".aqua-tab-input/regular-checkbox-intel-mixed/crops/fx-aqua-disabled-idle.png",
+        "origin": [
+          20,
+          5
+        ],
+        "sha256": "733c41d9bc754f3d2bc4cbd3c2b4b02ac07e21025b62bc1fd417029952a218ef",
+        "backdrop_sha256": "e4d539609c811d8560e1b0611fcdcddb182524058d70649aea9a81488a215025"
+      },
+      "expected_native_sha256": {
+        "100": "733c41d9bc754f3d2bc4cbd3c2b4b02ac07e21025b62bc1fd417029952a218ef",
+        "125": "12e1924bbf83799267c2981c8ddb1a18c07888f4f4ef6dfe4293c7bb2a93cd02",
+        "150": "34f9bd1e80ce85c643ab1f03d6c7218d1718b360cc41cb0dac40df2d5783b264",
+        "175": "b0b47cf3de168bd2fe400feac8af2c4a6987d460183c8656b90361079602e9e1",
+        "200": "7b144324ef4484b81d20dee3a7bc30a19e3e271bc22861bbae3158032f976975"
+      }
+    },
+    {
+      "id": "disabled-on",
+      "name": "regular-checkbox-disabled-on",
+      "mark": 1,
+      "held": false,
+      "reference": {
+        "capture": "accounts-disabled-idle",
+        "path": ".aqua-tab-input/checkbox-intel-qa/raw/accounts-disabled-idle.png",
+        "origin": [
+          451,
+          421
+        ],
+        "sha256": "09b36d4a60e56cc374823153b72cb09c0b197881da1ef394d9dd1a09faee7361",
+        "backdrop_sha256": "290721ff62f697c46b7addeb511a35f163d64235fb6b17444c8d51603a4dd144"
+      },
+      "expected_native_sha256": {
+        "100": "09b36d4a60e56cc374823153b72cb09c0b197881da1ef394d9dd1a09faee7361",
+        "125": "6edcd0204c0d663bf21976ac303e52583ab23f60c32de423d68ad38c730a046d",
+        "150": "cd7cc041ad8081e1ca218aae57147b766607f1ba500664818c42ae174ed53195",
+        "175": "afb1141d4115a61c142339c582857a591e121edc97f4416ead5e1a42de1af301",
+        "200": "f83e630ac600640aac4b78c9b63c295951996a9a90244260389830d443dfba7c"
+      }
+    },
+    {
+      "id": "focused-off",
+      "name": "regular-checkbox-focused-off",
+      "mark": 0,
+      "held": false,
+      "reference": {
+        "capture": "find-tab-all-second",
+        "path": ".aqua-tab-input/checkbox-intel-qa/raw/find-tab-all-second.png",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "2940dcd6543729d412e849784c31a2a3fd091fddd67d21d66272844429849c33",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "2940dcd6543729d412e849784c31a2a3fd091fddd67d21d66272844429849c33",
+        "125": "895c42d8b9465a9965e8b14ccbea4a568514befa6dcc11765156d2b98a408d84",
+        "150": "d3ea83ede4edfa126c8384867daa017c2091e8e2ff6f011e2aba5dde8e96d73a",
+        "175": "cb5dc5abfde20450d1892cc76ed1e19761ddf7141120277a9a97505776e33bb9",
+        "200": "7572ab3a617d3040044afeffed999eb6e4b7bef5f3c4f926abdd834944db0bde"
+      }
+    },
+    {
+      "id": "focused-on",
+      "name": "regular-checkbox-focused-on",
+      "mark": 1,
+      "held": false,
+      "reference": {
+        "capture": "find-focus-on-fresh",
+        "path": ".aqua-tab-input/checkbox-intel-qa/raw/find-focus-on-fresh.png",
+        "origin": [
+          166,
+          619
+        ],
+        "sha256": "db49d4e8d6318b441a3704c704773ef6dfffdae28fd0bc8198ce61ef92f01161",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "db49d4e8d6318b441a3704c704773ef6dfffdae28fd0bc8198ce61ef92f01161",
+        "125": "8a01804a40011912844437b41f7b8c5661f85cd1bab279cfa98032c96baddc02",
+        "150": "4b5e5b667b507fff4a4e6bc25d2bb89eb3b2465d0f7e3d58f46a5fc2b6ea8a42",
+        "175": "9f592086feef6ff99c2b40af605187e23ee4152e887ef86fab93848a0a9d6cc0",
+        "200": "0bbd3c5572563b56d6cd77fb64f50b5ca57b653303b3282c3e717761f37fd36a"
+      }
+    },
+    {
+      "name": "regular-checkbox-caption",
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "caption": "IgnoreCase",
+      "cell_size": [
+        76,
+        18
+      ],
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "1cf59aaae8b303f30ac6472ae1be8cf10230f7ca47fb5dd9cc38f15532920663",
+        "Tests/Tiger/Fitting/caption_reference.py": "f5b1d30783ee5aa00a03deede86fb89f32f4ea598ddf0b7eedfc2fdca86759ea",
+        "Tests/Tiger/Fitting/vector_caption.py": "6a46a8919a9c6490f087a7c4dc7695b8a12fcd803f2ffeed5f79418bb35a48bd",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "44af9ea33762612840ef9529b47dc58d9acbea3f47d66ac79041f4ea953ef344",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "174f3f869ce30a17357b8f0248feb0b0c604f3c7fda626ecf93affa0b9990e5d",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference": {
+        "sha256": "1e5509c0d82b1e9d14d2a8bf37e11ff10946dcbb66e74cd36895827d36312a4e",
+        "backdrop_sha256": "814c41e8bf5b120de8009b0706ce68518c2c82f55d098d8629c79b86f26b6ad3",
+        "ink_sha256": "abdbde719d5d0f2ce49522b782cf42183eba107c21a84ad3d53bb2aea397cb0f",
+        "glyph_ink_sha256": "87849572b182cad4784c96f18664d1d0890a20ed2db34c17252c931dd25e0f90",
+        "path": ".aqua-tab-input/checkbox-intel-qa/raw/find-idle-off.png",
+        "origin": [
+          187,
+          619
+        ],
+        "backing_x": 162,
+        "text_start": -1,
+        "baseline": 14
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "title": "Ignore Case",
+      "reference_adapter": "Fitting.caption_reference",
+      "export_adapter": "Fitting.caption_model",
+      "id": "caption",
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-checkbox/caption-seed.json",
+          "sha256": "320b59403632aa2759bfb5c621123ac434818b5bc61336e66b275f0d148a349f"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "1e5509c0d82b1e9d14d2a8bf37e11ff10946dcbb66e74cd36895827d36312a4e",
+        "125": "6930605b007098a1f2d0120723b393559fe4c0148ddb7288f4c66e79fbc8f5d0",
+        "150": "b94481e87fb49dc0edd6dc0ea54dd80034c0b6303e04d231617b85ee26745449",
+        "175": "fd7b0c7a1cfd9d9e908a87cdbb36d14abf533838318ea3c19443c4ed050f694e",
+        "200": "1ca49c345bee89324b1489d75880686b65327488b6d630ebde801436462bf415"
+      }
+    },
+    {
+      "name": "focus-off",
+      "model": "rounded-focus-layer",
+      "model_adapter": "Fitting.focus_model",
+      "reference_adapter": "Fitting.checkbox_reference",
+      "export_adapter": "Fitting.focus_model",
+      "cell_size": [
+        24,
+        24
+      ],
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "54ea3e1eb39b4b4fe1e89b4b8c5096d225a84f07ddf64bd478b7a6fbdb48ca90",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "c570e1dcaaca1c2bcb5c314382a8c49828c93fa1312a313c5855fbdb211e1021",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178"
+      },
+      "core_adapter": "Fitting.checkbox_model",
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "id": "focus-off",
+      "mark": 0,
+      "reference": {
+        "capture": "find-tab-all-second",
+        "origin": [
+          163,
+          616
+        ],
+        "sha256": "cb3d27fe41590a436dfa4f7048fe8d55df1eadd4eb2721a659c76571c96d7b14",
+        "backdrop_sha256": "dc33bd22a9d9416b96dffadc1278dc08907d3560d41bb540d3e2277ed61210b2"
+      },
+      "expected_native_sha256": {
+        "100": "cb3d27fe41590a436dfa4f7048fe8d55df1eadd4eb2721a659c76571c96d7b14",
+        "125": "139eb042e8a980eb10f1d12e3e9584c6810fe233f32878eb0d0bb16d312ddece",
+        "150": "1844ef4f93c249cb77322778e94dcc5a44542fafdb7859571173e0f8cd2a0f9d",
+        "175": "d3d8825245752edd87f26a211ddd6e9dc91b039b2136b9407e7630828e30a2ef",
+        "200": "4497930445714103069719177deb32fc6c34142758f0538b7584a310e4596a54"
+      }
+    },
+    {
+      "name": "focus-on",
+      "model": "rounded-focus-layer",
+      "model_adapter": "Fitting.focus_model",
+      "reference_adapter": "Fitting.checkbox_reference",
+      "export_adapter": "Fitting.focus_model",
+      "cell_size": [
+        24,
+        24
+      ],
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "54ea3e1eb39b4b4fe1e89b4b8c5096d225a84f07ddf64bd478b7a6fbdb48ca90",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "fbf5e0d62c69d3029702a9cd0c3cae142a55efe7160ee94def5e75eb36463284",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "26343d44dce33f648d30f5313bcd8caabfbd8bbf7c00ebcd91c72ec0c47e7323",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "2175ed0290ba4ef8e3e45212e55ab6692c56980939f06dd73eb52e88f0ae451d",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "c570e1dcaaca1c2bcb5c314382a8c49828c93fa1312a313c5855fbdb211e1021",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "1ad04c7cd4d90e8b2dddf28660666e0142f585a34877d97ea7bfdbe39b4f8178"
+      },
+      "core_adapter": "Fitting.checkbox_model",
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "id": "focus-on",
+      "mark": 1,
+      "reference": {
+        "capture": "find-focus-on-fresh",
+        "origin": [
+          163,
+          616
+        ],
+        "sha256": "6a846cd99b47e4d9955ae8691a92fd4b4281c423caf14d36ed8ebefe9e87040b",
+        "backdrop_sha256": "dc33bd22a9d9416b96dffadc1278dc08907d3560d41bb540d3e2277ed61210b2"
+      },
+      "expected_native_sha256": {
+        "100": "6a846cd99b47e4d9955ae8691a92fd4b4281c423caf14d36ed8ebefe9e87040b",
+        "125": "9b5bdd2bfc8e1cb54534f5f56f8a0aa28552d704afdae3743057af7c3a5ffd2f",
+        "150": "2dce90abb6b763d602c2d4dea34ae4e9fd03f8c9e6ef4bcdb3b51a5668b84249",
+        "175": "b8191c585f53bf54f08567a9fa6e8f2a574fb4f6cfe535c1626de227d5164983",
+        "200": "3c8d2a8d9330f8d9234b0ad315b891202f9dd0cca4cf4a0163a85a114a845097"
+      }
+    }
+  ],
+  "export_adapter": "Fitting.checkbox_model",
+  "installed_adapter": "Fitting.checkbox_installed"
+}

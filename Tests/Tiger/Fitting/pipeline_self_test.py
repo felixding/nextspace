@@ -2,6 +2,7 @@
 import ctypes
 from fractions import Fraction
 import math
+import json
 import numpy as np
 
 from . import pipeline
@@ -39,14 +40,25 @@ void render(int width,int height,int p,int q,int pw,int ph,int shape,const uint8
     fn=library.render
     fn.argtypes=(ctypes.c_int,)*7+(UINT8,UINT8)
     fn.restype=None
-    def render(background,scale):
-        h,w=background.shape[:2];ratio=Fraction(scale)
-        ph,pw=math.ceil(h*scale),math.ceil(w*scale)
+    def render_ratio(background,p,q):
+        h,w=background.shape[:2]
+        ph,pw=(h*p+q-1)//q,(w*p+q-1)//q
         result=np.empty((ph,pw,3),np.uint8)
-        fn(w,h,ratio.numerator,ratio.denominator,pw,ph,case["shape"],
+        fn(w,h,p,q,pw,ph,case["shape"],
            background.ctypes.data_as(UINT8),result.ctypes.data_as(UINT8))
+        if case.get("bad_ratio") and math.gcd(p,q)>1:
+            result[0,0,0]^=1
         return result
-    return {"render":render,"valid":True,"parameter_files":[source],"diagnostics":{}}
+    def render(background,scale):
+        ratio=Fraction(scale)
+        return render_ratio(background,ratio.numerator,ratio.denominator)
+    return {"render":render,"render_ratio":render_ratio,"valid":True,"parameter_files":[source],"diagnostics":{}}
+
+
+def export_model(recipe,output,results):
+    export=output/'synthetic-export.json'
+    export.write_text(json.dumps([result['name'] for result in results]))
+    return [export]
 
 
 def self_test(root,output):
@@ -58,12 +70,15 @@ def self_test(root,output):
         data=prepare_reference(case)
         case["reference"]={"sha256":digest(data["reference"]),"backdrop_sha256":digest(data["backdrop"])}
         cases.append(case);arrays.update({name+"::"+k:v for k,v in data.items()})
+    cases[0]['export_adapter']='Fitting.pipeline_self_test'
     fixture=output/"reference.npz"
     np.savez_compressed(fixture,**arrays)
     recipe={"name":"model-contract-test","cases":cases}
     result=pipeline.fit_control(recipe,root,fixture,output/"fit")
     if result["status"]!="passed" or len(result["cases"])!=2:
         raise RuntimeError("Model-independent control pipeline failed")
+    if json.loads((output/'fit/synthetic-export.json').read_text())!=['rectangle'] or len(result['export_sha256'])!=1:
+        raise RuntimeError('The common pipeline routed cases to the wrong exporter')
     for entry in result["cases"]:
         if not all(r["differing_pixels"]==0 and r["repeat_byte_identical"] for r in entry["scales"]+entry["generated_backdrop"]):
             raise RuntimeError("Common native verification failed")
@@ -74,4 +89,8 @@ def self_test(root,output):
     cases[0]["expected_native_sha256"]={str(int(v["scale"]*100)):"0"*64 for v in result["cases"][0]["scales"]}
     negative=pipeline.fit_control(recipe,root,fixture,output/"negative")
     if negative["status"]!="failed":raise RuntimeError("The pipeline accepted incorrect native hashes")
-    print("AppKit model contract self-test passed: two arbitrary non-button geometry cases, open installed gate and native-hash rejection.")
+    del cases[0]["expected_native_sha256"]
+    cases[0]["bad_ratio"]=True
+    negative=pipeline.fit_control(recipe,root,fixture,output/"negative-ratio")
+    if negative["status"]!="failed":raise RuntimeError("The pipeline accepted differing equivalent scale fractions")
+    print("AppKit model contract self-test passed: two arbitrary non-button geometry cases, open installed gate, native-hash and equivalent-scale rejection.")

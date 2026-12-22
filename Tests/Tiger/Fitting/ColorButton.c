@@ -1,6 +1,7 @@
 /* Development renderer for a fitted RGB cap, fill and independent caption.
  * Reuse the shared procedural geometry, basis and optical prior. */
 #include "ProceduralButton.c"
+#include "hidpi/ScaleRatio.h"
 #include "color_parameters.h"
 #include <stdlib.h>
 
@@ -104,6 +105,7 @@ bool color_render_native(int width,int height,int p,int q,const uint8_t *backdro
     int w=width+6,h=height+6;
     if(!backdrop||!pixels||p<q||q<1||p>128||w<46||h<38||
        pw!=(w*p+q-1)/q||ph!=(h*p+q-1)/q)return false;
+    NXTTigerReduceScale(&p,&q);
     size_t logical=(size_t)w*h,physical=(size_t)pw*ph;
     if(p==q)return color_render(width,height,1.,w,h,backdrop,pixels,0);
     uint8_t *anchor=malloc(logical*3),*background=malloc(physical);

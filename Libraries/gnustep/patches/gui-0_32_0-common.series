@@ -24,3 +24,7 @@ patches/gui-0_32_0-keyboard-access.patch
 patches/gui-0_32_0-application-shortcuts.patch
 patches/gui-0_32_0-service-shortcuts.patch
 patches/gui-0_32_0-tiger-button-services.patch
+patches/gui-0_32_0-tiger-checkbox.patch
+patches/gui-0_32_0-tiger-focus-outset.patch
+patches/gui-0_32_0-tiger-focus-damage.patch
+patches/gui-0_32_0-tiger-compact-outset.patch
