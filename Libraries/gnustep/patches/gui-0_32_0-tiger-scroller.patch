@@ -1,0 +1,200 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedScrollerTheme
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  if([theme active]&&[theme respondsToSelector:@selector(scrollerThemeForView:)])return theme;
++  return nil;
++}
++
+ - (GSTheme *)selectedTextAreaThemeForView:(NSScrollView *)view
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSScrollView.m
++++ b/Source/NSScrollView.m
+@@ -110,6 +110,7 @@
+ 
+ @interface GSTheme (NXTTigerTextArea)
+ - (GSTheme *)selectedTextAreaThemeForView:(NSScrollView *)view;
++- (GSTheme *)selectedScrollerTheme;
+ - (BOOL)drawTextArea:(NSScrollView *)view;
+ @end
+ 
+@@ -1127,14 +1128,16 @@
+ 			      boolForKey: @"GSScrollViewNoInnerBorder"] ? 0.0 : 1.0;
+ 
+   BOOL aqua=[self nxsThemedTextArea];
+-  CGFloat scrollerExtent=aqua?15.:scrollerWidth;
++  BOOL aquaScrollers=[[GSTheme theme] selectedScrollerTheme]!=nil;
++  CGFloat scrollerExtent=[NSScroller scrollerWidth];
++  if(aquaScrollers)innerBorderWidth=0;
+   if(aqua){border=NSMakeSize(1,1);innerBorderWidth=0;}
+   const BOOL useBottomCorner = [[GSTheme theme] scrollViewUseBottomCorner];
+   const BOOL overlapBorders = !aqua && [[GSTheme theme] scrollViewScrollersOverlapBorders];
+ 
+   style = NSInterfaceStyleForKey(@"NSScrollViewInterfaceStyle", nil);
+ 
+-  if (aqua || style == NSMacintoshInterfaceStyle
++  if (aquaScrollers || style == NSMacintoshInterfaceStyle
+     || style == NSWindows95InterfaceStyle)
+     {
+       verticalScrollerEdge = NSMaxXEdge;
+--- a/Source/NSScroller.m
++++ b/Source/NSScroller.m
+@@ -64,7 +64,52 @@
+   return [owner respondsToSelector:@selector(nxsThemedTextArea)]&&[owner nxsThemedTextArea];
+ }
+ 
++@interface GSTheme (NXTTigerScroller)
++- (GSTheme *)selectedScrollerTheme;
++- (id)scrollerThemeForView:(NSScroller *)view;
++- (BOOL)drawScroller:(NSScroller *)view pressedPart:(NSScrollerPart)part;
++- (NSRect)scrollerRectForPart:(NSScrollerPart)part view:(NSScroller *)view;
++@end
++
+ @implementation NSScroller
++
++- (GSTheme *)nxsScrollerTheme
++{
++  GSTheme *theme=[[GSTheme theme] selectedScrollerTheme];
++  return [theme scrollerThemeForView:self]?theme:nil;
++}
++
++- (BOOL)nxsThemedScroller {return [self nxsScrollerTheme]!=nil;}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedScroller]?NO:[super wantsDefaultClipping];
++}
++
++- (void)setNeedsDisplayInRect:(NSRect)rect
++{
++  if([self nxsThemedScroller]){
++    [super setNeedsDisplayInRect:[self bounds]];
++    if([self superview])[[self superview] setNeedsDisplayInRect:
++      [self convertRect:NSInsetRect([self bounds],-1,-1) toView:[self superview]]];
++  }else [super setNeedsDisplayInRect:rect];
++}
++
++- (BOOL)nxsAccessibilitySetValue:(double)value
++{
++  if(![self isEnabled]||!isfinite(value)||value<0||value>1)return NO;
++  NSScrollerPart previous=_hitPart;
++  _hitPart=NSScrollerKnobSlot;[self setDoubleValue:value];[self sendAction:_action to:_target];
++  _hitPart=previous;return YES;
++}
++
++- (BOOL)nxsAccessibilityLine:(BOOL)increment
++{
++  if(![self isEnabled])return NO;
++  NSScrollerPart previous=_hitPart;
++  _hitPart=increment?NSScrollerIncrementLine:NSScrollerDecrementLine;[self sendAction:_action to:_target];
++  _hitPart=previous;return YES;
++}
+ 
+ /*
+  * Class variables
+@@ -135,6 +180,7 @@
+ 
+ + (CGFloat) scrollerWidthForControlSize: (NSControlSize)controlSize
+ {
++  if(controlSize==NSRegularControlSize&&[[GSTheme theme] selectedScrollerTheme])return 15.;
+   // FIXME
+   if (scrollerWidth == 0.0)
+     {
+@@ -394,7 +440,7 @@
+ 
+ - (BOOL) isOpaque
+ {
+-  return _scFlags.isEnabled||!NXTTextAreaChild(self);
++  return ![self nxsThemedScroller]&&(_scFlags.isEnabled||!NXTTextAreaChild(self));
+ }
+ 
+ - (id) initWithFrame: (NSRect)frameRect
+@@ -895,6 +941,9 @@
+ 	break;
+     }
+ 
++  if([self nxsThemedScroller]&&_hitPart==NSScrollerKnob){
++    _hitPart=NSScrollerKnobSlot;[self sendAction:_action to:_target];
++  }
+   _hitPart = NSScrollerNoPart;
+   if (_pendingKnobProportion)
+     {
+@@ -1016,8 +1065,53 @@
+   } while (eventType != NSLeftMouseUp);
+ }
+ 
++- (void)nxsSendScrollerPart:(NSScrollerPart)part modifiers:(NSUInteger)modifiers
++{
++  NSScrollerPart action=part;
++  if(modifiers&NSAlternateKeyMask){
++    if(part==NSScrollerIncrementLine)action=NSScrollerIncrementPage;
++    else if(part==NSScrollerDecrementLine)action=NSScrollerDecrementPage;
++  }
++  _hitPart=action;[self sendAction:_action to:_target];_hitPart=part;
++}
++
++- (void)nxsTrackScrollerPart:(NSEvent *)event
++{
++  NSPoint location=[event locationInWindow];
++  NSScrollerPart part=[self testPart:location];
++  BOOL paging=part==NSScrollerDecrementPage||part==NSScrollerIncrementPage;
++  NSUInteger modifiers=[event modifierFlags];
++  if(paging&&(modifiers&NSAlternateKeyMask)){
++    _hitPart=NSScrollerKnob;
++    [self setDoubleValue:[self _doubleValueForMousePoint:[self convertPoint:location fromView:nil]]];
++    [self sendAction:_action to:_target];[self trackKnob:event];return;
++  }
++  BOOL inside=YES;_hitPart=part;
++  [self setNeedsDisplay:YES];[self displayIfNeeded];[_window flushWindow];
++  [self nxsSendScrollerPart:part modifiers:modifiers];
++  [NSEvent startPeriodicEventsAfterDelay:.5 withPeriod:.05];
++  @try {
++    NSUInteger mask=NSLeftMouseUpMask|NSLeftMouseDraggedMask|NSPeriodicMask|NSFlagsChangedMask;
++    while(YES){
++      NSEvent *next=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++          inMode:NSEventTrackingRunLoopMode dequeue:YES];
++      if(!next||[next type]==NSLeftMouseUp)break;
++      if([next type]==NSFlagsChanged)modifiers=[next modifierFlags];
++      if([next type]==NSLeftMouseDragged)location=[next locationInWindow];
++      BOOL nowInside=[self testPart:location]==part;
++      if(nowInside!=inside){
++        inside=nowInside;_hitPart=inside?part:NSScrollerNoPart;
++        [self setNeedsDisplay:YES];[self displayIfNeeded];[_window flushWindow];
++      }
++      if(inside&&[next type]==NSPeriodic)[self nxsSendScrollerPart:part modifiers:modifiers];
++    }
++  } @finally {[NSEvent stopPeriodicEvents];}
++  _hitPart=part;
++}
++
+ - (void) trackScrollButtons: (NSEvent*)theEvent
+ {
++  if([self nxsThemedScroller]){[self nxsTrackScrollerPart:theEvent];return;}
+   id theCell = nil;
+ 
+   NSDebugLog (@"trackScrollButtons");
+@@ -1093,6 +1187,9 @@
+  */
+ - (void) drawRect: (NSRect)rect
+ {
++  if(!_scFlags.isEnabled&&NXTTextAreaChild(self))return;
++  GSTheme *aqua=[self nxsScrollerTheme];
++  if(aqua&&[aqua drawScroller:self pressedPart:_hitPart])return;
+   if (!_scFlags.isEnabled)
+     {
+       if(NXTTextAreaChild(self))return;
+@@ -1220,6 +1317,8 @@
+  */
+ - (NSRect) rectForPart: (NSScrollerPart)partCode
+ {
++  GSTheme *aqua=[self nxsScrollerTheme];
++  if(aqua)return [aqua scrollerRectForPart:partCode view:self];
+   NSRect scrollerFrame = _frame;
+   CGFloat x, y;
+   CGFloat width, height;

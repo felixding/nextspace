@@ -9,6 +9,7 @@ typedef struct {
     int width, height, left, tile, right;
     double geometry[NXT_CAP_GEOMETRY];
     const double *finish[3]; /* left, repeating fill, right; four RGBA channels */
+    bool smooth_uniform_fill; /* verified uniform optical material between caps */
 } NXTTigerCapProfile;
 
 bool NXTTigerCapBase(const double *geometry,int width,int height,int left,int tile,int right,double *output);

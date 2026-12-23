@@ -130,6 +130,9 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
         fixture=Path(__file__).resolve().parent
         payload=io.BytesIO()
         with tarfile.open(fileobj=payload,mode="w:gz") as stream:
+            registration=json.dumps(case,sort_keys=True).encode()
+            member=tarfile.TarInfo("recipe.json");member.size=len(registration)
+            stream.addfile(member,io.BytesIO(registration))
             for adapter in sorted(fixture.glob("guest_*.py")):
                 stream.add(adapter,arcname=adapter.name)
             stream.add(fixture/"measurements.py",arcname="measurements.py")
@@ -365,6 +368,47 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
                 (output/"cleanup.json").write_bytes(cleanup.stdout)
                 report=json.loads(cleanup.stdout)
                 result["cleanup_verified"]=not report.get("errors") and not report.get("live") and not report.get("detached_processes",{}).get("remaining") and report.get("socket_directory_removed")
+                if result["cleanup_verified"]:
+                    # Session servers may retain a native runtime after the launcher exits.
+                    # Recheck the exact session environment, including daemons that exit when the socket closes.
+                    verify_processes=r"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+root=Path(sys.argv[1])
+runtime=(root/'xdg-runtime-path').read_text().strip()
+startup=json.loads((root/'gpbs-startup.json').read_text())
+uid=int(json.loads((root/'owner.json').read_text())['uid'])
+markers={os.fsencode('XDG_RUNTIME_DIR='+runtime),
+         os.fsencode('NEXTSPACE_SESSION_ID='+startup['session_id'])}
+
+def remaining():
+    hits=[]
+    for process in Path('/proc').iterdir():
+        if not process.name.isdigit() or int(process.name)==os.getpid():
+            continue
+        try:
+            if process.stat().st_uid==uid:
+                environment=(process/'environ').read_bytes().split(b'\0')
+                if markers.intersection(environment):
+                    hits.append(int(process.name))
+        except OSError:
+            pass
+    return sorted(hits)
+
+deadline=time.monotonic()+4
+while remaining() and time.monotonic()<deadline:
+    time.sleep(.1)
+print(json.dumps({'remaining':remaining(), 'socket_directory_removed':not Path(runtime).exists()}))
+"""
+                    extra=guest(["python3","-c",verify_processes,session],check=False)
+                    if extra.returncode==0:
+                        processes=json.loads(extra.stdout);write_json(output/"cleanup-processes.json",processes)
+                        result["cleanup_verified"]=not processes["remaining"] and processes["socket_directory_removed"]
+                    else:result["cleanup_verified"]=False
             else:result["cleanup_verified"]=False
             if not result["cleanup_verified"]:result["status"]="failed"
         if active():result.update(status="failed",cleanup_error="A preview process remains active")

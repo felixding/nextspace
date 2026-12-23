@@ -2,6 +2,7 @@
 #include "ScaleRatio.h"
 #include <stdlib.h>
 #include <stddef.h>
+#include <pthread.h>
 
 bool smooth_conserve_integrals(uint8_t *,int,int,int,const uint8_t *);
 
@@ -24,6 +25,58 @@ static void conserve_premultiplied(uint8_t *samples,int width,int height,int fac
     }
 }
 
+typedef struct {
+    const uint8_t *logical;
+    uint8_t *samples;
+    size_t logical_count,sample_count;
+    int width,height,factor,channels,channel;
+    bool ok;
+} ChannelConservation;
+
+static void *conserve_channel(void *opaque)
+{
+    ChannelConservation *task=opaque;
+    size_t n=task->logical_count,m=task->sample_count;
+    int channels=task->channels,c=task->channel;
+    uint8_t *anchor=malloc(n),*plane=malloc(m);
+    task->ok=anchor&&plane;
+    if(task->ok){
+        for(size_t i=0;i<n;i++)anchor[i]=task->logical[i*channels+c];
+        for(size_t i=0;i<m;i++)plane[i]=task->samples[i*channels+c];
+        task->ok=smooth_conserve_integrals(plane,task->width,task->height,task->factor,anchor);
+        if(task->ok)for(size_t i=0;i<m;i++)task->samples[i*channels+c]=plane[i];
+    }
+    free(anchor);free(plane);return NULL;
+}
+
+static bool conserve_channels(const uint8_t *logical,uint8_t *samples,
+                              int width,int height,int factor,int channels)
+{
+    size_t n=(size_t)width*height,m=n*factor*factor;
+    /* Channel integrals are independent until premultiplied color repair.
+     * Parallelize large physical allocations without changing arithmetic. */
+    if(channels>1&&channels<=4&&m>=32768&&m<=4000000){
+        ChannelConservation tasks[4];pthread_t threads[4];bool launched[4]={false};
+        for(int c=0;c<channels;c++){
+            tasks[c]=(ChannelConservation){logical,samples,n,m,width,height,factor,channels,c,false};
+            if(c+1<channels)launched[c]=pthread_create(&threads[c],NULL,conserve_channel,&tasks[c])==0;
+            if(!launched[c])conserve_channel(&tasks[c]);
+        }
+        bool ok=true;
+        for(int c=0;c<channels;c++){
+            if(launched[c])pthread_join(threads[c],NULL);
+            ok=ok&&tasks[c].ok;
+        }
+        return ok;
+    }
+    for(int c=0;c<channels;c++){
+        ChannelConservation task={logical,samples,n,m,width,height,factor,channels,c,false};
+        conserve_channel(&task);
+        if(!task.ok)return false;
+    }
+    return true;
+}
+
 bool NXTTigerRasterLayer(int width,int height,int channels,int p,int q,
                         NXTTigerLayerDraw draw,void *context,uint8_t *output)
 {
@@ -34,14 +87,8 @@ bool NXTTigerRasterLayer(int width,int height,int channels,int p,int q,
     int sw=width*p,sh=height*p,w=(sw+q-1)/q,h=(sh+q-1)/q;
     size_t n=(size_t)width*height,m=(size_t)sw*sh;
     uint8_t *logical=malloc(n*channels),*samples=malloc(m*channels);
-    uint8_t *anchor=malloc(n),*plane=malloc(m);
-    bool ok=logical&&samples&&anchor&&plane&&draw(context,1,logical)&&draw(context,p,samples);
-    for(int c=0;ok&&c<channels;c++) {
-        for(size_t i=0;i<n;i++)anchor[i]=logical[i*channels+c];
-        for(size_t i=0;i<m;i++)plane[i]=samples[i*channels+c];
-        ok=smooth_conserve_integrals(plane,width,height,p,anchor);
-        for(size_t i=0;i<m;i++)samples[i*channels+c]=plane[i];
-    }
+    bool ok=logical&&samples&&draw(context,1,logical)&&draw(context,p,samples);
+    if(ok)ok=conserve_channels(logical,samples,width,height,p,channels);
     if(ok&&channels==4)conserve_premultiplied(samples,width,height,p);
     if(ok)for(int y=0;y<h;y++)for(int x=0;x<w;x++)for(int c=0;c<channels;c++) {
         unsigned sum=0;
@@ -59,5 +106,5 @@ bool NXTTigerRasterLayer(int width,int height,int channels,int p,int q,
         }
         output[((size_t)y*w+x)*channels+c]=value;
     }
-    free(logical);free(samples);free(anchor);free(plane);return ok;
+    free(logical);free(samples);return ok;
 }

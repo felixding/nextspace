@@ -85,6 +85,29 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
         }
         free(logical);
     }
+    uint8_t *uniformTile=NULL;
+    if(scale>1&&m->smooth_uniform_fill&&(m->left||m->right)&&width>m->left+m->tile+m->right){
+        int sampleWidth=m->left+m->tile+m->right;
+        uint8_t *logical=malloc((size_t)sampleWidth*height*4);
+        if(!logical)return false;
+        bool uniform=cap_samples(m,sampleWidth,1,NULL,logical);
+        for(int y=0;uniform&&y<height;y++)for(int c=0;c<4;c++){
+            unsigned lo=255,hi=0;
+            for(int x=0;x<m->tile;x++){
+                unsigned v=logical[4*((size_t)y*sampleWidth+m->left+x)+c];
+                if(v<lo)lo=v;if(v>hi)hi=v;
+            }
+            if(hi-lo>1)uniform=false;
+        }
+        if(uniform){
+            uniformTile=malloc((size_t)m->tile*height*4);
+            if(!uniformTile){free(logical);return false;}
+            for(int y=0;y<height;y++)
+                memcpy(uniformTile+4*(size_t)y*m->tile,
+                       logical+4*((size_t)y*sampleWidth+m->left),4*(size_t)m->tile);
+        }
+        free(logical);
+    }
     int sizes[]={m->left,m->tile,m->right};
     double *horizontal[3]={NULL,NULL,NULL},*vertical=malloc((size_t)height*sizeof(double));
     bool valid=vertical!=NULL;
@@ -125,6 +148,22 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
                 for(int c=0;c<4;c++)v[c]+=horizontal[region][c*n+i]*basis;
             }
             for(int c=0;c<4;c++)pixel[c]+=v[c];
+            if(region==1&&uniformTile){
+                int tile=m->tile;
+                double ty=clamp(yy-.5,0,height-1),tx=local-.5;
+                int y0=(int)floor(ty),y1=y0+1<height?y0+1:y0;
+                int xi=(int)floor(tx),x0=(xi%tile+tile)%tile,x1=(x0+1)%tile;
+                double yt=ty-y0,xt=tx-xi;
+                double edgeDistance=fmin(xx-m->left,width-m->right-xx);
+                double blend=clamp(edgeDistance,0,1);
+                for(int c=0;c<4;c++){
+                    double a=uniformTile[4*((size_t)y0*tile+x0)+c]*(1-xt)+uniformTile[4*((size_t)y0*tile+x1)+c]*xt;
+                    double b=uniformTile[4*((size_t)y1*tile+x0)+c]*(1-xt)+uniformTile[4*((size_t)y1*tile+x1)+c]*xt;
+                    double smooth=(a*(1-yt)+b*yt)/255.;
+                    pixel[c]=pixel[c]*(1-blend)+smooth*blend;
+                }
+            }
+
             unsigned alpha=(unsigned)lround(clamp(pixel[3],0,1)*255);
             size_t index=(size_t)y*w+x;
             if(background){
@@ -139,7 +178,7 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
             }
         }
     }
-    for(int k=0;k<3;k++)free(horizontal[k]);free(vertical);
+    for(int k=0;k<3;k++)free(horizontal[k]);free(vertical);free(uniformTile);
     return valid;
 }
 

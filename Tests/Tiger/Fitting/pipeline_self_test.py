@@ -61,8 +61,59 @@ def export_model(recipe,output,results):
     return [export]
 
 
+def conservation_self_test(root,output):
+    """Preserve deterministic results through repeated-column and channel optimizations."""
+    source=root/"Libraries/NativeUI/Tiger/Fitted/hidpi"
+    library=compile_library(output,"conservation.dylib",
+                            [source/"SmoothConservation.c",source/"LayerRaster.c"],(source,))
+    solve=library.smooth_conserve_integrals
+    solve.argtypes=(UINT8,ctypes.c_int,ctypes.c_int,ctypes.c_int,UINT8)
+    solve.restype=ctypes.c_bool
+    width,height=180,4
+    expected={
+        2:"814ef342e96db1b50f26bff05c5044ec7420e9bd9bf196f15f919ebbf3eeae5f",
+        3:"f5feb194efe49c0a1d848c059596f35336c49dea8cdfe4241541a819581f20d1",
+        5:"6f7c973fe4fff86ac9021f8e0598b7aea99f49327f3d998a514ca387ed724061",
+        7:"de8d272922b1746c81ef2200a2a5b70943d2cc29d08b1080e8361a691fbb3d0e",
+    }
+    for factor,checksum in expected.items():
+        y,x=np.indices((height,width))
+        anchor=((49*x+31*y+17)%256).astype(np.uint8)
+        anchor[:,20:160]=anchor[:,20:21]
+        py,px=np.indices((height*factor,width*factor))
+        surface=((11*px+37*py+19)%256).astype(np.uint8)
+        surface[:,20*factor:160*factor]=np.tile(surface[:,20*factor:21*factor].copy(),(1,140))
+        if not solve(surface.ctypes.data_as(UINT8),width,height,factor,anchor.ctypes.data_as(UINT8)):
+            raise RuntimeError("Repeated-column conservation failed")
+        if digest(surface)!=checksum:
+            raise RuntimeError("Repeated-column conservation changed physical samples")
+    width,height=180,9
+    callback=ctypes.CFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_int,UINT8)
+    @callback
+    def material(context,factor,out):
+        region=np.ctypeslib.as_array(out,shape=(width*height*factor*factor*3,)).reshape(height*factor,width*factor,3)
+        y,x=np.indices(region.shape[:2])
+        x=np.where((x>=20*factor)&(x<160*factor),20*factor+x%factor,x)
+        for c in range(3):region[:,:,c]=(11*x+37*y+19+23*c)%256
+        return True
+    raster=library.NXTTigerRasterLayer
+    raster.argtypes=(ctypes.c_int,)*5+(callback,ctypes.c_void_p,UINT8)
+    raster.restype=ctypes.c_bool
+    expected={
+        (5,4):"ae389194a54fd26fcf44a4c113a19d72e1c5ec3356c7f109b4e383f983a3c530",
+        (7,4):"f86cc49adbcf098617caa8a73702a5e83820910384d544706d84d156cd79f50e",
+        (2,1):"e52bed2d5607fda0b2f543b77cb57e4e806371e74d04332f2283d8d78aa51e05",
+    }
+    for (p,q),checksum in expected.items():
+        pixels=np.empty(((height*p+q-1)//q,(width*p+q-1)//q,3),np.uint8)
+        for _ in range(2):
+            if not raster(width,height,3,p,q,material,None,pixels.ctypes.data_as(UINT8)) or digest(pixels)!=checksum:
+                raise RuntimeError("Parallel channel conservation changed physical samples")
+
+
 def self_test(root,output):
     output.mkdir(parents=True,exist_ok=True)
+    conservation_self_test(root,output)
     cases=[];arrays={}
     for name,shape,size in (("rectangle",0,[8,12]),("cross",1,[12,8])):
         case={"id":name,"name":name,"model":"synthetic-shape","model_adapter":"Fitting.pipeline_self_test",

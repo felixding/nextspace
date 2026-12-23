@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 
-from .cap_model import Profile, fit_profile
+from .cap_model import Profile, fit_profile, check_uniform_fill
 from .rounded_layers import fit_halo
 from .common import UINT8, compile_library, digest, write_json
 from .recipe import cases
@@ -33,10 +33,14 @@ def fit_model(case,root,arrays,output,seeds,resolve_source):
     for layer in case['layers']:
         name=layer['profile'];face=arrays[name]
         widths=layer['cap_widths'];seed=seeds.get(name)
-        key=(digest(face),tuple(widths),json.dumps(seed,sort_keys=True))
+        smooth=bool(layer.get('smooth_uniform_fill',False))
+        if smooth:check_uniform_fill(face,widths)
+        key=(digest(face),tuple(widths),json.dumps(seed,sort_keys=True),smooth)
         if key not in _profiles:_profiles[key]=fit_profile(library,face,widths,seed)
         profile,values=_profiles[key];profiles.append(profile)
+        profile.smooth_uniform_fill=smooth
         values=dict(values,dimensions=[face.shape[1],face.shape[0],*widths])
+        if smooth:values['smooth_uniform_fill']=True
         parameters[name]=values
         halo=None;inset=layer.get('halo_inset',0)
         if inset:
@@ -88,5 +92,5 @@ def export_model(data,output,results):
             values=finish if finish[0] else [[0.]]*4
             lines.append(f'static const double {field}[4][{len(values[0])}]='+row(values)+';')
         lines.append(f'static const NXTTigerCapProfile {prefix}={{'+','.join(map(str,value['dimensions']))+
-                     ','+row(value['geometry'])+',{'+','.join('&'+field+'[0][0]' for field in names)+'}};')
+                     ','+row(value['geometry'])+',{'+','.join('&'+field+'[0][0]' for field in names)+('},true};' if value.get('smooth_uniform_fill') else '}};'))
     path=output/(symbol+'_cap_parameters.h');path.write_text('\n'.join(lines)+'\n');return [path]

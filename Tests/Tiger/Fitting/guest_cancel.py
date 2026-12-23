@@ -121,6 +121,13 @@ class Seat:
     def window(self,title):
         return next((r for r in self.command("windows") if r.get("title")==title and r.get("visible")),None)
 
+    def menu_surfaces(self, popups, windows):
+        visible=[p for p in self.command("popups") if p not in popups]
+        if not visible:
+            visible=[dict(x=w["x"],y=w["y"],width=w["frame_width"],height=w["frame_height"])
+                     for w in self.command("windows") if w.get("visible") and w["id"] not in windows]
+        return visible
+
     def head(self):
         return self.command("outputs")[0]
 
@@ -280,6 +287,26 @@ class Probe:
         self.log.close();self.err.close()
 
 
+def resolve_appkit_modifier(seat,probe,preference_key,default,mask):
+    """Measure a modifier at the AppKit event boundary under the active XKB map."""
+    mapping={"Alt_L":56,"Alt_R":100,"Super_L":125,"Super_R":126,"Control_L":29,"Control_R":97}
+    preference=probe.state().get(preference_key,default)
+    candidates=dict.fromkeys((mapping.get(preference,mapping[default]),56,125,100,126,29,97))
+    attempts=[]
+    for modifier in candidates:
+        before=len(probe.rows)
+        seat.shortcut(modifier,88) # F12 has no editing side effects in the fixture.
+        probe.state()
+        flags=[row.get("flags",0) for row in probe.rows[before:] if row.get("event")=="key"]
+        attempts.append({"physical_key":modifier,"flags":flags})
+        if any(value&mask for value in flags):return modifier,attempts
+    raise RuntimeError(f'No physical key produced AppKit modifier {mask}: {attempts}')
+
+
+def resolve_command_modifier(seat,probe):
+    return resolve_appkit_modifier(seat,probe,"command_key","Alt_L",1<<20)
+
+
 class Accessibility:
     """Real AT-SPI client, on the desktop session's own accessibility bus."""
     def __init__(self,env):
@@ -306,6 +333,17 @@ class Accessibility:
 
     def call(self,bus,service,path,interface,method,args=None):
         return bus.call_sync(service,path,interface,method,args,None,self.Gio.DBusCallFlags.NONE,1500,None).unpack()
+
+    def wait_response(self, operation, predicate, timeout=10):
+        """Wait for a real accessibility response after native layout or painting."""
+        def ready():
+            try:
+                result=operation()
+            except self.GLib.Error as error:
+                if error.matches(self.Gio.io_error_quark(),self.Gio.IOErrorEnum.TIMED_OUT):return None
+                raise
+            return (result,) if predicate(result) else None
+        return wait_until(ready,timeout)[0]
 
     def children(self,service,path):
         try:
@@ -903,24 +941,18 @@ def review(root,work,toolkits=TOOLKITS,selected_operations=None):
                     if no_menu["actions"]!=before["actions"]:raise AssertionError("Default right click invoked a button action")
                     app.send("menu-on");time.sleep(.1);point();time.sleep(.12)
                     windows_before={w["id"] for w in seat.command("windows") if w.get("visible")}
-                    def menu_surfaces(popups,windows):
-                        visible=[p for p in seat.command("popups") if p not in popups]
-                        if not visible:
-                            visible=[dict(x=w["x"],y=w["y"],width=w["frame_width"],height=w["frame_height"])
-                                     for w in seat.command("windows") if w.get("visible") and w["id"] not in windows]
-                        return visible
                     hold=toolkit=="GNUstep"
                     if hold:seat.mouse(273,True)
                     else:
                         seat.mouse(273,True);time.sleep(.08);seat.mouse(273,False)
                     try:
-                        try:wait_until(lambda:menu_surfaces(popups_before,windows_before),2)
+                        try:wait_until(lambda:seat.menu_surfaces(popups_before,windows_before),2)
                         except RuntimeError:pass
                         time.sleep(.12)
                         supplied=seat.capture(label+"-"+phase+"-app-menu")
                         supplied_popups=seat.command("popups")
                         if toolkit in ("GNUstep","GTK 4","Qt Widgets"):
-                            popups=menu_surfaces(popups_before,windows_before)
+                            popups=seat.menu_surfaces(popups_before,windows_before)
                             if popups:
                                 p=popups[-1]
                                 item_y=p["y"]+(3*p["height"]//4 if toolkit=="GNUstep" else p["height"]//2)

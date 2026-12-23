@@ -40,3 +40,7 @@ patches/gui-0_32_0-tiger-open-popup-accessibility.patch
 patches/gui-0_32_0-tiger-accessible-custom-button.patch
 patches/gui-0_32_0-tiger-slider.patch
 patches/gui-0_32_0-tiger-segment.patch
+patches/gui-0_32_0-tiger-field.patch
+patches/gui-0_32_0-session-spell.patch
+patches/gui-0_32_0-tiger-area.patch
+patches/gui-0_32_0-tiger-scroller.patch

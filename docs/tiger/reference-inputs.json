@@ -24,6 +24,10 @@
       "sha256": "1390c0d9470633c49e591b71257e89dffe9efd9f372dc0f8aba67a5c6292fb58",
       "size": 13399
     },
+    ".aqua-tab-input/area-intel-reference/verify.py": {
+      "sha256": "d56a468245ea2f35099e4b21cc5f56461def00af12a933117aebcf560912e72d",
+      "size": 2574
+    },
     ".aqua-tab-input/brushed-metal/geometry-shadow/packages/installed/unicorn-2.1.4.dist-info/INSTALLER": {
       "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
       "size": 4
@@ -2757,6 +2761,74 @@
     ".aqua-tab-input/document-tab-source/verify.py": {
       "sha256": "bdd5873081054738b94af933f819a551f94f944e17bc04c876be8277be65523e",
       "size": 27633
+    },
+    ".aqua-tab-input/field-intel-reference/frames.json": {
+      "sha256": "baa1240bc45d1ee2ad51df50ec9cf788892dfceb37a54e02eca04e3afd1b16ed",
+      "size": 1331
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-blank-0.png": {
+      "sha256": "03059803d05c00c70e78c3e8c2a93031285a7954fbe571c57b1832051f03f743",
+      "size": 380991
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-blank-1.png": {
+      "sha256": "055209a11185f5088e5624aa6b469be5e071aa8216f852ee42e7ae1e3f15356c",
+      "size": 380986
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-blank-2.png": {
+      "sha256": "055209a11185f5088e5624aa6b469be5e071aa8216f852ee42e7ae1e3f15356c",
+      "size": 380986
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-blank-3.png": {
+      "sha256": "055209a11185f5088e5624aa6b469be5e071aa8216f852ee42e7ae1e3f15356c",
+      "size": 380986
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-blank-4.png": {
+      "sha256": "03059803d05c00c70e78c3e8c2a93031285a7954fbe571c57b1832051f03f743",
+      "size": 380991
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-inactive.png": {
+      "sha256": "c4858722d9da251897a2b276ad0329ec8fd46f908167ed2e7fb97aeabe0ce797",
+      "size": 388380
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-selection-drag.png": {
+      "sha256": "29109360925f5595f914bb2fd8e65d99603f8f24e473ba754d20e2dd647b9683",
+      "size": 382360
+    },
+    ".aqua-tab-input/field-intel-reference/frames/area-native-text-verified.png": {
+      "sha256": "eb4f038aa793fb26b794cbf3ecffc9a6ec054f00bfbfd178af3a5c747847e1c7",
+      "size": 382547
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-edit.png": {
+      "sha256": "a1bd661e757be21a9ab53a4f6e4c005ef4e45d42f41f4c85ade1bee8ee292fb9",
+      "size": 381745
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-focus-0.png": {
+      "sha256": "d5d93854809b17dac95aa8abd70bcbe07a0cf9b4bb079fbda4cb77dd8506429b",
+      "size": 381761
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-focus-1.png": {
+      "sha256": "3ced9cdd95dc7fe36ac5a180b9b186c4abb2844e8768de84df59c86d59fe3b8c",
+      "size": 381728
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-inactive-final.png": {
+      "sha256": "056475d41c4182952307da164200a3dcee3cef4e2396c93a6ab19b98d90092fd",
+      "size": 389105
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-initial.png": {
+      "sha256": "037857eebde71db25269a8a36290742c55b1a75fa8db6fc294e862b59d0d1d70",
+      "size": 381748
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-selected-text.png": {
+      "sha256": "0f61cfd97cd18c3a5240313444be6b20b445fbb135f7d63f9192091212ec74e2",
+      "size": 381648
+    },
+    ".aqua-tab-input/field-intel-reference/frames/field-native-undo.png": {
+      "sha256": "a1bd661e757be21a9ab53a4f6e4c005ef4e45d42f41f4c85ade1bee8ee292fb9",
+      "size": 381745
+    },
+    ".aqua-tab-input/field-intel-reference/verify.py": {
+      "sha256": "8490ddfc46bfd9d012459e3af701f2a8c02a487434ed6f79a33253ce4fa2a8ec",
+      "size": 2902
     },
     ".aqua-tab-input/fixed-window-buttons-intel/frames/finder-release-readback.ppm": {
       "sha256": "bfc7e91e819676dd62546b6cb08772aa5d08b681e91a775e9ef45c6c19fc2133",
@@ -10280,6 +10352,46 @@
       "sha256": "27ee978f9437c80dd0de896b49322cd4e7871db2790aeea7c5f159fe5afee8a0",
       "size": 689736
     },
+    ".aqua-tab-input/scroller-intel-reference/frames.json": {
+      "size": 4861,
+      "sha256": "529223aa2516053690018d21521f619dd0bd3527d746980270fc8a6706140edf"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-decrement.png": {
+      "size": 348297,
+      "sha256": "2322dfcb3e374c001ab8f0e2394bd0423711036b9c1379e74412654d1540d40a"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-decrement.png": {
+      "size": 347908,
+      "sha256": "2c2a2c66a89bd32b85891d6054ac1a68953266afea635ba66351ebf0331c8737"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-held.png": {
+      "size": 347663,
+      "sha256": "b2d495d634dfee7faf698305d37f10d2d4e7c3bd6f72777727368f1a12712636"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-increment.png": {
+      "size": 347872,
+      "sha256": "4607e256e57be1d1d8e90a159a2ffed14ad8b00aebcd247359829ccbbac29d97"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-held.png": {
+      "size": 347663,
+      "sha256": "b2d495d634dfee7faf698305d37f10d2d4e7c3bd6f72777727368f1a12712636"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-increment.png": {
+      "size": 348162,
+      "sha256": "0ea0f0c36f113d174c8211338e8417bc696fde5dc0918b3cc3202148a7b63ad8"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png": {
+      "size": 347663,
+      "sha256": "b2d495d634dfee7faf698305d37f10d2d4e7c3bd6f72777727368f1a12712636"
+    },
+    ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-inactive.png": {
+      "size": 346243,
+      "sha256": "1755b074bc97b3d12a7e3ce2181011b5e9feb1e7bca5829b17b548c51d7c9333"
+    },
+    ".aqua-tab-input/scroller-intel-reference/verify.py": {
+      "size": 3710,
+      "sha256": "1ce4237bfbe5f221ec0a39988be628dcb666da0ae20e2955751472118fae64fd"
+    },
     ".aqua-tab-input/scroller-trace/LookPref-objects.nib": {
       "sha256": "da34432803521a07b77a8d35d2f2c6308dc81950776e12852d48a87fa5a8579f",
       "size": 11642
@@ -11596,6 +11708,42 @@
     ".aqua-tab-input/stock-popup-focus/vm.py": {
       "sha256": "12945e3d62e5b82fc2b1b39e02f548ba5eb9ca72b47dda4e2758565dafd3d4d2",
       "size": 945
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/accounts-short-name.png": {
+      "sha256": "7ac2e06cff2e511d9dcdc3264bcd40e41e3d7a9f8a7861a8a8cf02fcc7d8aa7d",
+      "size": 922
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/aqua-find-caret-off.png": {
+      "sha256": "0678151c2b5374428b36cb6482c0fae08c18c628dfd5bfeb4fec9ce8e2ca6529",
+      "size": 1486
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/aqua-find-caret-on.png": {
+      "sha256": "088a2c087bc1ae2db1d81ffb1675d212652b1688850b7f08b748a1cd97cbb22d",
+      "size": 1488
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/aqua-find-idle.png": {
+      "sha256": "80a42ac9cc0a7479736d0864fe2371ac4674cabefdf4684aa34f8b6791d55514",
+      "size": 1197
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/aqua-find-key-selected.png": {
+      "sha256": "a5cc913fb8f75525d44bcb201911174a2608c87e1dc4d5d8c7ee4e950e3ce2eb",
+      "size": 1566
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/aqua-find-non-key-collapsed.png": {
+      "sha256": "80a42ac9cc0a7479736d0864fe2371ac4674cabefdf4684aa34f8b6791d55514",
+      "size": 1197
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/graphite-find-key-selected.png": {
+      "sha256": "eb8fd721d58545da217844746c66c498fb8c0fbc7d3f3b940f41c43bbb1c5922",
+      "size": 1564
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/graphite-find-non-key-collapsed.png": {
+      "sha256": "80a42ac9cc0a7479736d0864fe2371ac4674cabefdf4684aa34f8b6791d55514",
+      "size": 1197
+    },
+    ".aqua-tab-input/text-field-intel-qa/capture/index.json": {
+      "sha256": "65eb6a4bf01ce8095effec726973968d005b1280eb49268f73d15a0e5614ecca",
+      "size": 11913
     },
     ".aqua-tab-input/text-field-trace/accessibility.py": {
       "sha256": "751c53faf8432c09ef6da4c041099206428fa2112c917a50e3678aec7b0f1c26",

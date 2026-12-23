@@ -185,3 +185,168 @@ def review_preferences_segments(seat,ax,work,scales,record):
     w=window('Accounts');hit=ax.find(w['pid'],'Show All')
     if hit:
         x,y,width,height=bounds(*hit[:2]);click(x+width/2,y+height/2);window('System Preferences')
+
+
+def review_textedit_fields(seat,ax,work,scales,record,env,stage,command_modifier):
+    """Use the real native TextEdit Find panel on a disposable document."""
+    import subprocess
+    document=work/'field-qualification.txt';document.write_text('alpha beta alpha\n')
+    executable=stage/'Applications/TextEdit.app/TextEdit'
+    log=(work/'real-textedit.log').open('wb');process=subprocess.Popen([str(executable),str(document)],env=env,stdout=log,stderr=log)
+    def windows():return [w for w in seat.command('windows') if w['pid']==process.pid and w.get('visible')]
+    def find_window():return next((w for w in windows() if 'find' in w['title'].lower()),None)
+    def text(service,path):return ax.call(ax.bus,service,path,'org.a11y.atspi.Text','GetText',ax.GLib.Variant('(ii)',(0,-1)))[0]
+    def wait_text(service,path,expected):
+        started=time.monotonic()
+        def matches():
+            try:return text(service,path)==expected
+            except ax.GLib.Error as error:
+                if error.matches(ax.Gio.io_error_quark(),ax.Gio.IOErrorEnum.TIMED_OUT):return False
+                raise
+        wait_until(matches,6)
+        return time.monotonic()-started
+    def rect(service,path):
+        box,=ax.call(ax.bus,service,path,'org.a11y.atspi.Component','GetExtents',ax.GLib.Variant('(u)',(0,)))
+        x,bottom,w,h=box;return x,seat.head()['height']-bottom-h,w,h
+    def target():
+        panel=find_window()
+        if not panel:return None
+        fields=[];diagnostics=[]
+        for s,p,name,role in ax.nodes(process.pid):
+            if role!='entry':continue
+            try:
+                parent_service,parent_path=ax.property(s,p,'Parent')
+                parent_name=ax.property(parent_service or s,parent_path,'Name')
+                box=rect(s,p);x,y,w,h=box
+                diagnostics.append(dict(name=name,role=role,parent=parent_name,rect=box))
+                if 'find' in parent_name.lower() and w>80:fields.append((y,s,p))
+            except ax.GLib.Error as error:diagnostics.append(dict(name=name,error=str(error)))
+        (work/'real-field-locations.json').write_text(__import__('json').dumps(dict(panel=panel,fields=diagnostics)))
+        return min(fields)[1:] if fields else None
+    initial=None;service=path=None
+    try:
+        main=wait_until(lambda:next((w for w in windows() if 'field-qualification' in w['title']),None),12)
+        seat.scale(120);seat.keep_visible(main);seat.pointer(main['x']+80,main['y']+80);seat.mouse(272);seat.shortcut(command_modifier,33)
+        wait_until(find_window,12);seat.capture('real-field-find-panel');service,path=wait_until(target,12);initial=text(service,path)
+        for tag,ticks in scales:
+            seat.scale(ticks);seat.keep_visible(find_window());seat.wait_native_backing(find_window,ticks,timeout=15)
+            service,path=wait_until(target,10);x,y,w,h=rect(service,path);seat.pointer(x+w/2,y+h/2);seat.mouse(272)
+            seat.shortcut(command_modifier,30);seat.key(30);seat.key(48);typing=wait_text(service,path,'ab')
+            seat.key(105);seat.key(45);insertion=wait_text(service,path,'axb')
+            image=seat.capture('real-field-'+tag);panel=find_window();seat.crop(image,(panel['x'],panel['y'],panel['frame_width'],panel['frame_height'])).save(work/('real-field-'+tag+'-window.png'))
+            restored,=ax.call(ax.bus,service,path,'org.a11y.atspi.EditableText','SetTextContents',ax.GLib.Variant('(s)',(initial,)))
+            assert restored;restore=wait_text(service,path,initial);record('real_application',tag,edited='axb',restored=initial,typing_seconds=typing,insertion_seconds=insertion,restore_seconds=restore)
+    finally:
+        if process.poll() is None:
+            if service and path and initial is not None:
+                try:ax.call(ax.bus,service,path,'org.a11y.atspi.EditableText','SetTextContents',ax.GLib.Variant('(s)',(initial,)))
+                except ax.GLib.Error:pass
+            panel=find_window()
+            if panel:seat.pointer(panel['x']+panel['frame_width']-12,panel['y']+11);seat.mouse(272)
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
+        log.close()
+
+
+def review_textedit_areas(seat,ax,work,scales,record,env,stage,command_modifier):
+    """Edit and restore the real TextEdit document through its NSTextView."""
+    import subprocess
+    document=work/'area-qualification.txt';original='alpha beta\ngamma delta\n';document.write_text(original)
+    executable=stage/'Applications/TextEdit.app/TextEdit';log=(work/'real-textedit-area.log').open('wb')
+    process=subprocess.Popen([str(executable),str(document)],env=env,stdout=log,stderr=log)
+    def window():return next((w for w in seat.command('windows') if w['pid']==process.pid and w.get('visible') and 'area-qualification' in w['title']),None)
+    def target():return next(((s,p) for s,p,n,r in ax.nodes(process.pid) if r=='text'),None)
+    def text(s,p):return ax.call(ax.bus,s,p,'org.a11y.atspi.Text','GetText',ax.GLib.Variant('(ii)',(0,-1)))[0]
+    def wait_text(s,p,expected):
+        def match():
+            try:return text(s,p)==expected
+            except ax.GLib.Error as error:
+                if error.matches(ax.Gio.io_error_quark(),ax.Gio.IOErrorEnum.TIMED_OUT):return False
+                raise
+        wait_until(match,6)
+    try:
+        wait_until(window,12);service,path=wait_until(target,12);wait_text(service,path,original)
+        for tag,ticks in scales:
+            seat.scale(ticks);seat.keep_visible(window());seat.wait_native_backing(window,ticks,timeout=15)
+            service,path=wait_until(target,10);box,=ax.call(ax.bus,service,path,'org.a11y.atspi.Component','GetExtents',ax.GLib.Variant('(u)',(0,)))
+            x,bottom,w,h=box;y=seat.head()['height']-bottom-h;seat.pointer(x+min(40,w/2),y+min(25,h/2));seat.mouse(272)
+            seat.shortcut(command_modifier,30);seat.key(30);seat.key(28);seat.key(48);wait_text(service,path,'a\nb')
+            seat.key(105);seat.key(45);wait_text(service,path,'a\nxb')
+            shot=seat.capture('real-area-'+tag);view=window();seat.crop(shot,(view['x'],view['y'],view['frame_width'],view['frame_height'])).save(work/('real-area-'+tag+'-window.png'))
+            restored,=ax.call(ax.bus,service,path,'org.a11y.atspi.EditableText','SetTextContents',ax.GLib.Variant('(s)',(original,)))
+            assert restored;wait_text(service,path,original);record('real_application',tag,edited='a\nxb',restored=original)
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
+        log.close()
+
+
+def review_textedit_scrollers(seat,ax,work,scales,record,env,stage):
+    """Scroll a real long TextEdit document with the native vertical scroller."""
+    import subprocess,time
+    document=work/'scroller-qualification.txt'
+    document.write_text(''.join(f'Line {i:03d} of the scrolling qualification.\n' for i in range(1,150)))
+    executable=stage/'Applications/TextEdit.app/TextEdit'
+    log=(work/'real-textedit-scroller.log').open('wb')
+    process=subprocess.Popen([str(executable),str(document)],env=env,stdout=log,stderr=log)
+    def window():
+        return next((w for w in seat.command('windows') if w['pid']==process.pid and w.get('visible')
+                     and 'scroller-qualification' in w['title']),None)
+    def target():
+        return next(((s,p) for s,p,n,r in ax.nodes(process.pid) if r=='scroll bar'),None)
+    try:
+        wait_until(window,12)
+        for tag,ticks in scales:
+            seat.scale(ticks);seat.keep_visible(window());seat.wait_native_backing(window,ticks,timeout=15)
+            service,path=wait_until(target,12)
+            def call(interface,method,signature=None,args=()):
+                return ax.call(ax.bus,service,path,interface,method,ax.GLib.Variant(signature,args) if signature else None)
+            def value():
+                return call('org.freedesktop.DBus.Properties','Get','(ss)',('org.a11y.atspi.Value','CurrentValue'))[0]
+            def set_value(v):
+                call('org.freedesktop.DBus.Properties','Set','(ssv)',('org.a11y.atspi.Value','CurrentValue',ax.GLib.Variant('d',v)))
+            set_value(0);ax.wait_response(value,lambda current:abs(current)<.001,12)
+            box,=call('org.a11y.atspi.Component','GetExtents','(u)',(0,))
+            x,bottom,w,h=box;y=seat.head()['height']-bottom-h
+            assert h>w and w==15,box
+            seat.pointer(x+w/2,y+h-7);started=time.monotonic();seat.mouse(272)
+            first=ax.wait_response(value,lambda current:current>0,12)
+            first_latency=time.monotonic()-started
+            bar_rect=(x,y,w,h)
+            def thumb_top(frame):
+                bar=seat.crop(frame,bar_rect)
+                for row in range(bar.height):
+                    if sum(blue-red>40 for red,green,blue in (bar.getpixel((col,row)) for col in range(bar.width)))>=max(1,bar.width//4):
+                        return row
+                return None
+            def presented_first():
+                frame=seat.capture('real-scroller-first-'+tag)
+                top=thumb_top(frame)
+                return (frame,top) if top is not None and top<h*ticks/120*.08 else None
+            first_frame,first_top=wait_until(presented_first,12)
+            seat.pointer(x+w/2,y+h-40);started=time.monotonic();seat.mouse(272)
+            second=ax.wait_response(value,lambda current:current>first,12)
+            page_latency=time.monotonic()-started
+            view=window()
+            document_rect=(view['x']+8,view['y']+view.get('frame_top',23)+6,min(250,view['frame_width']-30),min(160,view['frame_height']-40))
+            first_document=seat.crop(first_frame,document_rect).tobytes()
+            def presented_page():
+                frame=seat.capture('real-scroller-'+tag)
+                top=thumb_top(frame)
+                if top is None or top-first_top<h*ticks/120*.1:return None
+                if seat.crop(frame,document_rect).tobytes()==first_document:return None
+                return frame,top
+            shot,paged_top=wait_until(presented_page,12)
+            presented_latency=time.monotonic()-started
+            seat.crop(shot,(view['x'],view['y'],view['frame_width'],view['frame_height'])).save(work/('real-scroller-'+tag+'-window.png'))
+            set_value(0);ax.wait_response(value,lambda current:abs(current)<.001,12)
+            record('real_application',tag,first=first,paged=second,extent=list(box),first_latency=first_latency,page_latency=page_latency,presented_latency=presented_latency,thumb_positions=[first_top,paged_top])
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            try:process.wait(timeout=5)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
+        log.close()
