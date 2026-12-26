@@ -9,7 +9,7 @@ import time
 import numpy as np
 import torch
 
-from . import recipe
+from . import recipe, residual
 from .common import SCALES, box_average, compare_pixels, digest, metrics, reconstruct, scale_matrices, write_json, write_png
 
 
@@ -90,11 +90,13 @@ def evaluate_animation(render,reference,backdrop,steps):
     return records
 
 
-def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_overrides=None,source_root=None,verify_accepted=False):
-    started=time.monotonic();output.mkdir(parents=True,exist_ok=True)
-    write_json(output/"fit-receipt.json",{"status":"running","name":case["name"]})
+def case_arrays(archive,name):
+    prefix=f"{name}::" if name is not None else ""
+    return {key[len(prefix):]:np.ascontiguousarray(archive[key]) for key in archive.files if key.startswith(prefix)}
+
+
+def validate_inputs(case,source_root,arrays):
     recipe.validate_reference(case,arrays)
-    source_root=source_root or root
     def resolve(name):
         path=source_path(source_root,case,name).resolve()
         if not path.is_relative_to(source_root.resolve()):raise ValueError(f"Model input escapes source root: {name}")
@@ -104,6 +106,14 @@ def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_override
     if case.get("font"):
         font=case["font"]
         if sha256(resolve(font["path"]).read_bytes()).hexdigest()!=font["sha256"]:raise ValueError("Independent font changed")
+    return resolve
+
+
+def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_overrides=None,source_root=None,verify_accepted=False,correction=None):
+    started=time.monotonic();output.mkdir(parents=True,exist_ok=True)
+    write_json(output/"fit-receipt.json",{"status":"running","name":case["name"]})
+    source_root=source_root or root
+    resolve=validate_inputs(case,source_root,arrays)
     seeds,seed_hashes={},{}
     if not full_fit:
         for name,entry in case.get("parameter_seeds",{}).items():
@@ -120,8 +130,14 @@ def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_override
     torch.set_num_threads(1);torch.manual_seed(0);torch.use_deterministic_algorithms(True)
     model=recipe.adapter(case,"model_adapter","fit_model")
     fitted=model(case,source_root,arrays,output,seeds,resolve)
-    render=fitted["render"]
     reference=arrays["reference"];backdrop=arrays["backdrop"]
+    fit_mode="full-optimization" if full_fit else "seeded"
+    if correction is not None:
+        residual.apply(correction,fitted,arrays,output)
+        if not full_fit:fit_mode="frozen-residual"
+        if verify_accepted and not correction.get("identical",True):
+            fitted["valid"]=False
+    render=fitted["render"]
     render_ratio=fitted.get("render_ratio")
     if not callable(render_ratio):raise ValueError("The model adapter must expose its native rational scale entry point")
     rows=evaluate(render,backdrop,reference,output,render_ratio,case.get("device_space",False))
@@ -171,7 +187,7 @@ def fit_case(case,root,arrays,fixture_hash,output,*,full_fit=False,seed_override
         passed=passed and all(not r['differing_pixels'] and r['repeat_byte_identical'] and r['equivalent_scale_byte_identical'] and
             (accepted_animation is None or accepted_animation[str(int(r['scale']*100))]==r['native_sha256']) for r in animation)
     result=dict(fitted["diagnostics"],status="passed" if passed and (expected is None or accepted) else "failed",
-        name=case["name"],model=case["model"],fit_mode="full-optimization" if full_fit else "seeded",
+        name=case["name"],model=case["model"],fit_mode=fit_mode,
         reference_sha256=digest(reference),elapsed_seconds=time.monotonic()-started,
         fixture_sha256=fixture_hash,input_sha256=case["input_sha256"],parameter_seed_sha256=seed_hashes,
         parameters_sha256={str(path.relative_to(output)):sha256(path.read_bytes()).hexdigest() for path in fitted["parameter_files"]},
@@ -200,15 +216,44 @@ def export_models(recipe_data,output,results):
     return artifacts
 
 
+def shared_corrections(cases,root,archive,output,full_fit):
+    """Resolve training by pinned reference, independent of case order."""
+    groups={}
+    for name,case in cases:
+        if residual.registered(case):
+            groups.setdefault(case["optical_parameters"]["residual"],[]).append((name,case))
+    layers={}
+    for group in groups.values():
+        name,first=group[0]
+        for identifier,case in group:
+            if any(case[key]!=first[key] for key in ("optical_parameters","installed_layer","cell_size")):
+                raise ValueError("A shared optical profile must describe one static layer")
+            validate_inputs(case,root,case_arrays(archive,identifier))
+        training=None
+        if full_fit:
+            profile,_=residual.registration(first,root)
+            matches=[key for key,c in group if c["reference"]["sha256"]==profile["training_reference_sha256"]]
+            if len(matches)!=1:raise ValueError("Expected one pinned training case per optical profile")
+            name=matches[0]
+            training=case_arrays(archive,name)
+        layer=residual.fit_layer(first,root,output/name if name else output,training)
+        layers.update((key,layer) for key,_ in group)
+    return layers
+
+
 def fit_control(recipe_data,root,fixture,output,**options):
     """Run the same stages for each registered control/state/size case."""
     started=time.monotonic();fixture_hash=sha256(fixture.read_bytes()).hexdigest()
+    output.mkdir(parents=True,exist_ok=True)
+    write_json(output/"fit-receipt.json",{"status":"running","name":recipe_data["name"]})
     results=[]
     with np.load(fixture,allow_pickle=False) as archive:
-        for name,case in recipe.cases(recipe_data):
-            prefix=f"{name}::" if name is not None else ""
-            arrays={key[len(prefix):]:np.ascontiguousarray(archive[key]) for key in archive.files if key.startswith(prefix)}
-            result=fit_case(case,root,arrays,fixture_hash,output/name if name is not None else output,**options)
+        cases=recipe.cases(recipe_data)
+        layers=shared_corrections(cases,options.get("source_root") or root,archive,output,options.get("full_fit",False))
+        for name,case in cases:
+            arrays=case_arrays(archive,name)
+            result=fit_case(case,root,arrays,fixture_hash,output/name if name is not None else output,
+                            correction=layers.get(name),**options)
             if name is None:
                 if result["status"]=="passed" and recipe_data.get("export_adapter"):
                     result["export_sha256"]=export_models(recipe_data,output,[result])
@@ -249,6 +294,7 @@ def resume_fit(recipe_data,root,fixture,output):
         if not allocations_passed(case,row):
             raise ValueError('Saved alternate-allocation evidence is incomplete')
         directory=output/identifier if identifier is not None else output
+        residual.verify_saved(case,root,directory,row)
         for name,expected in row["parameters_sha256"].items():
             path=(directory/name).resolve()
             if not path.is_relative_to(directory.resolve()) or sha256(path.read_bytes()).hexdigest()!=expected:
@@ -276,7 +322,19 @@ def allocations_passed(case,row):
         for measured,registered in zip(actual,expected))
 
 
-def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_seconds=0,reuse_fit=False,resume=False,**options):
+def renderable_failed_fit(recipe_data,fit):
+    """Allow an installed diagnostic only for fully generated native models."""
+    if fit.get("status")!="failed":return False
+    registered=dict(recipe.cases(recipe_data))
+    rows={entry["id"]:entry for entry in fit["cases"]} if "cases" in fit else {None:fit}
+    return set(rows)==set(registered) and all(
+        not registered[name].get("export_adapter") and len(entry.get("scales",[]))==len(SCALES) and
+        all(scale["repeat_byte_identical"] and scale["equivalent_scale_byte_identical"]
+            for scale in entry["scales"]) for name,entry in rows.items())
+
+
+def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_seconds=0,reuse_fit=False,resume=False,
+                    diagnose_installed=False,**options):
     """Execute the same visual, original, host, installed and review gates.
 
     A recipe registers the original tasks and required operation matrix. A
@@ -287,7 +345,7 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
     output.mkdir(parents=True,exist_ok=True)
     # A batch may register independent role contracts as well as several
     # visual states of one role. Each role uses this same qualification gate.
-    if recipe_data.get("cases") and not recipe_data.get("qualification"):
+    if not recipe_data.get("qualification") and any(c.get("qualification") for c in recipe_data.get("cases",[])):
         results=[]
         with np.load(fixture,allow_pickle=False) as archive:
             for identifier,case in recipe.cases(recipe_data):
@@ -295,7 +353,7 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
                 prefix=f"{identifier}::"
                 reference=directory/"reference.npz"
                 np.savez_compressed(reference,**{key[len(prefix):]:archive[key] for key in archive.files if key.startswith(prefix)})
-                result=qualify_control(case,root,reference,directory,installed=installed,wait_seconds=wait_seconds,reuse_fit=reuse_fit,resume=resume,**options)
+                result=qualify_control(case,root,reference,directory,installed=installed,wait_seconds=wait_seconds,reuse_fit=reuse_fit,resume=resume,diagnose_installed=diagnose_installed,**options)
                 results.append({"id":identifier,**result})
         status="failed" if any(row["status"]=="failed" for row in results) else "open"
         result={"status":status,"control":recipe_data["name"],"cases":results,
@@ -317,12 +375,14 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
         except (ValueError,RuntimeError,OSError,subprocess.SubprocessError) as error:
             result["fitting"]={"status":"failed","reason":str(error)}
     operations=bool(contract.get("toolkits") and contract.get("operations"))
-    if installed and operations and recipe_data.get("installed_adapter") and result["fitting"]["status"]=="passed":
+    diagnostic=diagnose_installed and renderable_failed_fit(recipe_data,result["fitting"])
+    if installed and operations and recipe_data.get("installed_adapter") and (result["fitting"]["status"]=="passed" or diagnostic):
         try:
             driver=recipe.adapter(recipe_data,"installed_adapter","verify_installed")
-            installed_recipe=dict(recipe_data,_resume_installed=resume)
+            installed_recipe=dict(recipe_data,_resume_installed=resume,_diagnose_failed_fit=diagnostic)
             result["installed"]=driver(root,installed_recipe,output/"installed",wait_seconds)
             evidence=result["installed"]
+            if diagnostic:evidence["visual_fit_diagnostic"]=True
             if evidence.get("status")=="passed":
                 if evidence.get("fitting_receipt_sha256")!=sha256((output/"fitted/fit-receipt.json").read_bytes()).hexdigest():
                     raise ValueError("Installed evidence is not bound to this exact generated control model")
@@ -378,6 +438,7 @@ def finalize_control(root,recipe_data,prior_path,installed_path,review_path,outp
         if not allocations_passed(case,result):
             raise ValueError('Native alternate-allocation fitting checks are incomplete')
         directory=fit_dir/identifier if identifier is not None else fit_dir
+        residual.verify_saved(case,root,directory,result)
         for name,expected in result["parameters_sha256"].items():
             path=(directory/name).resolve()
             if not path.is_relative_to(directory.resolve()) or sha256(path.read_bytes()).hexdigest()!=expected:

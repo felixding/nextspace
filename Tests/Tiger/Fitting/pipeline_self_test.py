@@ -1,12 +1,14 @@
 """Exercise the common pipeline contract with independent non-button shapes."""
 import ctypes
 from fractions import Fraction
+from hashlib import sha256
 import math
 import json
+from unittest.mock import patch
 import numpy as np
 
-from . import pipeline
-from .common import UINT8, compile_library, digest
+from . import pipeline, residual
+from .common import UINT8, compile_library, digest, write_json, write_png
 
 
 def prepare_reference(case, task=None):
@@ -111,9 +113,73 @@ def conservation_self_test(root,output):
                 raise RuntimeError("Parallel channel conservation changed physical samples")
 
 
+def residual_self_test(output):
+    """Exercise the optical audit without an original image or an optimizer run."""
+    def rejected(check):
+        try:
+            check()
+        except ValueError:
+            return
+        raise RuntimeError("Accepted invalid learned correction evidence")
+
+    output.mkdir(exist_ok=True)
+    profile = {"prefix": "sample"}
+    paper = np.full((17, 17, 3), 255, np.uint8)
+    rejected(lambda: residual.samples(paper, paper, profile))
+    before = paper.copy()
+    before[8, 8] = 250
+    white = before.copy()
+    white[8, 9] = 254
+    active, features = residual.samples(before, white, profile)
+    assert features.shape == (48, 49) and not active[8, 9] and not active[4, 4]
+    coefficients = residual.coefficients(residual.network(), "sample")
+    coefficients["sample_tint"] = np.zeros((3, 64)).tolist()
+    coefficients["sample_tint_bias"] = [.03125, -.09375, 1.]
+    after = residual.predict(before, active, features, profile, coefficients)
+    assert list(after[8, 8]) == [251, 249, 255] and np.array_equal(after[~active], before[~active])
+    invalid = dict(coefficients, sample_bias=[0.])
+    rejected(lambda: residual.predict(before, active, features, profile, invalid))
+    profile["training_reference_sha256"] = digest(after)
+    report = residual.report(profile, before, after, after)
+    assert report["use"] == "training" and report["parameter_count"] == 7555
+    assert report["before"]["differing_pixels"] == 48 and report["after"]["matching_pixels"] == 289
+    assert residual.report(profile, before, after, paper)["use"] == "comparison-only"
+    optical = {"source": "coefficients.json", "generated": "test.h", "residual": "profile.json"}
+    write_json(output / optical["source"], coefficients)
+    write_json(output / optical["residual"], profile)
+    (output / optical["generated"]).write_text("/* synthetic layer */\n")
+    for name, image in (("before-residual", before), ("native-100", after), ("reference", after)):
+        write_png(output / (name + ".png"), image)
+    case = {"model": "native-analytic-with-learned-residual", "optical_parameters": optical,
+            "installed_layer": {}, "cell_size": [17, 17],
+            "reference": {"sha256": digest(after), "backdrop_sha256": digest(paper)},
+            "input_sha256": {name: sha256((output/name).read_bytes()).hexdigest() for name in optical.values()}}
+    row = {"learned_residual": report, "fit_mode": "frozen-residual"}
+    residual.verify_saved(case, output, output, row)
+    rejected(lambda: residual.verify_saved(case, output, output, {}))
+    rejected(lambda: residual.registered(dict(case, model="native-analytic")))
+    report["before"]["differing_pixels"] = 0
+    rejected(lambda: residual.verify_saved(case, output, output, row))
+    # The comparison can precede the training image. Both must use one trained layer.
+    check = dict(case, reference=dict(case["reference"], sha256=digest(before)))
+    cases = [("check", check), ("train", case)]
+    fixture = output / "shared.npz"
+    np.savez_compressed(fixture, **{"train::reference": after, "check::reference": before,
+                                  "train::backdrop": paper, "check::backdrop": paper})
+    with np.load(fixture, allow_pickle=False) as archive, patch.object(residual, "fit_layer") as fit:
+        layers = pipeline.shared_corrections(cases, output, archive, output, True)
+        assert fit.call_count == 1 and layers["train"] is layers["check"]
+        assert np.array_equal(fit.call_args.args[-1]["reference"], after)
+        rejected(lambda: pipeline.shared_corrections(cases[:1], output, archive, output, True))
+        pipeline.shared_corrections(cases, output, archive, output, False)
+        assert fit.call_count == 2 and fit.call_args.args[-1] is None
+    print("Learned correction audit passed for blank, translucent and opaque regions and changed evidence.")
+
+
 def self_test(root,output):
     output.mkdir(parents=True,exist_ok=True)
     conservation_self_test(root,output)
+    residual_self_test(output/"residual")
     # Color animation uses the same logical grid as grayscale animation.
     color_backdrop=np.zeros((3,5,3),np.uint8)
     def phase_reference(background,phase,steps):
@@ -149,6 +215,15 @@ def self_test(root,output):
     cases[0]["expected_native_sha256"]={str(int(v["scale"]*100)):"0"*64 for v in result["cases"][0]["scales"]}
     negative=pipeline.fit_control(recipe,root,fixture,output/"negative")
     if negative["status"]!="failed":raise RuntimeError("The pipeline accepted incorrect native hashes")
+    # A complete failed native model can support diagnostics without
+    # passing the visual gate. A model requiring an export cannot do so.
+    if pipeline.renderable_failed_fit(recipe,negative):
+        raise RuntimeError("Diagnostic accepted a failed model requiring a generated export")
+    del cases[0]["export_adapter"]
+    if not pipeline.renderable_failed_fit(recipe,negative):
+        raise RuntimeError("A fully generated deterministic failed model lost diagnostic coverage")
+    if pipeline.renderable_failed_fit(recipe,{"status":"failed","reason":"original replay unavailable"}):
+        raise RuntimeError("An incomplete failed fit was accepted for diagnosis")
     del cases[0]["expected_native_sha256"]
     cases[0]["bad_ratio"]=True
     negative=pipeline.fit_control(recipe,root,fixture,output/"negative-ratio")

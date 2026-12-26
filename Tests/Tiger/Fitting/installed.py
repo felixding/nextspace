@@ -72,9 +72,17 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
     output=output/("attempt-"+time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6])
     output.mkdir()
     env=os.environ.copy()
-    env["LIMA_HOME"]=str(root/".build/lima-home")
-    env["NEXTSPACE_REVIEW_BACKGROUND"]="1"
-    lima=root/".build/preview-support/NEXTSPACE Preview.app/Contents/MacOS/limactl"
+    launcher_path=(root/"Review.command").resolve(strict=True)
+    checkout=launcher_path.parent
+    env["LIMA_HOME"]=str(checkout/".build/lima-home")
+    lima=checkout/".build/preview-support/NEXTSPACE Preview.app/Contents/MacOS/limactl"
+    background=env.get("NEXTSPACE_REVIEW_BACKGROUND")=="1"
+    coordination=checkout/".build/tiger-control-queue-coordination.json"
+    if background and coordination.exists():
+        policy=json.loads(coordination.read_text())["host_desktop_policy"]
+        lima=checkout/policy["native_driver"]
+        if file_hash(lima)!=policy["native_driver_sha256"]:
+            raise RuntimeError("The leased background driver changed")
     if not lima.is_file():raise RuntimeError("The established preview support launcher is unavailable")
 
     def guest(args,input=None,timeout=30,check=True):
@@ -226,7 +234,7 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
     log_path=output/"review.log"
     try:
         with log_path.open("w") as log:
-            launcher=subprocess.Popen([str(root/"Review.command")],cwd=root,env=env,
+            launcher=subprocess.Popen([str(launcher_path)]+(["--background"] if background else []),cwd=checkout,env=env,
                                       stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
             deadline=time.monotonic()+180
             while time.monotonic()<deadline:

@@ -208,7 +208,8 @@ def compare_composed_observations(directory, result, recipe, source, library):
 def verify_installed(root,recipe,output,wait_seconds=0):
     fitted=output.parent/'fitted'
     receipt=fitted/'fit-receipt.json'
-    exports=json.loads(receipt.read_text())['export_sha256']
+    fit=json.loads(receipt.read_text())
+    exports=fit.get('export_sha256',{}) if recipe.get('_diagnose_failed_fit') else fit['export_sha256']
     fit_hash=sha256(receipt.read_bytes()).hexdigest()
     retained=completed_scales(root,recipe,output,fit_hash,exports) if recipe.get('_resume_installed') else {}
     selected=[tag for tag in recipe['qualification']['scale_cases'] if tag not in retained]
@@ -217,7 +218,6 @@ def verify_installed(root,recipe,output,wait_seconds=0):
     recipe=dict(recipe,qualification=dict(recipe['qualification'],scale_cases=selected))
     settings=recipe['installed_layer']
     cases={case['id']:case for case in recipe['cases']}
-    arguments=settings['arguments']
     for name,checksum in exports.items():
         if sha256((root/'Libraries/NativeUI/Tiger/Fitted'/name).read_bytes()).hexdigest()!=checksum:
             raise RuntimeError(f'Current source lacks generated export {name}')
@@ -233,12 +233,23 @@ def verify_installed(root,recipe,output,wait_seconds=0):
                 path=source/name.removeprefix(prefix)
                 if sha256(path.read_bytes()).hexdigest()!=checksum:
                     raise RuntimeError(f'Packaged renderer source differs from {name}')
-        library=compile_library(directory,'registered-layer.dylib',
-                                [source/name for name in settings['sources']],(source,))
-        draw=getattr(library,settings['entry_point'])
-        draw.restype=C.c_bool
-        draw.argtypes=tuple(TYPES[arg['type']] for arg in arguments)+(C.c_int,C.c_int,UINT8,UINT8)
-        rendered_cache={}
+        libraries={};renderers={};rendered_cache={}
+        def renderer_for(case):
+            layer=case.get('installed_layer',settings)
+            files=tuple(layer['sources'])
+            if files not in libraries:
+                number=len(libraries)
+                name='registered-layer.dylib' if not number else f'registered-layer-{number}.dylib'
+                libraries[files]=compile_library(directory,name,[source/item for item in files],(source,))
+            arguments=layer['arguments']
+            signature=tuple(TYPES[arg['type']] for arg in arguments)
+            key=(files,layer['entry_point'],signature)
+            if key not in renderers:
+                draw=getattr(libraries[files],layer['entry_point'])
+                draw.restype=C.c_bool
+                draw.argtypes=signature+(C.c_int,C.c_int,UINT8,UINT8)
+                renderers[key]=draw
+            return renderers[key],arguments,key
         for tag in recipe['qualification']['scale_cases']:
             for state in settings['states']:
                 stem=state['id']+'-'+tag
@@ -247,6 +258,10 @@ def verify_installed(root,recipe,output,wait_seconds=0):
                 meta,actual,background=installed.load_native_layer(directory,stem)
                 case=cases[state['case']]
                 ref=case['reference']
+                draw,arguments,renderer_key=renderer_for(case)
+                for name,checksum in case.get('input_sha256',{}).items():
+                    if name.startswith(prefix) and sha256((source/name.removeprefix(prefix)).read_bytes()).hexdigest()!=checksum:
+                        raise RuntimeError(f'Packaged case renderer source differs from {name}')
                 ratio=Fraction(meta['scale'],120)
                 p,q=ratio.numerator,ratio.denominator
                 width,height=case['cell_size']
@@ -258,7 +273,7 @@ def verify_installed(root,recipe,output,wait_seconds=0):
                     case_arguments=dict(ref,**state.get('arguments',{}))
                     if phase is not None:case_arguments['phase']=phase
                     values=[(meta if arg.get('metadata') else case_arguments)[arg['field']] for arg in arguments]
-                    cache_key=(tuple(values),p,q,actual.shape,digest(background))
+                    cache_key=(renderer_key,tuple(values),p,q,actual.shape,digest(background))
                     rendered=rendered_cache.get(cache_key)
                     if rendered is None:
                         rendered=np.empty_like(actual)
@@ -315,7 +330,32 @@ def verify_installed(root,recipe,output,wait_seconds=0):
                     expected,meta,capture=meta['capture'])
                 row['provenance']='project-generated caller image on the native device grid'
                 result['checks'].append(row)
-        compare_composed_observations(directory,result,recipe,source,library)
+        if recipe.get('composed_observations'):
+            renderer_for({})
+            compare_composed_observations(directory,result,recipe,source,libraries[tuple(settings['sources'])])
+        for tag in recipe['qualification']['scale_cases']:
+            for state in recipe.get('complete_framebuffers',[]):
+                stem=state['id']+'-'+tag
+                if not (directory/(stem+'-rect.json')).is_file():
+                    continue
+                meta,actual,background=installed.load_native_layer(directory,stem)
+                size=meta['generated']['size']
+                if not meta['generated']['ok'] or meta['generated']['scale']!=meta['scale']/120:
+                    raise RuntimeError(f'Full AppKit render not generated at the requested density: {stem}')
+                expected=np.frombuffer((directory/(stem+'-generated.rgb')).read_bytes(),np.uint8).reshape(
+                    int(size[1]),int(size[0]),3)
+                ref=state['reference'];reference=None
+                if meta['scale']==120:
+                    from .framebuffer_reference import crop
+                    from .reference import task
+                    reference=crop(task,ref)
+                    if digest(reference)!=ref['sha256']:
+                        raise RuntimeError(f'Complete original framebuffer changed: {stem}')
+                row=installed.native_layer_record(directory,stem,state['operation'],tag,actual,expected,meta,
+                    reference,background,ref.get('backdrop_sha256'),capture=meta.get('capture'))
+                row['generated_provenance']='native AppKit drawing backing'
+                if 'original_comparison' in row:row['original_comparison']['provenance']='framebuffer'
+                result['checks'].append(row)
         result['generated_model_sha256']=exports
         result['fitting_receipt_sha256']=sha256(receipt.read_bytes()).hexdigest()
     result=installed.verify_installed(root,recipe,output,wait_seconds,toolkits=['GNUstep'],

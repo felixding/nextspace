@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare, fit and qualify independently drawn AppKit controls."""
+"""Prepare, fit and qualify AppKit controls against private Tiger references."""
 import argparse
 import base64
 import ctypes
@@ -326,6 +326,12 @@ def fit_installed_renderer(case, source, fixture, output, compare_expected, full
                        refined/"type_metrics.h",sharp/"sharp_hint_profile.h",sharp/"sharp_geometry_parameters.h")},
             "scales":records,"generated_backdrop":generic,"accepted_native_byte_identical":accepted_match,
             "warnings":warnings,"seconds":time.monotonic()-started}
+    if not warnings and "neutral_backings" in case["reference"]:
+        # The historical installed recipe derives every state from this same fit.
+        fit_backings(case,fixture,output/"bezel-fit.json",output/"backings")
+        fit_held(case,fixture,output/"caption-fit.json",output/"backings/neutral-fit-receipt.json",output/"states")
+        for receipt in ("backings/neutral-fit-receipt.json","states/held-fit-receipt.json"):
+            result["parameters_sha256"][receipt]=sha256((output/receipt).read_bytes()).hexdigest()
     write_json(output/"fit-receipt.json",result)
     for r in records:
         message=f"{int(r['scale']*100)}%: {r['reconstruction_diff']['differing']} logical differences"
@@ -525,28 +531,21 @@ def main():
     finalize.add_argument("--states",type=Path,help="Historical installed renderer's separate state fitting receipt")
     finalize.add_argument("--review",type=Path,required=True,help="Exploratory observations and hashed screenshot evidence")
     finalize.add_argument("--output",type=Path,required=True)
-    backings=sub.add_parser("fit-backings",help="Reproduce integrated neutral panel calibration")
-    backings.add_argument("--case",type=Path,default=HERE/"Fitting/cancel.json")
-    backings.add_argument("--output",type=Path,required=True)
-    backings.add_argument("--seed",type=Path,required=True,help="bezel-fit.json from the prior fitted control")
-    backings.add_argument("--reference",type=Path,help="Pinned prepared reference including neutral backings")
-    pressed=sub.add_parser("fit-held",help="Reproduce the integrated held and disabled state color and caption calibration")
-    pressed.add_argument("--case",type=Path,default=HERE/"Fitting/cancel.json")
-    pressed.add_argument("--output",type=Path,required=True)
-    pressed.add_argument("--caption-seed",type=Path,required=True)
-    pressed.add_argument("--neutral-receipt",type=Path,required=True)
-    pressed.add_argument("--reference",type=Path)
-    for name in ("prepare","fit","qualify"):
-        p=sub.add_parser(name)
-        p.add_argument("--case",type=Path,default=HERE/"Fitting/cancel.json")
+    for name,description in (
+        ("fit","Replay the reference and fit every layer and state in a control recipe"),
+        ("qualify","Run the same fit with the original, host and installed checks"),
+        ("prepare","Save just the reference fixture for reuse"),
+    ):
+        p=sub.add_parser(name,help=description,description=description)
+        p.add_argument("--case",type=Path,default=HERE/"Fitting/cancel.json",help="Control recipe (default: cancel.json)")
         p.add_argument("--output",type=Path,required=True)
         if name in ("fit","qualify"):
-            p.add_argument("--reference",type=Path,required=name=="fit")
+            p.add_argument("--reference",type=Path,help="Reuse a pinned reference fixture. By default replay the recipe.")
             p.add_argument("--seed-dir",type=Path)
             p.add_argument("--verify-accepted",action="store_true",
                            help="Require the recorded accepted native pixel hashes")
             p.add_argument("--full-fit",action="store_true",
-                           help="Fit from the independent starting contours rather than the accepted seed")
+                           help="Recompute all registered fitting stages from their starting inputs")
         if name=="fit":
             p.add_argument("--renderer-root",type=Path,help="Pinned source checkout containing the model renderer")
             p.add_argument("--seed",action="append",default=[],metavar="NAME=PATH",help="Override an independent model parameter seed")
@@ -555,6 +554,8 @@ def main():
         if name=="qualify":
             p.add_argument("--installed",action="store_true",
                            help="Exercise the exact current package through Review.command")
+            p.add_argument("--diagnose-installed",action="store_true",
+                           help="Exercise a fully rendered candidate with remaining pixel differences; qualification remains failed")
             p.add_argument("--wait-preview-seconds",type=int,default=0,
                            help="Wait for the existing graphical workload and verify its cleanup receipt")
             p.add_argument("--reuse-fit",action="store_true",
@@ -563,7 +564,10 @@ def main():
                            help="Revalidate the prior original replay receipts and resume the installed phase")
     args=parser.parse_args()
     case=load_json(args.case)
-    if args.command in ("self-test","fit-backings","fit-held") or (args.command=="finalize-review" and args.states):
+    if args.command=="qualify" and args.diagnose_installed:
+        if not args.installed or not (case.get("model_adapter") or case.get("cases")):
+            parser.error("--diagnose-installed requires --installed and a registered control recipe")
+    if args.command=="self-test" or (args.command=="finalize-review" and args.states):
         case,args.case=installed_case(case,args.case)
     if args.command=="self-test":
         qualification.self_test(case)
@@ -577,25 +581,17 @@ def main():
             result=pipeline.finalize_control(ROOT,case,args.prior.resolve(),args.installed.resolve(),
                 args.review.resolve(),output,previous,previous_package)
         else:
-            if args.states is None:parser.error("The historical installed recipe requires its state fitting receipt")
+            states=args.states or args.prior.parent/"fitted/states/held-fit-receipt.json"
             result=qualification.finalize_review(ROOT,case,args.prior.resolve(),args.installed.resolve(),
-                args.states.resolve(),args.review.resolve(),output,previous,previous_package)
+                states.resolve(),args.review.resolve(),output,previous,previous_package)
         print(f"Qualification {result['status']}: {output/'qualification-receipt.json'}")
         if result["status"]!="passed":raise SystemExit(1)
-    elif args.command=="fit-backings":
-        output=project_output(args.output)
-        reference=args.reference or output/"reference.npz"
-        if args.reference is None:
-            prepare(args.case,reference)
-        fit_backings(case,reference,args.seed,output)
-    elif args.command=="fit-held":
-        output=project_output(args.output)
-        reference=args.reference or output/"reference.npz"
-        if args.reference is None:prepare(args.case,reference)
-        fit_held(case,reference,args.caption_seed,args.neutral_receipt,output)
     elif args.command=="prepare":
         prepare(args.case,args.output)
     elif args.command=="fit":
+        if args.reference is None:
+            args.reference=project_output(args.output)/"reference.npz"
+            prepare(args.case,args.reference)
         if case.get("model_adapter") or case.get("cases"):
             seeds={}
             for entry in args.seed:
@@ -622,7 +618,7 @@ def main():
                 parser.error("--resume-installed requires --installed and --reuse-fit")
             result=pipeline.qualify_control(case,ROOT,reference.resolve(),output,full_fit=args.full_fit,
                 verify_accepted=args.verify_accepted,installed=args.installed,wait_seconds=args.wait_preview_seconds,
-                reuse_fit=args.reuse_fit,resume=args.resume_installed)
+                reuse_fit=args.reuse_fit,resume=args.resume_installed,diagnose_installed=args.diagnose_installed)
             print(f"Complete control qualification: {result['status']}")
             return 0 if result["status"]=="passed" else 1
         if args.full_fit and args.reuse_fit:
