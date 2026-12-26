@@ -66,10 +66,28 @@ def review(root,work):
                 row=app.state()
                 return row if (value is None or row['check']['value']==value) and (actions is None or row['actions']==actions) else None
             return wait_until(matches)
+        def shared_cells(image,ticks,tag):
+            # Each switch is painted by the same data cell. The separator is
+            # black, but the three clear corners must show the actual row.
+            view=win()
+            samples=[]
+            for row in app.state()['row_indicators']:
+                x,y,w,h=seat.native_device_rect(seat.rect(view,row),ticks,view)
+                face=image.crop((x,y,x+w,y+h))
+                paper=image.getpixel((x+w,y+h//2))
+                assert len(set(paper))>1 and image.getpixel((x-round(ticks/24),y+h//2))==(0,0,0)
+                for corner in ((0,0),(0,h-1),(w-1,h-1)):
+                    assert face.getpixel(corner)==paper,(tag,corner,face.getpixel(corner),paper)
+                assert face.getpixel((w//2,h//2))!=paper
+                samples.append(dict(origin=[x,y],size=[w,h],row=paper))
+            assert len(samples)==3 and samples[0]['row']!=samples[1]['row']
+            record('shared_cell_transparency',tag,indicators=samples)
         def snapshot(label,ticks,name='check',known=None):
             r=rect(name) if known is None else known
             x,y,_,height=r;y+=(height-18)/2
             image=seat.capture(label+'-screen')
+            if label.startswith('off-'):
+                shared_cells(image,ticks,label[4:])
             def layer(stem,bounds):
                 window=win()
                 crop,meta=neutral_layer_capture(image,bounds,ticks,x-5,window)
@@ -129,7 +147,8 @@ def review(root,work):
                 def surfaces():
                     return [p for p in seat.command('popups') if p not in popups] or [dict(x=w['x'],y=w['y'],width=w['frame_width'],height=w['frame_height']) for w in seat.command('windows') if w.get('visible') and w['id'] not in windows]
                 opened=wait_until(surfaces,3);seat.capture('context-menu-'+tag);menu=opened[-1]
-                seat.pointer(menu['x']+menu['width']//2,menu['y']+menu['height']*3//4);time.sleep(.1)
+                # This popup has one item. Its shadow is part of the surface.
+                seat.pointer(menu['x']+menu['width']//2,menu['y']+menu['height']//2);time.sleep(.1)
             finally:seat.mouse(273,False)
             after=wait_until(lambda:(r if (r:=app.state())['menu_actions']==before['menu_actions']+1 else None))
             assert after['actions']==before['actions'];app.send('menu-off');record('context_menu',tag,menu_actions=1)

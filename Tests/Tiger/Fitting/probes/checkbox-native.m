@@ -18,6 +18,10 @@ static void emit(NSDictionary *value) {
   fwrite([bytes bytes],1,[bytes length],stdout);fputc('\n',stdout);fflush(stdout);
 }
 
+// A column of shared cells alongside the standalone controls. A dark grid
+// line borders each colored row, just as it would in a narrow table column.
+static NSRect rowIndicator(int row) { return NSMakeRect(208,32+32*row,18,18); }
+
 @interface CheckBacking : NSView { BOOL disabledMixed; }
 - (void)setDisabledMixed:(BOOL)value;
 @end
@@ -34,6 +38,21 @@ static void emit(NSDictionary *value) {
     CGFloat gray=shade/255;
     [[NSColor colorWithDeviceWhite:gray alpha:1] set];
     NSRectFill(NSMakeRect(NSMinX(rect),y,NSWidth(rect),1));
+  }
+  NSButtonCell *shared=[[[NSButtonCell alloc] init] autorelease];
+  [shared setButtonType:NSSwitchButton];
+  [shared setTitle:@""];
+  [shared setAllowsMixedState:YES];
+  for(int row=0;row<3;row++) {
+    NSRect box=rowIndicator(row);
+    if(!NSIntersectsRect(rect,box))continue;
+    [[NSColor blackColor] set];
+    NSRectFill(NSMakeRect(NSMinX(box)-8,NSMinY(box)-1,6,20));
+    [[NSColor colorWithDeviceRed:row==0?.85:.52 green:.74 blue:row==0?.58:.93 alpha:1] set];
+    NSRectFill(NSInsetRect(box,-2,-1));
+    [shared setState:row==2?NSMixedState:row];
+    [shared setEnabled:row!=2];
+    [shared drawWithFrame:box inView:self];
   }
 }
 @end
@@ -66,7 +85,13 @@ static void emit(NSDictionary *value) {
            @"identity":[NSString stringWithFormat:@"%p",button]};
 }
 - (void)state {
+  NSMutableArray *indicators=[NSMutableArray array];
+  for(int row=0;row<3;row++) {
+    NSRect r=rowIndicator(row);
+    [indicators addObject:@{@"x":@(NSMinX(r)),@"y":@(NSMinY(r)),@"w":@(NSWidth(r)),@"h":@(NSHeight(r))}];
+  }
   emit(@{@"event":@"state",@"actions":@(actions),@"menu_actions":@(menuActions),
+         @"row_indicators":indicators,
          @"check":[self info:check],@"disabled":[self info:disabled],@"mixed":[self info:mixed],
          @"scale":@([window backingScaleFactor]),@"keyboard":@([NSApp isFullKeyboardAccessEnabled]),
          @"entry_focused":@([window firstResponder]==[entry currentEditor])});

@@ -845,7 +845,8 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
     bytesPerRow:width*4 bitsPerPixel:32] autorelease];
   if (!bitmap) return NO;
   const uint8_t *source=[pixels bytes];uint8_t *dest=[bitmap bitmapData];
-  for(int i=0;i<width*height;i++) {
+  if(channels==4) memcpy(dest,source,(size_t)width*height*4);
+  else for(int i=0;i<width*height;i++) {
     if(channels==3) memcpy(dest+i*4,source+i*3,3);
     else memset(dest+i*4,source[i],3);
     dest[i*4+3]=255;
@@ -857,6 +858,35 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   [NSGraphicsContext saveGraphicsState];[context setImageInterpolation:NSImageInterpolationNone];
   [image drawInRect:rect fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1 respectFlipped:YES hints:nil];
   [NSGraphicsContext restoreGraphicsState];
+  return YES;
+}
+
+/* A single cell in a table or matrix shares its view with other content.
+ * An adjacent pixel can belong to a column separator, another indicator or
+ * the previous selection. Recover the premultiplied layer from the painter's
+ * response to black and white instead of guessing the row color. */
+static BOOL checkboxLayer(int state, BOOL held, BOOL enabled, BOOL focused,
+                          int p, int q, int side, uint8_t *rgba)
+{
+  uint8_t paper[24*24],dark[48*48*3],light[48*48*3];
+  BOOL ring=focused && !held && state>=0;
+  for(int pass=0;pass<2;pass++) {
+    memset(paper,pass?255:0,sizeof(paper));
+    uint8_t *rgb=pass?light:dark;
+    BOOL ok=ring?NXTTigerRasterCheckboxFocus(state,p,q,paper,rgb):
+      NXTTigerRasterCheckbox(state,held,enabled,focused,p,q,paper,side,side,rgb);
+    if(!ok)return NO;
+  }
+  for(int i=0;i<side*side;i++) {
+    /* Over black we get the premultiplied ink. Each channel gains
+     * (1 - alpha) over white. Use the smallest gain to stay in gamut. */
+    int transmission=255;
+    for(int c=0;c<3;c++) {
+      rgba[4*i+c]=dark[3*i+c];
+      transmission=MIN(transmission,light[3*i+c]-dark[3*i+c]);
+    }
+    rgba[4*i+3]=255-MAX(0,transmission);
+  }
   return YES;
 }
 
@@ -872,7 +902,6 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   uint8_t background[18*18];
   NSColor *paper=[[[view window] backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
   unsigned gray=paper?(unsigned)lround(([paper redComponent]+[paper greenComponent]+[paper blueComponent])/3*255):236;
-  neutralRows(context,indicator,density,NSMinX(indicator)-5,NAN,gray,background,18,18);
   int state=[cell state]==NSMixedState?-1:([cell state]==NSOnState?1:0);
   BOOL radio=radioCell(cell),active=activeButtonWindow([view window]);
   BOOL focused=[cell isEnabled] && [cell showsFirstResponder] && active;
@@ -883,14 +912,21 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   int logicalSide=exterior?24:18,side=(logicalSide*p+q-1)/q;
   NSRect allocation=exterior?alignedLayer(context,NSInsetRect(raw,-3,-3)):indicator;
   uint8_t outside[24*24];
-  if(exterior) neutralRows(context,allocation,density,NSMinX(indicator)-5,NAN,gray,outside,24,24);
-  NSData *substrate=[NSData dataWithBytes:exterior?outside:background length:exterior?sizeof(outside):sizeof(background)];
+  BOOL shared=!radio && ![view isKindOfClass:[NSButton class]];
+  int channels=shared?4:3;
+  NSData *substrate=[NSData data];
+  if(!shared) {
+    if(exterior) neutralRows(context,allocation,density,NSMinX(indicator)-5,NAN,gray,outside,24,24);
+    neutralRows(context,indicator,density,NSMinX(indicator)-5,NAN,gray,background,18,18);
+    substrate=[NSData dataWithBytes:exterior?outside:background length:exterior?sizeof(outside):sizeof(background)];
+  }
   NSArray *key=@[@(state),@([cell isHighlighted]),@([cell isEnabled]),@(focused),@(p),@(radio),@(active),substrate];
   NSData *pixels=[switchRasters objectForKey:key];
   if(!pixels) {
-    NSMutableData *rendered=[NSMutableData dataWithLength:side*side*3];
+    NSMutableData *rendered=[NSMutableData dataWithLength:side*side*channels];
     BOOL ok;
-    if (radio) ok=exterior?NXTTigerRasterRadioFocus(state,p,q,outside,[rendered mutableBytes]):
+    if (shared) ok=checkboxLayer(state,[cell isHighlighted],[cell isEnabled],focused,p,q,side,[rendered mutableBytes]);
+    else if (radio) ok=exterior?NXTTigerRasterRadioFocus(state,p,q,outside,[rendered mutableBytes]):
       NXTTigerRasterRadio(state,[cell isHighlighted],[cell isEnabled],focused,active,p,q,background,side,side,[rendered mutableBytes]);
     else ok=exterior?NXTTigerRasterCheckboxFocus(state,p,q,outside,[rendered mutableBytes]):
       NXTTigerRasterCheckbox(state,[cell isHighlighted],[cell isEnabled],focused,p,q,background,side,side,[rendered mutableBytes]);
@@ -899,8 +935,9 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
     if([cell isEnabled] && ![cell isHighlighted] && !focused && !radio) {
       NSArray *heldKey=@[@(state),@YES,@YES,@NO,@(p),@NO,@(active),substrate];
       if(![switchRasters objectForKey:heldKey]) {
-        NSMutableData *heldPixels=[NSMutableData dataWithLength:side*side*3];
-        if(NXTTigerRasterCheckbox(state,YES,YES,NO,p,q,background,side,side,[heldPixels mutableBytes]))
+        NSMutableData *heldPixels=[NSMutableData dataWithLength:side*side*channels];
+        if(shared ? checkboxLayer(state,YES,YES,NO,p,q,side,[heldPixels mutableBytes]) :
+           NXTTigerRasterCheckbox(state,YES,YES,NO,p,q,background,side,side,[heldPixels mutableBytes]))
           [switchRasters setObject:heldPixels forKey:heldKey cost:heldPixels.length];
       }
     }
@@ -911,12 +948,16 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
     NSBezierPath *ring=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(indicator,-1,-1) xRadius:4 yRadius:4];
     [rgb(.29,.57,.95,.58) setStroke];[ring setLineWidth:3.5];[ring stroke];
   }
-  BOOL drawn=paintLayer(context,pixels,allocation,side,side,3,density);
+  BOOL drawn=paintLayer(context,pixels,allocation,side,side,channels,density);
   [NSGraphicsContext restoreGraphicsState];
   if(!drawn)return NO;
   if ([cell imagePosition]!=NSImageOnly && NSWidth(frame)>20) {
     NSRect caption=NSMakeRect(NSMinX(frame)+20,NSMinY(frame),NSWidth(frame)-20,NSHeight(frame));
     NSAttributedString *title=[self checkboxTitle:cell];
+    if(shared) {
+      if ([title length]) [cell drawTitle:title withFrame:caption inView:view];
+      return YES;
+    }
     const NXTTigerCaptionModel *model=(radio || [cell isEnabled]) && plainRegularCaption(cell) ?
           NXTTigerCaptionForTitle([[cell title] UTF8String]):NULL;
     int captionOffset=radio?20:21;

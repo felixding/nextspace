@@ -9,7 +9,7 @@
   ],
   "input_sha256": {
     "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
     "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
     "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
     "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
@@ -39,6 +39,10 @@
       },
       {
         "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "shared_cell_transparency",
         "all_scales": true
       },
       {
@@ -432,15 +436,15 @@
       },
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
-        "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
         "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
-        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
-        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
       },
       "reference": {
@@ -511,9 +515,9 @@
         "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
         "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
         "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
         "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
@@ -565,9 +569,9 @@
         "Tests/Tiger/Fitting/checkbox_reference.py": "735d95014485c50e088a88abd1c54612deb52f7cbde67508b8eea32777207ddc",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
         "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
         "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
         "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
         "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
