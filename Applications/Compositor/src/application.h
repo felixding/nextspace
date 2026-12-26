@@ -12,7 +12,7 @@ static void application_geometry_send(struct nextspace_geometry_observer *observ
 {
   struct nextspace_toplevel *view = observer->view;
   struct wlr_box xdg, geometry;
-  xdg = view->xdg_toplevel->base->geometry;
+  xdg = view_content_geometry(view);
   wlr_scene_node_coords(&view->content_tree->node, &geometry.x, &geometry.y);
   /* The existing wlroots xdg scene applies this offset to its surface tree. */
   geometry.x -= xdg.x; geometry.y -= xdg.y;
@@ -388,9 +388,66 @@ static void application_get_window(struct wl_client *client, struct wl_resource 
   application_position(view);
 }
 
+static void translucent_surface_destroy(struct wl_listener *listener, void *data)
+{
+  struct nextspace_translucent_surface *profile = wl_container_of(listener, profile, destroy);
+  wl_list_remove(&profile->destroy.link);
+  wl_list_remove(&profile->link);
+  free(profile->mask);
+  free(profile->fade_spans);
+  free(profile);
+}
+
+static void application_configure_popup_shadow(struct wl_client *client, struct wl_resource *manager,
+    struct wl_resource *surface_resource, uint32_t radius, int64_t offset,
+    uint32_t opacity, uint32_t threshold, bool rectangular)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(manager);
+  struct wlr_surface *surface = wlr_surface_from_resource(surface_resource);
+  if (wl_resource_get_client(surface_resource) != client ||
+      !wlr_xdg_popup_try_from_wlr_surface(surface) || !radius || radius > 32 ||
+      offset < -(int64_t)radius || offset > radius || opacity > 1000 || threshold > 255) {
+    wl_resource_post_error(manager, NEXTSPACE_APPLICATION_V1_ERROR_INVALID_SURFACE,
+      "Translucent shadow requires an owned popup and a valid profile");
+    return;
+  }
+  struct nextspace_translucent_surface *profile;
+  wl_list_for_each(profile, &server->translucent_surfaces, link) {
+    if (profile->surface == surface) {
+      free(profile->mask);profile->mask = NULL;
+      free(profile->fade_spans);profile->fade_spans = NULL;
+      profile->radius = radius;profile->offset = offset;
+      profile->opacity = opacity;profile->threshold = threshold;profile->rectangular = rectangular;
+      return;
+    }
+  }
+  profile = calloc(1, sizeof(*profile));
+  if (!profile) { wl_client_post_no_memory(client); return; }
+  profile->surface = surface;profile->radius = radius;profile->offset = offset;
+  profile->opacity = opacity;profile->threshold = threshold;profile->rectangular = rectangular;
+  profile->destroy.notify = translucent_surface_destroy;
+  wl_signal_add(&surface->events.destroy, &profile->destroy);
+  wl_list_insert(&server->translucent_surfaces, &profile->link);
+}
+
+static void application_set_translucent_shadow(struct wl_client *client, struct wl_resource *manager,
+    struct wl_resource *surface_resource, uint32_t radius, uint32_t offset,
+    uint32_t opacity, uint32_t threshold)
+{
+  application_configure_popup_shadow(client,manager,surface_resource,radius,offset,opacity,threshold,false);
+}
+
+static void application_set_rectangular_popup_shadow(struct wl_client *client, struct wl_resource *manager,
+    struct wl_resource *surface_resource, uint32_t radius, int32_t offset, uint32_t opacity)
+{
+  application_configure_popup_shadow(client,manager,surface_resource,radius,offset,opacity,0,true);
+}
+
 static const struct nextspace_application_v1_interface application_manager_impl = {
   .destroy = destroy_application_object, .get_window = application_get_window,
-  .get_surface_geometry = application_get_surface_geometry
+  .get_surface_geometry = application_get_surface_geometry,
+  .set_translucent_shadow = application_set_translucent_shadow,
+  .set_rectangular_popup_shadow = application_set_rectangular_popup_shadow
 };
 
 static void application_send_work_areas(struct wl_resource *resource)
@@ -429,7 +486,7 @@ static void bind_application(struct wl_client *client, void *data, uint32_t vers
 
 static void create_application_global(struct nextspace_server *server)
 {
-  wl_global_create(server->wl_display, &nextspace_application_v1_interface, 11, server, bind_application);
+  wl_global_create(server->wl_display, &nextspace_application_v1_interface, server->exact_translucency ? 13 : 11, server, bind_application);
 }
 
 static void position_wallpaper(struct nextspace_output *output)

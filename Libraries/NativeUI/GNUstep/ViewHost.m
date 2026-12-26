@@ -474,10 +474,30 @@ int nxs_host_owns_input_window(NXSViewHost *host,NSWindow *window)
 
 @interface NXSBackingWindow : NSWindow {
   NXSMirroredFieldEditor *mirroredEditor;
+  BOOL aquaButtonWindowInactive;
+  NSColor *aquaButtonBackground;
   @public NXSViewHost *control;
 }
+- (void)nxsSetAquaButtonWindowInactive:(BOOL)inactive;
+- (BOOL)nxsAquaButtonWindowActive;
+- (void)nxsSetAquaButtonBackground:(NSColor *)color;
+- (NSColor *)nxsAquaButtonBackgroundColor;
 @end
 @implementation NXSBackingWindow
+- (void)nxsSetAquaButtonWindowInactive:(BOOL)inactive
+{
+  if (aquaButtonWindowInactive == inactive) return;
+  aquaButtonWindowInactive = inactive;
+  [control->view setNeedsDisplay:YES];
+}
+- (BOOL)nxsAquaButtonWindowActive { return !aquaButtonWindowInactive; }
+- (void)nxsSetAquaButtonBackground:(NSColor *)color
+{
+  if (aquaButtonBackground==color || [aquaButtonBackground isEqual:color]) return;
+  [aquaButtonBackground release];aquaButtonBackground=[color retain];
+  [control->view setNeedsDisplay:YES];
+}
+- (NSColor *)nxsAquaButtonBackgroundColor { return aquaButtonBackground ?: [NSColor controlBackgroundColor]; }
 - (NSText *)fieldEditor:(BOOL)create forObject:(id)object
 {
   if (!control || !control->external_text_selection)
@@ -491,6 +511,7 @@ int nxs_host_owns_input_window(NXSViewHost *host,NSWindow *window)
 - (void)dealloc
 {
   [mirroredEditor release];
+  [aquaButtonBackground release];
   [super dealloc];
 }
 - (NSAffineTransform *)screenProjection
@@ -906,7 +927,7 @@ static NXSBitmap draw_backing(NXSViewHost *control, double scale)
       [[NSColor clearColor] set];
       NSRectFillUsingOperation(bounds, NSCompositeCopy);
     } else {
-      [[NSColor controlBackgroundColor] set];
+      [[(NXSBackingWindow *)control->window nxsAquaButtonBackgroundColor] set];
       NSRectFill(bounds);
     }
     [control->view drawRect:[control->view bounds]];
@@ -1276,7 +1297,9 @@ int nxs_host_wheel(NXSViewHost *host,const NXSWheelEvent *input)
   NSPoint point=mouse_location(host,input->x,input->y);
   NSView *target=nxs_host_hit_view(host,input->x,input->y);
   if(!target){[pool drain];return 0;}
-  double multiplier=[[NSUserDefaults standardUserDefaults] integerForKey:@"GSMouseScrollMultiplier"];
+  // Wheel speed has already been applied by the NEXTSPACE seat.
+  double multiplier=getenv("NEXTSPACE_SEAT_SCROLL") ? 3 :
+    [[NSUserDefaults standardUserDefaults] integerForKey:@"GSMouseScrollMultiplier"];
   if(multiplier<.0001)multiplier=1;
   NSEvent *event=[NSEvent mouseEventWithType:NSScrollWheel location:point modifierFlags:flags(input->modifiers)
     timestamp:[NSDate timeIntervalSinceReferenceDate] windowNumber:[host->window windowNumber]

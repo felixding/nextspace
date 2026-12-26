@@ -1,0 +1,80 @@
+--- a/gtk/a11y/gtkatspiaction.c
++++ b/gtk/a11y/gtkatspiaction.c
+@@ -35,6 +35,7 @@
+ #include "gtkexpander.h"
+ #include "gtkmodelbuttonprivate.h"
+ #include "gtkpasswordentryprivate.h"
++#include "gtkpopovermenu.h"
+ #include "gtksearchentry.h"
+ #include "gtkswitch.h"
+ #include "gtkwidgetprivate.h"
+@@ -282,6 +283,37 @@
+ 
+ /* {{{ GtkButton */
+ 
++/* A GtkButton can own an application-supplied context menu as a directly
++ * attached GtkPopoverMenu. Keep its model and action group in the app.
++ * GtkMenuButton and internal model buttons have their own actions. */
++static GtkPopover *
++button_context_menu (GtkAtSpiContext *self)
++{
++  GtkWidget *widget = GTK_WIDGET (gtk_at_context_get_accessible (GTK_AT_CONTEXT (self)));
++  if (G_OBJECT_TYPE (widget) != GTK_TYPE_BUTTON)
++    return NULL;
++  for (GtkWidget *child = gtk_widget_get_first_child (widget);
++       child != NULL;
++       child = gtk_widget_get_next_sibling (child))
++    if (GTK_IS_POPOVER_MENU (child))
++      return GTK_POPOVER (child);
++  return NULL;
++}
++
++static gboolean
++button_show_menu (GtkAtSpiContext *self)
++{
++  GtkWidget *widget = GTK_WIDGET (gtk_at_context_get_accessible (GTK_AT_CONTEXT (self)));
++  GtkPopover *menu = button_context_menu (self);
++  if (!menu)
++    return FALSE;
++  GdkRectangle rect = { gtk_widget_get_width (widget) / 2,
++                        gtk_widget_get_height (widget) / 2, 1, 1 };
++  gtk_popover_set_pointing_to (menu, &rect);
++  gtk_popover_popup (menu);
++  return TRUE;
++}
++
+ static Action button_actions[] = {
+   {
+     .name = "click",
+@@ -289,6 +321,13 @@
+     .description = NC_("accessibility", "Clicks the button"),
+     .keybinding = ";;Space",
+   },
++  {
++    .name = "show menu",
++    .localized_name = NC_("accessibility", "Show Menu"),
++    .description = NC_("accessibility", "Shows the application menu"),
++    .keybinding = ";;Menu",
++    .activate = button_show_menu,
++  },
+ };
+ 
+ static void
+@@ -305,7 +344,7 @@
+ 
+   action_handle_method (self, method_name, parameters, invocation,
+                         button_actions,
+-                        G_N_ELEMENTS (button_actions));
++                        button_context_menu (self) ? G_N_ELEMENTS (button_actions) : 1);
+ }
+ 
+ static GVariant *
+@@ -321,7 +360,7 @@
+ 
+   return action_handle_get_property (self, property_name, error,
+                                      button_actions,
+-                                     G_N_ELEMENTS (button_actions));
++                                     button_context_menu (self) ? G_N_ELEMENTS (button_actions) : 1);
+ }
+ 
+ static const GDBusInterfaceVTable button_action_vtable = {

@@ -21,7 +21,7 @@
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
   </copyright>
-  <interface name="nextspace_application_v1" version="11">
+  <interface name="nextspace_application_v1" version="13">
     <description summary="application-owned window placement">
       This interface controls only a client's own xdg toplevels. It grants no
       authority over other clients, the desktop shell, activation or output settings.
@@ -61,8 +61,29 @@
       <arg name="id" type="new_id" interface="nextspace_surface_geometry_v1"/>
       <arg name="surface" type="object" interface="wl_surface"/>
     </request>
+    <request name="set_translucent_shadow" since="12">
+      <description summary="compose an owned translucent popup with its alpha-derived shadow">
+        The client supplies the content with transparent margins. The compositor
+        applies the declared logical shadow profile and device-space quantizer.
+        This request is only available on a compositor supporting this blend.
+      </description>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="radius" type="uint"/><arg name="offset" type="uint"/>
+      <arg name="opacity" type="uint"/><arg name="threshold" type="uint"/>
+    </request>
+    <request name="set_rectangular_popup_shadow" since="13">
+      <description summary="compose an owned rectangular popup with a reflowable shadow">
+        The content is an opaque rectangular panel surrounded by transparent
+        margins. The compositor blurs its fixed caps and extends the center
+        samples as the panel grows. The offset is signed in logical top-down
+        coordinates. This does not change popup placement or input regions.
+      </description>
+      <arg name="surface" type="object" interface="wl_surface"/>
+      <arg name="radius" type="uint"/><arg name="offset" type="int"/>
+      <arg name="opacity" type="uint"/>
+    </request>
   </interface>
-  <interface name="nextspace_window_v1" version="11">
+  <interface name="nextspace_window_v1" version="13">
     <description summary="asynchronous logical window position">
       Positions use the top-left of the complete logical window frame in desktop
       units. With client-side decorations this is xdg window geometry; with
@@ -278,7 +299,7 @@
     </event>
   </interface>
   <!-- New-id objects inherit the manager version in generated clients. -->
-  <interface name="nextspace_surface_geometry_v1" version="11">
+  <interface name="nextspace_surface_geometry_v1" version="13">
     <description summary="authoritative geometry for one owned surface">
       This observer does not create or change a window role or application
       metadata. Coordinates use logical desktop units with a top-left origin.

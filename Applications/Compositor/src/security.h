@@ -14,6 +14,8 @@ static void capture_revoke(struct nextspace_server *server)
 static bool filter_global(const struct wl_client *client, const struct wl_global *global, void *data)
 {
   struct nextspace_server *server = data;
+  if (server->xwayland && global == server->xwayland->shell_v1->global)
+    return client == server->xwayland->server->client;
   if (global == server->shell_global) return client == server->shell_client;
   if (server->shortcut_manager && global == server->shortcut_manager->global)
     return client == server->shortcut_client;

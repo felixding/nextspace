@@ -349,6 +349,21 @@ static int control_ready(int fd, uint32_t mask, void *data)
         first ? "" : ",", px, py, s->width, s->height, s->buffer_width, s->buffer_height);
       first = false;
     }
+    if (server->xwayland) {
+      struct nextspace_x11_window *window;
+      wl_list_for_each(window,&server->xwayland_windows,link) {
+        struct nextspace_toplevel *view=&window->view;
+        if (window->managed || !view->scene_tree || !view_surface(view)->mapped ||
+            !view->scene_tree->node.enabled) continue;
+        struct wlr_box content=view_content_geometry(view);
+        struct wlr_surface_state *surface=&view_surface(view)->current;
+        int px,py;
+        wlr_scene_node_coords(&view->scene_tree->node,&px,&py);
+        fprintf(f,"%s{\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d,\"buffer_width\":%d,\"buffer_height\":%d}",
+          first?"":",",px,py,content.width,content.height,surface->buffer_width,surface->buffer_height);
+        first=false;
+      }
+    }
     fputc(']', f);
   } else if (strcmp(command, "windows") == 0) {
     fputc('[', f);
@@ -362,8 +377,7 @@ static int control_ready(int fd, uint32_t mask, void *data)
       fprintf(f, "%s{\"id\":%u,\"title\":", first ? "" : ",", t->id); first = false;
       json_string(f, view_title(t));
       fputs(",\"app_id\":", f); json_string(f, view_app_id(t));
-      struct nextspace_toplevel *parent = t->xdg_toplevel && t->xdg_toplevel->parent ?
-        view_for_surface(server, t->xdg_toplevel->parent->base->surface) : NULL;
+      struct nextspace_toplevel *parent = policy_parent(t);
       fprintf(f, ",\"parent_id\":%u", parent ? parent->id : 0);
       fprintf(f, ",\"pid\":%d", view_pid(t));
       fprintf(f, ",\"legacy\":false,\"level\":%d", t->level);
@@ -394,7 +408,9 @@ static int control_ready(int fd, uint32_t mask, void *data)
         geometry.width, geometry.height, decoration_visible(t) ? "true" : "false");
       fprintf(f, ",\"frame_left\":%d,\"frame_top\":%d,\"frame_right\":%d,\"frame_bottom\":%d",
         t->frame.left, t->frame.top, t->frame.right, t->frame.bottom);
-      fprintf(f, ",\"surface_width\":%d,\"surface_height\":%d", s->width, s->height);
+      struct wlr_box content=t->xsurface?view_content_geometry(t):(struct wlr_box){.width=s->width,.height=s->height};
+      fprintf(f, ",\"surface_width\":%d,\"surface_height\":%d", content.width, content.height);
+      if (t->xsurface) fprintf(f, ",\"xwayland_scale120\":%u",server->x11_scale120?server->x11_scale120:120);
       if (s->viewport.has_src) fprintf(f, ",\"viewport_source\":[%.3f,%.3f,%.3f,%.3f]",
         s->viewport.src.x, s->viewport.src.y, s->viewport.src.width, s->viewport.src.height);
       if (t->decoration && t->decoration->title->buffer) {
@@ -430,9 +446,13 @@ static int control_ready(int fd, uint32_t mask, void *data)
     json_string(f, server->title_font->description);
     fprintf(f, ",\"antialiased\":%s,\"justification\":%u,\"revision\":%u}}",
       server->title_font->antialiased ? "true" : "false", server->title_justification, server->title_revision);
+  } else if (strcmp(command, "mouse-options") == 0) {
+    fprintf(f, "{\"wheel_speed\":%u,\"primary_right\":%s}", server->wheel_speed,
+      server->primary_right ? "true" : "false");
   } else if (strcmp(command, "pointer-focus") == 0) {
     struct nextspace_toplevel *view = view_for_surface(server, server->seat->pointer_state.focused_surface);
-    fprintf(f, "{\"id\":%u}", view ? view->id : 0);
+    fprintf(f, "{\"id\":%u,\"sx\":%.3f,\"sy\":%.3f,\"buttons\":%zu}", view ? view->id : 0,
+      server->seat->pointer_state.sx, server->seat->pointer_state.sy, server->seat->pointer_state.button_count);
   } else if (sscanf(command, "hit %d %d %c", &x, &y, &extra) == 2) {
     double sx, sy; struct wlr_surface *surface = NULL;
     struct nextspace_toplevel *view = desktop_toplevel_at(server, x, y, &surface, &sx, &sy);
@@ -525,7 +545,7 @@ static int control_ready(int fd, uint32_t mask, void *data)
     fprintf(f, "{\"ok\":%s}", t ? "true" : "false");
   } else if (sscanf(command, "close %u %c", &id, &extra) == 1) {
     struct nextspace_toplevel *t = find_toplevel(server, id);
-    if (t) wlr_xdg_toplevel_send_close(t->xdg_toplevel);
+    if (t) view_close(t);
     fprintf(f, "{\"ok\":%s}", t ? "true" : "false");
   } else if (sscanf(command, "test-scale %127s %u %u %c", name, &scale, &timeout, &extra) == 3) {
     struct nextspace_output *output;

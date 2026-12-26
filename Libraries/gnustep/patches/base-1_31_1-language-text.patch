@@ -1,0 +1,238 @@
+--- a/Source/NSDateFormatter.m
++++ b/Source/NSDateFormatter.m
+@@ -45,6 +45,7 @@
+ #import "Foundation/NSTimeZone.h"
+ #import "Foundation/NSFormatter.h"
+ #import "Foundation/NSDateFormatter.h"
++#import "Foundation/NSUserDefaults.h"
+ #import "Foundation/NSCoder.h"
+ #import "Foundation/NSException.h"
+ #include <math.h>
+@@ -165,6 +166,17 @@
+ 
+ - (NSString*) dateFormat
+ {
++#if GS_USE_ICU == 1
++  if (_dateFormat == nil && internal->_formatter != NULL)
++    {
++      UErrorCode error = U_ZERO_ERROR;
++      UChar pattern[BUFFER_SIZE];
++      int32_t length = udat_toPattern(internal->_formatter, NO, pattern,
++        BUFFER_SIZE, &error);
++      if (U_SUCCESS(error) && length <= BUFFER_SIZE)
++        return [NSString stringWithCharacters: pattern length: length];
++    }
++#endif
+   return _dateFormat;
+ }
+ 
+@@ -994,6 +1006,57 @@
+ }
+ @end
+ 
++#if GS_USE_ICU == 1
++static NSString *GSDefaultDatePattern(NSDateFormatterStyle dateStyle,
++  NSDateFormatterStyle timeStyle, NSLocale *locale)
++{
++  UErrorCode error = U_ZERO_ERROR;
++  UDateFormat *formatter = udat_open(NSToUDateFormatStyle(timeStyle),
++    NSToUDateFormatStyle(dateStyle), [[locale localeIdentifier] UTF8String],
++    NULL, 0, NULL, 0, &error);
++  if (U_FAILURE(error)) return nil;
++  UChar pattern[BUFFER_SIZE];
++  int32_t length = udat_toPattern(formatter, NO, pattern, BUFFER_SIZE, &error);
++  udat_close(formatter);
++  return U_SUCCESS(error) && length <= BUFFER_SIZE
++    ? [NSString stringWithCharacters: pattern length: length] : nil;
++}
++
++static NSString *GSRegionalDatePattern(NSDateFormatterStyle dateStyle,
++  NSDateFormatterStyle timeStyle, NSLocale *locale)
++{
++  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
++  NSString *date = [[defaults dictionaryForKey: @"AppleICUDateFormatStrings"]
++    objectForKey: [NSString stringWithFormat: @"%ld", (long)dateStyle]];
++  NSString *time = [[defaults dictionaryForKey: @"AppleICUTimeFormatStrings"]
++    objectForKey: [NSString stringWithFormat: @"%ld", (long)timeStyle]];
++  if (timeStyle == NSDateFormatterNoStyle) return date;
++  if (dateStyle == NSDateFormatterNoStyle) return time;
++  if (date == nil && time == nil) return nil;
++  if (date == nil) date = GSDefaultDatePattern(dateStyle, NSDateFormatterNoStyle, locale);
++  if (time == nil) time = GSDefaultDatePattern(NSDateFormatterNoStyle, timeStyle, locale);
++  if (date == nil || time == nil) return nil;
++  UErrorCode error = U_ZERO_ERROR;
++  UDateTimePatternGenerator *generator = udatpg_open([[locale localeIdentifier] UTF8String], &error);
++  if (U_FAILURE(error)) return nil;
++  int32_t length = 0;
++#if U_ICU_VERSION_MAJOR_NUM >= 71
++  const UChar *pattern = udatpg_getDateTimeFormatForStyle(generator, NSToUDateFormatStyle(dateStyle), &length, &error);
++#else
++  const UChar *pattern = udatpg_getDateTimeFormat(generator, &length);
++#endif
++  NSString *result = nil;
++  if (U_SUCCESS(error) && pattern != NULL)
++    {
++      result = [NSString stringWithCharacters: pattern length: length];
++      result = [result stringByReplacingOccurrencesOfString: @"{1}" withString: date];
++      result = [result stringByReplacingOccurrencesOfString: @"{0}" withString: time];
++    }
++  udatpg_close(generator);
++  return result;
++}
++#endif
++
+ @implementation NSDateFormatter (PrivateMethods)
+ - (void) _resetUDateFormat
+ {
+@@ -1013,11 +1076,16 @@
+   tzID = malloc(sizeof(UChar) * tzIDLength);
+   [[internal->_tz name] getCharacters: tzID];
+   
+-  if (self->_dateFormat)
+-    {
+-      patLength = [self->_dateFormat length];
++  NSString *format = self->_dateFormat;
++  // System format overrides apply to the user's locale, not explicitly
++  // selected locales or an application's explicit pattern.
++  if (format == nil && [internal->_locale isEqual: [NSLocale currentLocale]])
++    format = GSRegionalDatePattern(internal->_dateStyle, internal->_timeStyle, internal->_locale);
++  if ([format length])
++    {
++      patLength = [format length];
+       pat = malloc(sizeof(UChar) * patLength);
+-      [self->_dateFormat getCharacters: pat];
++      [format getCharacters: pat];
+     }
+ #if U_ICU_VERSION_MAJOR_NUM >= 50 || defined(HAVE_ICU_H)
+   timeStyle = pat ? UDAT_PATTERN : NSToUDateFormatStyle (internal->_timeStyle);
+--- a/Source/NSNumberFormatter.m
++++ b/Source/NSNumberFormatter.m
+@@ -758,7 +758,13 @@
+     }
+ #endif
+   
++  // Keep the initial no-style integer format without overriding the
++  // fractional precision of a subsequently selected number/currency style.
++#if GS_USE_ICU == 1
++  unum_setAttribute(internal->_formatter, UNUM_MAX_FRACTION_DIGITS, 0);
++#else
+   [self setMaximumFractionDigits: 0];
++#endif
+   
+   return self;
+ }
+@@ -2152,6 +2158,26 @@
+     {
+       internal->_formatter = NULL;
+      } 
++  if (internal->_formatter != NULL && [internal->_locale isEqual: [NSLocale currentLocale]])
++    {
++      NSDictionary *symbols = [[NSUserDefaults standardUserDefaults]
++        dictionaryForKey: @"AppleICUNumberSymbols"];
++      const UNumberFormatSymbol indices[] = {UNUM_DECIMAL_SEPARATOR_SYMBOL,
++        UNUM_GROUPING_SEPARATOR_SYMBOL, UNUM_MONETARY_SEPARATOR_SYMBOL,
++        UNUM_MONETARY_GROUPING_SEPARATOR_SYMBOL};
++      NSString *keys[] = {@"decimal", @"group", @"currencyDecimal", @"currencyGroup"};
++      for (int i = 0; i < 4; ++i)
++        {
++          NSString *value = [symbols objectForKey: keys[i]];
++          NSUInteger count = [value length];
++          if (count && count <= BUFFER_SIZE)
++            {
++              UErrorCode symbolError = U_ZERO_ERROR;
++              [value getCharacters: buffer];
++              unum_setSymbol(internal->_formatter, indices[i], buffer, count, &symbolError);
++            }
++        }
++    }
+   // Reset all properties
+   for (idx = 0; idx < MAX_SYMBOLS; ++idx)
+     {
+--- a/Source/NSCalendar.m
++++ b/Source/NSCalendar.m
+@@ -293,6 +293,9 @@
+   // This identifier may be nil 
+   identifier = [[NSLocale currentLocale] objectForKey: NSLocaleCalendarIdentifier];
+   result = [[NSCalendar alloc] initWithCalendarIdentifier: identifier];
++  NSUInteger first = [[NSUserDefaults standardUserDefaults] integerForKey: @"NXTFirstWeekday"];
++  if (first >= 1 && first <= 7)
++    [result setFirstWeekday: first];
+ 
+   return AUTORELEASE(result);
+ }
+--- a/Source/NSString.m
++++ b/Source/NSString.m
+@@ -5981,15 +5981,24 @@
+   return strCompNsNs(self, string, mask, compareRange);
+ }
+ 
+-/**
+- * Compares this instance with string, using +[NSLocale currentLocale].
++// Language & Text keeps collation independent of regional number and date formats.
++static NSLocale *GSCollationLocale(void)
++{
++  NSString *identifier = [[NSUserDefaults standardUserDefaults]
++    stringForKey: @"AppleCollationOrder"];
++  return [identifier length] ? AUTORELEASE([[NSLocale alloc] initWithLocaleIdentifier: identifier])
++                             : [NSLocale currentLocale];
++}
++
++/**
++ * Compares this instance with string, using the user's collation locale.
+  */
+ - (NSComparisonResult) localizedCompare: (NSString *)string
+ {
+   return [self compare: string
+                options: 0
+                  range: NSMakeRange(0, [self length])
+-                locale: [NSLocale currentLocale]];
++                locale: GSCollationLocale()];
+ }
+ 
+ /**
+@@ -6001,7 +6010,7 @@
+   return [self compare: string
+                options: NSCaseInsensitiveSearch
+                  range: NSMakeRange(0, [self length])
+-                locale: [NSLocale currentLocale]];
++                locale: GSCollationLocale()];
+ }
+ 
+ /**
+@@ -6547,9 +6556,12 @@
+       /* @ss=standard will use lists of common abbreviations,
+        * such as Mr., Mrs., etc.
+        */
++      NSString *breakLocale = byWords ? [[NSUserDefaults standardUserDefaults]
++        stringForKey: @"AppleTextBreakLocale"] : nil;
+       locale = (opts & NSStringEnumerationLocalized)
+-        ? [[[[NSLocale currentLocale] localeIdentifier] 
+-	  stringByAppendingString: @"@ss=standard"] UTF8String]
++        ? ([breakLocale length] ? [breakLocale UTF8String]
++           : [[[[NSLocale currentLocale] localeIdentifier]
++               stringByAppendingString: @"@ss=standard"] UTF8String])
+         : "en_US_POSIX";
+       breakIterator = ubrk_open(
+ 	byWords ? UBRK_WORD : UBRK_SENTENCE,	// type
+--- a/Source/NSLocale.m
++++ b/Source/NSLocale.m
+@@ -771,6 +771,19 @@
+ #if GS_USE_ICU == 1
+   if (key == NSLocaleIdentifier || key == NSLocaleCollatorIdentifier)
+     return _localeId;
++
++  if (([key isEqualToString: NSLocaleUsesMetricSystem] ||
++       [key isEqualToString: NSLocaleMeasurementSystem]) &&
++      [self isEqual: [NSLocale currentLocale]])
++    {
++      NSString *unit = [[NSUserDefaults standardUserDefaults] stringForKey: @"NSMeasurementUnit"];
++      if ([unit isEqual: @"Centimeters"] || [unit isEqual: @"Inches"])
++        {
++          BOOL metric = [unit isEqual: @"Centimeters"];
++          return [key isEqualToString: NSLocaleUsesMetricSystem]
++            ? [NSNumber numberWithBool: metric] : (metric ? @"Metric" : @"U.S.");
++        }
++    }
+ 
+   if ((result = [_components objectForKey: key]))
+     return result;

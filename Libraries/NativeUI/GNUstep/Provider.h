@@ -71,6 +71,8 @@ int nxs_gnustep_control_focused(NXSControl *);
 int nxs_gnustep_control_key(NXSControl *,const NXSKeyEvent *);
 double nxs_host_dispatch_events(double);
 int nxs_gnustep_control_needs_display(NXSControl *);
+int nxs_gnustep_control_uses_aqua_button(NXSControl *);
+int nxs_gnustep_control_can_become_key_view(NXSControl *);
 int nxs_gnustep_control_set_step(NXSControl *,double);
 int nxs_gnustep_control_popup_items(NXSControl *,const NXSPopupItem *,uint32_t,int);
 int nxs_gnustep_control_popup_title(NXSControl *,const char *);

@@ -2,6 +2,7 @@
  * GTK keeps its event, action and accessibility objects. GPL-2.0-or-later. */
 #include "../NativeUI/NativeUI.h"
 #include <gtk/gtk.h>
+#include <gtk/gtk-a11y.h>
 #include <gdk/gdkwayland.h>
 #include <math.h>
 
@@ -193,6 +194,191 @@ static gboolean button_in_tab_label(GtkWidget *widget)
   return FALSE;
 }
 
+typedef struct {
+  GtkWidget *widget;
+  guint timer;
+  gboolean aqua;
+  gboolean restricted_focus, application_focus;
+  gboolean click_focus;
+  int native_height_request;
+} ButtonRefresh;
+
+static NXSControl *sync_button(GtkWidget *widget, double width, double height,
+                               gboolean icon_only, const char *native_image, gboolean *draw_child);
+
+static void queue_button_frame(GtkWidget *widget)
+{
+  GtkWidget *top=gtk_widget_get_toplevel(widget);
+  if (g_object_get_data(G_OBJECT(widget),"nextspace-fractional-button") && GTK_IS_WINDOW(top))
+    gtk_widget_queue_draw(top);
+  else
+    gtk_widget_queue_draw(widget);
+}
+
+static void button_state_changed(GtkWidget *widget,GtkStateFlags previous,gpointer unused)
+{
+  NXSControl *control=g_object_get_data(G_OBJECT(widget),"nextspace-native-button");
+  if (control && nxs_control_uses_aqua_button(control)) queue_button_frame(widget);
+}
+
+static void stock_button_action(void *context,int event,const NXSControlState *state)
+{
+  (void)state;
+  GtkWidget *widget=context;
+  if (event!=NXS_ACTIVATE || !gtk_widget_is_sensitive(widget)) return;
+  gtk_widget_set_state_flags(widget,GTK_STATE_FLAG_ACTIVE,FALSE);
+  queue_button_frame(widget);
+  gtk_button_clicked(GTK_BUTTON(widget));
+}
+
+static gboolean perform_stock_click(GtkWidget *widget)
+{
+  if (G_OBJECT_TYPE(widget)!=GTK_TYPE_BUTTON ||
+      !g_object_get_data(G_OBJECT(widget),"nextspace-button-frame")) return FALSE;
+  gboolean draw_child=FALSE;
+  NXSControl *control=sync_button(widget,MAX(1,gtk_widget_get_allocated_width(widget)),
+    MAX(1,gtk_widget_get_allocated_height(widget)),FALSE,NULL,&draw_child);
+  if (!control || draw_child || !nxs_control_uses_aqua_button(control)) return FALSE;
+  if (!gtk_widget_is_sensitive(widget)) return TRUE;
+  g_object_ref(widget);
+  nxs_control_focus(control,gtk_widget_has_visible_focus(widget));
+  gboolean accepted=nxs_control_perform_click(control,0)!=0;
+  if (!gtk_widget_in_destruction(widget)) {
+    gtk_widget_unset_state_flags(widget,GTK_STATE_FLAG_ACTIVE);
+    queue_button_frame(widget);
+  }
+  g_object_unref(widget);
+  return accepted;
+}
+
+static void (*original_stock_activate)(GtkButton *);
+static gboolean (*original_accessible_action)(AtkAction *,gint);
+static gint (*original_accessible_count)(AtkAction *);
+static const gchar *(*original_accessible_name)(AtkAction *,gint);
+static const gchar *(*original_accessible_localized_name)(AtkAction *,gint);
+static const gchar *(*original_accessible_description)(AtkAction *,gint);
+static const gchar *(*original_accessible_key_binding)(AtkAction *,gint);
+static gboolean (*original_button_focus)(GtkWidget *,GtkDirectionType);
+
+static gboolean button_focus(GtkWidget *widget,GtkDirectionType direction)
+{
+  NXSControl *control=g_object_get_data(G_OBJECT(widget),"nextspace-native-button");
+  if ((direction==GTK_DIR_TAB_FORWARD || direction==GTK_DIR_TAB_BACKWARD) &&
+      G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && control && nxs_control_uses_aqua_button(control) &&
+      !nxs_control_can_become_key_view(control)) return FALSE;
+  return original_button_focus(widget,direction);
+}
+
+static void stock_activate(GtkButton *button)
+{
+  if (!perform_stock_click(GTK_WIDGET(button))) original_stock_activate(button);
+}
+
+static gboolean accessible_action(AtkAction *action,gint index)
+{
+  GtkWidget *widget=gtk_accessible_get_widget(GTK_ACCESSIBLE(action));
+  NXSControl *control=widget?g_object_get_data(G_OBJECT(widget),"nextspace-native-button"):NULL;
+  if (widget && G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON &&
+      g_object_get_data(G_OBJECT(widget),"nextspace-button-frame") &&
+      (!gtk_widget_is_sensitive(widget) || !gtk_widget_get_visible(widget))) return FALSE;
+  if (widget && G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && control &&
+      nxs_control_uses_aqua_button(control)) {
+    if (!gtk_widget_is_sensitive(widget) || !gtk_widget_get_visible(widget)) return FALSE;
+    if (index==0 && perform_stock_click(widget)) return TRUE;
+    if (index==1) {
+      gboolean handled=FALSE;
+      g_signal_emit_by_name(widget,"popup-menu",&handled);
+      return handled;
+    }
+  }
+  return original_accessible_action(action,index);
+}
+
+static gboolean accessible_has_menu(AtkAction *action)
+{
+  GtkWidget *widget=gtk_accessible_get_widget(GTK_ACCESSIBLE(action));
+  NXSControl *control=widget?g_object_get_data(G_OBJECT(widget),"nextspace-native-button"):NULL;
+  return widget && G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && control && nxs_control_uses_aqua_button(control) &&
+    g_signal_has_handler_pending(widget,g_signal_lookup("popup-menu",GTK_TYPE_WIDGET),0,TRUE);
+}
+
+static gint accessible_count(AtkAction *action)
+{ return original_accessible_count(action)+(accessible_has_menu(action)?1:0); }
+static const gchar *accessible_name(AtkAction *action,gint index)
+{ return index==1 && accessible_has_menu(action)?"Show Menu":original_accessible_name(action,index); }
+static const gchar *accessible_localized_name(AtkAction *action,gint index)
+{ return index==1 && accessible_has_menu(action)?"Show Menu":original_accessible_localized_name?original_accessible_localized_name(action,index):original_accessible_name(action,index); }
+static const gchar *accessible_description(AtkAction *action,gint index)
+{ return index==1 && accessible_has_menu(action)?"Shows the application menu":original_accessible_description(action,index); }
+static const gchar *accessible_key_binding(AtkAction *action,gint index)
+{ return index==1 && accessible_has_menu(action)?"":original_accessible_key_binding(action,index); }
+
+static gboolean refresh_button(gpointer data)
+{
+  ButtonRefresh *refresh=data;
+  if (!gtk_widget_get_mapped(refresh->widget)) return G_SOURCE_CONTINUE;
+  NXSControl *control=g_object_get_data(G_OBJECT(refresh->widget),"nextspace-native-button");
+  if (!control) return G_SOURCE_CONTINUE;
+  nxs_native_ui_dispatch_events(.001);
+  gboolean aqua=nxs_control_uses_aqua_button(control);
+  if (G_OBJECT_TYPE(refresh->widget)==GTK_TYPE_BUTTON) {
+    gboolean restricted=aqua && gtk_widget_is_sensitive(refresh->widget) && !nxs_control_can_become_key_view(control);
+    gboolean focusable=gtk_widget_get_can_focus(refresh->widget);
+    if (restricted && !refresh->restricted_focus) {
+      refresh->application_focus=focusable;
+      gtk_widget_set_can_focus(refresh->widget,FALSE);
+    } else if (!restricted && refresh->restricted_focus && !focusable) {
+      gtk_widget_set_can_focus(refresh->widget,refresh->application_focus);
+    }
+    refresh->restricted_focus=restricted;
+    int width,height;
+    gtk_widget_get_size_request(refresh->widget,&width,&height);
+    if (aqua && (height<0 || height==refresh->native_height_request)) {
+      int natural=(int)ceil(nxs_control_size(control).height);
+      if (natural>0 && height!=natural) {
+        gtk_widget_set_size_request(refresh->widget,width,natural);
+        refresh->native_height_request=natural;
+        GtkWidget *parent=gtk_widget_get_parent(refresh->widget);
+        if (parent) gtk_widget_queue_draw(parent);
+      }
+    } else if (!aqua && height>0 && height==refresh->native_height_request) {
+      gtk_widget_set_size_request(refresh->widget,width,-1);
+      refresh->native_height_request=0;
+      GtkWidget *parent=gtk_widget_get_parent(refresh->widget);
+      if (parent) gtk_widget_queue_draw(parent);
+    }
+  }
+  if (aqua != refresh->aqua) {
+    if (G_OBJECT_TYPE(refresh->widget)==GTK_TYPE_BUTTON) {
+      if (aqua) {
+        refresh->click_focus=gtk_widget_get_focus_on_click(refresh->widget);
+        gtk_widget_set_focus_on_click(refresh->widget,FALSE);
+        gtk_style_context_add_class(gtk_widget_get_style_context(refresh->widget),"nextspace-aqua-button");
+      } else {
+        gtk_widget_set_focus_on_click(refresh->widget,refresh->click_focus);
+        gtk_style_context_remove_class(gtk_widget_get_style_context(refresh->widget),"nextspace-aqua-button");
+      }
+    }
+    refresh->aqua=aqua;
+    gtk_widget_queue_resize(refresh->widget);
+    GtkWidget *top=gtk_widget_get_toplevel(refresh->widget);
+    gtk_widget_queue_draw(top);
+  } else if (aqua && !button_icon_widget(refresh->widget)) {
+    gboolean draw_child=FALSE;
+    if (sync_button(refresh->widget,gtk_widget_get_allocated_width(refresh->widget),
+                    gtk_widget_get_allocated_height(refresh->widget),FALSE,NULL,&draw_child) &&
+        nxs_control_needs_display(control)) queue_button_frame(refresh->widget);
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+static void destroy_button_refresh(gpointer data)
+{
+  ButtonRefresh *refresh=data;
+  g_source_remove(refresh->timer);
+  g_free(refresh);
+}
+
 static NXSControl *sync_button(GtkWidget *widget, double width, double height,
                                gboolean icon_only,const char *native_image,gboolean *draw_child)
 {
@@ -222,10 +408,17 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
 
   NXSControl *control = g_object_get_data(G_OBJECT(widget), "nextspace-native-button");
   if (!control) {
-    control = nxs_control_create(kind, NULL, NULL, NULL);
+    gboolean ordinary=G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && kind==NXS_BUTTON && !toggle && !icon && !*draw_child;
+    control = nxs_control_create(kind, ordinary?stock_button_action:NULL, NULL, ordinary?widget:NULL);
     if (!control)
       return NULL;
     g_object_set_data_full(G_OBJECT(widget), "nextspace-native-button", control, dispose_control);
+    if (kind == NXS_BUTTON && !toggle && !flat && !icon) {
+      ButtonRefresh *refresh=g_new0(ButtonRefresh,1);
+      refresh->widget=widget;
+      refresh->timer=g_timeout_add(50,refresh_button,refresh);
+      g_object_set_data_full(G_OBJECT(widget),"nextspace-aqua-refresh",refresh,destroy_button_refresh);
+    }
   }
   int state = 0;
   if (kind == NXS_CHECKBOX || kind == NXS_RADIO)
@@ -238,11 +431,26 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
     .enabled = gtk_widget_is_sensitive(widget), .state = state,
     .title = simple_label ? gtk_label_get_text(GTK_LABEL(child)) : "",
     .image_name = native_image,
-    .flags = gtk_widget_has_default(widget) ? NXS_CONTROL_DEFAULT_BUTTON : 0,
+    .flags = 0,
     .press = (gtk_widget_get_state_flags(widget) & GTK_STATE_FLAG_ACTIVE) ?
         NXS_PRESS_HELD : NXS_PRESS_RELEASED
   };
   if (toggle) config.flags |= NXS_CONTROL_TOGGLE_BUTTON;
+  GtkWidget *window=gtk_widget_get_toplevel(widget);
+  if (kind == NXS_BUTTON && GTK_IS_WINDOW(window)) {
+    if (gtk_window_get_default_widget(GTK_WINDOW(window))==widget)
+      config.flags |= NXS_CONTROL_DEFAULT_BUTTON;
+    if (!gtk_window_is_active(GTK_WINDOW(window)))
+      config.flags |= NXS_CONTROL_WINDOW_INACTIVE;
+  }
+  GdkRGBA background;
+  if (kind==NXS_BUTTON && !toggle && !icon && simple_label && nxs_control_uses_aqua_button(control) &&
+      gtk_style_context_lookup_color(gtk_widget_get_style_context(widget),"base_color",&background) &&
+      background.alpha==1) {
+    config.flags|=NXS_CONTROL_BACKGROUND;
+    config.background_rgb=((uint32_t)lround(background.red*255)<<16)|
+      ((uint32_t)lround(background.green*255)<<8)|(uint32_t)lround(background.blue*255);
+  }
   /* A tab close shares its tab surface. GTK retains the button's event area
    * and activation, including when its original style requests a bezel. */
   gboolean close_image=g_strcmp0(native_image,"common_Close")==0;
@@ -259,6 +467,64 @@ static NXSControl *sync_button(GtkWidget *widget, double width, double height,
     if (!nxs_control_color_sync(control,&model)) return NULL;
   }
   return control;
+}
+
+static void (*button_preferred_width)(GtkWidget *,int *,int *);
+static void (*button_preferred_height)(GtkWidget *,int *,int *);
+static void (*button_width_for_height)(GtkWidget *,int,int *,int *);
+static void (*button_height_for_width)(GtkWidget *,int,int *,int *);
+static GtkSizeRequestMode (*button_request_mode)(GtkWidget *);
+
+static gboolean aqua_button_size(GtkWidget *widget, gboolean horizontal, int *minimum, int *natural)
+{
+  if (!g_object_get_data(G_OBJECT(widget),"nextspace-button-frame") ||
+      G_OBJECT_TYPE(widget)!=GTK_TYPE_BUTTON || GTK_IS_TOGGLE_BUTTON(widget) || button_kind(widget)!=NXS_BUTTON ||
+      !GTK_IS_LABEL(gtk_bin_get_child(GTK_BIN(widget)))) return FALSE;
+  NXSControl *control=g_object_get_data(G_OBJECT(widget),"nextspace-native-button");
+  if (control && !nxs_control_uses_aqua_button(control)) return FALSE;
+  gboolean draw_child=FALSE;
+  control=sync_button(widget,MAX(1,gtk_widget_get_allocated_width(widget)),
+                      MAX(1,gtk_widget_get_allocated_height(widget)),FALSE,NULL,&draw_child);
+  if (!control || draw_child || !nxs_control_uses_aqua_button(control)) return FALSE;
+  NXSSize size=nxs_control_size(control);
+  int extent=ceil(horizontal?size.width:size.height);
+  if (minimum) *minimum=extent;
+  if (natural) *natural=extent;
+  return TRUE;
+}
+
+static void preferred_width(GtkWidget *widget,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,TRUE,minimum,natural)) button_preferred_width(widget,minimum,natural);
+}
+
+static void preferred_height(GtkWidget *widget,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,FALSE,minimum,natural)) button_preferred_height(widget,minimum,natural);
+}
+
+static void preferred_width_for_height(GtkWidget *widget,int height,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,TRUE,minimum,natural)) {
+    if (button_width_for_height) button_width_for_height(widget,height,minimum,natural);
+    else button_preferred_width(widget,minimum,natural);
+  }
+}
+
+static void preferred_height_for_width(GtkWidget *widget,int width,int *minimum,int *natural)
+{
+  if (!aqua_button_size(widget,FALSE,minimum,natural)) {
+    if (button_height_for_width) button_height_for_width(widget,width,minimum,natural);
+    else button_preferred_height(widget,minimum,natural);
+  }
+}
+
+static GtkSizeRequestMode request_mode(GtkWidget *widget)
+{
+  NXSControl *control=g_object_get_data(G_OBJECT(widget),"nextspace-native-button");
+  if (G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && control && nxs_control_uses_aqua_button(control))
+    return GTK_SIZE_REQUEST_CONSTANT_SIZE;
+  return button_request_mode(widget);
 }
 
 void nextspace_gtk3_button_face(GtkWidget *widget,GdkRectangle *face)
@@ -289,6 +555,13 @@ static gboolean draw(GtkWidget *widget, cairo_t *cr, gpointer unused)
     return FALSE;
   nxs_control_focus(control, gtk_widget_has_visible_focus(widget));
   double scale = gtk_widget_get_scale_factor(widget);
+  if (nxs_control_uses_aqua_button(control)) {
+    double horizontal, vertical;
+    cairo_surface_get_device_scale(cairo_get_target(cr),&horizontal,&vertical);
+    if (horizontal>0 && horizontal==vertical) scale=horizontal;
+  }
+  if (G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON)
+    g_object_set_data(G_OBJECT(widget),"nextspace-fractional-button",GINT_TO_POINTER(scale!=round(scale)));
   NXSBitmap bitmap = nxs_control_draw(control, scale);
   if (!bitmap.pixels)
     return FALSE;
@@ -314,6 +587,8 @@ static void style_button_labels(GtkWidget *widget)
     if (!nxs_control_label_colors(&normal,&disabled)) return;
     GtkCssProvider *provider=gtk_css_provider_new();
     g_autofree char *css=g_strdup_printf(
+        "button.nextspace-aqua-button { background-color: transparent; background-image: none;"
+        " border-color: transparent; border-image: none; box-shadow: none; outline-color: transparent; }"
         "button.nextspace-button-frame:not(.flat) label { color: #%06x; }"
         "button.nextspace-button-frame:not(.flat) label:disabled { color: #%06x; }",
         normal,disabled);
@@ -473,14 +748,43 @@ void nextspace_gtk3_attach_control(GtkWidget *widget)
     if (!original_button_draw) {
       original_button_draw=base->draw;
       base->draw=draw_button;
+      original_button_focus=base->focus;
+      base->focus=button_focus;
+      GtkButtonClass *stock=GTK_BUTTON_CLASS(base);
+      original_stock_activate=stock->activate;
+      stock->activate=stock_activate;
+      gpointer accessible_class=g_type_class_ref(GTK_TYPE_BUTTON_ACCESSIBLE);
+      AtkActionIface *actions=g_type_interface_peek(accessible_class,ATK_TYPE_ACTION);
+      if (actions && actions->do_action) {
+        original_accessible_action=actions->do_action;
+        actions->do_action=accessible_action;
+        original_accessible_count=actions->get_n_actions;actions->get_n_actions=accessible_count;
+        original_accessible_name=actions->get_name;actions->get_name=accessible_name;
+        original_accessible_localized_name=actions->get_localized_name;actions->get_localized_name=accessible_localized_name;
+        original_accessible_description=actions->get_description;actions->get_description=accessible_description;
+        original_accessible_key_binding=actions->get_keybinding;actions->get_keybinding=accessible_key_binding;
+      }
+      button_preferred_width=base->get_preferred_width;
+      button_preferred_height=base->get_preferred_height;
+      button_width_for_height=base->get_preferred_width_for_height;
+      button_height_for_width=base->get_preferred_height_for_width;
+      button_request_mode=base->get_request_mode;
+      base->get_preferred_width=preferred_width;
+      base->get_preferred_height=preferred_height;
+      base->get_preferred_width_for_height=preferred_width_for_height;
+      base->get_preferred_height_for_width=preferred_height_for_width;
+      base->get_request_mode=request_mode;
     }
     GtkWidgetClass *klass=GTK_WIDGET_GET_CLASS(widget);
     if (klass->draw==original_button_draw) klass->draw=draw_button;
     g_object_set_data(G_OBJECT(widget),"nextspace-button-frame",GINT_TO_POINTER(1));
+    if (G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON)
+      g_signal_connect(widget,"state-flags-changed",G_CALLBACK(button_state_changed),NULL);
     if (klass->draw==draw_button && !gtk_widget_get_app_paintable(widget) &&
         !g_object_get_data(G_OBJECT(widget),"nextspace-original-control") &&
         gtk_button_get_relief(GTK_BUTTON(widget))!=GTK_RELIEF_NONE)
       style_button_labels(widget);
+    gtk_widget_queue_resize(widget);
     return;
   }
   g_signal_connect(widget, "draw", G_CALLBACK(draw), NULL);

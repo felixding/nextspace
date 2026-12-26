@@ -19,6 +19,11 @@ change across all components and features.
   preview tooling.
 - Use this Mac’s existing `nextspace-gui` Lima VM for agent integration,
   regression testing and user review.
+  Run agent tests in the background with `NEXTSPACE_REVIEW_BACKGROUND=1`
+  and the usual `./Review.command`. Use guest input and guest screenshots
+  for the ordinary desktop checks. Keep the Mac's focus, keyboard, pointer,
+  display and Spaces with the user throughout testing, including VM starts
+  and density changes. Reserve a visible window for the user's manual review.
   Consolidate changes from every component into one preview package. Do not
   create, clone or maintain a second test VM for another feature, toolkit,
   renderer or benchmark.
@@ -71,6 +76,25 @@ Before each handoff, verify that the established delivery artifact contains the
 newly qualified result and passes its manifest checks. If an unavoidable
 migration requires changing the user-facing workflow, explain why and obtain
 the user's agreement first.
+
+## Aqua control artwork and verification
+
+- Use original Tiger screenshots for visual reference, pixel-difference
+  measurement, and development of independently authored control designs.
+  The user has researched this approach and considers independently written
+  rendering code acceptable.
+- The user explicitly confirmed permission to reproduce Apple's exact Tiger
+  button design in NEXTSPACE using independently authored rendering code.
+  This is the same design authorization recorded in the AquaOS Tiger plan.
+- Draw the controls with project-owned code. Keep Apple's artwork, fonts,
+  extracted resources and converted or encoded artwork out of the
+  implementation and distributed packages. Keep reference material under
+  the ignored `.build/tiger` directory.
+- The user authorizes routine reference analysis, screenshot comparisons,
+  and numerical optimization of independently designed controls. Proceed
+  with those development steps without repeatedly requesting permission.
+- Keep the runtime deterministic and support HiDPI and fractional display
+  scaling. Development-time optimization tools may be used offline.
 
 ## Writing
 

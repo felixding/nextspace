@@ -1,0 +1,505 @@
+{
+  "name": "regular-text-area",
+  "model": "rect-composition",
+  "model_adapter": "Fitting.rect_composition_model",
+  "reference_adapter": "Fitting.area_reference",
+  "export_adapter": "Fitting.rect_composition_model",
+  "installed_adapter": "Fitting.area_installed",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/RectComposition.c": "4045296fdd5498ed50cfd840081d398b635f59e49e817c69c9a417dd1f387199",
+    "Libraries/NativeUI/Tiger/Fitted/RectComposition.h": "3aaddc96dffa48ca7e6acb09101a7e21cb7f5d287472c48b99b6a3848190846e",
+    "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.c": "1ce123f53d68620558f292aeab2c42afb42c98afaadf425d468a309524da1bca",
+    "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.h": "bfcaf21aa4490bd826466ea07a907e5ccd22e5ea63e131c03e2f4ebe5d425eaf",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Tests/Tiger/Fitting/area_reference.py": "09f70808c6fec0716db66b30886be3bf92a589ccf181d5739901c874a19c3a5a",
+    "Tests/Tiger/Fitting/rect_composition_model.py": "560197de7ccfe8c93516dd931eed3c750a768dcbaed6d84930404a5ac5dcafc6",
+    "Tests/Tiger/Fitting/periodic_model.py": "3934cd4fffed6c0885b761568e9ef9a9b58a9279a87aa060cc9f168b80183530",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a"
+  },
+  "rectangle_export_symbol": "area",
+  "qualification": {
+    "original_replays": [
+      "regular-area-intel-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caret-on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "editor_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "caret_phases",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_editing",
+        "all_scales": true
+      },
+      {
+        "name": "clipboard_undo",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_selection",
+        "all_scales": true
+      },
+      {
+        "name": "scrolling",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_text",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_area": {
+    "guest_adapter": "guest_area.py",
+    "sources": [
+      "AreaRenderer.c",
+      "RectComposition.c",
+      "PeriodicLayer.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "states": [
+      {
+        "capture": "idle",
+        "operation": "installed_idle_pixels"
+      },
+      {
+        "capture": "focused",
+        "operation": "installed_focused_pixels"
+      },
+      {
+        "capture": "caret-on",
+        "operation": "installed_caret-on_pixels"
+      },
+      {
+        "capture": "inactive",
+        "operation": "installed_inactive_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "idle",
+      "name": "text-area-idle",
+      "cell_size": [
+        220,
+        150
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-initial.png",
+        "crop": [
+          240,
+          404,
+          220,
+          150
+        ],
+        "paper_sample": [
+          237,
+          565
+        ],
+        "caret": false,
+        "sha256": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "backdrop_sha256": "925195c774dc92f529904b0381737bf6f25532f32b70edc1b6793dd127771a10",
+        "paper_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "top_sha256": "df6ce2d8151e7c0f985891c88422076e2654bd356310ee2396609397c23da76a",
+        "edge_sha256": "72959caa75e6b8d3c4b71e232c1e524376fa528ea74a2975944af4865769f449",
+        "track_sha256": "3304692872e2d50294dbc2d62f26a7772926b42e947df3bc4a68ea227dd23b3a"
+      },
+      "layers": [
+        {
+          "profile": "paper",
+          "rect": [
+            0,
+            0,
+            220,
+            150
+          ]
+        },
+        {
+          "profile": "top",
+          "rect": [
+            0,
+            0,
+            220,
+            1
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            0,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            219,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            1,
+            149,
+            218,
+            1
+          ]
+        },
+        {
+          "profile": "track",
+          "rect": [
+            204,
+            1,
+            15,
+            148
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "125": "412e25f3afaacff66c9118dbca1fcba856cad6d434b8c94101916511762a43ac",
+        "150": "e814df2576cfae68f416fc18515002cbe8e609b1366c7b490c4d8647d31b44e8",
+        "175": "a7770d4839ed8919e96867cf35c167d079f805fa7c6b495d85095f11c406ee75",
+        "200": "05f9beaaedc4ea278efec531f2c2f2f717fcb8aa90518220af21ee9b76a23070"
+      }
+    },
+    {
+      "id": "focused",
+      "name": "text-area-focused",
+      "cell_size": [
+        220,
+        150
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/area-native-blank-1.png",
+        "crop": [
+          240,
+          404,
+          220,
+          150
+        ],
+        "paper_sample": [
+          237,
+          565
+        ],
+        "caret": false,
+        "sha256": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "backdrop_sha256": "925195c774dc92f529904b0381737bf6f25532f32b70edc1b6793dd127771a10",
+        "paper_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "top_sha256": "df6ce2d8151e7c0f985891c88422076e2654bd356310ee2396609397c23da76a",
+        "edge_sha256": "72959caa75e6b8d3c4b71e232c1e524376fa528ea74a2975944af4865769f449",
+        "track_sha256": "3304692872e2d50294dbc2d62f26a7772926b42e947df3bc4a68ea227dd23b3a"
+      },
+      "layers": [
+        {
+          "profile": "paper",
+          "rect": [
+            0,
+            0,
+            220,
+            150
+          ]
+        },
+        {
+          "profile": "top",
+          "rect": [
+            0,
+            0,
+            220,
+            1
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            0,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            219,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            1,
+            149,
+            218,
+            1
+          ]
+        },
+        {
+          "profile": "track",
+          "rect": [
+            204,
+            1,
+            15,
+            148
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "125": "412e25f3afaacff66c9118dbca1fcba856cad6d434b8c94101916511762a43ac",
+        "150": "e814df2576cfae68f416fc18515002cbe8e609b1366c7b490c4d8647d31b44e8",
+        "175": "a7770d4839ed8919e96867cf35c167d079f805fa7c6b495d85095f11c406ee75",
+        "200": "05f9beaaedc4ea278efec531f2c2f2f717fcb8aa90518220af21ee9b76a23070"
+      }
+    },
+    {
+      "id": "caret-on",
+      "name": "text-area-caret-on",
+      "cell_size": [
+        220,
+        150
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/area-native-blank-0.png",
+        "crop": [
+          240,
+          404,
+          220,
+          150
+        ],
+        "paper_sample": [
+          237,
+          565
+        ],
+        "caret": true,
+        "sha256": "7199e89436a7edc0e9d9b83c6f826c6a69b0c07fd927eae814864dac1449d54c",
+        "backdrop_sha256": "925195c774dc92f529904b0381737bf6f25532f32b70edc1b6793dd127771a10",
+        "paper_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "top_sha256": "df6ce2d8151e7c0f985891c88422076e2654bd356310ee2396609397c23da76a",
+        "edge_sha256": "72959caa75e6b8d3c4b71e232c1e524376fa528ea74a2975944af4865769f449",
+        "track_sha256": "3304692872e2d50294dbc2d62f26a7772926b42e947df3bc4a68ea227dd23b3a",
+        "caret_sha256": "e3820096cb82366b860b8a4e668453a7aaaf423af03bdf289fa308ea03a79332"
+      },
+      "layers": [
+        {
+          "profile": "paper",
+          "rect": [
+            0,
+            0,
+            220,
+            150
+          ]
+        },
+        {
+          "profile": "top",
+          "rect": [
+            0,
+            0,
+            220,
+            1
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            0,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            219,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            1,
+            149,
+            218,
+            1
+          ]
+        },
+        {
+          "profile": "track",
+          "rect": [
+            204,
+            1,
+            15,
+            148
+          ]
+        },
+        {
+          "profile": "caret",
+          "rect": [
+            6,
+            1,
+            1,
+            16
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7199e89436a7edc0e9d9b83c6f826c6a69b0c07fd927eae814864dac1449d54c",
+        "125": "465ed2338a320755b3421747582caad5788b624115332f414b2ddec6418bf105",
+        "150": "a97e6dad1fc2d9029ca50950fc6c07aba99cc24adecea5208bbf6248ab5a6031",
+        "175": "25dbe1e23f7e6a720d5663a54564c1cdd9e34c97a832109175a68c10fc45755f",
+        "200": "5a03f878ee11d2c8d7ed1c375a1a5299c052b7c18c7c739362c9cfe25b31b819"
+      }
+    },
+    {
+      "id": "inactive",
+      "name": "text-area-inactive",
+      "cell_size": [
+        220,
+        150
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/area-native-inactive.png",
+        "crop": [
+          240,
+          404,
+          220,
+          150
+        ],
+        "paper_sample": [
+          237,
+          565
+        ],
+        "caret": false,
+        "sha256": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "backdrop_sha256": "925195c774dc92f529904b0381737bf6f25532f32b70edc1b6793dd127771a10",
+        "paper_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+        "top_sha256": "df6ce2d8151e7c0f985891c88422076e2654bd356310ee2396609397c23da76a",
+        "edge_sha256": "72959caa75e6b8d3c4b71e232c1e524376fa528ea74a2975944af4865769f449",
+        "track_sha256": "3304692872e2d50294dbc2d62f26a7772926b42e947df3bc4a68ea227dd23b3a"
+      },
+      "layers": [
+        {
+          "profile": "paper",
+          "rect": [
+            0,
+            0,
+            220,
+            150
+          ]
+        },
+        {
+          "profile": "top",
+          "rect": [
+            0,
+            0,
+            220,
+            1
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            0,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            219,
+            1,
+            1,
+            149
+          ]
+        },
+        {
+          "profile": "edge",
+          "rect": [
+            1,
+            149,
+            218,
+            1
+          ]
+        },
+        {
+          "profile": "track",
+          "rect": [
+            204,
+            1,
+            15,
+            148
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "55adaab6b2a85d67f4f1bbea732a635bfb3382809394c2868a1683d594f402b2",
+        "125": "412e25f3afaacff66c9118dbca1fcba856cad6d434b8c94101916511762a43ac",
+        "150": "e814df2576cfae68f416fc18515002cbe8e609b1366c7b490c4d8647d31b44e8",
+        "175": "a7770d4839ed8919e96867cf35c167d079f805fa7c6b495d85095f11c406ee75",
+        "200": "05f9beaaedc4ea278efec531f2c2f2f717fcb8aa90518220af21ee9b76a23070"
+      }
+    }
+  ]
+}

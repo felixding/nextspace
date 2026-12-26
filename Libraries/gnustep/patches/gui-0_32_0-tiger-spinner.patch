@@ -1,0 +1,43 @@
+--- a/Source/NSProgressIndicator.m
++++ b/Source/NSProgressIndicator.m
+@@ -162,7 +162,7 @@
+ 
+ - (void)_nxsReconfigureProgress
+ {
+-  if([self nxsThemedProgress]&&!_isIndeterminate){
++  if([self nxsThemedProgress]&&_style==NSProgressIndicatorBarStyle&&!_isIndeterminate){
+     if(_doubleValue>_minValue&&_doubleValue<_maxValue)[self startAnimation:self];
+     else [self stopAnimation:self];
+   }
+@@ -171,7 +171,7 @@
+ - (void) animate: (id)sender
+ {
+   if([self nxsThemedProgress]){
+-    _count=(_count+1)%(_isIndeterminate?32:16);
++    _count=(_count+1)%(_style==NSProgressIndicatorSpinningStyle?12:_isIndeterminate?32:16);
+     [self setNeedsDisplay:YES];
+     return;
+   }
+@@ -232,16 +232,19 @@
+     }
+   else
+     {
+-      [NSThread detachNewThreadSelector: @selector(_animationLoop) 
+-                toTarget: self 
++      [NSThread detachNewThreadSelector: @selector(_animationLoop)
++                toTarget: self
+                 withObject: nil];
+     }
++  if(tiger)[self setNeedsDisplay:YES];
+ }
+ 
+ - (void) stopAnimation: (id)sender
+ {
+-  if (!_isRunning)
++  if (!_isRunning){
++    if([self nxsThemedProgress])[self setNeedsDisplay:YES];
+     return;
++  }
+ 
+   if (!_usesThreadedAnimation)
+     {

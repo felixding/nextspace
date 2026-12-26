@@ -1,0 +1,113 @@
+--- a/Headers/Additions/GNUstepGUI/GSServicesManager.h
++++ b/Headers/Additions/GNUstepGUI/GSServicesManager.h
+@@ -80,6 +80,7 @@
+ - (NSString*) item2title: (id<NSMenuItem>)item;
+ - (void) loadServices;
+ - (NSDictionary*) menuServices;
++- (NSDictionary*) registeredServices;
+ - (NSString*) port;
+ - (void) rebuildServices;
+ - (void) rebuildServicesMenu;
+--- a/Source/GSServicesManager.m
++++ b/Source/GSServicesManager.m
+@@ -848,7 +848,7 @@
+   if ([item target] != self)
+     return nil;
+   pos = [item tag];
+-  if (pos > [_menuTitles count])
++  if (pos >= [_menuTitles count])
+     return nil;
+   return [_menuTitles objectAtIndex: pos];
+ }
+@@ -926,8 +926,14 @@
+        * then we must rebuild the services menu to add/remove
+        * items as appropriate.
+        */
+-      [self rebuildServicesMenu];
+-    }
++      [self rebuildServices];
++    }
++}
++
++- (NSDictionary*) registeredServices
++{
++  [self loadServices];
++  return [[_allServices objectForKey: @"ByService"] objectForKey: @"default"];
+ }
+ 
+ - (NSDictionary*) menuServices
+@@ -1137,8 +1143,8 @@
+                                            action: sel
+                                     keyEquivalent: equiv
+                                           atIndex: loc1++];
++              [item setTag: pos];
+               [item setTarget: self];
+-              [item setTag: pos];
+             }
+           else
+             {
+@@ -1146,8 +1152,8 @@
+                                                 action: sel
+                                          keyEquivalent: equiv
+                                                atIndex: loc0++];
++              [item setTag: pos];
+               [item setTarget: self];
+-              [item setTag: pos];
+             }
+         }
+       [submenu update];
+--- a/Source/NSMenuItem.m
++++ b/Source/NSMenuItem.m
+@@ -34,6 +34,7 @@
+ #import <Foundation/NSDictionary.h>
+ #import <Foundation/NSException.h>
+ #import <Foundation/NSUserDefaults.h>
++#import "GNUstepGUI/GSServicesManager.h"
+ 
+ #import "AppKit/NSCell.h"
+ #import "AppKit/NSEvent.h"
+@@ -161,7 +162,19 @@
+ - (NSString *) _configuredKeyEquivalentWithMask: (NSUInteger *)mask
+ {
+   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+-  NSString *value = [[defaults dictionaryForKey: @"NSUserKeyEquivalents"] objectForKey: _title];
++  NSString *value = nil;
++  if ([self action] == @selector(doService:) && [[self target] isKindOfClass: [GSServicesManager class]])
++    {
++      GSServicesManager *manager = [self target];
++      NSString *service = [manager item2title: self];
++      if (service)
++        {
++          NSString *canonical = [[[manager menuServices] objectForKey: service] valueForKeyPath: @"NSMenuItem.default"];
++          value = [[defaults dictionaryForKey: @"NSUserServiceKeyEquivalents"] objectForKey: canonical ?: service];
++        }
++    }
++  if (!value)
++    value = [[defaults dictionaryForKey: @"NSUserKeyEquivalents"] objectForKey: _title];
+   if (!value)
+     {
+       id global = [[defaults persistentDomainForName: NSGlobalDomain] objectForKey: @"NSUserKeyEquivalents"];
+--- a/Source/NSApplication.m
++++ b/Source/NSApplication.m
+@@ -1281,15 +1281,19 @@
+ 
+ static void updateMenuEquivalents(NSApplication *application)
+ {
+-  static NSDictionary *lastGlobal, *lastApplication;
++  static NSDictionary *lastGlobal, *lastApplication, *lastServices;
+   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+   [defaults synchronize];
+   NSDictionary *global = [[defaults persistentDomainForName: NSGlobalDomain] objectForKey: @"NSUserKeyEquivalents"];
+   NSDictionary *local = [defaults dictionaryForKey: @"NSUserKeyEquivalents"];
++  NSDictionary *services = [defaults dictionaryForKey: @"NSUserServiceKeyEquivalents"];
++  [[GSServicesManager manager] loadServices];
+   if ((lastGlobal == global || [lastGlobal isEqual: global]) &&
+-      (lastApplication == local || [lastApplication isEqual: local])) return;
++      (lastApplication == local || [lastApplication isEqual: local]) &&
++      (lastServices == services || [lastServices isEqual: services])) return;
+   ASSIGNCOPY(lastGlobal, global);
+   ASSIGNCOPY(lastApplication, local);
++  ASSIGNCOPY(lastServices, services);
+   refreshMenuEquivalents([application mainMenu]);
+ }
+ 

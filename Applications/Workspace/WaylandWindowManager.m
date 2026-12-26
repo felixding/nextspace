@@ -2,6 +2,7 @@
    SPDX-License-Identifier: GPL-2.0-or-later */
 #import <AppKit/AppKit.h>
 #import <GNUstepGUI/GSDisplayServer.h>
+#import <GNUstepGUI/GSTheme.h>
 #import "WindowManager.h"
 #import "WSShellConnection.h"
 #import "WSScreenshotPanel.h"
@@ -31,6 +32,11 @@ static NSArray *windowManagerRunLoopModes(void)
   return @[NSDefaultRunLoopMode, NSConnectionReplyMode,
     NSModalPanelRunLoopMode, NSEventTrackingRunLoopMode];
 }
+
+@interface GSTheme (WorkspaceAppearance)
+- (BOOL)appearanceThemeAvailable:(NSString *)identifier;
+- (BOOL)setAppearanceTheme:(NSString *)identifier;
+@end
 
 @interface GSDisplayServer (WorkspaceDisplay)
 - (NSInteger)keyboardLayoutIndex;
@@ -70,6 +76,7 @@ static NSArray *windowManagerRunLoopModes(void)
   NSMutableDictionary *_pendingShades;
   BOOL _dockVisible, _dockCollapsed, _focusEventsEnabled;
   BOOL _updating, _startupFinished, _stopping;
+  NSString *_selectedTheme;
 }
 - (void)windowsChanged:(NSNotification *)notification;
 - (void)mouseOptionsChanged:(NSNotification *)notification;
@@ -108,11 +115,21 @@ static NSDictionary *desktopShortcuts(void)
   return settings;
 }
 
-static NSArray *shortcutValues(NSDictionary *settings)
+static NSArray *shortcutValues(NSDictionary *settings, BOOL captureShortcuts)
 {
   NSMutableArray *values = [NSMutableArray array];
   for (NSString *name in WSDesktopShortcutNames()) [values addObject:[settings objectForKey:name]];
+  if (!captureShortcuts)
+    return [values subarrayWithRange:NSMakeRange(0, NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN)];
   return values;
+}
+
+static NSDictionary *enabledDesktopShortcuts(NSDictionary *bindings, NSArray *disabled)
+{
+  NSMutableDictionary *settings = [[bindings mutableCopy] autorelease];
+  for (NSString *key in disabled)
+    if ([settings objectForKey:key]) [settings setObject:@"None" forKey:key];
+  return settings;
 }
 
 /* The application owns the policy object. */
@@ -280,6 +297,7 @@ static NSString *commandForPID(pid_t pid)
 - (id)init
 {
   if (!(self = [super init])) return nil;
+  _selectedTheme = [@"nextstep" copy];
   int descriptor = ws_shell_descriptor;
   ws_shell_descriptor = -1;
   _connection = [[WSShellConnection alloc] initWithFileDescriptor:descriptor];
@@ -340,6 +358,9 @@ static NSString *commandForPID(pid_t pid)
 {
   [[NSUserDefaults standardUserDefaults] synchronize];
   [_connection setDoubleClickTime:(NSUInteger)lround([OSEMouse doubleClickInterval] * 1000)];
+  OSEMouse *mouse = [[OSEMouse new] autorelease];
+  [_connection setMouseWheelSpeed:MAX(1, MIN(1000, [mouse wheelScrollLines]))
+            primaryButtonOnRight:[mouse primaryButtonOnRight]];
 }
 - (void)appearanceChanged:(NSNotification *)notification
 { [_connection setTitleAppearance:[_dockSettings titleAppearance]]; }
@@ -357,6 +378,7 @@ static NSString *commandForPID(pid_t pid)
   [_dockApplications release]; [_dockApplicationNames release];
   [_foreignApplications release]; [_pendingShades release]; [_launchIcons release];
   [_launchedCommands release];
+  [_selectedTheme release];
   [_movingIcon release];
   [super dealloc];
 }
@@ -392,11 +414,45 @@ static NSString *commandForPID(pid_t pid)
 {
   [self outputsChanged:notification];
 }
+- (void)postThemeChange
+{
+  [[NSDistributedNotificationCenter defaultCenter] postNotificationName:@"NXTThemeDidChange"
+    object:WSSessionServiceName(@"Workspace") userInfo:nil deliverImmediately:YES];
+}
+
+- (NSDictionary *)themeSettings:(NSDictionary *)request
+{
+  GSTheme *theme = [GSTheme theme];
+  BOOL tigerAvailable = [theme respondsToSelector:@selector(appearanceThemeAvailable:)] &&
+                        [theme respondsToSelector:@selector(setAppearanceTheme:)] &&
+                        [theme appearanceThemeAvailable:@"tiger"];
+  NSArray *available = tigerAvailable ? @[@"nextstep", @"tiger"] : @[@"nextstep"];
+  id choice = [request objectForKey:@"theme"];
+  NSString *error = nil;
+  if (choice) {
+    if (![choice isEqual:@"nextstep"] && ![choice isEqual:@"tiger"]) error = @"Invalid theme selection.";
+    else if (![available containsObject:choice]) error = @"The Tiger theme is unavailable.";
+    else if (![choice isEqual:_selectedTheme]) {
+      if ([theme setAppearanceTheme:choice]) {
+        [_selectedTheme release];
+        _selectedTheme = [choice copy];
+        [self performSelector:@selector(postThemeChange) withObject:nil afterDelay:0];
+      } else error = @"The appearance could not be applied.";
+    }
+  }
+  NSMutableDictionary *result = [NSMutableDictionary dictionaryWithDictionary:@{
+    @"theme": _selectedTheme,
+    @"available": available
+  }];
+  if (error) [result setObject:error forKey:@"error"];
+  return result;
+}
 - (bycopy NSData *)nextspaceSettingsRequest:(bycopy NSData *)bytes
 {
   NSDictionary *request = OSESessionSettingsDecode(bytes);
   if ([[request objectForKey:@"schema"] integerValue] != 1) return nil;
   NSString *action = [request objectForKey:@"action"];
+  if ([action isEqual:@"theme"]) return OSESessionSettingsEncode([self themeSettings:request]);
   if ([action isEqual:@"wallpaper-library"]) {
     NSString *path = [[NSBundle mainBundle] pathForResource:@"DesktopPictures" ofType:nil];
     return path ? OSESessionSettingsEncode(@{@"directory":path}) : nil;
@@ -620,27 +676,60 @@ static NSString *commandForPID(pid_t pid)
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
   NSArray *names = [changes objectForKey:@"names"];
   id requested = [changes objectForKey:@"shortcuts"];
+  id requestedDisabled = [changes objectForKey:@"disabled"];
+  BOOL captureShortcuts = [_connection supportsCaptureShortcuts];
   if (names) {
     if (![names isKindOfClass:[NSArray class]] || ![names count] || [names count] > 32) return nil;
     for (id name in names)
       if (![name isKindOfClass:[NSString class]] || ![name length] || [name length] > 128) return nil;
   }
   NSMutableDictionary *shortcuts = [[desktopShortcuts() mutableCopy] autorelease];
+  NSMutableSet *disabled = [NSMutableSet setWithArray:[defaults arrayForKey:@"WaylandDisabledShortcuts"] ?: @[]];
   if (requested) {
     if (![requested isKindOfClass:[NSDictionary class]]) return nil;
     for (id key in requested) {
       id value = [requested objectForKey:key];
       if (![WSDesktopShortcutNames() containsObject:key] || ![value isKindOfClass:[NSString class]] || [value length] > 128) return nil;
+      if (!captureShortcuts &&
+          [WSDesktopShortcutNames() indexOfObject:key] >= NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN) {
+        if ([value isEqual:[shortcuts objectForKey:key]] ||
+            ([disabled containsObject:key] && [value caseInsensitiveCompare:@"None"] == NSOrderedSame)) continue;
+        return nil;
+      }
+      // Older clients send the effective bindings, including "None".
+      // Preserve a disabled shortcut's remembered value on such round trips.
+      if (!requestedDisabled && [disabled containsObject:key] &&
+          [value caseInsensitiveCompare:@"None"] == NSOrderedSame) continue;
       [shortcuts setObject:value forKey:key];
+      [disabled removeObject:key];
     }
-    if (![[[_connection setShortcuts:shortcutValues(shortcuts)] objectForKey:@"success"] boolValue]) return nil;
   }
+  if (requestedDisabled) {
+    if (![requestedDisabled isKindOfClass:[NSArray class]]) return nil;
+    for (id name in requestedDisabled) {
+      if (![WSDesktopShortcutNames() containsObject:name]) return nil;
+    }
+    if (!captureShortcuts) {
+      NSArray *all = WSDesktopShortcutNames();
+      for (NSUInteger i = NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN; i < [all count]; i++)
+        if ([disabled containsObject:all[i]] != [requestedDisabled containsObject:all[i]]) return nil;
+    }
+    disabled = [NSMutableSet setWithArray:requestedDisabled];
+  }
+  NSArray *disabledNames = [disabled allObjects];
+  NSDictionary *active = enabledDesktopShortcuts(shortcuts, disabledNames);
+  if ((requested || requestedDisabled) &&
+      ![[[_connection setShortcuts:shortcutValues(active, captureShortcuts)] objectForKey:@"success"] boolValue]) return nil;
   if (names && ![_connection configureDesktops:[names count]]) return nil;
   if (requested) [defaults setObject:shortcuts forKey:@"WaylandShortcuts"];
+  if (requested || requestedDisabled)
+    [defaults setObject:disabledNames forKey:@"WaylandDisabledShortcuts"];
   if (names) [defaults setObject:names forKey:@"WaylandDesktops"];
-  if (names || requested) [defaults synchronize];
+  if (names || requested || requestedDisabled) [defaults synchronize];
   return [NSDictionary dictionaryWithObjectsAndKeys:[defaults arrayForKey:@"WaylandDesktops"] ?: [NSArray array], @"names",
-    shortcuts, @"shortcuts", [NSNumber numberWithUnsignedInteger:[_connection desktopIndex]], @"current", nil];
+    active, @"shortcuts", shortcuts, @"bindings", disabledNames, @"disabled",
+    WSDefaultDesktopShortcuts(), @"defaults", @(captureShortcuts), @"captureShortcuts",
+    [NSNumber numberWithUnsignedInteger:[_connection desktopIndex]], @"current", nil];
 }
 - (BOOL)shouldRestoreWorkspaceWindows
 {
@@ -684,13 +773,16 @@ static NSString *commandForPID(pid_t pid)
     [preferences setObject:imported forKey:@"WaylandDesktops"]; [preferences synchronize]; names = imported;
   }
   [_connection configureDesktops:MIN(32, [names count])];
-  if (![[[_connection setShortcuts:shortcutValues(desktopShortcuts())] objectForKey:@"success"] boolValue])
+  NSDictionary *active = enabledDesktopShortcuts(desktopShortcuts(), [preferences arrayForKey:@"WaylandDisabledShortcuts"]);
+  if (![[[_connection setShortcuts:shortcutValues(active, [_connection supportsCaptureShortcuts])] objectForKey:@"success"] boolValue])
     NSLog(@"Saved desktop shortcuts were rejected; keeping the compositor bindings.");
   /* Only the supervisor's first shell restores durable settings. Restarting
      Workspace must preserve the live compositor and unrelated clients. */
   if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--nextspace-restore-settings"]) {
     OSEScreen *screen = [OSEScreen sharedScreen];
-    if ([screen savedDisplayLayout] && ![screen applySavedDisplayLayout])
+    // A Mac review starts with the host display's preferred virtual GPU mode.
+    NSString *reviewMode = [[[NSProcessInfo processInfo] environment] objectForKey:@"NEXTSPACE_PREVIEW_DISPLAY_MODE"];
+    if (![reviewMode length] && [screen savedDisplayLayout] && ![screen applySavedDisplayLayout])
       NSLog(@"Saved Wayland display layout was rejected; keeping the usable startup layout.");
     OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
     [OSEKeyboard configureWithDefaults:defaults];

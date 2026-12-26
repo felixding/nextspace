@@ -1,0 +1,802 @@
+{
+  "name": "stock-color-well-optical-materials",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.sprite_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c"
+  },
+  "composition_export": {
+    "symbol": "color_well",
+    "order": [
+      "idle_edge",
+      "idle_leading",
+      "idle_center",
+      "idle_trailing",
+      "active_edge",
+      "active_leading",
+      "active_center",
+      "active_trailing",
+      "disabled_edge",
+      "disabled_leading",
+      "disabled_center",
+      "disabled_trailing",
+      "disabled_active_edge",
+      "disabled_active_leading",
+      "disabled_active_center",
+      "disabled_active_trailing"
+    ]
+  },
+  "cases": [
+    {
+      "id": "idle_edge",
+      "name": "idle_edge",
+      "cell_size": [
+        26,
+        10
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "7c95c7de32fa5288661b9cf477d092ee4472dcdbbacfc91d7b73ac19aacd5000",
+        "backdrop_sha256": "ea6d131053d8819cba7793633a428191fe0fa90daf9e9771efbf2fee4e1ae729",
+        "idle_edge_sha256": "b4573ca3740c5e6586f592b78fae62e1fc4b9a857572a0c9606244c59762e969"
+      },
+      "materials": {
+        "idle_edge": {
+          "resource": 3030,
+          "frame": 0,
+          "center": {
+            "resource": 3050,
+            "frame": 0
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "idle_edge",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 26,
+          "cap_widths": [
+            3,
+            20,
+            3
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7c95c7de32fa5288661b9cf477d092ee4472dcdbbacfc91d7b73ac19aacd5000",
+        "125": "e50c93ce7c889a77fc783fd57885b295d25d55b60cdb04b3d4fdc2d83beeabe6",
+        "150": "0b5d9bb0c5711dc45482e031b748986521aa7fed5df44ce7fc3e65654fb20710",
+        "175": "6c61806e2e71a2ac056f00d58aeac985c281ef9b181ed19f7b10bff6fad678cf",
+        "200": "65035f4a10f420bf5c5c4faca22b76fc5a7ae55e20d4eb44b4fea7ce27407d4d"
+      }
+    },
+    {
+      "id": "idle_leading",
+      "name": "idle_leading",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "9a0c86f7ead79434e82afa3d0069b07dc498c913403f745902fd2eff03293d7d",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "idle_leading_sha256": "08773e96d94b55758418038bad91fbeee7320c9c357f68c38fc598f3bd72f2be"
+      },
+      "materials": {
+        "idle_leading": {
+          "resource": 3060,
+          "frame": 0
+        }
+      },
+      "layers": [
+        {
+          "profile": "idle_leading",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9a0c86f7ead79434e82afa3d0069b07dc498c913403f745902fd2eff03293d7d",
+        "125": "4e5546118e6695b4a344c295401f8ce67dcce3630c6387cd0ffc46c48d307022",
+        "150": "e8e1305d6a84cfe8ec1b87352f68b588b9469267a2a6a7eac8340b67281cac57",
+        "175": "05458f52b08d9f1069e67165c1f78b45269c12c1a2ab8afb201ee103eec2c13c",
+        "200": "7d60db6e20c1552c32a6a604f0f5fe7b0211a13d29fabfa4dfb68e42a27c07c4"
+      }
+    },
+    {
+      "id": "idle_center",
+      "name": "idle_center",
+      "cell_size": [
+        20,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "6fdc782e550f6888db6e5ef61da0f6c0b798b93486814e998e7a33c5a4a6a042",
+        "backdrop_sha256": "b3c26527a7cee99fcb054bcc565fc7e8f70360362c235d04eeea7a299949cbdf",
+        "idle_center_sha256": "c851a1ef1e7501c3b75fe3c0e0c6539b744791f71d50a30b033f4162b423fd12"
+      },
+      "materials": {
+        "idle_center": {
+          "resource": 3040,
+          "frame": 0
+        }
+      },
+      "layers": [
+        {
+          "profile": "idle_center",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 20,
+          "cap_widths": [
+            0,
+            20,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6fdc782e550f6888db6e5ef61da0f6c0b798b93486814e998e7a33c5a4a6a042",
+        "125": "189c49ec5349759349acbf07d37f0f0f48785b62246f1593c98156961dbda7d1",
+        "150": "176dd8b1316f5eb98668677c07de572da65b9e8dc8fa7609a8923a0690eef61c",
+        "175": "1a62ccdd384ddef35875330259ee8c39811c6e1ff08b7ba445a6adf9ed517143",
+        "200": "43814aa90063155cb34a1b5dae6fb3d679f08d3d038bcc985cd12049e08c5eb1"
+      }
+    },
+    {
+      "id": "idle_trailing",
+      "name": "idle_trailing",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "e2c059fc057f63864daf6378fe9e8cedc668aede5682f64b35dc1973d142c57f",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "idle_trailing_sha256": "5b3fe61ee127957828a445afb31b6bb75dd601ebb7e145d8875ed87a7b981e0c"
+      },
+      "materials": {
+        "idle_trailing": {
+          "resource": 3070,
+          "frame": 0
+        }
+      },
+      "layers": [
+        {
+          "profile": "idle_trailing",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e2c059fc057f63864daf6378fe9e8cedc668aede5682f64b35dc1973d142c57f",
+        "125": "4dc774b06d2ecc03e4c73689ce1c813c29c8fa374f99d6f6657572f004e7ec3c",
+        "150": "2e4afa2d93186e2fc247f2ba4ebfb9b0d6bf76305822f4a41982bc18f983ac69",
+        "175": "691bc3476d0656021c0afe573b235bbabb76e1ae6a1b3bebc29b7adb4bdd91d0",
+        "200": "8470ca7e6b6910438c4d2cd779cf6495a2cdfb7940686a8ebb3826160e00d51b"
+      }
+    },
+    {
+      "id": "active_edge",
+      "name": "active_edge",
+      "cell_size": [
+        26,
+        10
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "a2c421db651b6db3c07f20ff471b61e36c0b11648da3d3574e8ec28a1d8c4002",
+        "backdrop_sha256": "ea6d131053d8819cba7793633a428191fe0fa90daf9e9771efbf2fee4e1ae729",
+        "active_edge_sha256": "39c1ac61428aedde35a84d9f4af525b6c43bf57c9ace938dc81a35465ca108a6"
+      },
+      "materials": {
+        "active_edge": {
+          "resource": 3030,
+          "frame": 2,
+          "center": {
+            "resource": 3050,
+            "frame": 2
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "active_edge",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 26,
+          "cap_widths": [
+            3,
+            20,
+            3
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a2c421db651b6db3c07f20ff471b61e36c0b11648da3d3574e8ec28a1d8c4002",
+        "125": "b0475075f847a25ede7c8dae144bba0ae889d199bd269cf525ad550467faa631",
+        "150": "2ecbb9f256fa9e41e7c9f73f1a148aa1b14618665c78407803a843093f611693",
+        "175": "6367d145e7f0d2b07295459fe845f5ad95e436d44832a0487f6e712cea31fb07",
+        "200": "9aba4bff72cadc78365d8eb66de13ece4ec7d12ac3568baab5e88c46c91da529"
+      }
+    },
+    {
+      "id": "active_leading",
+      "name": "active_leading",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "3c459d3f698430a977719f22ff13b59fa04ae820e7e126d63fe037d2542e3710",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "active_leading_sha256": "cfbe62d4e531f20123147e142399076845f37af980191d235cc53a19cac9bafa"
+      },
+      "materials": {
+        "active_leading": {
+          "resource": 3060,
+          "frame": 2
+        }
+      },
+      "layers": [
+        {
+          "profile": "active_leading",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "3c459d3f698430a977719f22ff13b59fa04ae820e7e126d63fe037d2542e3710",
+        "125": "312f6b2925e22611c78f07ad712ccad1a460380f806e5032137c24e3a9a94ca4",
+        "150": "a1aac7782b3b1bfb918834b31f4f3266260a479a4f20dcfeda782706d7f8cbf6",
+        "175": "20f7a294f47770cecb6a28f87f25d2535abe658ab04cbb3e34e524ec6337f718",
+        "200": "cbb77ba0511803bf5d59f81c4a109c022de80306ff83a8921732579afb231057"
+      }
+    },
+    {
+      "id": "active_center",
+      "name": "active_center",
+      "cell_size": [
+        20,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "e45e6a681d2235b02c49309a0c6c17bd353036b4790b319551915c604d6906c9",
+        "backdrop_sha256": "b3c26527a7cee99fcb054bcc565fc7e8f70360362c235d04eeea7a299949cbdf",
+        "active_center_sha256": "3d11c44bb477df7efe6251bae15202191dba8b2cabf9a96d661157f2f69271e3"
+      },
+      "materials": {
+        "active_center": {
+          "resource": 3040,
+          "frame": 2
+        }
+      },
+      "layers": [
+        {
+          "profile": "active_center",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 20,
+          "cap_widths": [
+            0,
+            20,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e45e6a681d2235b02c49309a0c6c17bd353036b4790b319551915c604d6906c9",
+        "125": "97b51763d769288c76ffbdf5f1333af1a2e695dbd4fa550df155330758dbfd70",
+        "150": "b97c9e1c5563afcf01d57de56b6486905167a8bcfec9fe0a7facd474fab8c63a",
+        "175": "fe33ecfea70e3fa02307a28ee9cf1d8b42c1ba6eec8eacd965c13749c3d749c7",
+        "200": "bf6c34833bc3880f0d8011ac0141d44069f19469f31f7c94d20713199270a9d7"
+      }
+    },
+    {
+      "id": "active_trailing",
+      "name": "active_trailing",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "ffcd8c3f6c0f350d5e0a8a260fbd02860e3ed0e5057a021b4fa9655f5e49d0ac",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "active_trailing_sha256": "48707d91d17bce2fd36a4b7ff117a30601092841eec2bc56bd231b64ce7fa9aa"
+      },
+      "materials": {
+        "active_trailing": {
+          "resource": 3070,
+          "frame": 2
+        }
+      },
+      "layers": [
+        {
+          "profile": "active_trailing",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "ffcd8c3f6c0f350d5e0a8a260fbd02860e3ed0e5057a021b4fa9655f5e49d0ac",
+        "125": "dfb979bd6ace25863e806d514311d2947dacdc4a52ef1f1ccbddc77abdf2d86e",
+        "150": "6afd9a643ce4a63e21917969fb2f396c8ce6e0219e5b94f7b2d17b6e3b6a4fb7",
+        "175": "dd07ae2069b4f6521cff0309628410fab118cb7a55c45537e03a8f9247291b4e",
+        "200": "8fb0d2ca33c6674492cae5d0b62a841258e57e434eb56380f43a2fed3bf6deb6"
+      }
+    },
+    {
+      "id": "disabled_edge",
+      "name": "disabled_edge",
+      "cell_size": [
+        26,
+        10
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "54bc906769b07245f3bcc8973273cc9a48b0014013732a53b2bf0d4b8a2e2fc7",
+        "backdrop_sha256": "ea6d131053d8819cba7793633a428191fe0fa90daf9e9771efbf2fee4e1ae729",
+        "disabled_edge_sha256": "4d7a9cf634a0d44026135a64604b6e679841e78b69961166af0eed92fe0a9f60"
+      },
+      "materials": {
+        "disabled_edge": {
+          "resource": 3030,
+          "frame": 3,
+          "center": {
+            "resource": 3050,
+            "frame": 3
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_edge",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 26,
+          "cap_widths": [
+            3,
+            20,
+            3
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "54bc906769b07245f3bcc8973273cc9a48b0014013732a53b2bf0d4b8a2e2fc7",
+        "125": "59130502a0ffbfc80eb085f2c7a10fecd3d19ca6fb8670a97863b6436ad29543",
+        "150": "672fc23d0c76e4982fe2914c7e4f5167a5d012b6dc0cc3111ffdf565961be165",
+        "175": "c2f40a264d537cdb04bc1050285b826b99c954375e7eee0dc04e4f0706a08cf4",
+        "200": "1194dd07924d3ddddbd24068f02e462db2eb54368da622d564e07f7d75702ee4"
+      }
+    },
+    {
+      "id": "disabled_leading",
+      "name": "disabled_leading",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "195a9a31ea626406daf525c5b10a0b98d5fbf21440a1d211bd0da257351db62b",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "disabled_leading_sha256": "223da058b406e9bb4631d2b07f25acda571134f58b866b523c62cd12143e3c9f"
+      },
+      "materials": {
+        "disabled_leading": {
+          "resource": 3060,
+          "frame": 3
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_leading",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "195a9a31ea626406daf525c5b10a0b98d5fbf21440a1d211bd0da257351db62b",
+        "125": "6d2abd853a22ba73e940729f45df16d25896312268fd01e476df3b9c70f6081c",
+        "150": "67581e10bc03cb879240e8d3bf0f01c5ab6dc815684a8875d905280e495fd0ab",
+        "175": "bbf540566472691e03c49c143457bcf6f367c2026e079c96df1ccbb096c0bc01",
+        "200": "9602e39b5d79268be87307bd9ffa1c188663d7f7d0c4dc8fa859f3e1496e87ed"
+      }
+    },
+    {
+      "id": "disabled_center",
+      "name": "disabled_center",
+      "cell_size": [
+        20,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "531dd3c98eab8ddfc7c2334fc8652ba4abf7c7dc16a536075bf45578b30fcfdc",
+        "backdrop_sha256": "b3c26527a7cee99fcb054bcc565fc7e8f70360362c235d04eeea7a299949cbdf",
+        "disabled_center_sha256": "17253eef1c1532d5acbbb23d3a2981431f8bde7091486978b865cba3ae47fc14"
+      },
+      "materials": {
+        "disabled_center": {
+          "resource": 3040,
+          "frame": 3
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_center",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 20,
+          "cap_widths": [
+            0,
+            20,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "531dd3c98eab8ddfc7c2334fc8652ba4abf7c7dc16a536075bf45578b30fcfdc",
+        "125": "7ad85f13ba57b702e462571e6f4b1f70131b482501fb3fddd06eb4de9424a1c3",
+        "150": "5722a0e2d7c32dce0bd84902a3e3c8a6e22ac7934ebe3673c79d67dfa0bd0802",
+        "175": "717cd56bde014586c3854dfb18f433de63c1f5d5e0801e8b846712b1142754f2",
+        "200": "dd805fc08fe5d8efdac49ce133c99c662845533d69afee2f348493353ef25bf6"
+      }
+    },
+    {
+      "id": "disabled_trailing",
+      "name": "disabled_trailing",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "d65e597d197e952ced34bc9fbd3bb74c59f9060f0eef23860e29962a6c2508c8",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "disabled_trailing_sha256": "cc419f6c59950dc1ad9fd6c2bb09d4b18101ee1c72ffc87dd05dc99be43aad81"
+      },
+      "materials": {
+        "disabled_trailing": {
+          "resource": 3070,
+          "frame": 3
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_trailing",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d65e597d197e952ced34bc9fbd3bb74c59f9060f0eef23860e29962a6c2508c8",
+        "125": "a860b79995637035eea1e8a8d35cf55348f6b39097a96b7044f386bb52562b0c",
+        "150": "2b659dba3c1f6fc8e175762663269e6cd1e4da79ebe47610ede326105c7fc825",
+        "175": "ccd33dc3936a17f98d9bb088ca35787065c03c12390165c0e7d5c808518001ef",
+        "200": "f499f2b3b5b58231e7275ff4ba417a8b3000e492988875f7c74008de0a0b9147"
+      }
+    },
+    {
+      "id": "disabled_active_edge",
+      "name": "disabled_active_edge",
+      "cell_size": [
+        26,
+        10
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "fed765b9c4b762f0f3e3de03422542ad47724999802b1c1b1cb3138050afd81b",
+        "backdrop_sha256": "ea6d131053d8819cba7793633a428191fe0fa90daf9e9771efbf2fee4e1ae729",
+        "disabled_active_edge_sha256": "b6628cc30006c1e0018651c968dd662583c487a10777f1130c14e6968d7b31e2"
+      },
+      "materials": {
+        "disabled_active_edge": {
+          "resource": 3030,
+          "frame": 4,
+          "center": {
+            "resource": 3050,
+            "frame": 4
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_active_edge",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 26,
+          "cap_widths": [
+            3,
+            20,
+            3
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "fed765b9c4b762f0f3e3de03422542ad47724999802b1c1b1cb3138050afd81b",
+        "125": "a2fadbdaa0b51dabcd995f5983135b9d372f65929094d166bd982ce73626a69e",
+        "150": "ee088eaaae85eae3dbf4f52d1d826af3418b900613f09721be8eaa682ba6dbf4",
+        "175": "d3db4299b52bb2d58c995acdfe08ee7f316a9f2f3340052810dd1fde07f18953",
+        "200": "54f937172a5bf586fd60681844e95a7b61afee8f6f50e8d2780cf6a6dbf9582a"
+      }
+    },
+    {
+      "id": "disabled_active_leading",
+      "name": "disabled_active_leading",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "de4e5b0fa86e7fe274ac7e5010247547437fb1470f85d9dffe5848d0ab9dc66b",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "disabled_active_leading_sha256": "106afbce1adb707a0d57bf635228f99b903f922af857d72dfe66b5b49bdeccdb"
+      },
+      "materials": {
+        "disabled_active_leading": {
+          "resource": 3060,
+          "frame": 4
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_active_leading",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "de4e5b0fa86e7fe274ac7e5010247547437fb1470f85d9dffe5848d0ab9dc66b",
+        "125": "878512d48591d839b4a87fbdaf73b912ea131cc5180a1b5c583a19b95a0a383d",
+        "150": "6ea10e1ebcbe94f97999295040e9cfebe0ef1f1f98429a7664fea93c7edc914e",
+        "175": "28aba18e6bfa02df35509206fc17b991e8ce6f79b46d6fc20cd594bfc461b066",
+        "200": "5f88d47d27ad6ee2323d677d01c38bf4aa7adc6576491f25e9e2549f23ad61ce"
+      }
+    },
+    {
+      "id": "disabled_active_center",
+      "name": "disabled_active_center",
+      "cell_size": [
+        20,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "91831d0002258f54c247087911d87875db7eecac0f780d990a0765da45b8feb9",
+        "backdrop_sha256": "b3c26527a7cee99fcb054bcc565fc7e8f70360362c235d04eeea7a299949cbdf",
+        "disabled_active_center_sha256": "1ec1ec70e32ca507931dec55641e17a4b139c292d92c28c89e849b9181997d89"
+      },
+      "materials": {
+        "disabled_active_center": {
+          "resource": 3040,
+          "frame": 4
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_active_center",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 20,
+          "cap_widths": [
+            0,
+            20,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "91831d0002258f54c247087911d87875db7eecac0f780d990a0765da45b8feb9",
+        "125": "dcbfb064dbc7394c2ec0e17121cf202fd8074b0196f46a059c3462d895aa6be6",
+        "150": "0765e01fc260fbf7f673d1fccad610c1376b688f50276516bc6bd11dfdc4b458",
+        "175": "f0b883d75d7fd0186fc7f9511e549ebe5c04c637ca94770720e22467fa665c16",
+        "200": "4fbe01c67625ff0cbf47a9f6a544a832ad7c0121b2068202478e2ff67dff0875"
+      }
+    },
+    {
+      "id": "disabled_active_trailing",
+      "name": "disabled_active_trailing",
+      "cell_size": [
+        3,
+        12
+      ],
+      "reference": {
+        "background": [
+          73,
+          103,
+          147
+        ],
+        "sha256": "2d025f82a2f866a016b7d37330bd67343086b4fe4a4fba2c4125576541ff9acc",
+        "backdrop_sha256": "65ae4c09a9c89d0277137a22843a0423fb43c919bc3889e82e4ea35ae417b74a",
+        "disabled_active_trailing_sha256": "7f5441d61b1dbc5ec8b03cfa28b3d38bdbd2595b45375e9e975cc3a70211e17c"
+      },
+      "materials": {
+        "disabled_active_trailing": {
+          "resource": 3070,
+          "frame": 4
+        }
+      },
+      "layers": [
+        {
+          "profile": "disabled_active_trailing",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 3,
+          "cap_widths": [
+            0,
+            3,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2d025f82a2f866a016b7d37330bd67343086b4fe4a4fba2c4125576541ff9acc",
+        "125": "56a950ee2a94a550b62abbca91b5de0016be152d1829ad060061cd3a5b82e453",
+        "150": "d1c34f7a1198367a62a3814b210762c6c412d7138a2bd5f390cbd101656b2ef1",
+        "175": "7070558e83f02c47d649bf12a02ecf725c4d06444e74b6f8bc12e668d5ff3426",
+        "200": "96ce718ef5dd85c1bd0b030f35911049cfb85ba181ca4b5b43ef37b243838ba5"
+      }
+    }
+  ]
+}

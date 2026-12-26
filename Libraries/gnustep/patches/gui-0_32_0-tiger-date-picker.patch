@@ -1,0 +1,1978 @@
+--- a/Source/NSCell.m
++++ b/Source/NSCell.m
+@@ -33,6 +33,8 @@
+ */
+ 
+ #include <math.h>
++#include <string.h>
++#include <objc/runtime.h>
+ 
+ #import "config.h"
+ #import <Foundation/NSCoder.h>
+@@ -2439,19 +2441,27 @@
+  */
+ - (id) copyWithZone: (NSZone*)zone
+ {
+-  NSCell *c = (NSCell*)NSCopyObject (self, 0, zone);
++  Class cellType = [self class];
++  NSCell *c = (NSCell*)NSAllocateObject(cellType, 0, zone);
++
++  /* NSCopyObject copies the runtime header, including any private class
++     used to store this object's associations. The new cell must own a
++     separate runtime header. Copy only the declared instance's data. */
++  size_t header = sizeof(Class);
++  size_t bytes = class_getInstanceSize(cellType) - header;
++  memcpy((char*)c + header, (char*)self + header, bytes);
+ 
+   /* Hmmm. */
+   c->_contents = [_contents copyWithZone: zone];
+   /* Because of performance issues (and because so the doc says) only
+      pointers to the objects are copied.  We need to RETAIN them all
+      though. */
+-  _font = TEST_RETAIN (_font);
+-  _object_value = TEST_RETAIN (_object_value);
+-  _menu = TEST_RETAIN (_menu);
+-  _cell_image = TEST_RETAIN (_cell_image);
+-  _formatter = TEST_RETAIN (_formatter);
+-  _represented_object = TEST_RETAIN (_represented_object);
++  c->_font = TEST_RETAIN (_font);
++  c->_object_value = TEST_RETAIN (_object_value);
++  c->_menu = TEST_RETAIN (_menu);
++  c->_cell_image = TEST_RETAIN (_cell_image);
++  c->_formatter = TEST_RETAIN (_formatter);
++  c->_represented_object = TEST_RETAIN (_represented_object);
+ 
+   return c;
+ }
+--- a/Source/NSDatePicker.m
++++ b/Source/NSDatePicker.m
+@@ -34,11 +34,26 @@
+ #import <Foundation/NSString.h>
+ 
+ #import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
+ #import "AppKit/NSDatePickerCell.h"
+ #import "AppKit/NSDatePicker.h"
+ #import "AppKit/NSEvent.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSText.h"
++#import "AppKit/NSWindow.h"
+ 
+ @interface NSDatePickerCell (Private)
++- (id)_nxsDatePickerTheme;
++- (void)_nxsPrimeClockInWindow:(NSWindow *)window;
++- (BOOL)keyDown:(NSEvent *)event inRect:(NSRect)frame ofView:(NSView *)view;
++- (void)_nxsDatePickerTakeFocus:(NSSelectionDirection)direction;
++- (void)_nxsDatePickerLoseFocus;
++- (BOOL)_nxsAccessibilitySetDate:(NSDate *)date;
++- (NSArray *)accessibilityAttributeNames;
++- (id)accessibilityAttributeValue:(NSString *)attribute;
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute;
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute;
++- (NSArray *)accessibilityActionNames;
+ - (BOOL) _handleKeyEvent: (NSEvent *)event;
+ - (BOOL) _selectFieldAtPoint: (NSPoint)point inRect: (NSRect)frame;
+ - (NSInteger) _stepperDirectionAtPoint: (NSPoint)point
+@@ -82,8 +97,56 @@
+   usedCellClass = cellClass;
+ }
+ 
++- (id)initWithFrame:(NSRect)frame
++{
++  if((self=[super initWithFrame:frame])&&[_cell class]==[NSDatePickerCell class])[_cell setBezeled:YES];
++  return self;
++}
++
++- (void)setCell:(NSCell *)cell
++{
++  if(_cell&&[_cell controlView]==self)[_cell setControlView:nil];
++  [super setCell:cell];
++  if([cell class]==[NSDatePickerCell class])[cell setControlView:self];
++}
++
++- (void)dealloc
++{
++  if([_cell controlView]==self)[_cell setControlView:nil];
++  [super dealloc];
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  [super viewWillMoveToWindow:window];
++  if(window&&[_cell class]==[NSDatePickerCell class])
++    [(NSDatePickerCell *)_cell _nxsPrimeClockInWindow:window];
++}
++
++- (BOOL)nxsThemedDatePicker
++{
++  return [_cell isKindOfClass:[NSDatePickerCell class]]&&[(NSDatePickerCell *)_cell _nxsDatePickerTheme]!=nil;
++}
++
++- (BOOL)isOpaque {return [self nxsThemedDatePicker]?NO:[super isOpaque];}
++- (BOOL)wantsDefaultClipping {return [self nxsThemedDatePicker]?NO:[super wantsDefaultClipping];}
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedDatePicker]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-5,-5) toView:[self superview]]];
++}
++
+ - (void) keyDown: (NSEvent *)theEvent
+ {
++  if([self nxsThemedDatePicker]){
++    RETAIN(self);NSDatePickerCell *cell=RETAIN((NSDatePickerCell *)_cell);
++    @try {
++      BOOL handled=[cell keyDown:theEvent inRect:[self bounds] ofView:self];
++      if(!handled&&_cell==cell&&[self window])[super keyDown:theEvent];
++    } @finally {RELEASE(cell);RELEASE(self);}
++    return;
++  }
+   NSDate *before = AUTORELEASE(RETAIN([_cell dateValue]));
+ 
+   if ([(NSDatePickerCell *)_cell _handleKeyEvent: theEvent])
+@@ -108,6 +171,15 @@
+   NSDate *before;
+   NSInteger direction;
+ 
++  if([self nxsThemedDatePicker]){
++    if(![self isEnabled])return;
++    RETAIN(self);RETAIN(cell);
++    @try {
++      if([self acceptsFirstResponder]&&[[self window] firstResponder]!=self)[[self window] makeFirstResponder:self];
++      if(_cell==cell&&[self window])[cell trackMouse:theEvent inRect:[self bounds] ofView:self untilMouseUp:YES];
++    } @finally {RELEASE(cell);RELEASE(self);}
++    return;
++  }
+   if (![self isEnabled])
+     {
+       [super mouseDown: theEvent];
+@@ -291,16 +363,117 @@
+ 
+ - (BOOL) becomeFirstResponder
+ {
++  if([self nxsThemedDatePicker]){
++    if(![self acceptsFirstResponder])return NO;
++    [(NSDatePickerCell *)_cell _nxsDatePickerTakeFocus:[[self window] keyViewSelectionDirection]];
++    [_cell setShowsFirstResponder:YES];
++    NSAccessibilityPostNotification(self,NSAccessibilityFocusedUIElementChangedNotification);
++  }
+   [self setNeedsDisplay: YES];
+   return YES;
+ }
+ 
++/* NSWindow sets the traversal direction around selectText: after it
++   has made the next control first responder. */
++- (void)selectText:(id)sender
++{
++  if([self nxsThemedDatePicker]){
++    NSSelectionDirection direction=[[self window] keyViewSelectionDirection];
++    [(NSDatePickerCell *)_cell _nxsDatePickerTakeFocus:
++        direction==NSSelectingPrevious?NSSelectingPrevious:NSSelectingNext];
++    [self setNeedsDisplay:YES];
++  }
++}
++
+ - (BOOL) resignFirstResponder
+ {
++  if([self nxsThemedDatePicker]){
++    RETAIN(self);NSDatePickerCell *cell=RETAIN((NSDatePickerCell *)_cell);
++    @try {
++      [cell _nxsDatePickerLoseFocus];[cell setShowsFirstResponder:NO];
++      [self setNeedsDisplay:YES];
++    } @finally {RELEASE(cell);RELEASE(self);}
++    return YES;
++  }
+   [self setNeedsDisplay: YES];
+   return YES;
+ }
+ 
++- (BOOL)acceptsFirstResponder
++{
++  if([self nxsThemedDatePicker])return [self isEnabled]&&[self datePickerStyle]==NSTextFieldAndStepperDatePickerStyle;
++  return [super acceptsFirstResponder];
++}
++
++- (BOOL)needsPanelToBecomeKey
++{
++  return [self nxsThemedDatePicker]?[self acceptsFirstResponder]:[super needsPanelToBecomeKey];
++}
++
++- (BOOL)isAccessibilityElement {return [self nxsThemedDatePicker];}
++- (NSString *)accessibilityRole {return @"AXDateTimeArea";}
++- (NSString *)accessibilityLabel
++{
++  if([self toolTip])return [self toolTip];
++  NSDatePickerElementFlags flags=[self datePickerElements];
++  if((flags&NSYearMonthDayDatePickerElementFlag)&&(flags&NSHourMinuteDatePickerElementFlag))return @"Date and time";
++  return flags&NSYearMonthDayDatePickerElementFlag?@"Date":@"Time";
++}
++- (BOOL)isAccessibilityEnabled {return [self isEnabled];}
++- (BOOL)isAccessibilityFocused {return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;}
++- (id)accessibilityParent {return [self superview];}
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  if(![self nxsThemedDatePicker])return @[];
++  return [[(NSDatePickerCell *)_cell accessibilityAttributeNames] arrayByAddingObjectsFromArray:
++    @[NSAccessibilityTitleAttribute,NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute]];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if([attribute isEqual:NSAccessibilityTitleAttribute])return [self accessibilityLabel];
++  if([attribute isEqual:NSAccessibilityParentAttribute])return [self accessibilityParent];
++  if([attribute isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([attribute isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return [(NSDatePickerCell *)_cell accessibilityAttributeValue:attribute];
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{
++  return [self nxsThemedDatePicker]&&[(NSDatePickerCell *)_cell accessibilityIsAttributeSettable:attribute];
++}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute
++{
++  if([self accessibilityIsAttributeSettable:attribute])[(NSDatePickerCell *)_cell accessibilitySetValue:value forAttribute:attribute];
++}
++- (BOOL)nxsAccessibilitySetDateValue:(NSDate *)date {return [(NSDatePickerCell *)_cell _nxsAccessibilitySetDate:date];}
++- (NSArray *)accessibilityActionNames
++{
++  return [(NSDatePickerCell *)_cell accessibilityActionNames];
++}
++- (BOOL)accessibilityPerformShowMenu
++{
++  NSMenu *menu=[self menu];
++  if(!menu||![self window])return NO;
++  [self performSelector:@selector(_nxsShowDatePickerMenu:) withObject:menu afterDelay:0];
++  return YES;
++}
++- (void)_nxsShowDatePickerMenu:(NSMenu *)menu
++{
++  if([self isHiddenOrHasHiddenAncestor]||[self menu]!=menu||![self window])return;
++  NSPoint point=[self convertPoint:NSMakePoint(NSMidX([self bounds]),NSMidY([self bounds])) toView:nil];
++  NSEvent *event=[NSEvent mouseEventWithType:NSRightMouseDown location:point modifierFlags:0
++    timestamp:[NSDate timeIntervalSinceReferenceDate] windowNumber:[[self window] windowNumber]
++    context:nil eventNumber:0 clickCount:1 pressure:1];
++  [self rightMouseDown:event];
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  if([action isEqual:NSAccessibilityShowMenuAction])[self accessibilityPerformShowMenu];
++}
++
+ - (NSColor *) backgroundColor
+ {
+   return [_cell backgroundColor];
+--- a/Source/NSDatePickerCell.m
++++ b/Source/NSDatePickerCell.m
+@@ -32,6 +32,7 @@
+ #import <Foundation/NSArray.h>
+ #import <Foundation/NSAttributedString.h>
+ #import <Foundation/NSCalendar.h>
++#import <Foundation/NSCalendarDate.h>
+ #import <Foundation/NSEnumerator.h>
+ #import <Foundation/NSCharacterSet.h>
+ #import <Foundation/NSString.h>
+@@ -43,28 +44,242 @@
+ #import <Foundation/NSDictionary.h>
+ 
+ #import "AppKit/NSAttributedString.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSApplication.h"
+ #import "AppKit/NSBezierPath.h"
++#import "AppKit/NSDatePicker.h"
+ #import "AppKit/NSDatePickerCell.h"
+ #import "AppKit/NSColor.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSFont.h"
+ #import "AppKit/NSGraphics.h"
+ #import "AppKit/NSImage.h"
++#import "AppKit/NSStepperCell.h"
+ #import "AppKit/NSStringDrawing.h"
++#import "AppKit/NSText.h"
+ #import "AppKit/NSWindow.h"
+ #import "GNUstepGUI/GSTheme.h"
++#include <objc/runtime.h>
++#include <math.h>
++
++@interface GSTheme (NXTTigerDatePicker)
++- (GSTheme *)tigerPushButtonTheme;
++- (BOOL)active;
++- (id)datePickerThemeForCell:(NSDatePickerCell *)cell;
++- (void)prepareDatePickerClock:(NSRect)face forWindow:(NSWindow *)window;
++- (NSFont *)datePickerFontForCell:(NSDatePickerCell *)cell;
++- (BOOL)drawDatePickerBezel:(NSDatePickerCell *)cell frame:(NSRect)frame
++                      view:(NSView *)view editable:(BOOL)editable focused:(BOOL)focused;
++- (BOOL)drawDatePickerMark:(NSInteger)mark frame:(NSRect)frame view:(NSView *)view;
++- (BOOL)drawDatePickerClockFace:(NSRect)frame view:(NSView *)view;
++- (BOOL)drawDatePickerClockHands:(NSRect)clock hour:(double)hour minute:(double)minute
++  second:(double)second showSeconds:(BOOL)seconds view:(NSView *)view;
++- (BOOL)drawDatePickerRoundedFill:(NSRect)frame radius:(CGFloat)radius clip:(NSRect)clip
++  color:(NSColor *)color view:(NSView *)view;
++- (CGFloat)datePickerTextAdvance:(NSString *)text pointSize:(NSInteger)size bold:(BOOL)bold;
++- (BOOL)drawDatePickerText:(NSString *)text atX:(CGFloat)x baseline:(CGFloat)baseline
++  alignment:(NSTextAlignment)alignment pointSize:(NSInteger)size bold:(BOOL)bold
++  snap:(BOOL)snap roundAdvance:(BOOL)roundAdvance color:(NSColor *)color view:(NSView *)view;
++@end
++
++@interface NSCell (NXTTigerDatePickerActions)
++- (BOOL)_sendActionFrom:(id)sender;
++@end
++
++@interface NSDatePicker (NXTTigerDatePickerMenu)
++- (BOOL)accessibilityPerformShowMenu;
++@end
++
++/* Drawing and hit testing use the same lower-left logical geometry. */
++static NSRect datePickerRect(NSRect frame, NSView *view, CGFloat x, CGFloat y,
++                             CGFloat width, CGFloat height)
++{
++  return NSMakeRect(NSMinX(frame)+x, [view isFlipped] ? NSMaxY(frame)-y-height : NSMinY(frame)+y,
++                    width,height);
++}
++
++static CGFloat datePickerBaseline(NSRect frame,NSView *view,CGFloat bottom)
++{
++  return [view isFlipped]?NSMaxY(frame)-bottom:NSMinY(frame)+bottom;
++}
++
++static char datePickerDisplayedMonth, datePickerStepper, datePickerNavigation;
++static char datePickerExplicitBackground, datePickerExplicitDrawsBackground, datePickerExplicitBezel;
++static char datePickerExplicitCalendar, datePickerTigerFormat;
++
++/* Tiger makes separate short-date and short/medium-time formatter
++ * patterns, then retains the requested editable fields and their literals.
++ * A modern locale can supply newer spellings of the same ICU fields. */
++static NSDatePickerElementFlags tigerDateField(unichar letter)
++{
++  switch(letter){
++    case 'y': case 'u': return 0x80;
++    case 'M': case 'L': return 0x40;
++    case 'd':           return 0x20;
++    case 'h': case 'H': case 'k': case 'K': return 0x8;
++    case 'a': case 'b': case 'B': return 0xc;
++    case 'm':           return 0x4;
++    case 's':           return 0x2;
++    default:            return 0;
++  }
++}
++
++static BOOL datePatternLetter(unichar letter)
++{
++  return (letter>='A'&&letter<='Z')||(letter>='a'&&letter<='z');
++}
++
++static NSString *tigerDatePattern(NSString *pattern, NSDatePickerElementFlags flags)
++{
++  NSMutableString *result=[NSMutableString string];
++  NSUInteger length=[pattern length],index=0;
++  BOOL included=NO;
++  NSRange lastLiteral=NSMakeRange(NSNotFound,0);
++  while(index<length){
++    NSUInteger start=index;
++    unichar letter=[pattern characterAtIndex:index];
++    if(datePatternLetter(letter)){
++      while(++index<length&&[pattern characterAtIndex:index]==letter){}
++      included=(flags&tigerDateField(letter))!=0;
++      if(included){
++        NSString *part=[pattern substringWithRange:NSMakeRange(start,index-start)];
++        if(letter=='y'||letter=='u')part=@"yyyy";
++        else if(letter=='b'||letter=='B')part=@"a";
++        [result appendString:part];
++        lastLiteral=NSMakeRange(NSNotFound,0);
++      }
++    }else{
++      BOOL quoted=NO;
++      while(index<length){
++        letter=[pattern characterAtIndex:index];
++        if(letter=='\''){
++          if(index+1<length&&[pattern characterAtIndex:index+1]=='\''){
++            index+=2;continue;
++          }
++          quoted=!quoted;
++        }else if(!quoted&&datePatternLetter(letter))break;
++        index++;
++      }
++      if(included&&index>start){
++        lastLiteral=NSMakeRange([result length],index-start);
++        [result appendString:[pattern substringWithRange:NSMakeRange(start,index-start)]];
++      }
++    }
++  }
++  if(!included&&lastLiteral.location!=NSNotFound&&NSMaxRange(lastLiteral)==[result length])
++    [result deleteCharactersInRange:lastLiteral];
++  /* Older formatter patterns use ordinary spaces between the date and
++     the time and before a meridiem marker. */
++  return [result stringByReplacingOccurrencesOfString:@"\u202f" withString:@" "];
++}
++
++static BOOL datePickerChanged(NSDate *before, NSDate *after)
++{
++  return before!=after && (![before isKindOfClass:[NSDate class]] || !after ||
++      fabs([after timeIntervalSinceDate:before])>.5);
++}
+ 
+ @interface NSDatePickerCell (Private)
+ - (void) _updateDateFormat;
++- (NSString *)_nxsTigerDateFormat;
+ - (NSArray *) _editableFields;
+ - (NSCalendar *) _pickerCalendar;
+ - (NSArray *) _weekdayInitials;
+ - (NSRange) _rangeOfFieldAtIndex: (NSInteger)wanted
+                         inString: (NSString *)text;
+ - (void) _setSelectedFieldIndex: (NSInteger)index;
++- (GSTheme *)_nxsDatePickerTheme;
++- (void)_nxsPrimeClockInWindow:(NSWindow *)window;
++- (void)_nxsDatePickerChanged;
++- (BOOL)_nxsFinishDatePickerEdit;
++- (BOOL)_nxsSetDatePickerDate:(NSDate *)date keepDisplayedMonth:(BOOL)keepMonth;
++- (BOOL)_setSelectedFieldToValue:(NSInteger)value;
++- (NSInteger)_selectedFieldIndex;
++- (NSCalendarUnit)_unitOfField:(NSString *)field;
++- (NSDate *)_nxsDisplayedDate;
++- (NSRect)_textFrameForFrame:(NSRect)frame;
++- (NSRect)_stepperFrameForFrame:(NSRect)frame;
++- (NSDictionary *)_dayAttributes;
++- (BOOL)_showsSelectedField;
++- (BOOL)_showsCalendar;
++- (BOOL)_showsClock;
++- (BOOL)_hasStepper;
++- (NSString *)_monthTitle;
++- (NSInteger)_dayAtRow:(NSInteger)row column:(NSInteger)column;
++- (NSRect)_dayCellRectAtRow:(NSInteger)row column:(NSInteger)column inFrame:(NSRect)frame ofView:(NSView *)view;
++- (BOOL)_dayIsPicked:(NSInteger)day;
++- (NSDate *)_dayAtPoint:(NSPoint)point inRect:(NSRect)frame ofView:(NSView *)view;
++- (BOOL)_stepSelectedFieldBy:(NSInteger)delta;
++- (NSRect)_calendarFrameForFrame:(NSRect)frame;
++- (NSRect)_clockFrameForFrame:(NSRect)frame;
++- (NSCalendarUnit)_clockHandAtPoint:(NSPoint)point inRect:(NSRect)frame;
++- (BOOL)_moveClockHand:(NSCalendarUnit)unit toPoint:(NSPoint)point inRect:(NSRect)frame;
++- (BOOL)_nxsTrackDatePicker:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view;
+ @end
+ 
+ @implementation NSDatePickerCell
++
++/* Building the stationary dial is independent of the selected date and
++ * the model's service state. Give an interested
++ * theme the density while AppKit is still arranging the picker. */
++- (void)_nxsPrimeClockInWindow:(NSWindow *)window
++{
++  if(_datePickerStyle!=NSClockAndCalendarDatePickerStyle||![self _showsClock])return;
++  GSTheme *theme=[self _nxsDatePickerTheme];
++  if([theme respondsToSelector:@selector(prepareDatePickerClock:forWindow:)]){
++    NSView *view=[self controlView];
++    [theme prepareDatePickerClock:[self _clockFrameForFrame:[view bounds]] forWindow:window];
++  }
++}
++
++
++- (GSTheme *)_nxsDatePickerTheme
++{
++  GSTheme *theme=[[GSTheme theme] tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector:@selector(datePickerThemeForCell:)] &&
++    [theme datePickerThemeForCell:self]!=nil ? theme : nil;
++}
++
++- (void)_nxsDatePickerChanged
++{
++  if([self _nxsDatePickerTheme])[[self controlView] setNeedsDisplay:YES];
++}
++
++- (void)setControlView:(NSView *)view
++{
++  [super setControlView:view];
++  if(!view){
++    NSStepperCell *stepper=objc_getAssociatedObject(self,&datePickerStepper);
++    [stepper setControlView:nil];[stepper setEnabled:NO];
++  }
++}
++
++- (NSDate *)_nxsDisplayedDate
++{
++  NSDateComponents *month=objc_getAssociatedObject(self,&datePickerDisplayedMonth);
++  return month?[[self _pickerCalendar] dateFromComponents:month]:[self dateValue];
++}
++
++- (void)_nxsSetDisplayedDate:(NSDate *)date
++{
++  date=date?:[self dateValue];
++  NSDateComponents *month=nil;
++  if([date isKindOfClass:[NSDate class]]){
++    month=[[self _pickerCalendar] components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth fromDate:date];
++    [month setDay:1];[month setHour:12];
++  }
++  objc_setAssociatedObject(self,&datePickerDisplayedMonth,month,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [self _nxsDatePickerChanged];
++}
++
++- (BOOL)_nxsFinishDatePickerEdit
++{
++  if(!_typedDigits)return NO;
++  NSInteger value=_typedValue;
++  _typedValue=0;
++  _typedDigits=0;
++  return value>0 && [self _setSelectedFieldToValue:value];
++}
+ 
+ - (void) dealloc
+ {
+@@ -87,10 +302,15 @@
+       /* A textual date/time picker is an editable field. Use the same native
+          text surface as other fields; its original cell still owns the bezel,
+          selected component, stepper, formatter and keyboard interaction. */
+-      [self setBackgroundColor: [NSColor textBackgroundColor]];
+-      [self setDrawsBackground: YES];
+-      [self setDateValue: [NSDate dateWithTimeIntervalSinceReferenceDate: 0.0]];
+-      [self setBezeled: YES];
++      ASSIGN(_backgroundColor, [NSColor textBackgroundColor]);
++      _drawsBackground = YES;
++      NSDate *initialDate=[NSDate dateWithTimeIntervalSinceReferenceDate:0.0];
++      // A zero-date tagged pointer in this Foundation runtime can report +2 s.
++      // NSCalendarDate is a native NSDate representation of the exact epoch.
++      if([self _nxsDatePickerTheme]&&[initialDate timeIntervalSinceReferenceDate]!=0.0)
++        initialDate=[NSCalendarDate dateWithTimeIntervalSinceReferenceDate:0.0];
++      [self setDateValue:initialDate];
++      [super setBezeled: YES];
+       _datePickerElements = NSYearMonthDayDatePickerElementFlag
+         | NSHourMinuteSecondDatePickerElementFlag;
+       [self _updateDateFormat];
+@@ -122,6 +342,10 @@
+     {
+       [template appendString: @"d"];
+     }
++  if (elements & NSEraDatePickerElementFlag)
++    {
++      [template appendString: @"G"];
++    }
+   if (elements & NSHourMinuteDatePickerElementFlag)
+     {
+       [template appendString: @"jm"];
+@@ -177,12 +401,46 @@
+     {
+       [format appendString: @" zzz"];
+     }
++  if (elements & NSEraDatePickerElementFlag)
++    {
++      [format appendString: @" G"];
++    }
+ 
+   return format;
+ }
+ 
++- (NSString *)_nxsTigerDateFormat
++{
++  NSDateFormatter *model=(NSDateFormatter *)[self formatter];
++  NSArray *key=@[[[model locale] localeIdentifier]?:@"",
++      [[model calendar] calendarIdentifier]?:@"",@(_datePickerElements)];
++  NSArray *cache=objc_getAssociatedObject(self,&datePickerTigerFormat);
++  if([[cache firstObject] isEqual:key])return [cache lastObject];
++
++  NSDateFormatter *formatter=AUTORELEASE([[NSDateFormatter alloc] init]);
++  [formatter setFormatterBehavior:NSDateFormatterBehavior10_4];
++  [formatter setLocale:[model locale]];
++  [formatter setCalendar:[model calendar]];
++  [formatter setTimeZone:[model timeZone]];
++  NSMutableString *pattern=[NSMutableString string];
++  if(_datePickerElements&0xc0){
++    [formatter setDateStyle:NSDateFormatterShortStyle];[formatter setTimeStyle:NSDateFormatterNoStyle];
++    [pattern appendString:tigerDatePattern([formatter dateFormat],_datePickerElements)];
++  }
++  if((_datePickerElements&0xe0)&&(_datePickerElements&0xe))[pattern appendString:@" "];
++  if(_datePickerElements&0xe){
++    [formatter setDateStyle:NSDateFormatterNoStyle];
++    [formatter setTimeStyle:(_datePickerElements&0x2)?NSDateFormatterMediumStyle:NSDateFormatterShortStyle];
++    [pattern appendString:tigerDatePattern([formatter dateFormat],_datePickerElements)];
++  }
++  cache=@[key,[NSString stringWithString:pattern]];
++  objc_setAssociatedObject(self,&datePickerTigerFormat,cache,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  return [cache lastObject];
++}
++
+ - (void) _updateDateFormat
+ {
++  objc_setAssociatedObject(self,&datePickerTigerFormat,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+   NSDateFormatter *formatter = (NSDateFormatter *)[self formatter];
+   NSString *template;
+   NSString *format = nil;
+@@ -227,7 +485,7 @@
+       return [NSArray array];
+     }
+ 
+-  pattern = [formatter dateFormat];
++  pattern = [self _nxsDatePickerTheme]?[self _nxsTigerDateFormat]:[formatter dateFormat];
+   length = [pattern length];
+   fields = [NSMutableArray arrayWithCapacity: 8];
+   for (index = 0; index < length; index++)
+@@ -289,7 +547,8 @@
+     {
+       [calendar setTimeZone: zone];
+     }
+-  if ([self locale] != nil)
++  if ([self locale] != nil &&
++      !([self _nxsDatePickerTheme] && objc_getAssociatedObject(self,&datePickerExplicitCalendar)))
+     {
+       [calendar setLocale: [self locale]];
+     }
+@@ -340,7 +599,12 @@
+         {
+           index += count;
+         }
+-      _selectedField = index % count;
++      index %= count;
++      if([self _nxsDatePickerTheme]){
++        if(index==_selectedField)return;
++        [self _nxsFinishDatePickerEdit];
++      }
++      _selectedField = index;
+     }
+   _typedValue = 0;
+   _typedDigits = 0;
+@@ -395,12 +659,16 @@
+ 
+ - (NSColor *) backgroundColor
+ {
++  if([self _nxsDatePickerTheme]&&!objc_getAssociatedObject(self,&datePickerExplicitBackground))
++    return [NSColor controlBackgroundColor];
+   return _backgroundColor;
+ }
+ 
+ - (void) setBackgroundColor: (NSColor *)color
+ {
+   ASSIGN(_backgroundColor, color);
++  objc_setAssociatedObject(self,&datePickerExplicitBackground,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSCalendar *) calendar
+@@ -410,19 +678,30 @@
+ 
+ - (void) setCalendar: (NSCalendar *)calendar
+ {
++  NSDate *display=objc_getAssociatedObject(self,&datePickerDisplayedMonth)?[self _nxsDisplayedDate]:nil;
+   [[self formatter] setCalendar: calendar];
++  objc_setAssociatedObject(self,&datePickerExplicitCalendar,calendar?@YES:nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  if([self _nxsDatePickerTheme]){
++    [self _updateDateFormat];
++    [self _nxsSetDisplayedDate:display];
++  }
+ }
+ 
+ - (NSDatePickerElementFlags) datePickerElements
+ {
++  if([self _nxsDatePickerTheme]&&_datePickerStyle==NSClockAndCalendarDatePickerStyle&&
++     (_datePickerElements&NSYearMonthDayDatePickerElementFlag))
++    return _datePickerElements|NSYearMonthDayDatePickerElementFlag;
+   return _datePickerElements;
+ }
+ 
+ - (void) setDatePickerElements: (NSDatePickerElementFlags)flags
+ {
+-  /* Preserve the GNUstep week extension alongside the original elements. */
+-  _datePickerElements = flags & (0xff | GSYearWeekDatePickerElementFlag);
++  [[self controlView] setNeedsDisplay:YES];
++  /* Preserve the independent AppKit era bit and GNUstep's week extension. */
++  _datePickerElements = flags & (0x1ff | GSYearWeekDatePickerElementFlag);
+   [self _updateDateFormat];
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSDatePickerMode) datePickerMode
+@@ -432,7 +711,9 @@
+ 
+ - (void) setDatePickerMode: (NSDatePickerMode)mode
+ {
++  if([self _nxsDatePickerTheme]&&mode!=NSSingleDateMode&&mode!=NSRangeDateMode)return;
+   _datePickerMode = mode;
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSDatePickerStyle) datePickerStyle
+@@ -442,7 +723,14 @@
+ 
+ - (void) setDatePickerStyle: (NSDatePickerStyle)style
+ {
++  if([self _nxsDatePickerTheme]){
++    [self _nxsFinishDatePickerEdit];
++    if(style> NSTextFieldDatePickerStyle)return;
++  }
++  [[self controlView] setNeedsDisplay:YES];
+   _datePickerStyle = style;
++  [self _nxsSetDisplayedDate:nil];
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (BOOL) displaysWeekOfYear
+@@ -457,7 +745,9 @@
+ 
+ - (void) setAllowsEmptyDate: (BOOL)flag
+ {
++  [[self controlView] setNeedsDisplay:YES];
+   _allowsEmptyDate = flag;
++  [[self controlView] setNeedsDisplay:YES];
+ }
+ 
+ /* Seed only an actual edit. Calendar components and normalization remain
+@@ -481,7 +771,9 @@
+ 
+ - (NSDate *) dateValue
+ {
+-  return (NSDate *)[self objectValue];
++  id value=[self objectValue];
++  if([self _nxsDatePickerTheme]&&![value isKindOfClass:[NSDate class]])return nil;
++  return (NSDate *)value;
+ }
+ 
+ - (NSDate *) _clampedDate: (NSDate *)date
+@@ -501,7 +793,7 @@
+   return date;
+ }
+ 
+-- (void) setDateValue: (NSDate *)date
++- (NSDate *)_nxsValidatedDate:(NSDate *)date
+ {
+   NSDate *proposed = [self _clampedDate: date];
+ 
+@@ -515,7 +807,52 @@
+                    timeInterval: &interval];
+       _timeInterval = interval;
+     }
+-  [self setObjectValue: proposed];
++  return proposed;
++}
++
++- (BOOL)_nxsSetDatePickerDate:(NSDate *)date keepDisplayedMonth:(BOOL)keepMonth
++{
++  NSDate *before=AUTORELEASE(RETAIN([self dateValue]));
++  NSDate *proposed=[self _nxsValidatedDate:date];
++  if(!proposed||!datePickerChanged(before,proposed))return NO;
++  BOOL redraw=YES;
++  if([before isKindOfClass:[NSDate class]]&&(_datePickerElements&(NSHourMinuteSecondDatePickerElementFlag|NSTimeZoneDatePickerElementFlag))==0){
++    NSCalendar *calendar=[self _pickerCalendar];
++    NSUInteger flags=NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth|NSCalendarUnitDay;
++    NSDateComponents *previous=[calendar components:flags fromDate:before];
++    NSDateComponents *next=[calendar components:flags fromDate:proposed];
++    NSDateComponents *displayed=keepMonth?nil:objc_getAssociatedObject(self,&datePickerDisplayedMonth);
++    BOOL displayedMonthChanged=displayed&&([displayed era]!=[next era]||[displayed year]!=[next year]||
++      [displayed month]!=[next month]);
++    redraw=displayedMonthChanged||[previous era]!=[next era]||[previous year]!=[next year]||
++      [previous month]!=[next month]||[previous day]!=[next day];
++  }
++  [super setObjectValue:proposed];
++  /* The application clock can update the date model every second. A date-
++   * only picker needs a repaint when its visible day or month changes. */
++  if(redraw){
++    if(keepMonth)[self _nxsDatePickerChanged];
++    else [self _nxsSetDisplayedDate:nil];
++  }
++  if([self controlView])NSAccessibilityPostNotification([self controlView],NSAccessibilityValueChangedNotification);
++  return YES;
++}
++
++- (void)setObjectValue:(id)value
++{
++  if([self _nxsDatePickerTheme]){
++    if([value isKindOfClass:[NSDate class]])[self _nxsSetDatePickerDate:value keepDisplayedMonth:NO];
++  }else{
++    if(objc_getAssociatedObject(self,&datePickerDisplayedMonth)&&![value isEqual:[self objectValue]])
++      objc_setAssociatedObject(self,&datePickerDisplayedMonth,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    [super setObjectValue:value];
++  }
++}
++
++- (void) setDateValue: (NSDate *)date
++{
++  if([self _nxsDatePickerTheme])[self setObjectValue:date];
++  else [self setObjectValue:[self _nxsValidatedDate:date]];
+ }
+ 
+ /* One step of the field the user is on.  The step is a step of the calendar,
+@@ -548,6 +885,24 @@
+ 
+   step = AUTORELEASE([[NSDateComponents alloc] init]);
+   unit = [self _unitOfField: [fields objectAtIndex: index]];
++  if([self _nxsDatePickerTheme]){
++    /* Original textual stepping wraps each component in its own range. */
++    NSRange range=NSMakeRange(0,0);
++    switch(unit){
++      case NSCalendarUnitMonth: range=[calendar rangeOfUnit:unit inUnit:NSCalendarUnitYear forDate:date];break;
++      case NSCalendarUnitDay: range=[calendar rangeOfUnit:unit inUnit:NSCalendarUnitMonth forDate:date];break;
++      case NSCalendarUnitHour: range=NSMakeRange(0,24);break;
++      case NSCalendarUnitMinute:
++      case NSCalendarUnitSecond: range=NSMakeRange(0,60);break;
++      default:break;
++    }
++    if(range.length>0&&range.length!=NSNotFound){
++      NSInteger current=[[calendar components:unit fromDate:date] valueForComponent:unit];
++      NSInteger lower=range.location,count=range.length;
++      NSInteger next=lower+((current-lower+delta)%count+count)%count;
++      delta=next-current;
++    }
++  }
+   switch (unit)
+     {
+       case NSCalendarUnitYear:   [step setYear: delta];   break;
+@@ -682,6 +1037,16 @@
+         return NO;
+     }
+ 
++  if([self _nxsDatePickerTheme]&&([self _unitOfField:field]==NSCalendarUnitYear||
++       [self _unitOfField:field]==NSCalendarUnitMonth)){
++    NSInteger requestedDay=[parts day];
++    [parts setDay:1];
++    NSDate *month=[calendar dateFromComponents:parts];
++    if(month){
++      NSRange days=[calendar rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:month];
++      if(days.length&&days.length!=NSNotFound)[parts setDay:MIN(requestedDay,(NSInteger)NSMaxRange(days)-1)];
++    }
++  }
+   edited = [calendar dateFromComponents: parts];
+   if (edited == nil)
+     {
+@@ -712,6 +1077,23 @@
+     {
+       return NO;
+     }
++
++  if([self _nxsDatePickerTheme]){
++    NSString *field=[fields objectAtIndex:index];
++    NSCalendarUnit unit=[self _unitOfField:field];
++    if(unit==NSCalendarUnitYear){
++      _typedValue=_typedValue*10+digit;
++      if(++_typedDigits>=4)[self _nxsFinishDatePickerEdit];
++      return YES;
++    }
++    NSDateComponents *parts=[[self _pickerCalendar] components:unit fromDate:[self dateValue]];
++    NSInteger current=[parts valueForComponent:unit];
++    if(unit==NSCalendarUnitHour&&highest==12)current=(current%12)?:12;
++    value=(current%10)*10+digit;
++    if(value>highest)value=digit;
++    if(value==0&&(unit==NSCalendarUnitMonth||unit==NSCalendarUnitDay))return YES;
++    return [self _setSelectedFieldToValue:value];
++  }
+ 
+   value = (_typedDigits > 0) ? (_typedValue * 10 + digit) : digit;
+   if (value > highest)
+@@ -785,7 +1167,7 @@
+ - (BOOL) _showsCalendar
+ {
+   return (_datePickerStyle == NSClockAndCalendarDatePickerStyle
+-    && (_datePickerElements & NSYearMonthDatePickerElementFlag) != 0);
++    && (_datePickerElements & NSYearMonthDayDatePickerElementFlag) != 0);
+ }
+ 
+ - (BOOL) _showsClock
+@@ -796,6 +1178,8 @@
+ 
+ - (NSFont *) _drawingFont
+ {
++  GSTheme *theme=[self _nxsDatePickerTheme];
++  if(theme)return [theme datePickerFontForCell:self];
+   NSFont *font = [self font];
+ 
+   return (font == nil) ? [NSFont userFontOfSize: 0.0] : font;
+@@ -821,6 +1205,7 @@
+ */
+ - (NSSize) _dayCellSize
+ {
++  if([self _nxsDatePickerTheme])return NSMakeSize(18.5,16);
+   NSFont *font = [self _drawingFont];
+   NSSize size = [@"88" sizeWithAttributes:
+     [NSDictionary dictionaryWithObject: font forKey: NSFontAttributeName]];
+@@ -841,6 +1226,7 @@
+ */
+ - (NSSize) _calendarSize
+ {
++  if([self _nxsDatePickerTheme])return NSMakeSize(138.5,148);
+   NSSize day = [self _dayCellSize];
+ 
+   return NSMakeSize(day.width * 7.0, day.height * 8.0);
+@@ -848,6 +1234,8 @@
+ 
+ - (NSRect) _calendarFrameForFrame: (NSRect)frame
+ {
++  if([self _nxsDatePickerTheme])
++    return datePickerRect(frame,[self controlView],0,0,138.5,148);
+   NSRect calendar = frame;
+ 
+   CGFloat width = MIN(NSWidth(frame), [self _calendarSize].width);
+@@ -858,6 +1246,9 @@
+ 
+ - (NSRect) _clockFrameForFrame: (NSRect)frame
+ {
++  if([self _nxsDatePickerTheme])
++    return datePickerRect(frame,[self controlView],[self _showsCalendar]?154.5:0,
++                         [self _showsCalendar]?12.5:0,122,123);
+   NSRect clock = frame;
+ 
+   if ([self _showsCalendar])
+@@ -883,6 +1274,8 @@
+   NSSize day = [self _dayCellSize];
+   NSRect cell;
+ 
++  if([self _nxsDatePickerTheme])
++    return datePickerRect(calendar,view,4.5+column*18.5,93-row*18,18.5,16);
+   cell.size = day;
+   cell.origin.x = NSMinX(calendar) + column * day.width;
+   if ([view isFlipped])
+@@ -903,7 +1296,7 @@
+ - (NSInteger) _dayAtRow: (NSInteger)row column: (NSInteger)column
+ {
+   NSCalendar *calendar = [self _pickerCalendar];
+-  NSDate *date = [self dateValue];
++  NSDate *date = [self _nxsDatePickerTheme]?[self _nxsDisplayedDate]:[self dateValue];
+   NSDateComponents *parts;
+   NSDate *first;
+   NSInteger lead;
+@@ -962,7 +1355,7 @@
+                                              locale: [formatter locale]];
+   [scratch setDateFormat: (pattern == nil) ? (NSString *)@"MMMM y" : pattern];
+ 
+-  return [scratch stringFromDate: [self dateValue]];
++  return [scratch stringFromDate:[self _nxsDatePickerTheme]?[self _nxsDisplayedDate]:[self dateValue]];
+ }
+ 
+ - (NSArray *) _weekdayInitials
+@@ -972,6 +1365,22 @@
+ 
+   if ([formatter isKindOfClass: [NSDateFormatter class]])
+     {
++      if([self _nxsDatePickerTheme]){
++        // GNUstep currently returns abbreviated rather than narrow weekday
++        // symbols for some locales. ICU's narrow pattern supplies the
++        // locale's actual initials, including Spanish Wednesday's X.
++        NSDateFormatter *narrow=AUTORELEASE([formatter copy]);
++        [narrow setTimeZone:[NSTimeZone timeZoneForSecondsFromGMT:0]];
++        [narrow setDateFormat:@"EEEEE"];
++        NSDate *sunday=[NSDate dateWithTimeIntervalSince1970:3*86400+43200];
++        NSMutableArray *initials=[NSMutableArray arrayWithCapacity:7];
++        for(NSInteger index=0;index<7;index++){
++          NSString *symbol=[narrow stringFromDate:[sunday dateByAddingTimeInterval:index*86400]];
++          if(![symbol length])break;
++          [initials addObject:symbol];
++        }
++        if([initials count]==7)return initials;
++      }
+       symbols = [formatter veryShortWeekdaySymbols];
+       if ([symbols count] != 7)
+         {
+@@ -1007,6 +1416,12 @@
+ 
+   parts = [calendar components: NSCalendarUnitEra | NSCalendarUnitYear
+     | NSCalendarUnitMonth | NSCalendarUnitDay fromDate: start];
++  if([self _nxsDatePickerTheme]){
++    NSDateComponents *display=[calendar components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth
++                                          fromDate:[self _nxsDisplayedDate]];
++    return [parts era]==[display era]&&[parts year]==[display year]&&
++      [parts month]==[display month]&&[parts day]==day;
++  }
+   if (_datePickerMode != NSRangeDateMode || _timeInterval <= 0.0)
+     {
+       return (day == [parts day]);
+@@ -1035,6 +1450,151 @@
+   at.x = NSMinX(rect) + (NSWidth(rect) - size.width) / 2.0;
+   at.y = NSMinY(rect) + (NSHeight(rect) - size.height) / 2.0;
+   [text drawAtPoint: at withAttributes: attributes];
++}
++
++static NSBezierPath *datePickerRoundedRect(NSRect rect, CGFloat radius)
++{
++  return [NSBezierPath bezierPathWithRoundedRect:rect xRadius:radius yRadius:radius];
++}
++
++- (NSRect)_nxsCalendarButton:(NSInteger)button frame:(NSRect)frame view:(NSView *)view
++{
++  return datePickerRect([self _calendarFrameForFrame:frame],view,3+13*button,131,12,12);
++}
++
++- (NSInteger)_nxsCalendarButtonAtPoint:(NSPoint)point frame:(NSRect)frame view:(NSView *)view
++{
++  if(![self _showsCalendar])return -1;
++  for(NSInteger i=0;i<3;i++)
++    if([view mouse:point inRect:[self _nxsCalendarButton:i frame:frame view:view]])return i;
++  return -1;
++}
++
++- (void)_nxsNavigateCalendar:(NSInteger)button modifiers:(NSUInteger)flags
++{
++  if(button==1){[self _nxsSetDisplayedDate:nil];return;}
++  NSUInteger modifiers=flags&(NSAlternateKeyMask|NSCommandKeyMask);
++  if(modifiers==(NSAlternateKeyMask|NSCommandKeyMask))return;
++  NSCalendar *calendar=[self _pickerCalendar];
++  NSDateComponents *month=[calendar components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth
++                                     fromDate:[self _nxsDisplayedDate]];
++  [month setDay:1];
++  NSDate *first=[calendar dateFromComponents:month];
++  NSDateComponents *step=AUTORELEASE([[NSDateComponents alloc] init]);
++  NSInteger direction=button==0?-1:1;
++  if(modifiers&NSCommandKeyMask)[step setYear:10*direction];
++  else if(modifiers&NSAlternateKeyMask)[step setYear:direction];
++  else [step setMonth:direction];
++  NSDate *next=[calendar dateByAddingComponents:step toDate:first options:0];
++  if(next)[self _nxsSetDisplayedDate:next];
++}
++
++- (void)_nxsFillCalendarDay:(NSInteger)column row:(NSInteger)row frame:(NSRect)calendar
++                       view:(NSView *)view color:(NSColor *)color
++{
++  NSRect band=datePickerRect(calendar,view,3,93-18*row,132.5,16);
++  CGFloat left=column==0?3:4.5+column*18.5;
++  CGFloat right=column==6?135.5:4.5+(column+1)*18.5;
++  NSRect clip=datePickerRect(calendar,view,left,93-18*row,right-left,16);
++  if([[self _nxsDatePickerTheme] drawDatePickerRoundedFill:band radius:8 clip:clip color:color view:view])return;
++  [NSGraphicsContext saveGraphicsState];
++  [datePickerRoundedRect(band,8) addClip];
++  [color set];NSRectFill(clip);
++  [NSGraphicsContext restoreGraphicsState];
++}
++
++- (void)_nxsDrawCalendar:(NSRect)frame view:(NSView *)view theme:(GSTheme *)theme
++{
++  NSRect calendar=[self _calendarFrameForFrame:frame];
++  [theme drawDatePickerBezel:self frame:calendar view:view editable:[self isEditable] focused:NO];
++  if(![self dateValue])return;
++  [NSGraphicsContext saveGraphicsState]; NSRectClip(calendar);
++  NSFont *header=[NSFont fontWithName:@"GoMedium" size:11]?:[NSFont boldSystemFontOfSize:11];
++  NSFont *dayFont=[NSFont fontWithName:@"GoRegular" size:11]?:[NSFont systemFontOfSize:11];
++  // Tiger's graphical picker keeps the same calendar and clock rendering
++  // when disabled; disablement prevents interaction.
++  NSColor *ink=[self textColor]?:[NSColor controlTextColor];
++  NSDictionary *heading=@{NSFontAttributeName:header,NSForegroundColorAttributeName:ink};
++  NSCalendar *cal=[self _pickerCalendar];
++  NSDate *display=[self _nxsDisplayedDate];
++  NSDateComponents *parts=[cal components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth fromDate:display];
++  [parts setDay:1];
++  NSDate *firstDate=[cal dateFromComponents:parts];
++  NSInteger leading=([[cal components:NSCalendarUnitWeekday fromDate:firstDate] weekday]
++        -(NSInteger)[cal firstWeekday]+7)%7;
++  NSInteger length=[cal rangeOfUnit:NSCalendarUnitDay inUnit:NSCalendarUnitMonth forDate:display].length;
++  NSInteger rows=(leading+length+6)/7;
++  rows=MIN(rows,6);
++
++  NSRect title=datePickerRect(calendar,view,43,128,92.5,17);
++  NSString *month=[self _monthTitle];
++  CGFloat monthWidth=[theme datePickerTextAdvance:month pointSize:11 bold:YES];
++  if(monthWidth<0)monthWidth=[month sizeWithAttributes:heading].width;
++  if(monthWidth>NSWidth(title)){
++    NSDateFormatter *shortMonth=AUTORELEASE([[NSDateFormatter alloc] init]);
++    [shortMonth setCalendar:[self calendar]];[shortMonth setLocale:[self locale]];
++    [shortMonth setTimeZone:[self timeZone]];
++    [shortMonth setDateFormat:[NSDateFormatter dateFormatFromTemplate:@"yMMM" options:0 locale:[self locale]]?:@"MMM y"];
++    month=[shortMonth stringFromDate:display];
++  }
++  NSSize monthSize=[month sizeWithAttributes:heading];
++  [NSGraphicsContext saveGraphicsState];NSRectClip(title);
++  if(![theme drawDatePickerText:month atX:NSMinX(calendar)+135.5
++      baseline:datePickerBaseline(calendar,view,133) alignment:NSRightTextAlignment
++      pointSize:11 bold:YES snap:NO roundAdvance:NO color:ink view:view])
++    [month drawAtPoint:NSMakePoint(NSMaxX(title)-monthSize.width,NSMidY(title)-monthSize.height/2) withAttributes:heading];
++  [NSGraphicsContext restoreGraphicsState];
++
++  NSArray *initials=[self _weekdayInitials];
++  for(NSInteger column=0;column<7;column++){
++    NSRect rect=[self _dayCellRectAtRow:-1 column:column inFrame:frame ofView:view];
++    [NSGraphicsContext saveGraphicsState];NSRectClip(rect);
++    NSString *initial=[initials objectAtIndex:([cal firstWeekday]-1+column)%7];
++    if(![theme drawDatePickerText:initial atX:NSMinX(calendar)+3+(column+1)*18.5
++        baseline:datePickerBaseline(calendar,view,115) alignment:NSRightTextAlignment
++        pointSize:11 bold:YES snap:NO roundAdvance:NO color:ink view:view])
++      drawCentred(initial,rect,heading);
++    [NSGraphicsContext restoreGraphicsState];
++  }
++
++  for(NSInteger row=0;row<rows;row++){
++    NSColor *fill=[NSColor colorWithDeviceWhite:230./255. alpha:1];
++    NSRect band=datePickerRect(calendar,view,3,93-18*row,132.5,16);
++    if(![theme drawDatePickerRoundedFill:band radius:8 clip:band color:fill view:view]){
++      [fill set];[datePickerRoundedRect(band,8) fill];
++    }
++  }
++  NSDateComponents *today=[cal components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth|NSCalendarUnitDay fromDate:[NSDate date]];
++  NSInteger todayDay=([today era]==[parts era]&&[today year]==[parts year]&&[today month]==[parts month])?[today day]:0;
++  NSDateComponents *selected=[cal components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth|NSCalendarUnitDay fromDate:[self dateValue]];
++  NSInteger selectedDay=([selected era]==[parts era]&&[selected year]==[parts year]&&[selected month]==[parts month])?[selected day]:0;
++  if(selectedDay>0){NSInteger index=leading+selectedDay-1;
++    [self _nxsFillCalendarDay:index%7 row:index/7 frame:calendar view:view
++                 color:[NSColor colorWithDeviceWhite:147./255. alpha:1]];
++  }
++  if(todayDay>0){NSInteger index=leading+todayDay-1;
++    [self _nxsFillCalendarDay:index%7 row:index/7 frame:calendar view:view
++                 color:[NSColor colorWithDeviceRed:94./255. green:163./255. blue:237./255. alpha:1]];
++  }
++  for(NSInteger day=1;day<=length;day++){
++    NSInteger index=leading+day-1;
++    if(index>=42)break;
++    NSRect rect=[self _dayCellRectAtRow:index/7 column:index%7 inFrame:frame ofView:view];
++    NSColor *dayInk=day==selectedDay?[NSColor whiteColor]:[NSColor blackColor];
++    NSString *number=[NSString stringWithFormat:@"%ld",(long)day];
++    if(![theme drawDatePickerText:number atX:NSMinX(calendar)+3+(index%7+1)*18.5
++        baseline:datePickerBaseline(calendar,view,97-18*(index/7)) alignment:NSRightTextAlignment
++        pointSize:11 bold:NO snap:NO roundAdvance:YES color:dayInk view:view]){
++      NSDictionary *attributes=@{NSFontAttributeName:dayFont,NSForegroundColorAttributeName:dayInk};
++      drawCentred(number,rect,attributes);
++    }
++  }
++  NSInteger pressed=[objc_getAssociatedObject(self,&datePickerNavigation) integerValue]-1;
++  const NSInteger marks[]={0,2,1};
++  for(NSInteger button=0;button<3;button++)
++    [theme drawDatePickerMark:marks[button]+(pressed==button?3:0)
++          frame:[self _nxsCalendarButton:button frame:frame view:view] view:view];
++  [NSGraphicsContext restoreGraphicsState];
+ }
+ 
+ - (NSRect) _monthHeaderInFrame: (NSRect)frame ofView: (NSView *)view
+@@ -1127,6 +1687,101 @@
+ {
+   return NSMakePoint(NSMidX(clock) + sin(angle) * length,
+       NSMidY(clock) + (flipped ? -1 : 1) * cos(angle) * length);
++}
++
++/* The original analog dial follows the system's civil time. Text fields
++ * and the meridiem continue to use the cell's formatter and time zone. */
++static NSDateComponents *datePickerClockComponents(NSDate *date)
++{
++  NSCalendarDate *civil=[NSCalendarDate dateWithTimeIntervalSinceReferenceDate:[date timeIntervalSinceReferenceDate]];
++  [civil setTimeZone:[NSTimeZone defaultTimeZone]];
++  NSDateComponents *parts=AUTORELEASE([[NSDateComponents alloc] init]);
++  [parts setHour:[civil hourOfDay]];[parts setMinute:[civil minuteOfHour]];[parts setSecond:[civil secondOfMinute]];
++  return parts;
++}
++
++static double datePickerClockAngle(NSDateComponents *parts,NSCalendarUnit unit)
++{
++  if(unit==NSCalendarUnitHour)return ([parts hour]%12)*30+[parts minute]/2.;
++  if(unit==NSCalendarUnitMinute)return [parts minute]*6+[parts second]/10.;
++  return [parts second]*6.;
++}
++
++static void datePickerClockLine(NSRect frame,BOOL flipped,CGFloat angle,CGFloat start,CGFloat end,CGFloat width,CGFloat hub)
++{
++  if(hub>0){
++    NSRect ellipse=NSMakeRect(NSMidX(frame)-hub,NSMidY(frame)-hub,2*hub,2*hub);
++    [[NSBezierPath bezierPathWithOvalInRect:ellipse] fill];
++  }
++  NSBezierPath *line=[NSBezierPath bezierPath];
++  [line setLineWidth:width];
++  [line moveToPoint:clockPoint(frame,angle,start,flipped)];
++  [line lineToPoint:clockPoint(frame,angle,end,flipped)];
++  [line stroke];
++}
++
++- (NSString *)_nxsClockMeridiem
++{
++  NSDateFormatter *format=AUTORELEASE([[NSDateFormatter alloc] init]);
++  [format setCalendar:[self calendar]];[format setLocale:[self locale]];
++  [format setTimeZone:[self timeZone]];[format setDateFormat:@"a"];
++  NSString *meridiem=[format stringFromDate:[self dateValue]]?:@"";
++  if([[[self locale] objectForKey:NSLocaleLanguageCode] isEqual:@"de"]){
++    if([meridiem isEqual:@"AM"])return @"vorm.";
++    if([meridiem isEqual:@"PM"])return @"nachm.";
++  }
++  return meridiem;
++}
++
++- (NSDictionary *)_nxsClockMeridiemAttributes
++{
++  return @{NSFontAttributeName:[NSFont fontWithName:@"GoRegular" size:13]?:[NSFont systemFontOfSize:13],
++       NSForegroundColorAttributeName:[NSColor lightGrayColor]};
++}
++
++- (NSRect)_nxsClockMeridiemRect:(NSRect)clock view:(NSView *)view
++{
++  NSString *meridiem=[self _nxsClockMeridiem];
++  NSSize size=[meridiem sizeWithAttributes:[self _nxsClockMeridiemAttributes]];
++  CGFloat advance=[[self _nxsDatePickerTheme] datePickerTextAdvance:meridiem pointSize:13 bold:NO];
++  if(advance>=0)size.width=advance;
++  return datePickerRect(clock,view,floor((122-size.width)/2),36,size.width,size.height);
++}
++
++- (void)_nxsDrawClock:(NSRect)frame view:(NSView *)view theme:(GSTheme *)theme
++{
++  NSRect clock=[self _clockFrameForFrame:frame];
++  [theme drawDatePickerClockFace:clock view:view];
++  if(![self dateValue])return;
++  NSString *meridiem=[self _nxsClockMeridiem];
++  if(![theme drawDatePickerText:meridiem atX:NSMidX(clock) baseline:datePickerBaseline(clock,view,39)
++      alignment:NSCenterTextAlignment pointSize:13 bold:NO snap:YES roundAdvance:NO
++      color:[NSColor colorWithDeviceWhite:170./255. alpha:1] view:view])
++    [meridiem drawAtPoint:[self _nxsClockMeridiemRect:clock view:view].origin
++           withAttributes:[self _nxsClockMeridiemAttributes]];
++  NSDateComponents *parts=datePickerClockComponents([self dateValue]);
++  BOOL flipped=[view isFlipped];
++  const double hour=datePickerClockAngle(parts,NSCalendarUnitHour)*M_PI/180;
++  const double minute=datePickerClockAngle(parts,NSCalendarUnitMinute)*M_PI/180;
++  const double second=datePickerClockAngle(parts,NSCalendarUnitSecond)*M_PI/180;
++  NSPoint center=NSMakePoint(NSMidX(clock),NSMidY(clock));
++  BOOL seconds=(_datePickerElements&NSHourMinuteSecondDatePickerElementFlag)==NSHourMinuteSecondDatePickerElementFlag;
++  if(![theme respondsToSelector:@selector(drawDatePickerClockHands:hour:minute:second:showSeconds:view:)]||
++     ![theme drawDatePickerClockHands:clock hour:hour minute:minute second:second showSeconds:seconds view:view]){
++    [[NSColor colorWithCalibratedRed:.29 green:.392 blue:.604 alpha:1] set];
++    datePickerClockLine(clock,flipped,hour,-5.5,28.65151596,3,2.5);
++    datePickerClockLine(clock,flipped,minute,-5.5,48.30303192,2,1.5);
++    if(seconds){
++      NSRect shadow=NSOffsetRect(clock,0,flipped?1.5:-1.5);
++      [[NSColor colorWithCalibratedWhite:.5 alpha:.5] set];
++      datePickerClockLine(shadow,flipped,second,-5.5,50.30303192,1,0);
++      datePickerClockLine(shadow,flipped,second,-5.5,-10.5,3,0);
++      [[NSColor colorWithCalibratedRed:1 green:.686 blue:.133 alpha:1] set];
++      datePickerClockLine(clock,flipped,second,-5.5,50.30303192,1,0);
++      datePickerClockLine(clock,flipped,second,-5.5,-10.5,3,0);
++    }
++  }
++  [theme drawDatePickerMark:6 frame:NSMakeRect(center.x-4,center.y-4,8,8) view:view];
+ }
+ 
+ - (void) _drawClockInFrame: (NSRect)frame
+@@ -1180,6 +1835,19 @@
+ - (NSCalendarUnit) _clockHandAtPoint: (NSPoint)point inRect: (NSRect)frame
+ {
+   NSRect clock = [self _clockFrameForFrame: frame];
++  if([self _nxsDatePickerTheme]){
++    CGFloat dx=point.x-NSMidX(clock),dy=point.y-NSMidY(clock);
++    if([[self controlView] isFlipped])dy=-dy;
++    double distance=hypot(dx,dy),angle=atan2(dx,dy)*180/M_PI;
++    if(distance<1)return 0;
++    /* A press just across twelve is still within the same hand tolerance. */
++    NSDateComponents *parts=datePickerClockComponents([self dateValue]);
++    if(distance<48&&(_datePickerElements&2)&&fabs(remainder(angle-datePickerClockAngle(parts,NSCalendarUnitSecond),360.))<5)
++      return NSCalendarUnitSecond;
++    if(distance<46&&fabs(remainder(angle-datePickerClockAngle(parts,NSCalendarUnitMinute),360.))<5)return NSCalendarUnitMinute;
++    if(distance<26&&fabs(remainder(angle-datePickerClockAngle(parts,NSCalendarUnitHour),360.))<10)return NSCalendarUnitHour;
++    return 0;
++  }
+   CGFloat radius = (MIN(NSWidth(clock), NSHeight(clock)) - 6) / 2;
+   CGFloat distance = hypot(point.x - NSMidX(clock), point.y - NSMidY(clock));
+   if (radius <= 0 || distance < 3 || distance > radius) return 0;
+@@ -1202,6 +1870,18 @@
+   if ([[self controlView] isFlipped]) dy = -dy;
+   CGFloat angle = atan2(dx, dy);
+   NSCalendar *calendar = [self _pickerCalendar];
++  if([self _nxsDatePickerTheme]){
++    NSDateComponents *parts=datePickerClockComponents([self dateValue]);
++    double degrees=angle*180/M_PI;if(degrees<0)degrees+=360;
++    double diff=degrees-datePickerClockAngle(parts,unit);if(diff<0)diff+=360;
++    double spacing=unit==NSCalendarUnitHour?30:6;
++    NSInteger delta=diff<180?(NSInteger)floor(diff/spacing):-(NSInteger)floor((360-diff)/spacing);
++    if(!delta)return NO;
++    NSDateComponents *step=AUTORELEASE([[NSDateComponents alloc] init]);
++    [step setValue:delta forComponent:unit];
++    NSDate *changed=[calendar dateByAddingComponents:step toDate:[self dateValue] options:0];
++    return changed&&[self _nxsSetDatePickerDate:changed keepDisplayedMonth:YES];
++  }
+   NSDateComponents *components = [calendar components:unit fromDate:[self dateValue]];
+   NSInteger period = unit == NSCalendarUnitHour ? 12 : 60;
+   NSInteger target = ((NSInteger)round(angle * period / (2 * M_PI)) + period) % period;
+@@ -1231,6 +1911,19 @@
+       return nil;
+     }
+ 
++  if([self _nxsDatePickerTheme]){
++    NSRect rect=[self _calendarFrameForFrame:frame];
++    CGFloat y=[view isFlipped]?NSMaxY(rect)-point.y:point.y-NSMinY(rect);
++    NSInteger column=floor((point.x-NSMinX(rect)-4.5)/18.5),row=5-floor((y-3)/18);
++    if(column<0||column>6||row<0||row>5)return nil;
++    NSInteger day=[self _dayAtRow:row column:column];
++    if(!day)return nil;
++    parts=[calendar components:NSCalendarUnitEra|NSCalendarUnitYear|NSCalendarUnitMonth fromDate:[self _nxsDisplayedDate]];
++    NSDateComponents *time=[calendar components:NSCalendarUnitHour|NSCalendarUnitMinute|NSCalendarUnitSecond fromDate:[self dateValue]];
++    [parts setDay:day];[parts setHour:[time hour]];[parts setMinute:[time minute]];[parts setSecond:[time second]];
++    return [calendar dateFromComponents:parts];
++  }
++
+   for (index = 0; index < 42; index++)
+     {
+       NSRect cell = [self _dayCellRectAtRow: index / 7 column: index % 7
+@@ -1302,8 +1995,177 @@
+   return (_datePickerStyle == NSTextFieldAndStepperDatePickerStyle);
+ }
+ 
++- (NSStepperCell *)_nxsDateStepper
++{
++  NSStepperCell *stepper=objc_getAssociatedObject(self,&datePickerStepper);
++  if(!stepper){
++    stepper=AUTORELEASE([[NSStepperCell alloc] init]);
++    [stepper setMinValue:0];[stepper setMaxValue:1];[stepper setIncrement:.1];[stepper setDoubleValue:.5];
++    [stepper setTarget:self];[stepper setAction:@selector(_nxsDateStep:)];
++    objc_setAssociatedObject(self,&datePickerStepper,stepper,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
++  /* The stock Tiger stepper keeps its active appearance while its owning
++   * date picker controls whether tracking and target/action are allowed. */
++  if(![stepper isEnabled])[stepper setEnabled:YES];
++  NSControlTint tint=[self controlTint];
++  if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
++  if([stepper controlTint]!=tint)[stepper setControlTint:tint];
++  return stepper;
++}
++
++- (void)_nxsDateStep:(id)sender
++{
++  NSStepperCell *stepper=objc_getAssociatedObject(self,&datePickerStepper);
++  double value=[stepper doubleValue];
++  if(!stepper||fabs(value-.5)<1e-8||![self isEnabled]||![self controlView])return;
++  [stepper setDoubleValue:.5];
++  NSDate *before=AUTORELEASE(RETAIN([self dateValue]));
++  [self _stepSelectedFieldBy:value>.5?1:-1];
++  if(datePickerChanged(before,[self dateValue]))[self _sendActionFrom:[self controlView]];
++}
++
++/* Each editable component has the width of its widest numeral or meridiem.
++ * Keep literals and the currently entered year in the same layout used for
++ * hit testing and drawing. */
++- (NSArray *)_nxsDateSubfieldsSize:(NSSize *)size
++{
++  NSMutableArray *segments=[NSMutableArray array];
++  NSString *text=[self stringValue]?:@"";
++  NSArray *fields=[self _editableFields];
++  NSFont *drawingFont=[self _drawingFont],*requestedFont=[self font];
++  NSDictionary *font=@{NSFontAttributeName:drawingFont};
++  BOOL stockMetrics=!requestedFont||[[requestedFont fontName] isEqual:
++      [[NSFont systemFontOfSize:[requestedFont pointSize]] fontName]];
++  CGFloat pointSize=[drawingFont pointSize],stockHeight=round(pointSize*1.3);
++  NSCharacterSet *nonASCIIDigits=[[NSCharacterSet characterSetWithCharactersInString:@"0123456789"] invertedSet];
++  NSDateFormatter *formatter=(NSDateFormatter *)[self formatter];
++  NSDateFormatter *fieldFormatter=AUTORELEASE([[NSDateFormatter alloc] init]);
++  [fieldFormatter setLocale:[formatter locale]];
++  [fieldFormatter setCalendar:[formatter calendar]];
++  [fieldFormatter setTimeZone:[formatter timeZone]];
++  NSDate *date=[self dateValue];
++  NSInteger selected=[self _selectedFieldIndex];
++  NSUInteger from=0;
++  CGFloat x=2.5,height=0;
++  for(NSInteger index=0;index<=(NSInteger)[fields count];index++){
++    NSRange range=NSMakeRange([text length],0);
++    if(index<(NSInteger)[fields count]){
++      [fieldFormatter setDateFormat:[fields objectAtIndex:index]];
++      NSString *component=date?[fieldFormatter stringFromDate:date]:nil;
++      if(![component length])continue;
++      range=[text rangeOfString:component options:0 range:NSMakeRange(from,[text length]-from)];
++    }
++    if(range.location==NSNotFound||range.location<from)continue;
++    if(range.location>from){
++      NSString *literal=[text substringWithRange:NSMakeRange(from,range.location-from)];
++      NSSize measured=[literal sizeWithAttributes:font];
++      if(stockMetrics){
++        CGFloat width=0;
++        BOOL known=YES;
++        for(NSUInteger i=0;i<[literal length];i++){
++          switch([literal characterAtIndex:i]){
++            case '/':width+=.5244140625;break;
++            case '.':case ':':case ' ':width+=.31640625;break;
++            default:known=NO;break;
++          }
++        }
++        if(known)measured=NSMakeSize(width*pointSize,stockHeight);
++      }
++      [segments addObject:@{ @"text":literal, @"field":@(-1),
++        @"rect":[NSValue valueWithRect:NSMakeRect(x,3.5,measured.width,measured.height)] }];
++      x+=measured.width;height=MAX(height,measured.height);
++    }
++    if(index==(NSInteger)[fields count])break;
++    NSString *field=[fields objectAtIndex:index];
++    NSCalendarUnit unit=[self _unitOfField:field];
++    NSString *value=[text substringWithRange:range];
++    NSSize measured=[value sizeWithAttributes:font];
++    NSString *sample=unit==NSCalendarUnitYear?@"0000":@"00";
++    if(unit==0){
++      sample=[formatter AMSymbol]?:@"AM";
++      NSSize alternate=[([formatter PMSymbol]?:@"PM") sizeWithAttributes:font];
++      measured.width=MAX(measured.width,alternate.width);measured.height=MAX(measured.height,alternate.height);
++    }
++    NSSize minimum=[sample sizeWithAttributes:font];
++    measured.width=MAX(measured.width,minimum.width);measured.height=MAX(measured.height,minimum.height);
++    if(stockMetrics&&unit!=0&&[value rangeOfCharacterFromSet:nonASCIIDigits].location==NSNotFound){
++      // These are the original measured logical allocations for ordinary
++      // decimal date components, independently of the font used to draw them.
++      NSUInteger digits=MAX(unit==NSCalendarUnitYear?4:2,[value length]);
++      measured=NSMakeSize(.63232421875*pointSize*digits,stockHeight);
++    }else if(stockMetrics&&unit==0&&([value isEqual:@"AM"]||[value isEqual:@"PM"])){
++      measured=NSMakeSize(1.55126953125*pointSize,stockHeight);
++    }
++    if(unit==NSCalendarUnitYear&&index==selected&&_typedDigits)
++      value=[NSString stringWithFormat:@"%0*ld",(int)_typedDigits,(long)_typedValue];
++    [segments addObject:@{ @"text":value, @"field":@(index),
++      @"rect":[NSValue valueWithRect:NSMakeRect(x,3.5,measured.width,measured.height)] }];
++    x+=measured.width;height=MAX(height,measured.height);from=NSMaxRange(range);
++  }
++  if(size)*size=NSMakeSize(x+2.5,height+5);
++  return segments;
++}
++
++- (CGFloat)_nxsTextAlignmentOffset:(NSRect)textFrame preferred:(NSSize)preferred
++{
++  CGFloat free=NSWidth(textFrame)-preferred.width;
++  if([self alignment]==NSRightTextAlignment)return free;
++  if([self alignment]==NSCenterTextAlignment)return free/2;
++  return 0;
++}
++
++- (void)_nxsDrawDateText:(NSRect)frame view:(NSView *)view theme:(GSTheme *)theme
++{
++  NSRect textFrame=[self _textFrameForFrame:frame];
++  if([self _hasStepper]){
++    NSStepperCell *stepper=[self _nxsDateStepper];
++    [NSGraphicsContext saveGraphicsState];NSRectClip(frame);
++    [stepper drawWithFrame:[self _stepperFrameForFrame:frame] inView:view];
++    [NSGraphicsContext restoreGraphicsState];
++  }
++  if(NSWidth(textFrame)<=0||NSHeight(textFrame)<=0)return;
++  BOOL selected=[self _showsSelectedField]&&[self focusRingType]!=NSFocusRingTypeNone;
++  [theme drawDatePickerBezel:self frame:textFrame view:view editable:[self isEnabled]&&[self isEditable]
++                  focused:selected];
++  NSSize natural;
++  NSArray *subfields=[self _nxsDateSubfieldsSize:&natural];
++  CGFloat offset=[self _nxsTextAlignmentOffset:textFrame preferred:natural];
++  NSColor *textColor=[self isEnabled]?([self textColor]?:[NSColor controlTextColor]):
++      [NSColor colorWithDeviceWhite:128./255. alpha:1];
++  NSFont *drawingFont=[self _drawingFont],*requestedFont=[self font];
++  BOOL stockMetrics=!requestedFont||[[requestedFont fontName] isEqual:
++      [[NSFont systemFontOfSize:[requestedFont pointSize]] fontName]];
++  NSInteger pointSize=lround([drawingFont pointSize]);
++  if(fabs(pointSize-[drawingFont pointSize])>.001)stockMetrics=NO;
++  NSDictionary *attributes=@{NSFontAttributeName:drawingFont,NSForegroundColorAttributeName:textColor};
++  NSInteger selectedIndex=[self _selectedFieldIndex];
++  [NSGraphicsContext saveGraphicsState];NSRectClip(textFrame);
++  for(NSDictionary *segment in subfields){
++    NSRect rect=[[segment objectForKey:@"rect"] rectValue];
++    rect=datePickerRect(textFrame,view,rect.origin.x+offset,rect.origin.y,rect.size.width,rect.size.height);
++    if(selected&&selectedIndex>=0&&[[segment objectForKey:@"field"] integerValue]==selectedIndex){
++      NSColor *selection=[NSColor colorWithDeviceRed:181./255. green:213./255. blue:1 alpha:1];
++      NSRect highlight=NSInsetRect(rect,-1,0);
++      highlight.origin.y+=[view isFlipped]?1:-1;
++      if(![theme drawDatePickerRoundedFill:highlight radius:3 clip:highlight color:selection view:view]){
++        [selection set];[datePickerRoundedRect(highlight,3) fill];
++      }
++    }
++    NSString *text=[segment objectForKey:@"text"];
++    CGFloat baseline=datePickerBaseline(textFrame,view,pointSize==9?5:6);
++    if(!stockMetrics||![theme drawDatePickerText:text atX:NSMaxX(rect) baseline:baseline
++        alignment:NSRightTextAlignment pointSize:pointSize bold:NO snap:YES roundAdvance:NO
++        color:textColor view:view]){
++      NSSize measured=[text sizeWithAttributes:attributes];
++      [text drawAtPoint:NSMakePoint(NSMaxX(rect)-measured.width,NSMidY(rect)-measured.height/2) withAttributes:attributes];
++    }
++  }
++  [NSGraphicsContext restoreGraphicsState];
++}
++
+ - (CGFloat) _stepperWidth
+ {
++  if([self _nxsDatePickerTheme])return [[self _nxsDateStepper] cellSizeForBounds:NSZeroRect].width;
+   NSImage *image = [NSImage imageNamed: @"common_StepperUp"];
+ 
+   return (image == nil) ? 0.0 : [image size].width;
+@@ -1311,6 +2173,10 @@
+ 
+ - (NSRect) _stepperFrameForFrame: (NSRect)frame
+ {
++  if([self _nxsDatePickerTheme]){
++    NSSize size=[[self _nxsDateStepper] cellSizeForBounds:NSZeroRect];
++    return datePickerRect(frame,[self controlView],NSWidth(frame)-size.width,-3,size.width,size.height);
++  }
+   NSRect stepper = frame;
+ 
+   stepper.size.width = [self _stepperWidth];
+@@ -1321,6 +2187,12 @@
+ 
+ - (NSRect) _textFrameForFrame: (NSRect)frame
+ {
++  if([self _nxsDatePickerTheme]){
++    NSSize natural;
++    [self _nxsDateSubfieldsSize:&natural];
++    CGFloat width=MAX(0,NSWidth(frame)-([self _hasStepper]?[self _stepperWidth]:0));
++    return datePickerRect(frame,[self controlView],0,0,width,natural.height);
++  }
+   if ([self _hasStepper])
+     {
+       frame.size.width -= [self _stepperWidth];
+@@ -1341,6 +2213,18 @@
+ {
+   NSSize size;
+ 
++  if([self _nxsDatePickerTheme]){
++    if(_datePickerStyle==NSClockAndCalendarDatePickerStyle){
++      if([self _showsCalendar])return NSMakeSize([self _showsClock]?276.5:138.5,148);
++      return [self _showsClock]?NSMakeSize(122,123):NSZeroSize;
++    }
++    [self _nxsDateSubfieldsSize:&size];
++    if([self _hasStepper]){
++      NSSize stepper=[[self _nxsDateStepper] cellSizeForBounds:NSZeroRect];
++      size.width+=stepper.width;size.height=MAX(size.height,stepper.height);
++    }
++    return size;
++  }
+   if ([self _showsCalendar] || [self _showsClock])
+     {
+       size = NSMakeSize(0.0, [self _calendarSize].height);
+@@ -1367,6 +2251,23 @@
+ 
+ - (void) drawInteriorWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
++  GSTheme *theme=[self _nxsDatePickerTheme];
++  if(theme){
++    [self setControlView:controlView];
++    if(_datePickerStyle==NSClockAndCalendarDatePickerStyle){
++      /* The native bezel and shadow include their own optical outsets.
++       * Preserve them at natural size. Constrain only a genuinely
++       * undersized allocation, as when the cell is inside a narrow matrix. */
++      NSSize natural=[self cellSize];
++      [NSGraphicsContext saveGraphicsState];
++      if(NSWidth(cellFrame)<natural.width||NSHeight(cellFrame)<natural.height)
++        NSRectClip(cellFrame);
++      if([self _showsCalendar])[self _nxsDrawCalendar:cellFrame view:controlView theme:theme];
++      if([self _showsClock])[self _nxsDrawClock:cellFrame view:controlView theme:theme];
++      [NSGraphicsContext restoreGraphicsState];
++    }else [self _nxsDrawDateText:cellFrame view:controlView theme:theme];
++    return;
++  }
+   if (_drawsBackground && _backgroundColor != nil)
+     {
+       [_backgroundColor set];
+@@ -1398,6 +2299,13 @@
+ 
+   [super drawInteriorWithFrame: [self _textFrameForFrame: cellFrame]
+                         inView: controlView];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if([self _nxsDatePickerTheme]){
++    [self setControlView:view];[self drawInteriorWithFrame:frame inView:view];
++  }else [super drawWithFrame:frame inView:view];
+ }
+ 
+ /* Where the text starts inside the frame it is drawn in. */
+@@ -1421,6 +2329,21 @@
+ */
+ - (BOOL) _selectFieldAtPoint: (NSPoint)point inRect: (NSRect)frame
+ {
++  if([self _nxsDatePickerTheme]){
++    NSRect textFrame=[self _textFrameForFrame:frame];
++    NSView *view=[self controlView];
++    if(!NSMouseInRect(point,textFrame,[view isFlipped]))return NO;
++    NSSize natural;NSArray *segments=[self _nxsDateSubfieldsSize:&natural];
++    CGFloat offset=[self _nxsTextAlignmentOffset:textFrame preferred:natural];
++    for(NSDictionary *segment in segments){
++      NSRect rect=[[segment objectForKey:@"rect"] rectValue];
++      NSInteger index=[[segment objectForKey:@"field"] integerValue];
++      if(index>=0&&point.x>=NSMinX(textFrame)+offset+NSMinX(rect)&&point.x<NSMinX(textFrame)+offset+NSMaxX(rect)){
++        [self _setSelectedFieldIndex:index];return YES;
++      }
++    }
++    return NO;
++  }
+   NSAttributedString *text = [self attributedStringValue];
+   NSString *string = [text string];
+   NSArray *fields = [self _editableFields];
+@@ -1492,7 +2415,7 @@
+ */
+ - (BOOL) _handleKeyEvent: (NSEvent *)event
+ {
+-  NSString *characters = [event charactersIgnoringModifiers];
++  NSString *characters = [self _nxsDatePickerTheme]?[event characters]:[event charactersIgnoringModifiers];
+   NSArray *fields;
+   unichar c;
+ 
+@@ -1508,6 +2431,37 @@
+     }
+ 
+   c = [characters characterAtIndex: 0];
++  if([self _nxsDatePickerTheme]){
++    if(_datePickerStyle==NSClockAndCalendarDatePickerStyle||![self dateValue])return NO;
++    NSInteger index=[self _selectedFieldIndex];
++    if(c>='0'&&c<='9')return [self _typeDigit:c-'0'];
++    switch(c){
++      case NSBackspaceCharacter: case NSDeleteCharacter: case NSDeleteFunctionKey:
++        if(_typedDigits){_typedValue/=10;_typedDigits--;}
++        return YES;
++      case NSCarriageReturnCharacter: case NSNewlineCharacter: case NSEnterCharacter:
++        [self _nxsFinishDatePickerEdit];return YES;
++      case NSUpArrowFunctionKey: case NSDownArrowFunctionKey:
++        [self _nxsFinishDatePickerEdit];[self _stepSelectedFieldBy:c==NSUpArrowFunctionKey?1:-1];return YES;
++      case NSLeftArrowFunctionKey: case NSRightArrowFunctionKey:
++        [self _nxsFinishDatePickerEdit];[self _setSelectedFieldIndex:index+(c==NSLeftArrowFunctionKey?-1:1)];return YES;
++      case NSTabCharacter: case NSBackTabCharacter:{
++        [self _nxsFinishDatePickerEdit];
++        BOOL back=c==NSBackTabCharacter||([event modifierFlags]&NSShiftKeyMask);
++        NSInteger next=index+(back?-1:1);
++        if(next<0||next>=(NSInteger)[fields count])return NO;
++        [self _setSelectedFieldIndex:next];return YES;
++      }
++      case ' ': case ',': case '-': case '.': case '/': case ':': case ';':
++        [self _nxsFinishDatePickerEdit];[self _setSelectedFieldIndex:index+1];return YES;
++      case 'a': case 'A': case 'p': case 'P':
++        [self _nxsFinishDatePickerEdit];
++        if(index>=0&&[self _unitOfField:[fields objectAtIndex:index]]==0)
++          [self _setMeridiemAfterNoon:c=='p'||c=='P'];
++        return YES;
++      default:return NO;
++    }
++  }
+   if (_allowsEmptyDate
+     && (c == NSBackspaceCharacter || c == NSDeleteCharacter
+       || c == NSDeleteFunctionKey))
+@@ -1573,6 +2527,114 @@
+   return NO;
+ }
+ 
++/* AppKit's real cell owns tracking, including the stock embedded stepper.
++ * Month navigation updates display state only and checks the release target. */
++- (BOOL)_nxsTrackDatePicker:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view
++{
++  if(![self isEnabled]||[event type]!=NSLeftMouseDown||![self dateValue])return NO;
++  [self setControlView:view];
++  NSPoint point=[view convertPoint:[event locationInWindow] fromView:nil];
++  if(_datePickerStyle==NSClockAndCalendarDatePickerStyle){
++    NSInteger button=[self _nxsCalendarButtonAtPoint:point frame:frame view:view];
++    unsigned mask=NSLeftMouseDraggedMask|NSLeftMouseUpMask;
++    if(button>=0){
++      NSRect box=[self _nxsCalendarButton:button frame:frame view:view];
++      BOOL inside=YES;
++      @try {
++        objc_setAssociatedObject(self,&datePickerNavigation,@(button+1),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++        while([self isEnabled]&&[view window]&&[self controlView]==view){
++          NSEvent *next=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++                                               inMode:NSEventTrackingRunLoopMode dequeue:YES];
++          if(!next||![view window]||![self isEnabled])break;
++          BOOL over=[view mouse:[view convertPoint:[next locationInWindow] fromView:nil] inRect:box];
++          if(over!=inside){inside=over;
++            objc_setAssociatedObject(self,&datePickerNavigation,inside?@(button+1):nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++            [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++          }
++          if([next type]==NSLeftMouseUp){if(inside)[self _nxsNavigateCalendar:button modifiers:[next modifierFlags]];break;}
++        }
++      } @finally {
++        objc_setAssociatedObject(self,&datePickerNavigation,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        [view setNeedsDisplay:YES];
++      }
++      return YES;
++    }
++    if([self _showsClock]&&[view mouse:point inRect:[self _clockFrameForFrame:frame]]){
++      NSCalendarUnit hand=[self _clockHandAtPoint:point inRect:frame];
++      if(hand){
++        while([self isEnabled]&&[view window]&&[self controlView]==view){
++          NSEvent *next=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++                                               inMode:NSEventTrackingRunLoopMode dequeue:YES];
++          if(!next||[next type]==NSLeftMouseUp||![view window]||![self isEnabled])break;
++          if([self _moveClockHand:hand toPoint:[view convertPoint:[next locationInWindow] fromView:nil] inRect:frame]){
++            [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++            [self _sendActionFrom:view];
++          }
++        }
++      }else if([view mouse:point inRect:[self _nxsClockMeridiemRect:[self _clockFrameForFrame:frame] view:view]]){
++        NSCalendar *calendar=[self _pickerCalendar];
++        NSDateComponents *step=AUTORELEASE([[NSDateComponents alloc] init]);
++        NSInteger hour=[[calendar components:NSCalendarUnitHour fromDate:[self dateValue]] hour];
++        [step setHour:hour<12?12:-12];
++        NSDate *next=[calendar dateByAddingComponents:step toDate:[self dateValue] options:0];
++        if(next&&[self _nxsSetDatePickerDate:next keepDisplayedMonth:YES])[self _sendActionFrom:view];
++      }
++      return YES;
++    }
++    if([self _showsCalendar]){
++      NSDate *date=[self _dayAtPoint:point inRect:frame ofView:view];
++      if(date&&[self _nxsSetDatePickerDate:date keepDisplayedMonth:NO])[self _sendActionFrom:view];
++    }
++    return YES;
++  }
++  NSDate *before=AUTORELEASE(RETAIN([self dateValue]));
++  if([self _hasStepper]&&[view mouse:point inRect:[self _stepperFrameForFrame:frame]]){
++    [self _nxsFinishDatePickerEdit];
++    if(datePickerChanged(before,[self dateValue]))[self _sendActionFrom:view];
++    if(![view window]||![self isEnabled])return YES;
++    NSStepperCell *stepper=RETAIN([self _nxsDateStepper]);
++    @try { [stepper trackMouse:event inRect:[self _stepperFrameForFrame:frame] ofView:view untilMouseUp:YES]; }
++    @finally { RELEASE(stepper); }
++    return YES;
++  }
++  [self _selectFieldAtPoint:point inRect:frame];
++  [view setNeedsDisplay:YES];
++  if(datePickerChanged(before,[self dateValue]))[self _sendActionFrom:view];
++  return YES;
++}
++
++- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)frame ofView:(NSView *)view untilMouseUp:(BOOL)untilMouseUp
++{
++  if(![self _nxsDatePickerTheme])return [super trackMouse:event inRect:frame ofView:view untilMouseUp:untilMouseUp];
++  RETAIN(self);RETAIN(view);
++  @try { return [self _nxsTrackDatePicker:event frame:frame view:view]; }
++  @finally { RELEASE(view);RELEASE(self); }
++}
++
++- (BOOL)keyDown:(NSEvent *)event inRect:(NSRect)frame ofView:(NSView *)view
++{
++  [self setControlView:view];
++  NSDate *before=AUTORELEASE(RETAIN([self dateValue]));
++  BOOL handled=[self _handleKeyEvent:event];
++  if(handled||datePickerChanged(before,[self dateValue]))[view setNeedsDisplay:YES];
++  if(datePickerChanged(before,[self dateValue]))[self _sendActionFrom:view];
++  return handled;
++}
++
++- (void)_nxsDatePickerTakeFocus:(NSSelectionDirection)direction
++{
++  if(direction==NSSelectingNext)[self _setSelectedFieldIndex:0];
++  else if(direction==NSSelectingPrevious)[self _setSelectedFieldIndex:(NSInteger)[[self _editableFields] count]-1];
++}
++
++- (void)_nxsDatePickerLoseFocus
++{
++  NSDate *before=AUTORELEASE(RETAIN([self dateValue]));
++  [self _nxsFinishDatePickerEdit];
++  if(datePickerChanged(before,[self dateValue]))[self _sendActionFrom:[self controlView]];
++}
++
+ /* NSCell keeps the text its formatter made when the value was set, which is
+    stale once the elements or the locale change, and -stringForObjectValue:
+    builds that text from a %-style format rather than from the pattern.
+@@ -1582,6 +2644,13 @@
+   NSDateFormatter *formatter = (NSDateFormatter *)[self formatter];
+   id value = [self objectValue];
+ 
++  if ([value isKindOfClass:[NSDate class]]&&[self _nxsDatePickerTheme]){
++    NSString *pattern=[self _nxsTigerDateFormat];
++    if(![pattern length])return @"";
++    NSDateFormatter *display=AUTORELEASE([formatter copy]);
++    [display setDateFormat:pattern];
++    return [display stringFromDate:value]?:@"";
++  }
+   if ([value isKindOfClass: [NSDate class]]
+     && [formatter isKindOfClass: [NSDateFormatter class]]
+     && [[formatter dateFormat] length] > 0)
+@@ -1644,12 +2713,51 @@
+ 
+ - (BOOL) drawsBackground
+ {
++  if([self _nxsDatePickerTheme]&&!objc_getAssociatedObject(self,&datePickerExplicitDrawsBackground))return NO;
+   return _drawsBackground;
+ }
+ 
+ - (void) setDrawsBackground: (BOOL)flag
+ {
+   _drawsBackground = flag;
++  objc_setAssociatedObject(self,&datePickerExplicitDrawsBackground,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [self _nxsDatePickerChanged];
++}
++
++- (BOOL)isBezeled
++{
++  if([self _nxsDatePickerTheme]&&!objc_getAssociatedObject(self,&datePickerExplicitBezel))return NO;
++  return [super isBezeled];
++}
++
++- (void)setEnabled:(BOOL)flag
++{
++  [super setEnabled:flag];
++  NSStepperCell *stepper=objc_getAssociatedObject(self,&datePickerStepper);
++  if([stepper isEnabled]!=flag)[stepper setEnabled:flag];
++  [self _nxsDatePickerChanged];
++}
++
++- (void)setBezeled:(BOOL)flag
++{
++  [super setBezeled:flag];
++  objc_setAssociatedObject(self,&datePickerExplicitBezel,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [self _nxsDatePickerChanged];
++}
++
++- (void)setBordered:(BOOL)flag
++{
++  [super setBordered:flag];[self _nxsDatePickerChanged];
++}
++
++- (void)setFont:(NSFont *)font
++{
++  [super setFont:font];[self _nxsDatePickerChanged];
++}
++
++- (void)setAlignment:(NSTextAlignment)alignment
++{
++  [super setAlignment:alignment];[self _nxsDatePickerChanged];
+ }
+ 
+ - (NSLocale *) locale
+@@ -1659,8 +2767,13 @@
+ 
+ - (void) setLocale: (NSLocale *)locale
+ {
++  NSCalendar *explicitCalendar=nil;
++  if([self _nxsDatePickerTheme]&&objc_getAssociatedObject(self,&datePickerExplicitCalendar))
++    explicitCalendar=AUTORELEASE(RETAIN([self calendar]));
+   [[self formatter] setLocale: locale];
++  if(explicitCalendar)[[self formatter] setCalendar:explicitCalendar];
+   [self _updateDateFormat];
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSDate *) maxDate
+@@ -1670,8 +2783,13 @@
+ 
+ - (void) setMaxDate: (NSDate *)date
+ {
+-  ASSIGN(_maxDate, date);
+-  [self setObjectValue: [self _clampedDate: [self dateValue]]];
++  if([self _nxsDatePickerTheme]){ASSIGNCOPY(_maxDate,date);}
++  else{ASSIGN(_maxDate,date);}
++  if([[self dateValue] isKindOfClass:[NSDate class]]){
++    if([self _nxsDatePickerTheme])[self setDateValue:[self dateValue]];
++    else [self setObjectValue:[self _clampedDate:[self dateValue]]];
++  }
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSDate *) minDate
+@@ -1681,8 +2799,13 @@
+ 
+ - (void) setMinDate: (NSDate *)date
+ {
+-  ASSIGN(_minDate, date);
+-  [self setObjectValue: [self _clampedDate: [self dateValue]]];
++  if([self _nxsDatePickerTheme]){ASSIGNCOPY(_minDate,date);}
++  else{ASSIGN(_minDate,date);}
++  if([[self dateValue] isKindOfClass:[NSDate class]]){
++    if([self _nxsDatePickerTheme])[self setDateValue:[self dateValue]];
++    else [self setObjectValue:[self _clampedDate:[self dateValue]]];
++  }
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSColor *) textColor
+@@ -1693,6 +2816,7 @@
+ - (void) setTextColor: (NSColor *)color
+ {
+   ASSIGN(_textColor, color);
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSTimeInterval) timeInterval
+@@ -1703,6 +2827,7 @@
+ - (void) setTimeInterval: (NSTimeInterval)interval
+ {
+   _timeInterval = interval;
++  [self _nxsDatePickerChanged];
+ }
+ 
+ - (NSTimeZone *) timeZone
+@@ -1712,7 +2837,57 @@
+ 
+ - (void) setTimeZone: (NSTimeZone *)zone
+ {
++  if([self _nxsDatePickerTheme]&&!objc_getAssociatedObject(self,&datePickerDisplayedMonth))
++    [self _nxsSetDisplayedDate:nil];
+   [[self formatter] setTimeZone: zone];
++  [self _nxsDatePickerChanged];
++}
++
++- (NSString *)accessibilityRole { return @"AXDateTimeArea"; }
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityValueAttribute,NSAccessibilityMinValueAttribute,
++      NSAccessibilityMaxValueAttribute,@"AXDateTimeComponents",NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if([attribute isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([attribute isEqual:NSAccessibilityValueAttribute])return [self dateValue];
++  if([attribute isEqual:NSAccessibilityMinValueAttribute])return [self minDate];
++  if([attribute isEqual:NSAccessibilityMaxValueAttribute])return [self maxDate];
++  if([attribute isEqual:@"AXDateTimeComponents"])return @([self datePickerElements]);
++  if([attribute isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([attribute isEqual:NSAccessibilityFocusedAttribute])return @([self _showsSelectedField]);
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{
++  return [self isEnabled]&&[attribute isEqual:NSAccessibilityValueAttribute];
++}
++- (BOOL)_nxsAccessibilitySetDate:(NSDate *)date
++{
++  if(![self _nxsDatePickerTheme]||![self isEnabled]||![date isKindOfClass:[NSDate class]])return NO;
++  [self setDateValue:date];[self _sendActionFrom:[self controlView]];return YES;
++}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute
++{
++  if(![self accessibilityIsAttributeSettable:attribute])return;
++  if(![value isKindOfClass:[NSDate class]]){
++    [[NSException exceptionWithName:@"NSAccessibilityException"
++          reason:@"The date picker's accessibility value must be an NSDate."
++          userInfo:@{NSAccessibilityErrorCodeExceptionInfo:@(-25201)}] raise];
++  }
++  [self _nxsAccessibilitySetDate:value];
++}
++- (NSArray *)accessibilityActionNames
++{
++  return [[self controlView] menu]?@[NSAccessibilityShowMenuAction]:@[];
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  NSView *view=[self controlView];
++  if([action isEqual:NSAccessibilityShowMenuAction]&&[view respondsToSelector:@selector(accessibilityPerformShowMenu)])
++    [(NSDatePicker *)view accessibilityPerformShowMenu];
+ }
+ 
+ /* A date picker is edited in place and it tracks the mouse, in every style
+@@ -1742,8 +2917,21 @@
+   copy->_textColor = TEST_RETAIN(_textColor);
+   copy->_minDate = TEST_RETAIN(_minDate);
+   copy->_maxDate = TEST_RETAIN(_maxDate);
++  [copy setControlView:nil];
++  [copy setShowsFirstResponder:NO];
++
++  const void *keys[]={&datePickerExplicitBackground,&datePickerExplicitDrawsBackground,&datePickerExplicitBezel,&datePickerExplicitCalendar,&datePickerDisplayedMonth};
++  for(NSUInteger i=0;i<sizeof(keys)/sizeof(*keys);i++){
++    const void *pointer=keys[i];
++    objc_setAssociatedObject(copy,pointer,objc_getAssociatedObject(self,pointer),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
+ 
+   return copy;
++}
++
++- (BOOL)nxsEncodesActionConnectionsConditionally
++{
++  return YES;
+ }
+ 
+ - (void) encodeWithCoder: (NSCoder *)aCoder
+@@ -1752,12 +2940,16 @@
+   if ([aCoder allowsKeyedCoding])
+     {
+       [aCoder encodeDouble: [self timeInterval] forKey: @"NSTimeInterval"];
+-      [aCoder encodeInt: [self datePickerElements] forKey: @"NSDatePickerElements"];
++      [aCoder encodeInt: _datePickerElements forKey: @"NSDatePickerElements"];
+       [aCoder encodeInt: [self datePickerStyle] forKey: @"NSDatePickerType"];
+       [aCoder encodeInt: [self datePickerMode] forKey: @"NSDatePickerMode"];
+-      [aCoder encodeObject: [self backgroundColor] forKey: @"NSBackgroundColor"];
++      [aCoder encodeObject: _backgroundColor forKey: @"NSBackgroundColor"];
+       [aCoder encodeObject: [self textColor] forKey: @"NSTextColor"];
+-      [aCoder encodeBool: [self drawsBackground] forKey: @"NSDrawsBackground"];
++      [aCoder encodeBool: _drawsBackground forKey: @"NSDrawsBackground"];
++      [aCoder encodeBool: objc_getAssociatedObject(self,&datePickerExplicitBackground)!=nil forKey:@"NXSDatePickerExplicitColor"];
++      [aCoder encodeBool: objc_getAssociatedObject(self,&datePickerExplicitDrawsBackground)!=nil forKey:@"NXSDatePickerExplicitDraw"];
++      [aCoder encodeBool: objc_getAssociatedObject(self,&datePickerExplicitBezel)!=nil forKey:@"NXSDatePickerExplicitBezel"];
++      [aCoder encodeBool: objc_getAssociatedObject(self,&datePickerExplicitCalendar)!=nil forKey:@"NXSDatePickerExplicitCalendar"];
+       [aCoder encodeObject: [self minDate] forKey: @"NSMinDate"];
+       [aCoder encodeObject: [self maxDate] forKey: @"NSMaxDate"];
+       /* NSCell writes the text of its value, not the value, and the text of
+@@ -1790,6 +2982,7 @@
+ {
+   if ((self = [super initWithCoder: aDecoder]))
+     {
++      objc_setAssociatedObject(self,&datePickerExplicitBezel,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+       if (![[self formatter] isKindOfClass: [NSDateFormatter class]])
+         {
+           NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+@@ -1817,6 +3010,14 @@
+               [self setDrawsBackground:
+                 [aDecoder decodeBoolForKey: @"NSDrawsBackground"]];
+             }
++          if([aDecoder containsValueForKey:@"NXSDatePickerExplicitColor"]&&![aDecoder decodeBoolForKey:@"NXSDatePickerExplicitColor"])
++            objc_setAssociatedObject(self,&datePickerExplicitBackground,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++          if([aDecoder containsValueForKey:@"NXSDatePickerExplicitDraw"]&&![aDecoder decodeBoolForKey:@"NXSDatePickerExplicitDraw"])
++            objc_setAssociatedObject(self,&datePickerExplicitDrawsBackground,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++          if([aDecoder containsValueForKey:@"NXSDatePickerExplicitBezel"]&&![aDecoder decodeBoolForKey:@"NXSDatePickerExplicitBezel"])
++            objc_setAssociatedObject(self,&datePickerExplicitBezel,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++          if([aDecoder decodeBoolForKey:@"NXSDatePickerExplicitCalendar"])
++            objc_setAssociatedObject(self,&datePickerExplicitCalendar,@YES,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+           [self setMinDate: [aDecoder decodeObjectForKey: @"NSMinDate"]];
+           [self setMaxDate: [aDecoder decodeObjectForKey: @"NSMaxDate"]];
+           if ([aDecoder containsValueForKey: @"NSDateValue"])

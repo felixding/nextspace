@@ -95,6 +95,7 @@ gboolean nextspace_gtk_attach_path_button(GtkWidget *);
 void nextspace_gtk4_attach_entry_content(GtkWidget *);
 void nextspace_gtk4_attach_menu(GtkWidget *);
 void nextspace_gtk4_attach_decoration(GtkWidget *);
+void nextspace_gtk4_attach_aqua_button(GtkWidget *);
 void nextspace_gtk4_decorations_init(void);
 void nextspace_gtk4_observe_window(GtkWindow *);
 
@@ -126,6 +127,7 @@ static gboolean mapped(GSignalInvocationHint *hint, guint count, const GValue *v
   GtkWidget *widget = g_value_get_object(values);
   apply_playback_style(widget);
   nextspace_gtk4_attach_decoration(widget);
+  nextspace_gtk4_attach_aqua_button(widget);
   if (GTK_IS_WINDOW(widget)) nextspace_gtk4_observe_window(GTK_WINDOW(widget));
   nextspace_gtk_attach_entry_frame(widget);
   nextspace_gtk4_attach_entry_content(widget);

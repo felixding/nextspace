@@ -1,0 +1,464 @@
+{
+  "name": "stock-token-field-registered-captions",
+  "model": "standalone-caption",
+  "model_adapter": "Fitting.caption_model",
+  "export_adapter": "Fitting.caption_model",
+  "reference_adapter": "Fitting.token_caption_reference",
+  "caption_export_symbol": "token_caption",
+  "font": {
+    "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+  },
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/token_caption_reference.py": "96fd3abc12085b818487486a94464e23c301da2da5c657fbaf659c0a52a474f8",
+    "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+    "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+    "Tests/Tiger/Fitting/caption.py": "1968f62a193198d3ea613e57017195e05b61b8247971196a92d559d4f627cd43",
+    "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f"
+  },
+  "cases": [
+    {
+      "id": "alpha-17",
+      "title": "Alpha",
+      "caption": "Alpha",
+      "cell_size": [
+        39,
+        17
+      ],
+      "reference": {
+        "point_size": 13,
+        "baseline": 13,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "70c19ae342f29f977c39d35bf3953bf85210b39fefd8aaa552137e8eabe18a9e",
+        "backdrop_sha256": "dbbadd0c7b00da292ac2fe7a7f8ba303d2e8faed3b1dc595e5393e70716f8e68",
+        "ink_sha256": "1b321a77c9e224beb648838db87ac6854f6bac0be13bf60ba4ce8964d20f2b0f",
+        "glyph_ink_sha256": "0092a4a96c9964a83770df04477ff1d77b18d450a9ed381711386555913fe0f2",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-alpha-idle.png",
+            "crop": [
+              128,
+              181,
+              71,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-alpha-selected.png",
+            "crop": [
+              128,
+              181,
+              71,
+              17
+            ]
+          }
+        ],
+        "native_baseline_offset": 1
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/alpha-17-caption-seed.json",
+          "sha256": "1e40edac056b6daa0f6943588476ef808329a874af91119b067f00cbf432022c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "70c19ae342f29f977c39d35bf3953bf85210b39fefd8aaa552137e8eabe18a9e",
+        "125": "a270be04d0e10091cde67c3e864f35f42d90ca5e3f21ea0d44fcbb2715328a04",
+        "150": "ef1a400aab5b246efbee100bb47094913633458d231f969c0d71759671fa9b62",
+        "175": "63c9d4f50502c68c0093c9b6751e0c0abfc9df9b7fff0d3847ce13517e31f3f8",
+        "200": "2a6fd3a57673d54a242515ae757959550486a8cbfbc5a2e5360800dbad54b68c"
+      }
+    },
+    {
+      "id": "alpha-14",
+      "title": "Alpha",
+      "caption": "Alpha",
+      "cell_size": [
+        33,
+        14
+      ],
+      "reference": {
+        "point_size": 11,
+        "baseline": 11,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "fbcb448ed043d3f3e381bae42971d95f3af107429c367d517e0d55870ceb3146",
+        "backdrop_sha256": "63c9fcfa02f9c9a7dce5d211bf6bb44fa3a89900a4b461df1af82c47c076aa22",
+        "ink_sha256": "d5330fdfa14ac3111b663929f6728cdcf250b26c349931205347bf713fa53dbb",
+        "glyph_ink_sha256": "b3d0e2199a6bb43482b747caa428ea9edb25b119afd70bf0c0196add228b3389",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-alpha-idle.png",
+            "crop": [
+              128,
+              253,
+              65,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-alpha-selected.png",
+            "crop": [
+              128,
+              253,
+              65,
+              14
+            ]
+          }
+        ]
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "fbcb448ed043d3f3e381bae42971d95f3af107429c367d517e0d55870ceb3146",
+        "125": "53a1d0064b6e1aa8dff87aac33b384289070ee2bbef3993a11755fdb47efa35f",
+        "150": "4238d7f5a3d63dd3fa86c38d607e17c3ac2c4dfacc7781478ce5f10587655661",
+        "175": "c2099e427d5843eb19f19772c9eaa411975f4dba5504a9edf29549531fabd7ee",
+        "200": "8de223a8dc2bc3513f97eb65cf391d0e9af853a10fae9e8f8a27ec0704adc1b0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/alpha-14-caption-seed.json",
+          "sha256": "bc6d8db4a0099a2a96d1b063e7e47263a2485c6832f11d78126b26242d96b56a"
+        }
+      }
+    },
+    {
+      "id": "alpha-11",
+      "title": "Alpha",
+      "caption": "Alpha",
+      "cell_size": [
+        28,
+        11
+      ],
+      "reference": {
+        "point_size": 9,
+        "baseline": 9,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "cc7b29e5738eb54572dac6aad03ef01350f6e456d624adb0c0865478b2d00c9b",
+        "backdrop_sha256": "24ae50ba2ab855a4b185179127b8c1c5d9de0a07edb44a2005f2b82dfb2f3296",
+        "ink_sha256": "90fca7557f3c10d12fd0049134f18a038945c7e69098970fb5da6be13e44f73f",
+        "glyph_ink_sha256": "e0d9ed290709c0f0a123b2a34bb8a64b7acd42d0074e881d478936615faff826",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-alpha-idle.png",
+            "crop": [
+              128,
+              324,
+              60,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-alpha-selected.png",
+            "crop": [
+              128,
+              324,
+              60,
+              11
+            ]
+          }
+        ]
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/alpha-11-caption-seed.json",
+          "sha256": "1f408df438466aecf22c47941f4ba0b0bdd30ee4a52fc3c01c20fb59852f3e11"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "cc7b29e5738eb54572dac6aad03ef01350f6e456d624adb0c0865478b2d00c9b",
+        "125": "8ed979d4eff81d94dd8ab6ad4e1290b3c4fb22ca71e96f417c0bd1864cafbf92",
+        "150": "b456753a123fcfb45e1eabe95a56bc2101062c5fb4b724e3f5eaaa0d69268ffe",
+        "175": "06c61cf0b3a9038a46d829c78ca9699611516bb23c3377dc15c98d1b387e698b",
+        "200": "0b7d2bbb6c6f6b588585383e1c1cca55f90873a17cd4a81ef56edadad5c58a3b"
+      }
+    },
+    {
+      "id": "beta-17",
+      "title": "Beta",
+      "caption": "Beta",
+      "cell_size": [
+        29,
+        17
+      ],
+      "reference": {
+        "point_size": 13,
+        "baseline": 13,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "0a16383d506343a80e862379d9f6408dbf99b409691e52f55c204dbc62c1ac36",
+        "backdrop_sha256": "c4d84057d0ab898f00fbfd22054524829e4396e4f6a42412fc3f901ce02e0c13",
+        "ink_sha256": "a0d07332e27dc0483b53cede454b61ad35a7a06b4828d60a81b118655513519f",
+        "glyph_ink_sha256": "d41cc718d5a781528348da877e16273d28cb2a3af0bfdf7dd066c8b7af03fd59",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/joined-idle.png",
+            "crop": [
+              128,
+              415,
+              61,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-beta-selected.png",
+            "crop": [
+              128,
+              415,
+              61,
+              17
+            ]
+          }
+        ],
+        "native_baseline_offset": 1
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/beta-17-caption-seed.json",
+          "sha256": "9cae8ec89c7c507bd222beb94f2e6ba769f1aefdd31c925d1f6965bdb176e203"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "0a16383d506343a80e862379d9f6408dbf99b409691e52f55c204dbc62c1ac36",
+        "125": "b8a36468482de23456028d9c8843a596906206eed67c3e5ceaa5b4e878effab4",
+        "150": "cb73a52cd3092e9dcede483e1e7cd0e9a54d3a72340ec164f826a6fe756ceaff",
+        "175": "951276f38351e9171c4dd04be80bce66cb1527811806b9702bcc1cc71e05e069",
+        "200": "890bfc6f795b32c9942e1fd5b3c6493f26d25a0b9fe21269972a89ec846c9bd7"
+      }
+    },
+    {
+      "id": "gamma-17",
+      "title": "Gamma",
+      "caption": "Gamma",
+      "cell_size": [
+        51,
+        17
+      ],
+      "reference": {
+        "point_size": 13,
+        "baseline": 13,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "8496668376a688fcba35f1867c74ca8f33ea1e3b79572f70431ea452b5f6a7b1",
+        "backdrop_sha256": "8ad373cd4d5360608d746278af5942946b0bbf05615051d856b86949ca5d4fb9",
+        "ink_sha256": "bcd99716488a1bc2fa78408f3271be48cc670290bf63840de092e5ea2448d26b",
+        "glyph_ink_sha256": "c460c412dc02eeb77beaead0608b2f4983dfd7d36bc3e3872ba5b82ea906c9ee",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/joined-idle.png",
+            "crop": [
+              274,
+              415,
+              83,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-gamma-selected.png",
+            "crop": [
+              274,
+              415,
+              83,
+              17
+            ]
+          }
+        ],
+        "native_baseline_offset": 1
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/gamma-17-caption-seed.json",
+          "sha256": "e73201a4a7d5dbb84146cf461637f0491609da37835ea68f1d7fb1c919e6ca83"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8496668376a688fcba35f1867c74ca8f33ea1e3b79572f70431ea452b5f6a7b1",
+        "125": "1ff67308438a1f7d8a3fa580a391a38cd492f9fcf1765719ad0a3ca0c200d6be",
+        "150": "56b86a173436ae2d2fe7523d808aea139fe1b2c4b08d53c09dffe21da3b3cbad",
+        "175": "1be7ae7274bfcb0a7e3934b39ea21b35326ae1bff551119b769505def53d9839",
+        "200": "3a94f73021e5d9280b5a73a06632b49a00cc9259e419287c0bc616f14bd01abc"
+      }
+    },
+    {
+      "id": "alpine-17",
+      "title": "Alpine",
+      "caption": "Alpine",
+      "cell_size": [
+        42,
+        17
+      ],
+      "reference": {
+        "point_size": 13,
+        "baseline": 13,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "3205e5b74543b3cc3fe65d20f73ebd7b749290eff62f645fd0ddaca981521182",
+        "backdrop_sha256": "4c0b0d9b7e291d7fa872515e47714783ca9babb9694cf21e0f10cefbeb8e0d8e",
+        "ink_sha256": "02b4a4c4f611ffb4bdcdb621d9ac97ebb091a161d9329d01aa151b71f06f09f5",
+        "glyph_ink_sha256": "ec21f5c518437766d7d012f411e460cd2eaeec8659eb614c23427d05c90d2d3b",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/joined-idle.png",
+            "crop": [
+              420,
+              415,
+              74,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-alpine-selected.png",
+            "crop": [
+              420,
+              415,
+              74,
+              17
+            ]
+          }
+        ],
+        "native_baseline_offset": 1
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/alpine-17-caption-seed.json",
+          "sha256": "35bd7a54c5cc20c6a71fe0eebc7a541c0321758de687e01929971da1e809c783"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "3205e5b74543b3cc3fe65d20f73ebd7b749290eff62f645fd0ddaca981521182",
+        "125": "f5699b902be05f2036c8aa696d63774dc889058e8c8f7a5b87e18d372066beba",
+        "150": "b8b773a7c30b4375a5810e2fd018fb94173c8addd1e67a90f55a717abf8e9bff",
+        "175": "50a3e4e8782e63ae8f69d988823102e877feec7227e9759eaea4dfce07d44583",
+        "200": "e5a2572275dc3591766356f32d40e199de7bf141cfa27cff9bb4ea91363c9a64"
+      }
+    },
+    {
+      "id": "albatross-17",
+      "title": "Albatross",
+      "caption": "Albatross",
+      "cell_size": [
+        62,
+        17
+      ],
+      "reference": {
+        "point_size": 13,
+        "baseline": 13,
+        "text_start": 0,
+        "provenance": "paired original stock token framebuffers",
+        "sha256": "2172621a2b15259f380d32569fdf4b9570be4ac185e295e5bb63e48e91fe3e44",
+        "backdrop_sha256": "2386f5a3fd214972862e08f1bcc62cfb830a1420c2f9b07a9c7e7dff408bef03",
+        "ink_sha256": "d372d650ff485a4d51d772cf476bd019324a9747e1ff8f6a03ab426f97c8d285",
+        "glyph_ink_sha256": "8edb150d14b5be8f05d8a73d3a2170b3daed4451e35be7a418d0f60a746e82da",
+        "capture_pairs": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/joined-idle.png",
+            "crop": [
+              566,
+              415,
+              94,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-albatross-selected.png",
+            "crop": [
+              566,
+              415,
+              94,
+              17
+            ]
+          }
+        ],
+        "native_baseline_offset": 1
+      },
+      "caption_fit": {
+        "preferred_contour_spacing": [
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75,
+          0.75
+        ]
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/token-field/albatross-17-caption-seed.json",
+          "sha256": "58ecb779a7963843df4aed9a56672c170e7dfa711d0fc2749f064fb8c9e4d6e2"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "2172621a2b15259f380d32569fdf4b9570be4ac185e295e5bb63e48e91fe3e44",
+        "125": "f76ace8fccd344a85b641d28a3dbecd0072e370c09a39433373b3fadcbf6c893",
+        "150": "e4dd1e7bbc59ecf8c12e85503079db04b581c72b54bdd5c45e19cd8b113f6b7c",
+        "175": "10c52dc0fc6ce4b7b2fa67bc160ac46b97bac2e9a7b24b63d1816f3cd9d2dc2d",
+        "200": "3dfb09acef76aad151e4861d3a7f093b964300d33cfd67269c7f209882c45757"
+      }
+    }
+  ]
+}

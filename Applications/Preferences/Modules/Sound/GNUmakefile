@@ -13,19 +13,10 @@ $(BUNDLE_NAME)_RESOURCE_FILES = \
 	Resources/bundle.registry
 
 $(BUNDLE_NAME)_OBJC_FILES= \
-	Sound.m \
-	Mixer.m
+	Sound.m
 
 $(BUNDLE_NAME)_HEADERS= \
-	Sound.h \
-	Mixer.h
-
-$(BUNDLE_NAME)_LANGUAGES = \
-	English
-
-$(BUNDLE_NAME)_LOCALIZED_RESOURCE_FILES= \
-	Sound.gorm \
-	Mixer.gorm
+	Sound.h
 
 -include GNUmakefile.preamble
 include $(GNUSTEP_MAKEFILES)/bundle.make

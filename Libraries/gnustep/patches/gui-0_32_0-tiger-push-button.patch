@@ -1,0 +1,290 @@
+--- a/Source/NSButtonCell.m
++++ b/Source/NSButtonCell.m
+@@ -35,6 +35,8 @@
+ #import <Foundation/NSArray.h>
+ #import <Foundation/NSAttributedString.h>
+ #import <Foundation/NSDebug.h>
++#import <Foundation/NSDate.h>
++#import <Foundation/NSRunLoop.h>
+ #import <Foundation/NSException.h>
+ #import <Foundation/NSLock.h>
+ #import <Foundation/NSString.h>
+@@ -65,6 +67,24 @@
+                    toFitInSize: (NSSize)canvasSize
+                    scalingType: (NSImageScaling)scalingType;
+ @end
++
++/* The optional desktop theme supplies Tiger-specific control behavior. */
++@interface GSTheme (NXTThemePushButton)
++- (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
++- (NSSize)buttonSize: (NSButtonCell *)cell content: (NSSize)content;
++- (NSRect)buttonContentRect: (NSButtonCell *)cell bounds: (NSRect)bounds;
++- (NSAttributedString *)buttonTitle: (NSAttributedString *)title cell: (NSButtonCell *)cell;
++@end
++@interface NSCell (NXTThemeAction)
++- (BOOL)_sendActionFrom: (id)sender;
++@end
++
++static GSTheme *selectedButtonTheme(NSButtonCell *cell)
++{
++  GSTheme *theme = [GSTheme theme];
++  return [theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)]
++    ? [theme selectedPushButtonThemeForCell: cell] : nil;
++}
+ 
+ /**<p> TODO Description</p>
+  */
+@@ -1013,6 +1033,9 @@
+ 	   withFrame: (NSRect)cellFrame 
+ 	      inView: (NSView*)controlView
+ {
++  GSTheme *selected = selectedButtonTheme(self);
++  if (selected)
++    titleToDisplay = [selected buttonTitle: titleToDisplay cell: self];
+   [self _drawAttributedText: titleToDisplay
+ 		    inFrame: cellFrame];
+ 
+@@ -1116,6 +1139,16 @@
+     {
+       imageToDisplay = _cell_image;
+       titleToDisplay = [self attributedTitle];
++    }
++
++  // The default GNUstep theme adds an automatic Return-key image. Tiger
++  // conveys the default with its face, while preserving application images.
++  if (selectedButtonTheme(self) && [[self keyEquivalent] isEqualToString: @"\r"] &&
++      (imageToDisplay == [NSImage imageNamed: @"common_ret"] ||
++       imageToDisplay == [NSImage imageNamed: @"common_retH"]))
++    {
++      imageToDisplay = nil;
++      ipos = NSNoImage;
+     }
+ 
+   if (imageToDisplay && ipos != NSNoImage)
+@@ -1393,6 +1426,10 @@
+         break;
+     }
+   
++  GSTheme *selected = selectedButtonTheme(self);
++  if (selected)
++    return [selected buttonSize: self content: s];
++
+   // Get border size
+   if (_cell.is_bordered)
+     {
+@@ -1450,6 +1487,10 @@
+ 
+ - (NSRect) drawingRectForBounds: (NSRect)theRect
+ {
++  GSTheme *selected = selectedButtonTheme(self);
++  if (selected)
++    return [selected buttonContentRect: self bounds: theRect];
++
+   if (_cell.is_bordered)
+     {
+       GSThemeMargins border;
+@@ -1536,6 +1577,35 @@
+  */
+ - (void) performClickWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
++  if (selectedButtonTheme(self))
++    {
++      if (![self isEnabled]) return;
++      RETAIN(self);
++      RETAIN(controlView);
++      NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow: 0.1];
++      @try
++        {
++          [self setNextState];
++          [self setHighlighted: YES];
++          [controlView displayRect: cellFrame];
++          [[controlView window] flushWindow];
++          if (_sound != nil) [_sound play];
++          [self _sendActionFrom: controlView];
++          if ([deadline timeIntervalSinceNow] > 0)
++            [[NSRunLoop currentRunLoop] runUntilDate: deadline];
++        }
++      @finally
++        {
++          [self setHighlighted: NO];
++          [controlView setNeedsDisplay: YES];
++          [controlView displayIfNeeded];
++          [[controlView window] flushWindow];
++          RELEASE(controlView);
++          RELEASE(self);
++        }
++      return;
++    }
++
+   if (_sound != nil)
+     {
+       [_sound play];
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -36,6 +36,7 @@
+ #import "AppKit/NSButtonCell.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSWindow.h"
++#import "GNUstepGUI/GSTheme.h"
+ 
+ #import "GSFastEnumeration.h"
+ 
+@@ -43,6 +44,12 @@
+ // class variables
+ //
+ static id buttonCellClass = nil;
++
++@interface GSTheme (NXTThemePushButton)
++- (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
++- (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
++- (void)setTrackingButton: (NSButton *)button;
++@end
+ 
+ @interface NSButtonCell (_NSButton_Private_)
+ - (BOOL) _isRadio;
+@@ -476,6 +483,42 @@
+ {
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
++}
++
++- (void) mouseDown: (NSEvent *)event
++{
++  GSTheme *theme = [GSTheme theme];
++  if ([theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)])
++    {
++      GSTheme *selected = [theme selectedPushButtonThemeForCell: _cell];
++      if (selected)
++        {
++          NSRect hit = [selected buttonHitRect: (NSButtonCell *)_cell bounds: [self bounds]
++                                 flipped: [self isFlipped]];
++          NSPoint point = [self convertPoint: [event locationInWindow] fromView: nil];
++          if (![self mouse: point inRect: hit]) return;
++          if (![self isEnabled]) return;
++          RETAIN(self);
++          [selected setTrackingButton: self];
++          @try
++            {
++              [super mouseDown: event];
++            }
++          @finally
++            {
++              [selected setTrackingButton: nil];
++              // A successful tracking loop may leave the last submitted
++              // backing frame highlighted. Commit the release explicitly.
++              [_cell setHighlighted: NO];
++              [self setNeedsDisplay: YES];
++              [self displayIfNeeded];
++              [[self window] flushWindow];
++              RELEASE(self);
++            }
++          return;
++        }
++    }
++  [super mouseDown: event];
+ }
+ 
+ - (void) keyDown: (NSEvent*)theEvent
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -333,6 +333,14 @@
+ @implementation	GSThemeMethod
+ @end
+ 
++/* The selected desktop theme supplies an optional independent button face. */
++@interface GSTheme (NXTThemeImplementation)
++- (BOOL)active;
++- (BOOL)setActive:(BOOL)value;
++- (void)readInitialTheme;
++- (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style;
++@end
++
+ @implementation GSTheme
+ 
+ static GSTheme			*defaultTheme = nil;
+@@ -540,6 +548,49 @@
+ + (GSTheme*) theme 
+ {
+   return theTheme;
++}
++
++static GSTheme *tigerTheme;
++static BOOL tigerThemeChecked;
++
++- (GSTheme *)tigerPushButtonTheme
++{
++  if (!tigerThemeChecked)
++    {
++      tigerThemeChecked = YES;
++      GSTheme *candidate = [GSTheme loadThemeNamed: @"Tiger"];
++      if ([candidate respondsToSelector: @selector(supportsButton:style:)] &&
++          [candidate respondsToSelector: @selector(active)] &&
++          [candidate respondsToSelector: @selector(setActive:)] &&
++          [candidate respondsToSelector: @selector(readInitialTheme)])
++        {
++          tigerTheme = RETAIN(candidate);
++          [tigerTheme readInitialTheme];
++        }
++    }
++  return tigerTheme;
++}
++
++- (BOOL)appearanceThemeAvailable:(NSString *)identifier
++{
++  return [identifier isEqual: @"nextstep"] ||
++    ([identifier isEqual: @"tiger"] && [self tigerPushButtonTheme] != nil);
++}
++
++- (BOOL)setAppearanceTheme:(NSString *)identifier
++{
++  if (![self appearanceThemeAvailable: identifier]) return NO;
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
++}
++
++- (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell
++{
++  if (![cell isKindOfClass: [NSButtonCell class]] || ![cell isBordered])
++    return nil;
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return [theme active] && [theme supportsButton: cell style: [(NSButtonCell *)cell bezelStyle]]
++    ? theme : nil;
+ }
+ 
+ - (void) activate
+--- a/Source/GSThemeDrawing.m
++++ b/Source/GSThemeDrawing.m
+@@ -98,6 +98,10 @@
+                      inFrame: (NSRect)aRect;
+ @end
+ 
++@interface GSTheme (NXTThemeButtonDrawing)
++- (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell;
++@end
++
+ @implementation	GSTheme (Drawing)
+ - (void) setKeyEquivalent: (NSString *)key 
+             forButtonCell: (NSButtonCell *)cell
+@@ -130,6 +134,12 @@
+   GSDrawTiles	*tiles = nil;
+   NSColor	*color = nil;
+   NSString	*name = [self nameForElement: cell];
++  GSTheme *selected = [self selectedPushButtonThemeForCell: cell];
++  if (selected)
++    {
++      [selected drawButton: frame in: cell view: view style: style state: state];
++      return;
++    }
+ 
+   if (name == nil)
+     {
+@@ -319,6 +329,9 @@
+ - (void) drawFocusFrame: (NSRect) frame view: (NSView*) view
+ {
+   GSDrawTiles *tiles = [self tilesNamed: @"NSFocusRing" state: GSThemeNormalState];
++  if ([view isKindOfClass: [NSButton class]] &&
++      [self selectedPushButtonThemeForCell: [(NSButton *)view cell]]) return;
++
+ 
+   if (tiles == nil)
+     {    

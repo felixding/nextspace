@@ -1,0 +1,706 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -577,6 +577,12 @@
+     ([identifier isEqual: @"tiger"] && [self tigerPushButtonTheme] != nil);
+ }
+ 
++- (GSTheme *)selectedColorWellTheme
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(drawTigerColorWell:withBounds:)]?theme:nil;
++}
++
+ - (BOOL)setAppearanceTheme:(NSString *)identifier
+ {
+   if (![self appearanceThemeAvailable: identifier]) return NO;
+--- a/Source/NSColorWell.m
++++ b/Source/NSColorWell.m
+@@ -31,6 +31,8 @@
+ #include "config.h"
+ #import "AppKit/NSActionCell.h"
+ #import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSErrors.h"
+ #import "AppKit/NSBezierPath.h"
+ #import "AppKit/NSColorPanel.h"
+ #import "AppKit/NSColorWell.h"
+@@ -48,6 +50,22 @@
+ static NSString *GSColorWellDidBecomeExclusiveNotification =
+                     @"GSColorWellDidBecomeExclusiveNotification";
+ 
++/* Keep the activation order for nonexclusive wells without retaining views
++ * beyond their application-owned lifetime. All registration is on AppKit's
++ * event thread, and deactivation removes the entry. */
++static NSMutableArray *GSActiveColorWells;
++
++@interface GSTheme (NXTTigerColorWellDrawing)
++- (GSTheme *)selectedColorWellTheme;
++- (BOOL)drawTigerColorWell:(NSColorWell *)well withBounds:(NSRect)bounds;
++@end
++
++@interface NSColorWell (NXTTigerColorWellPrivate)
++- (BOOL)nxsThemedColorWell;
++- (void)nxsRegisterActiveColorWell;
++- (void)nxsSetPanelColor:(NSColor *)color sendAction:(BOOL)send;
++@end
++
+ @implementation NSColorWell
+ 
+ /*
+@@ -80,38 +98,55 @@
+    If exclusive is YES other NSColorWells are desacivated
+    (through notifications).</p><p>See Also: -deactivate</p>
+  */
++- (void) _exclusiveColorWellActivated: (NSNotification *)notification
++{
++  if ([notification object] != self) [self deactivate];
++}
++
++- (void)nxsColorWellWindowWillClose:(NSNotification *)notification
++{
++  id window=[notification object];
++  if (window==[self window] || ([NSColorPanel sharedColorPanelExists] && window==[NSColorPanel sharedColorPanel]))
++    [self deactivate];
++}
++
++- (void)nxsRegisterActiveColorWell
++{
++  if (_is_active) return;
++  if (!GSActiveColorWells) GSActiveColorWells=[NSMutableArray new];
++  [GSActiveColorWells addObject:[NSValue valueWithNonretainedObject:self]];
++  NSNotificationCenter *nc=[NSNotificationCenter defaultCenter];
++  [nc addObserver:self selector:@selector(_exclusiveColorWellActivated:)
++             name:GSColorWellDidBecomeExclusiveNotification object:nil];
++  [nc addObserver:self selector:@selector(_takeColorFromPanel:)
++             name:NSColorPanelColorDidChangeNotification object:nil];
++  [nc addObserver:self selector:@selector(nxsColorWellWindowWillClose:)
++             name:NSWindowWillCloseNotification object:nil];
++  _is_active=YES;
++}
++
+ - (void) activate: (BOOL)exclusive
+ {
+-  NSNotificationCenter	*nc = [NSNotificationCenter defaultCenter];
+-  NSColorPanel		*colorPanel = [NSColorPanel sharedColorPanel];
+-
+-  if (exclusive == YES)
+-    {
+-      [nc postNotificationName: GSColorWellDidBecomeExclusiveNotification
+-                        object: self];
+-    }
+-
+-  [nc addObserver: self
+-         selector: @selector(deactivate)
+-             name: GSColorWellDidBecomeExclusiveNotification
+-           object: nil];
+-
+-  [nc addObserver: self
+-         selector: @selector(_takeColorFromPanel:)
+-             name: NSColorPanelColorDidChangeNotification
+-           object: nil];
+-
+-  [nc addObserver: self
+-         selector: @selector(deactivate)
+-             name: NSWindowWillCloseNotification
+-           object: colorPanel];
+-
+-  _is_active = YES;
+-
+-  [colorPanel setColor: _the_color];
+-  [colorPanel orderFront: self];
+-
+-  [self setNeedsDisplay: YES];
++  NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
++  NSColorPanel *panel = [NSColorPanel sharedColorPanel];
++  BOOL tiger = [self nxsThemedColorWell];
++  if (exclusive)
++    [nc postNotificationName: GSColorWellDidBecomeExclusiveNotification object: self];
++
++  if (!_is_active)
++    {
++      NSColorWell *first = [GSActiveColorWells count] ? [[GSActiveColorWells objectAtIndex:0] nonretainedObjectValue] : nil;
++      [self nxsRegisterActiveColorWell];
++      if (tiger && !exclusive && first)
++        [self takeColorFrom:first];
++      else
++        [panel setColor:_the_color];
++    }
++  else if (!tiger)
++    [panel setColor:_the_color];
++
++  [panel orderFront:self];
++  [self setNeedsDisplay:YES];
+ }
+ 
+ /**<p> Returns the current NSColor of the NSColorWell.</p>
+@@ -128,11 +163,14 @@
+  */
+ - (void) deactivate
+ {
++  if (!_is_active) return;
+   _is_active = NO;
+-
+-  [[NSNotificationCenter defaultCenter] removeObserver: self];
+-
+-  [self setNeedsDisplay: YES];
++  [GSActiveColorWells removeObject:[NSValue valueWithNonretainedObject:self]];
++  NSNotificationCenter *nc=[NSNotificationCenter defaultCenter];
++  [nc removeObserver:self name:GSColorWellDidBecomeExclusiveNotification object:nil];
++  [nc removeObserver:self name:NSColorPanelColorDidChangeNotification object:nil];
++  [nc removeObserver:self name:NSWindowWillCloseNotification object:nil];
++  [self setNeedsDisplay:YES];
+ }
+ 
+ - (void) dealloc
+@@ -165,6 +203,8 @@
+         {
+           return NSDragOperationCopy;
+         }
++      if ([self nxsThemedColorWell] && (sourceDragMask & NSDragOperationGeneric))
++        return NSDragOperationGeneric;
+     }
+  
+   return NSDragOperationNone;
+@@ -172,7 +212,7 @@
+ 
+ - (NSDragOperation) draggingSourceOperationMaskForLocal: (BOOL)flag
+ {
+-  return NSDragOperationCopy;
++  return [self nxsThemedColorWell] ? NSDragOperationGeneric | NSDragOperationCopy : NSDragOperationCopy;
+ }
+ 
+ - (void) drawRect: (NSRect)clipRect
+@@ -182,6 +222,12 @@
+       return;
+     }
+ 
++  GSTheme *tiger=[[GSTheme theme] selectedColorWellTheme];
++  if (tiger && [tiger drawTigerColorWell:self withBounds:[self bounds]])
++    {
++      _wellRect=NSInsetRect([self bounds],_is_bordered?5:2,_is_bordered?5:2);
++      return;
++    }
+   _wellRect = [[GSTheme theme] drawColorWellBorder: self
+                                withBounds: _bounds
+                                withClip: clipRect];
+@@ -208,6 +254,9 @@
+       [aCoder encodeObject: _the_color forKey: @"NSColor"];
+       // [aCoder encodeBool: _is_active forKey: @"NSEnabled"];
+       [aCoder encodeBool: _is_bordered forKey: @"NSIsBordered"];
++      [aCoder encodeBool: ![self isContinuous] forKey: @"NSIsNotContinuous"];
++      if ([self nxsThemedColorWell] && _is_active)
++        [aCoder encodeBool:YES forKey:@"NSIsActive"];
+       [aCoder encodeConditionalObject: _target forKey: @"NSTarget"];
+       [aCoder encodeConditionalObject: NSStringFromSelector(_action) forKey: @"NSAction"];
+     }
+@@ -226,6 +275,7 @@
+   self = [super initWithCoder: aDecoder];
+   if (self != nil)
+     {
++      BOOL restoreActive=NO;
+       if ([aDecoder allowsKeyedCoding])
+ 	{
+ 	  NSString *action;
+@@ -233,6 +283,13 @@
+ 	  ASSIGN(_the_color, [aDecoder decodeObjectForKey: @"NSColor"]);
+ 	  // _is_active =  [aDecoder decodeBoolForKey: @"NSEnabled"];
+ 	  _is_bordered = [aDecoder decodeBoolForKey: @"NSIsBordered"];
++          if ([aDecoder containsValueForKey:@"NSIsNotContinuous"] ||
++              ([self nxsThemedColorWell] && ![aDecoder containsValueForKey:@"NSCell"]))
++            [self setContinuous:![aDecoder decodeBoolForKey:@"NSIsNotContinuous"]];
++          if ([self nxsThemedColorWell] && [aDecoder containsValueForKey:@"NSEnabled"] &&
++              ![aDecoder containsValueForKey:@"NSCell"])
++            [self setEnabled:[aDecoder decodeBoolForKey:@"NSEnabled"]];
++          if ([self nxsThemedColorWell]) restoreActive=[aDecoder decodeBoolForKey:@"NSIsActive"];
+ 	  _target = [aDecoder decodeObjectForKey: @"NSTarget"];
+ 	  action = [aDecoder decodeObjectForKey: @"NSAction"];
+ 	  _action = NSSelectorFromString(action);
+@@ -243,6 +300,11 @@
+ 	{
+ 	  [aDecoder decodeValueOfObjCType: @encode(id) at: &_the_color];
+ 	  [aDecoder decodeValueOfObjCType: @encode(BOOL) at: &_is_active];
++          if ([self nxsThemedColorWell] && _is_active)
++            {
++              _is_active=NO;
++              restoreActive=YES;
++            }
+ 	  [aDecoder decodeValueOfObjCType: @encode(BOOL) at: &_is_bordered];
+ 	  [aDecoder decodeValueOfObjCType: @encode(id) at: &_target];
+ 	  // Undo RETAIN by decoder
+@@ -251,6 +313,13 @@
+ 	  [self registerForDraggedTypes:
+ 		  [NSArray arrayWithObjects: NSColorPboardType, nil]];
+ 	}
++      if (restoreActive)
++        {
++          [self nxsRegisterActiveColorWell];
++          if (_the_color && [NSColorPanel sharedColorPanelExists] &&
++              ![[[NSColorPanel sharedColorPanel] color] isEqual:_the_color])
++            [[NSColorPanel sharedColorPanel] setColor:_the_color];
++        }
+     }
+   return self;
+ }
+@@ -262,7 +331,13 @@
+     {
+       _is_bordered = YES;
+       _is_active = NO;
+-      _the_color = RETAIN([NSColor blackColor]);
++      if ([self nxsThemedColorWell])
++        {
++          _the_color=RETAIN([NSColor whiteColor]);
++          [self setContinuous:YES];
++        }
++      else
++        _the_color = RETAIN([NSColor blackColor]);
+ 
+       [self registerForDraggedTypes:
+ 	[NSArray arrayWithObjects: NSColorPboardType, nil]];
+@@ -289,12 +364,263 @@
+ 
+ - (BOOL) isOpaque
+ {
+-  // May not be opaque, due to themes
+-  return NO;
++  // Tiger reports the stock well as opaque whenever it is enabled.
++  return [self nxsThemedColorWell] ? [self isEnabled] : NO;
++}
++
++- (BOOL)nxsThemedColorWell
++{
++  return [[GSTheme theme] selectedColorWellTheme]!=nil;
++}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedColorWell]?NO:[super wantsDefaultClipping];
++}
++
++- (void)nxsInvalidateColorWellExterior
++{
++  if ([self nxsThemedColorWell] && [self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-4,-4) toView:[self superview]]];
++}
++
++- (void)nxsInvalidateColorWellRect:(NSValue *)value
++{
++  [self setNeedsDisplayInRect:[value rectValue]];
++}
++
++- (void)setNeedsDisplayInRect:(NSRect)rect
++{
++  if (![NSThread isMainThread])
++    {
++      [self performSelectorOnMainThread:@selector(nxsInvalidateColorWellRect:)
++                            withObject:[NSValue valueWithRect:rect] waitUntilDone:NO];
++      return;
++    }
++  if ([self nxsThemedColorWell] && !NSIsEmptyRect(NSIntersectionRect(rect,[self bounds])))
++    {
++      [super setNeedsDisplayInRect:[self bounds]];
++      [self nxsInvalidateColorWellExterior];
++    }
++  else [super setNeedsDisplayInRect:rect];
++}
++
++- (void)setFrame:(NSRect)frame
++{
++  BOOL changed=!NSEqualRects([self frame],frame);
++  if (changed) [self nxsInvalidateColorWellExterior];
++  [super setFrame:frame];
++  if (changed && [self nxsThemedColorWell]) [self setNeedsDisplay:YES];
++}
++
++- (void)setFrameOrigin:(NSPoint)origin
++{
++  BOOL changed=!NSEqualPoints([self frame].origin,origin);
++  if (changed) [self nxsInvalidateColorWellExterior];
++  [super setFrameOrigin:origin];
++  if (changed && [self nxsThemedColorWell]) [self setNeedsDisplay:YES];
++}
++
++- (void)setFrameSize:(NSSize)size
++{
++  BOOL changed=!NSEqualSizes([self frame].size,size);
++  if (changed) [self nxsInvalidateColorWellExterior];
++  [super setFrameSize:size];
++  if (changed && [self nxsThemedColorWell]) [self setNeedsDisplay:YES];
++}
++
++- (void)setHidden:(BOOL)hidden
++{
++  if (hidden!=[self isHidden]) [self nxsInvalidateColorWellExterior];
++  [super setHidden:hidden];
++  if (!hidden && [self nxsThemedColorWell]) [self setNeedsDisplay:YES];
++}
++
++- (void)viewWillMoveToSuperview:(NSView *)superview
++{
++  if (superview!=[self superview]) [self nxsInvalidateColorWellExterior];
++  [super viewWillMoveToSuperview:superview];
++}
++
++- (void)viewDidMoveToSuperview
++{
++  [super viewDidMoveToSuperview];
++  if ([self nxsThemedColorWell] && [self superview]) [self setNeedsDisplay:YES];
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  if ([self nxsThemedColorWell] && window != [self window])
++    {
++      [self nxsInvalidateColorWellExterior];
++      if (!window && _is_active)
++        [self performSelector:@selector(nxsDeactivateWindowlessWell:) withObject:nil afterDelay:0];
++    }
++  [super viewWillMoveToWindow:window];
++}
++
++- (void)nxsDeactivateWindowlessWell:(id)unused
++{
++  if (![self window]) [self deactivate];
++}
++
++- (void)sizeToFit
++{
++  if (![self nxsThemedColorWell] || [[self cell] class] != [NSControl cellClass])
++    [super sizeToFit];
++}
++
++- (void)setEnabled:(BOOL)enabled
++{
++  [super setEnabled:enabled];
++  NSWindow *window=[self window];
++  if (!enabled && [self nxsThemedColorWell] && [window firstResponder]==self)
++    [window makeFirstResponder:window];
++}
++
++- (BOOL)acceptsFirstResponder
++{
++  if (![self nxsThemedColorWell]) return [super acceptsFirstResponder];
++  return [self isEnabled] && !([NSColorPanel sharedColorPanelExists] && [self window]==[NSColorPanel sharedColorPanel]);
++}
++
++- (BOOL)becomeFirstResponder
++{
++  if (![self nxsThemedColorWell]) return [super becomeFirstResponder];
++  if (![self acceptsFirstResponder]) return NO;
++  [self setNeedsDisplay:YES];
++  NSAccessibilityPostNotification(self,NSAccessibilityFocusedUIElementChangedNotification);
++  return [super becomeFirstResponder];
++}
++
++- (BOOL)resignFirstResponder
++{
++  if ([self nxsThemedColorWell])
++    {
++      [self setNeedsDisplay:YES];
++      NSAccessibilityPostNotification(self,NSAccessibilityFocusedUIElementChangedNotification);
++    }
++  return [super resignFirstResponder];
++}
++
++- (void)becomeKeyWindow {if ([self nxsThemedColorWell]) [self setNeedsDisplay:YES];}
++- (void)resignKeyWindow {if ([self nxsThemedColorWell]) [self setNeedsDisplay:YES];}
++
++- (void)setFocusRingType:(NSFocusRingType)type
++{
++  [super setFocusRingType:type];
++  if ([self nxsThemedColorWell]) [self setNeedsDisplay:YES];
++}
++
++- (void)shiftModifySelection:(id)sender
++{
++  if (_is_active) [self deactivate]; else [self activate:NO];
++}
++
++- (void)altModifySelection:(id)sender {[self performClick:sender];}
++
++- (void)keyDown:(NSEvent *)event
++{
++  if ([self nxsThemedColorWell] && [self isEnabled] && [[event charactersIgnoringModifiers] isEqualToString:@" "] &&
++      !([event modifierFlags] & NSControlKeyMask))
++    {
++      if ([event modifierFlags]&NSAlternateKeyMask) [self altModifySelection:self];
++      else if ([event modifierFlags]&NSShiftKeyMask) [self shiftModifySelection:self];
++      else [self performClick:self];
++      return;
++    }
++  [super keyDown:event];
++}
++
++- (NSMenu *)menuForEvent:(NSEvent *)event
++{
++  if ([self nxsThemedColorWell])
++    {
++      NSMenu *menu=[[self cell] menuForEvent:event inRect:[self bounds] ofView:self];
++      if (menu) return menu;
++    }
++  return [super menuForEvent:event];
++}
++
++/* The real color well tracks activation and a possible color drag in the
++ * same mouse-down sequence. A shift click joins the existing activation
++ * group, and a completed drag restores its preceding activation state. */
++- (BOOL)nxsTracksTigerMouse
++{
++  // GNUstep's own color panel supplies distinct palette actions.
++  return [self nxsThemedColorWell] && (_is_bordered || ![_target isKindOfClass:[NSColorPanel class]]);
++}
++
++- (BOOL)nxsTrackColorWell:(NSEvent *)event
++{
++  if (![self nxsTracksTigerMouse]) return NO;
++  if (![self isEnabled]) return YES;
++  NSPoint start=[self convertPoint:[event locationInWindow] fromView:nil];
++  NSRect bounds=[self bounds],swatch=NSInsetRect(bounds,_is_bordered?5:2,_is_bordered?5:2);
++  BOOL drag=[self mouse:start inRect:swatch];
++  if (!_is_bordered)
++    {
++      if (drag) [NSColorPanel dragColor:_the_color withEvent:event fromView:self];
++      return YES;
++    }
++  BOOL previous=_is_active,shift=([event modifierFlags]&NSShiftKeyMask)!=0;
++  NSWindow *window=[self window];
++  RETAIN(self);
++  @try
++    {
++      NSEvent *tracking=event;
++      while (tracking)
++        {
++          NSPoint location=[self convertPoint:[tracking locationInWindow] fromView:nil];
++          BOOL inside=[self mouse:location inRect:bounds];
++          if ([tracking type]==NSLeftMouseUp)
++            {
++              [[self cell] setHighlighted:NO];
++              [self setNeedsDisplay:YES];
++              if (inside && [self isEnabled])
++                {
++                  if (shift) [self shiftModifySelection:self]; else [self performClick:self];
++                }
++              break;
++            }
++          BOOL preview=inside?(!previous||(!shift&&[GSActiveColorWells count]>1)):previous;
++          BOOL highlight=preview!=_is_active;
++          if ([[self cell] isHighlighted]!=highlight)
++            {
++              [[self cell] setHighlighted:highlight];
++              [self setNeedsDisplay:YES];
++              [[self superview] displayIfNeeded];
++              [window flushWindow];
++            }
++          tracking=[window nextEventMatchingMask:NSLeftMouseUpMask|NSLeftMouseDraggedMask];
++          if (tracking && drag)
++            {
++              NSPoint current=[self convertPoint:[tracking locationInWindow] fromView:nil];
++              CGFloat dx=current.x-start.x,dy=current.y-start.y;
++              if (dx*dx+dy*dy>9)
++                {
++                  [[self cell] setHighlighted:NO];
++                  [self setNeedsDisplay:YES];
++                  [[self superview] displayIfNeeded];
++                  [window flushWindow];
++                  [NSColorPanel dragColor:_the_color withEvent:tracking fromView:self];
++                  break;
++                }
++            }
++        }
++    }
++  @finally
++    {
++      [[self cell] setHighlighted:NO];
++      [self setNeedsDisplay:YES];
++      RELEASE(self);
++    }
++  return YES;
+ }
+ 
+ - (void) mouseDown: (NSEvent *)theEvent
+ {
++  if ([self nxsTrackColorWell:theEvent]) return;
+   //
+   // OPENSTEP 4.2 and OSX behavior indicates that the colorwell doesn't
+   // work when the widget is marked as disabled.
+@@ -321,6 +647,7 @@
+ 
+ - (void) mouseDragged: (NSEvent *)theEvent
+ {
++  if ([self nxsTracksTigerMouse]) return;
+   NSPoint point = [self convertPoint: [theEvent locationInWindow]
+ 			fromView: nil];
+   BOOL inside = [self mouse: point inRect: [self bounds]];
+@@ -356,6 +683,7 @@
+ 
+ - (void) mouseUp: (NSEvent *)theEvent
+ {
++  if ([self nxsTracksTigerMouse]) return;
+   NSPoint point = [self convertPoint: [theEvent locationInWindow]
+ 			fromView: nil];
+   BOOL inside = [self mouse: point inRect: [self bounds]];
+@@ -398,7 +726,18 @@
+ - (BOOL) performDragOperation: (id <NSDraggingInfo>)sender
+ {
+   NSPasteboard *pb = [sender draggingPasteboard];
+-         
++  if ([self nxsThemedColorWell])
++    {
++      if (![self isEnabled] || ![[pb types] containsObject:NSColorPboardType]) return NO;
++      NSColor *color=[NSColor colorFromPasteboard:pb];
++      if (!color) return NO;
++      if (![color isEqual:_the_color])
++        {
++          [self setColor:color];
++          [self sendAction:_action to:_target];
++        }
++      return YES;
++    }
+   NSDebugLLog(@"NSColorWell", @"%@: performDragOperation", self);
+   [self setColor: [NSColor colorFromPasteboard: pb]];
+   /* When our color is changed by having a new color dropped on us,
+@@ -435,7 +774,14 @@
+  */
+ - (void) setColor: (NSColor *)color
+ {
+-  ASSIGN(_the_color, color);
++  BOOL tiger=[self nxsThemedColorWell];
++  if (tiger)
++    {
++      NSParameterAssert(color!=nil);
++      if ([color isEqual:_the_color]) return;
++    }
++  if (tiger) ASSIGNCOPY(_the_color,color);
++  else ASSIGN(_the_color,color);
+   [self setNeedsDisplay: YES];
+   /*
+    * Experimentation with NeXTstep shows that when the color of an active
+@@ -447,8 +793,10 @@
+     {
+       NSColorPanel	*colorPanel = [NSColorPanel sharedColorPanel];
+ 
+-      [colorPanel setColor: _the_color];
+-    }
++      if (!tiger || ![[colorPanel color] isEqual:_the_color])
++        [colorPanel setColor:_the_color];
++    }
++  if (tiger) NSAccessibilityPostNotification(self,NSAccessibilityValueChangedNotification);
+ }
+ 
+ - (void) setObjectValue: (id)anObject
+@@ -466,16 +814,19 @@
+  */
+ - (void) takeColorFrom: (id)sender
+ {
+-  if ([sender respondsToSelector: @selector(color)])
+-    {
+-      [self setColor: [sender color]];
+-    }
++  if ([sender respondsToSelector:@selector(color)] && (![self nxsThemedColorWell] || [self isEnabled]))
++    [self setColor:[sender color]];
+ }
+ 
+ - (void) _takeColorFromPanel: (NSNotification *) notification
+ {
+   id sender = [notification object];
+-
++  if ([self nxsThemedColorWell])
++    {
++      if ([self isEnabled])
++        [self nxsSetPanelColor:[sender color] sendAction:(![sender isContinuous]||[self isContinuous])];
++      return;
++    }
+   if ([sender respondsToSelector: @selector(color)])
+     {
+       NSColor	*c = [(id)sender color];
+@@ -508,5 +859,81 @@
+   return _target;
+ }
+ 
++- (void)nxsSetPanelColor:(NSColor *)color sendAction:(BOOL)send
++{
++  if (!color || [color isEqual:[self color]]) return;
++  [self setColor:color];
++  if (send) [self sendAction:_action to:_target];
++}
++
+++ (BOOL)accessibilityIsSingleCelled {return NO;}
++- (BOOL)isAccessibilityElement {return [self nxsThemedColorWell];}
++- (NSString *)accessibilityRole {return NSAccessibilityColorWellRole;}
++- (NSString *)accessibilityLabel {return [self toolTip]?:@"Color well";}
++- (BOOL)isAccessibilityEnabled {return [self isEnabled];}
++- (BOOL)isAccessibilityFocused {return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;}
++- (id)accessibilityParent {return [self superview];}
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (id)accessibilityValue
++{
++  NSColor *color=[self color];
++  NSString *space=[color colorSpaceName];
++  if ([space isEqual:NSDeviceCMYKColorSpace])
++    return [NSString stringWithFormat:@"cmyk %g %g %g %g %g",[color cyanComponent],[color magentaComponent],
++      [color yellowComponent],[color blackComponent],[color alphaComponent]];
++  if ([space isEqual:NSNamedColorSpace])
++    return [NSString stringWithFormat:@"%@ %@",[color catalogNameComponent],[color colorNameComponent]];
++  if ([space isEqual:NSPatternColorSpace]) return nil;
++  if ([space isEqual:NSDeviceWhiteColorSpace] || [space isEqual:NSCalibratedWhiteColorSpace])
++    return [NSString stringWithFormat:@"rgb %g %g %g %g",[color whiteComponent],[color whiteComponent],
++      [color whiteComponent],[color alphaComponent]];
++  NSColor *rgb=([space isEqual:NSDeviceRGBColorSpace] || [space isEqual:NSCalibratedRGBColorSpace])?
++    color:[color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
++  return rgb?[NSString stringWithFormat:@"rgb %g %g %g %g",[rgb redComponent],[rgb greenComponent],
++    [rgb blueComponent],[rgb alphaComponent]]:nil;
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityTitleAttribute,NSAccessibilityValueAttribute,
++    NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,NSAccessibilityParentAttribute,
++    NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)name
++{
++  if ([name isEqual:NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([name isEqual:NSAccessibilityTitleAttribute]) return [self accessibilityLabel];
++  if ([name isEqual:NSAccessibilityValueAttribute]) return [self accessibilityValue];
++  if ([name isEqual:NSAccessibilityEnabledAttribute]) return @([self isEnabled]);
++  if ([name isEqual:NSAccessibilityFocusedAttribute]) return @([self isAccessibilityFocused]);
++  if ([name isEqual:NSAccessibilityParentAttribute]) return [self accessibilityParent];
++  if ([name isEqual:NSAccessibilityPositionAttribute]) return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if ([name isEqual:NSAccessibilitySizeAttribute]) return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)name {return NO;}
++- (id)accessibilityValueAttribute {return [self accessibilityValue];}
++- (NSString *)accessibilityRoleAttribute {return [self accessibilityRole];}
++- (BOOL)accessibilityIsValueAttributeSettable {return NO;}
++- (NSArray *)accessibilityActionNames {return @[NSAccessibilityPressAction];}
++- (NSString *)accessibilityActionDescription:(NSString *)action
++{
++  if ([action isEqual:NSAccessibilityPressAction])
++    return NSAccessibilityActionDescription(action)?:@"press";
++  [NSException raise:NSAccessibilityException format:@"Unsupported accessibility action %@",action];
++  return nil;
++}
++- (BOOL)accessibilityPerformPress
++{
++  [self performClick:self];return YES;
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  if ([action isEqual:NSAccessibilityPressAction]) [self accessibilityPerformPress];
++  else [NSException raise:NSAccessibilityException format:@"Unsupported accessibility action %@",action];
++}
++
+ @end
+ 
+--- a/Source/externs.m
++++ b/Source/externs.m
+@@ -48,6 +48,7 @@
+ // Global Exception Strings
+ //
+ APPKIT_DECLARE NSExceptionName NSAbortModalException = @"NSAbortModalException";
++APPKIT_DECLARE NSExceptionName NSAccessibilityException = @"NSAccessibilityException";
+ APPKIT_DECLARE NSExceptionName NSAbortPrintingException = @"NSAbortPrintingException";
+ APPKIT_DECLARE NSExceptionName NSAppKitIgnoredException = @"NSAppKitIgnoredException";
+ APPKIT_DECLARE NSExceptionName NSAppKitVirtualMemoryException = @"NSAppKitVirtualMemoryException";

@@ -1,0 +1,745 @@
+{
+  "name": "regular-slider",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.slider_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "cell_size": [
+    160,
+    27
+  ],
+  "input_sha256": {
+    "Tests/Tiger/Fitting/slider_reference.py": "28d5470ffa3f065ae121168b6204c61d0ba641c38fe3677db95806887591754a",
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+  },
+  "composition_export": {
+    "symbol": "slider",
+    "order": [
+      "rail",
+      "rail_disabled",
+      "thumb_idle",
+      "thumb_held",
+      "thumb_inactive",
+      "thumb_disabled",
+      "thumb_idle_halo"
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "regular-slider-intel-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "track_click",
+        "all_scales": true
+      },
+      {
+        "name": "drag_cancel_reentry",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_range",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_range",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_key_unfocused_64_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_min_released_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_min_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_max_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_isolated_track_settled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_min_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_midpoint_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_min_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_right_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_midpoint_fka_tab_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_replay_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "key-unfocused-64",
+      "name": "slider-key-unfocused-64",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/key-unfocused-64.png",
+        "phase": "idle",
+        "sha256": "32bb3cc4b90d90a30c72cdbd364f884d614cec437295c9292d542da0ee921926",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            47,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "32bb3cc4b90d90a30c72cdbd364f884d614cec437295c9292d542da0ee921926",
+        "125": "7404cce8876baf33b685cc217ffa0418f104de46a1cf624464a6b8761433473d",
+        "150": "5555e981a0da02994c42db1e2d2472eb03b465e5c43190bf0d1af0de5a2ab959",
+        "175": "04142e4b12083c2a934ef19cbf216716329a8ed074b76fd70ace961f3fb03afa",
+        "200": "55f5912dc23f15b19776e9752b83a2c9afe66d3548241289459c305c62523eec"
+      }
+    },
+    {
+      "id": "min-released",
+      "name": "slider-min-released",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/min-released.png",
+        "phase": "idle",
+        "sha256": "6c4d33a2c06dd9649d8f2567321afb1682148364d1708febc1ed0473d1bd23c0",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            3,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6c4d33a2c06dd9649d8f2567321afb1682148364d1708febc1ed0473d1bd23c0",
+        "125": "23b72426ef9c8ca50a294732435d5e86cf5a2e10233602b7ab105e045f7940eb",
+        "150": "1101517098d208d1e5711fab1abb82209bd5d628b6e5e6fd2ca9776870066319",
+        "175": "2c2da69e38cbe9bc1a3142c690d32db4702e50f902e0d8f4d40f35a3507d78b9",
+        "200": "b8ede2d53877ee352c6c86631114fc61ca7b5a572833f0f938c6d9b105ef16e8"
+      }
+    },
+    {
+      "id": "min-held",
+      "name": "slider-min-held",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/min-held.png",
+        "phase": "held",
+        "sha256": "b3188d31af0b2717ee4958f0fcbf1794bb165e24e1abc49b1ca96266a7890773",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_held_sha256": "581720ff14c6f3270524e8945736c9af85cddf5a2ed5c0d87acb7403d1668fbf"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_held",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            3,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b3188d31af0b2717ee4958f0fcbf1794bb165e24e1abc49b1ca96266a7890773",
+        "125": "545f16fe31684f0639a50b50271b2544be2c08790c19078f65066c0876afdb4b",
+        "150": "cd884e69e596cef3167b0e5950c23e1f02f8c40b0b467fc8bb1b169ed5801266",
+        "175": "ec26484e81c77c72e0dc7898f673258a8235eafb7085fa5d7656a70fcaee9ded",
+        "200": "945381f2ea7f189477276b339125f85ef743e44310b00f28495bb7676f8d12d9"
+      }
+    },
+    {
+      "id": "max-held",
+      "name": "slider-max-held",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/max-held.png",
+        "phase": "held",
+        "sha256": "5a218636b657f7a1b3173646ec52d6ed08bb7e9d346fdd2a86adc72fd131ecf4",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_held_sha256": "581720ff14c6f3270524e8945736c9af85cddf5a2ed5c0d87acb7403d1668fbf"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_held",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            136,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "5a218636b657f7a1b3173646ec52d6ed08bb7e9d346fdd2a86adc72fd131ecf4",
+        "125": "16d7a58c8b18e66590c35c6fd703711355c1db41ca4fec1952601f031e4ac9da",
+        "150": "545a2eff96f03af5350046cf80c9178cea244f1282ae748ff13e879a44b01ec4",
+        "175": "a5f7cd7adde461314dc8c6cb401a7588856ef5ec94e149acb310f6c08af97c70",
+        "200": "b6cffec32153ddae9601664990c2ac889ab5cb3ffe65b00c2963625280501fbc"
+      }
+    },
+    {
+      "id": "isolated-track-settled",
+      "name": "slider-isolated-track-settled",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/isolated-track-settled.png",
+        "phase": "idle",
+        "sha256": "1b399dde4c574a9439d7a78dd137bf56adf9095b627aff876d1a78cbf9b1ed8f",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            70,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1b399dde4c574a9439d7a78dd137bf56adf9095b627aff876d1a78cbf9b1ed8f",
+        "125": "adc6607be541c1a6e6ea151e80ba1415e3e037af2144ed44ee490fbb16ef8256",
+        "150": "9bcc7c7a96c21e9c6f19c70f3f323d1255f3d28a071b4b67a3c76678b55b24f1",
+        "175": "babbda6d9900b8f99a5e4e2eb99e983e4f0f6fc24db0c1d7c13d4449a96d81f0",
+        "200": "73f5d312c7b72de9a1d7b144620031a3a5620ff379db3bdbf8795d03bdee8a93"
+      }
+    },
+    {
+      "id": "inactive-min",
+      "name": "slider-inactive-min",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/inactive-min.png",
+        "phase": "inactive",
+        "sha256": "9fc774fd26f530530f1086636e3bf1180fd23fe5ed3548bde0e68d2b01b0fd21",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_inactive_sha256": "1a9301ffedf6d5f942d818cf1d5df9e7eb1219d3548eef2517c155e2af27d9e6"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_inactive",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            3,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9fc774fd26f530530f1086636e3bf1180fd23fe5ed3548bde0e68d2b01b0fd21",
+        "125": "36992ceffb86d97eafdce6c361351b3a78f5e460dbde1d81d9565bb7a2beace1",
+        "150": "be7a559558d09c0eedbc01a15124a36dba32b90373c2f84a007eac292bf59810",
+        "175": "a164301e84d9b201d2fe2ed2673bdc7ab3e148287c3866b9740ef01f090f2fce",
+        "200": "40ecedb8aef73929e596027e8187da9b28dc90bc97cf695030f14d8708896942"
+      }
+    },
+    {
+      "id": "midpoint-inactive",
+      "name": "slider-midpoint-inactive",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/midpoint-inactive.png",
+        "phase": "inactive",
+        "sha256": "5eed414200f77012e897643019027dd9bcb7e890be5b01d944c89f0a7094cfe0",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_inactive_sha256": "1a9301ffedf6d5f942d818cf1d5df9e7eb1219d3548eef2517c155e2af27d9e6"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_inactive",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            70,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "5eed414200f77012e897643019027dd9bcb7e890be5b01d944c89f0a7094cfe0",
+        "125": "4acc3ff1623a82e46314fe8af481d2babfb81d5c9ea5bbb3bf02d15f66ff32e3",
+        "150": "f0844c37fe5e30dd9605a9bc3008eb3845a1bfa8955f510ec8d3476d78e6e8bc",
+        "175": "6902776725046935a114d08624f96b8b25432f56407806cfffcdd7d5e7924e02",
+        "200": "9e5ad88d619778fa78ec3c133dfafaf6ff890c1eebc319d969ae58259118f246"
+      }
+    },
+    {
+      "id": "focused-min",
+      "name": "slider-focused-min",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/focused-min.png",
+        "phase": "idle",
+        "sha256": "7ed8d3cd152170c64b11019c7bd8a84c19d42991eb465a4396382d02f72ae83e",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267",
+        "thumb_idle_halo_mask_sha256": "31f75ef1ec627530343cd9d1c327cb0fafa0bf8d036dfc8524e63630e010e668",
+        "thumb_idle_halo_rgba_sha256": "89dd4b06a646b5faad1c99b0b7f1cfd54bc5ee331cc8705bd8ce3bc36e8b8a77"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            3,
+            3
+          ],
+          "width": 21,
+          "halo_inset": 3
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7ed8d3cd152170c64b11019c7bd8a84c19d42991eb465a4396382d02f72ae83e",
+        "125": "c80ebfdce8d5deb9c7e1f9e25e9184e32cb3d254e58adb441d6fe9b005fe5ec5",
+        "150": "d64ce498c7ec1cb775994bbb3e44ab2e7ab2d31326f58332265903e781beafed",
+        "175": "f978cef2153b14a11a1c406d576b0129dabff85b8d41c9e1505bc1589f6512cb",
+        "200": "94499291d698ca2d582bedb33bd1cd3853e6b0e5a576e1ab64d96e14051eaa18"
+      }
+    },
+    {
+      "id": "focused-right",
+      "name": "slider-focused-right",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/focused-right.png",
+        "phase": "idle",
+        "sha256": "93230738aca6550994509c99f0fcb1c6d6818faf7d6000117c348841f1dc319a",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267",
+        "thumb_idle_halo_mask_sha256": "31f75ef1ec627530343cd9d1c327cb0fafa0bf8d036dfc8524e63630e010e668",
+        "thumb_idle_halo_rgba_sha256": "89dd4b06a646b5faad1c99b0b7f1cfd54bc5ee331cc8705bd8ce3bc36e8b8a77"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            10,
+            3
+          ],
+          "width": 21,
+          "halo_inset": 3
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "93230738aca6550994509c99f0fcb1c6d6818faf7d6000117c348841f1dc319a",
+        "125": "62b1e2c64c79588db41611d156b70424397c594335aa4a8c51e39805b25b96b9",
+        "150": "f792df12ab4e7765c820c82f642a256ba5dcb2a478da0bef79915e2b3e7b4892",
+        "175": "6fe7cc4be6bc7313d67da83c3a845a4c023047d407bce990cbf605997c613462",
+        "200": "09137813364d1d0a31d8995939d26d359eacead4cd87cfbb70a9c51e9fb09ee1"
+      }
+    },
+    {
+      "id": "midpoint-fka-tab",
+      "name": "slider-midpoint-fka-tab",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/midpoint-fka-tab.png",
+        "phase": "idle",
+        "sha256": "e1b9dd7fce809f4eef2f907be9bf64d0038fc4b5ff7a583bdc3e63419c443a3b",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_sha256": "111085336b15a57fcc6a3a6b2966072ca41dbcaf4ba621e51053e2563a1f03f2",
+        "thumb_idle_sha256": "16a39d3d0d8f9c9c1f933154b9183431ff25ea17877519d61e1528bb28d33267",
+        "thumb_idle_halo_mask_sha256": "31f75ef1ec627530343cd9d1c327cb0fafa0bf8d036dfc8524e63630e010e668",
+        "thumb_idle_halo_rgba_sha256": "89dd4b06a646b5faad1c99b0b7f1cfd54bc5ee331cc8705bd8ce3bc36e8b8a77"
+      },
+      "layers": [
+        {
+          "profile": "rail",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_idle",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            70,
+            3
+          ],
+          "width": 21,
+          "halo_inset": 3
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e1b9dd7fce809f4eef2f907be9bf64d0038fc4b5ff7a583bdc3e63419c443a3b",
+        "125": "adcdf77d45c908f5bab84d16a2686d4afb95e144546103b0397430a67baedd9e",
+        "150": "24dfe2b68e370e46ddb414379e3389d6b667aa5bbccc933b5805628f60bdbdab",
+        "175": "7f70a0d81f6da99a4a8b29732a7bb189a49e758021d46d7f0fa65608cabc3f98",
+        "200": "43e54f634b1869351c2648d9c3840cf25542161107f135b7f66f32a53026cbe2"
+      }
+    },
+    {
+      "id": "disabled-replay",
+      "name": "slider-disabled-replay",
+      "reference": {
+        "path": ".aqua-tab-input/slider-intel-reference/frames/key-unfocused-64.png",
+        "phase": "disabled",
+        "source_replay": true,
+        "sha256": "9cc4925065dd5e9e22318120ffa56c06e8c5dd32ce54b35b09488e6cfd0ed709",
+        "backdrop_sha256": "1675a51d22eab9d1281c244e11abef3f0b27a127a081820464fec53da4ecb8f4",
+        "rail_disabled_sha256": "fac5784bb1dc327945f7bfde248de3310390a12f0037e98d622281bec7ee011e",
+        "thumb_disabled_sha256": "c957ff9f8a1685628305000f0a9edcd4e3390710a4d7eb5e09871b8be3181274"
+      },
+      "layers": [
+        {
+          "profile": "rail_disabled",
+          "cap_widths": [
+            4,
+            8,
+            4
+          ],
+          "origin": [
+            5,
+            10
+          ],
+          "width": 150
+        },
+        {
+          "profile": "thumb_disabled",
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "origin": [
+            47,
+            3
+          ],
+          "width": 21
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9cc4925065dd5e9e22318120ffa56c06e8c5dd32ce54b35b09488e6cfd0ed709",
+        "125": "b0666da4b68d16c28ed33f046e4b950a17fcec2c0e9ce35915c8bd03e0ee7999",
+        "150": "e87694d3a9231f9f05c22454403ccffb8f30f8775224464fe71842c33c09dfab",
+        "175": "19cf3b855c56cbfa9206cb59264a07d847e5d81c608e11fb4e3ea642511af765",
+        "200": "8f931f022f974b8ba2a05b652adeb93be3f029ad514270389d609613fa949fe9"
+      }
+    }
+  ],
+  "installed_adapter": "Fitting.range_installed",
+  "installed_range": {
+    "entry_point": "NXTTigerRasterSlider",
+    "guest_adapter": "guest_slider.py",
+    "sources": [
+      "SliderRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "states": [
+      {
+        "capture": "key-unfocused-64",
+        "operation": "installed_key_unfocused_64_pixels",
+        "original_case": "key-unfocused-64"
+      },
+      {
+        "capture": "min-released",
+        "operation": "installed_min_released_pixels",
+        "original_case": "min-released"
+      },
+      {
+        "capture": "min-held",
+        "operation": "installed_min_held_pixels",
+        "original_case": "min-held"
+      },
+      {
+        "capture": "max-held",
+        "operation": "installed_max_held_pixels",
+        "original_case": "max-held"
+      },
+      {
+        "capture": "isolated-track-settled",
+        "operation": "installed_isolated_track_settled_pixels",
+        "original_case": "isolated-track-settled"
+      },
+      {
+        "capture": "inactive-min",
+        "operation": "installed_inactive_min_pixels",
+        "original_case": "inactive-min"
+      },
+      {
+        "capture": "midpoint-inactive",
+        "operation": "installed_midpoint_inactive_pixels",
+        "original_case": "midpoint-inactive"
+      },
+      {
+        "capture": "focused-min",
+        "operation": "installed_focused_min_pixels",
+        "original_case": "focused-min"
+      },
+      {
+        "capture": "focused-right",
+        "operation": "installed_focused_right_pixels",
+        "original_case": "focused-right"
+      },
+      {
+        "capture": "midpoint-fka-tab",
+        "operation": "installed_midpoint_fka_tab_pixels",
+        "original_case": "midpoint-fka-tab"
+      },
+      {
+        "capture": "disabled-replay",
+        "operation": "installed_disabled_replay_pixels",
+        "original_case": "disabled-replay"
+      }
+    ]
+  }
+}

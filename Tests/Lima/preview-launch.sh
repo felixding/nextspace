@@ -13,6 +13,29 @@ if [ -f "$(dirname "$0")/preview-sharing.sh" ]; then
   fi
 fi
 
+if [ -f "$(dirname "$0")/preview-date-time.sh" ]; then
+  "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-date-time.sh
+fi
+
+if [ -f "$(dirname "$0")/preview-printers.sh" ]; then
+  "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-printers.sh
+fi
+
+if [ -f "$(dirname "$0")/preview-accounts.sh" ]; then
+  if ! "$vm_lima" shell --workdir / nextspace-gui sudo -n /bin/sh /workspace/Tests/Lima/preview-accounts.sh; then
+    echo "The Accounts service is unavailable in this preview." >&2
+  fi
+fi
+
+# The same distribution engines used by the installed Wayland session.
+if ! "$vm_lima" shell --workdir / nextspace-gui sh -c '
+  for package in fcitx5 fcitx5-rime librime-plugin-lua fcitx5-mozc unzip aspell-en; do
+    dpkg-query -W -f="\${Status}" "$package" 2>/dev/null | grep -q "install ok installed" || exit 1
+  done
+'; then
+  "$vm_lima" shell --workdir / nextspace-gui sudo -n /usr/bin/apt-get -qq install -y --no-install-recommends fcitx5 fcitx5-rime librime-plugin-lua fcitx5-mozc unzip aspell-en
+fi
+
 preview_password_status() {
   "$vm_lima" shell --workdir / nextspace-gui /bin/sh -c '
     [ -x /workspace/.build/native-ui/runtime-update/Login.app/Login ] && [ -r /etc/pam.d/swaylock ] &&
@@ -43,6 +66,9 @@ fi
 
 set -o pipefail
 mode_file="$vm_instance/preview-display-mode"
+if [ "${NEXTSPACE_REVIEW_BACKGROUND:-0}" = 1 ]; then
+  mode_file="$vm_instance/preview-background-display-mode"
+fi
 mode_stage=$(mktemp "$vm_instance/.preview-display-mode.XXXXXX")
 trap 'rm -f -- "$mode_stage"' EXIT
 carriage_return=$(printf '\r')
@@ -56,6 +82,7 @@ fi
   sudo -n /usr/bin/unshare --mount --propagation private -- /bin/sh /workspace/Tests/Lima/preview-app-runtime.sh \
   NEXTSPACE_PREVIEW_LOCKER="$preview_locker" NEXTSPACE_PREVIEW_APP=toolkit \
   NEXTSPACE_PREVIEW_REPORT_DISPLAY=1 \
+  NEXTSPACE_PREVIEW_DISPLAY_MODE="${NEXTSPACE_REVIEW_DISPLAY_MODE:-}" \
   NEXTSPACE_PREVIEW_SCALE="${NEXTSPACE_REVIEW_SCALE:-}" \
   NEXTSPACE_PREVIEW_SHARING_INTERFACE="$sharing_interface" \
   XKB_DEFAULT_OPTIONS=altwin:swap_alt_win python3 /workspace/Tests/Lima/preview-display.py \

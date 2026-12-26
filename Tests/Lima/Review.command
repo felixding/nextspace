@@ -6,21 +6,27 @@ checkout_dir=${NEXTSPACE_CHECKOUT:-$(CDPATH= cd -- "$(dirname -- "$0")/../.." &&
 export NEXTSPACE_CHECKOUT="$checkout_dir"
 support_dir="$checkout_dir/.build/preview-support"
 archive_name="nextspace-browser-controls-update.tar.gz"
-source_dir="$checkout_dir/.build/native-ui"
+source_dir="${NEXTSPACE_REVIEW_CANDIDATE_DIR:-$checkout_dir/.build/native-ui}"
 vm_lima="$support_dir/NEXTSPACE Preview.app/Contents/MacOS/limactl"
 export LIMA_HOME="$checkout_dir/.build/lima-home"
 
 units=''
 set_password=false
+background=${NEXTSPACE_REVIEW_BACKGROUND:-0}
+if [[ -n "${CODEX_THREAD_ID:-}" || -n "${NEXTSPACE_REVIEW_CANDIDATE_DIR:-}" ||
+      ( -z "${NEXTSPACE_REVIEW_BACKGROUND:-}" && ! -t 1 ) ]]; then
+  background=1
+fi
 for arg in "$@"; do
   case "$arg" in
+    --background) background=1 ;;
     --scale=1) units=120 ;;
     --scale=1.25) units=150 ;;
     --scale=1.5) units=180 ;;
     --scale=1.75) units=210 ;;
     --scale=2) units=240 ;;
     --set-password) set_password=true ;;
-    *) echo 'Usage: Review.command [--scale=1|1.25|1.5|1.75|2] [--set-password]' >&2; exit 2 ;;
+    *) echo 'Usage: Review.command [--background] [--scale=1|1.25|1.5|1.75|2] [--set-password]' >&2; exit 2 ;;
   esac
 done
 if [[ "$set_password" == true && (! -t 0 || ! -t 1) ]]; then
@@ -34,20 +40,16 @@ if [[ ! -x "$vm_lima" || ! -f "$support_dir/Start.command" ]]; then
   exit 1
 fi
 
-display=$(osascript -l JavaScript -e '
-    ObjC.import("AppKit");
-    ObjC.import("CoreGraphics");
-    const screens = $.NSScreen.screens;
-    const id = screen => Number(ObjC.unwrap(screen.deviceDescription.objectForKey("NSScreenNumber")));
-    let screen = $.NSScreen.mainScreen;
-    for (let i = 0; i < screens.count; i++) {
-        const candidate = screens.objectAtIndex(i);
-        if ($.CGDisplayIsBuiltin(id(candidate))) { screen = candidate; break; }
-    }
-    const scale = screen.backingScaleFactor;
-    const size = screen.frame.size;
-    [id(screen), Math.round(size.width * scale), Math.round(size.height * scale), Math.round(120 * scale)].join(" ");
-')
+display_stamp="$LIMA_HOME/nextspace-gui/review-host-display"
+if [[ "$background" == 1 ]]; then
+  export NEXTSPACE_REVIEW_BACKGROUND=1
+  # The running VM already has a scanout. Follow it even if the user moves
+  # to another monitor or Space while the suite is running.
+  display=$(cat "$display_stamp" 2>/dev/null || echo '0 1920 1200 120')
+else
+  unset NEXTSPACE_REVIEW_BACKGROUND
+  display=$(osascript -l JavaScript "$checkout_dir/Tests/Lima/review-display.js")
+fi
 if [[ ! "$display" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ (120|240)$ ]]; then
   echo 'Could not determine the Mac display resolution and scaling.' >&2
   exit 1
@@ -56,8 +58,11 @@ read -r screen width height host_units <<< "$display"
 export NEXTSPACE_REVIEW_SCREEN="$screen"
 export NEXTSPACE_REVIEW_DISPLAY_MODE="${width}x${height}"
 export NEXTSPACE_REVIEW_SCALE="${units:-$host_units}"
-export NEXTSPACE_REVIEW_READY_PATH="$LIMA_HOME/nextspace-gui/preview-display-mode"
-display_stamp="$LIMA_HOME/nextspace-gui/review-host-display"
+if [[ "$background" == 1 ]]; then
+  unset NEXTSPACE_REVIEW_READY_PATH
+else
+  export NEXTSPACE_REVIEW_READY_PATH="$LIMA_HOME/nextspace-gui/preview-display-mode"
+fi
 
 staging_dir=$(mktemp -d "$checkout_dir/.build/nextspace-review.XXXXXX")
 cleanup() { rm -rf -- "$staging_dir"; }
@@ -120,15 +125,42 @@ printf 'Installing the preview update…\n'
 NEXTSPACE_REVIEW_ARCHIVE="$staging_dir/$archive_name" \
   bash "$checkout_dir/Tests/Lima/Update.command" "$support_dir"
 
-# The virtual GPU is configured when the VM starts. Reuse it only when the
-# host display is still the one it was started for.
+# The host agent owns the virtual GPU and its window. A saved display stamp
+# can survive a later VM start with a different executable or environment.
+running_review_display_matches() {
+  local agent_pid agent_command
+  [[ -f "$display_stamp" && "$(cat "$display_stamp")" == "$display" ]] || return 1
+  agent_pid=$(cat "$LIMA_HOME/nextspace-gui/ha.pid" 2>/dev/null) || return 1
+  [[ "$agent_pid" =~ ^[1-9][0-9]*$ ]] || return 1
+  agent_command=$(ps -E -ww -p "$agent_pid" -o command= 2>/dev/null) || return 1
+  [[ "$agent_command" == "$vm_lima hostagent "* &&
+     "$agent_command " == *" NEXTSPACE_REVIEW_SCREEN=$screen "* &&
+     "$agent_command " == *" NEXTSPACE_REVIEW_DISPLAY_MODE=$NEXTSPACE_REVIEW_DISPLAY_MODE "* &&
+     "$agent_command " == *" NEXTSPACE_REVIEW_READY_PATH=$NEXTSPACE_REVIEW_READY_PATH "* ]]
+}
+
 vm_state=$("$vm_lima" list --format '{{.Status}}' nextspace-gui)
-if [[ "$vm_state" == Running && (! -f "$display_stamp" || "$(cat "$display_stamp")" != "$display") ]]; then
+unset NEXTSPACE_REVIEW_HOST_LAUNCHER
+if [[ "$background" == 1 ]]; then
+  # An existing window agent watches this file even across guest sessions.
+  # Older archives write density changes to it. Use the checkout's Mac
+  # launcher in that case and leave the verified guest mount intact.
+  if ! grep -Fq NEXTSPACE_REVIEW_BACKGROUND "$support_dir/project/Tests/Lima/preview-launch.sh"; then
+    if ! grep -Fq NEXTSPACE_REVIEW_HOST_LAUNCHER "$support_dir/Start.command"; then
+      echo 'The existing preview launcher cannot isolate Mac display updates.' >&2
+      exit 1
+    fi
+    export NEXTSPACE_REVIEW_HOST_LAUNCHER="$checkout_dir/Tests/Lima/preview-launch.sh"
+  fi
+  printf 'Running the preview in the background.\n'
+elif [[ "$vm_state" == Running ]] && ! running_review_display_matches; then
   printf 'Restarting the preview to match your Mac display…\n'
   "$vm_lima" --tty=false stop nextspace-gui
 fi
-rm -f -- "$NEXTSPACE_REVIEW_READY_PATH"
-printf '%s\n' "$display" > "$display_stamp"
+if [[ "$background" != 1 ]]; then
+  rm -f -- "$NEXTSPACE_REVIEW_READY_PATH"
+  printf '%s\n' "$display" > "$display_stamp"
+fi
 cleanup
 trap - EXIT
 printf 'Launching the preview. Press Ctrl+C here to end it.\n'

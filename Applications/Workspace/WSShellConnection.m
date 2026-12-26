@@ -73,6 +73,7 @@ int WSConsumeShellDescriptor(void)
 - (void)bindShm:(struct wl_registry *)registry name:(uint32_t)name;
 - (void)recordResume;
 - (void)recordInputSettings:(NSDictionary *)settings;
+- (void)recordTrackpadSettings:(NSDictionary *)settings;
 - (void)recordBackground:(NSDictionary *)color;
 - (void)recordDesktop:(NSUInteger)index count:(NSUInteger)count;
 - (void)recordMove:(NSDictionary *)event;
@@ -239,6 +240,13 @@ static void shellInputResult(void *data, struct nextspace_shell_v1 *shell, uint3
   [(WSShellConnection *)data recordInputResult:[NSDictionary dictionaryWithObjectsAndKeys:
     shellNumber(serial), @"serial", [NSNumber numberWithBool:success], @"success", shellString(reason), @"reason", nil]];
 }
+static void shellTrackpad(void *data, struct nextspace_shell_v1 *shell, uint32_t tracking,
+    uint32_t scrolling, uint32_t options, uint32_t capabilities, uint32_t devices)
+{
+  [(WSShellConnection *)data recordTrackpadSettings:@{@"tracking":shellNumber(tracking),
+    @"scrolling":shellNumber(scrolling), @"options":shellNumber(options),
+    @"capabilities":shellNumber(capabilities), @"devices":shellNumber(devices)}];
+}
 static void shellBackground(void *data, struct nextspace_shell_v1 *shell,
     wl_fixed_t red, wl_fixed_t green, wl_fixed_t blue)
 {
@@ -318,6 +326,7 @@ static const struct nextspace_shell_v1_listener shellListener = {
   .window_thumbnail = shellWindowThumbnail,
   .running_application = shellRunningApplication, .application_closed = shellApplicationClosed,
   .window_application = shellWindowApplication,
+  .trackpad_settings = shellTrackpad,
 };
 static void registryGlobal(void *data, struct wl_registry *registry, uint32_t name,
     const char *interface, uint32_t version)
@@ -407,7 +416,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
   [_moveEvents release]; [_movingWindow release];
   [_outputs release]; [_pendingOutputs release]; [_outputResult release];
   [_outputReply release];
-  [_inputs release]; [_inputResult release]; [_background release];
+  [_inputs release]; [_inputResult release]; [_trackpadSettings release]; [_background release];
   [_gammaResult release];
   [_outputToken release]; [_outputLeaseResult release];
   [_screenshot release];
@@ -439,6 +448,11 @@ static BOOL shellRoundtrip(struct wl_display *display)
     if ([self refreshInputSettings]) result = [self inputSettings];
   } else if ([action isEqual:@"keyboard"]) result = [self setKeyboardSettings:[request objectForKey:@"settings"]];
   else if ([action isEqual:@"pointer"]) result = [self setPointerSettings:[request objectForKey:@"settings"]];
+  else if ([action isEqual:@"trackpad"]) {
+    id settings = [request objectForKey:@"settings"];
+    if ([settings isKindOfClass:[NSDictionary class]])
+      result = [self setTrackpadSettings:[settings objectForKey:@"trackpad"]];
+  }
   else if ([action isEqual:@"gamma"]) result = [self setOutput:[request objectForKey:@"id"]
     gamma:[request objectForKey:@"settings"]];
   else if ([action isEqual:@"state"]) result = [self nextspaceDisplayState];
@@ -765,6 +779,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
   [_outputs release]; _outputs = [NSDictionary new];
   [_pendingOutputs removeAllObjects];
   [_inputs release]; _inputs = nil;
+  [_trackpadSettings release]; _trackpadSettings = nil;
   if (notify) [[NSNotificationCenter defaultCenter]
     postNotificationName:WSShellConnectionDidCloseNotification object:self];
 }
@@ -910,8 +925,18 @@ static BOOL shellRoundtrip(struct wl_display *display)
 }
 - (void)recordInputSettings:(NSDictionary *)settings
 {
+  if (_trackpadSettings) {
+    NSMutableDictionary *combined = [[settings mutableCopy] autorelease];
+    [combined setObject:_trackpadSettings forKey:@"trackpad"];
+    settings = combined;
+  }
   _inputsChanged |= ![_inputs isEqualToDictionary:settings];
   [_inputs release]; _inputs = [settings copy]; _inputBatchSequence++;
+}
+- (void)recordTrackpadSettings:(NSDictionary *)settings
+{
+  [_trackpadSettings release];
+  _trackpadSettings = [settings copy];
 }
 - (void)recordInputResult:(NSDictionary *)result
 {
@@ -1048,11 +1073,36 @@ static BOOL shellRoundtrip(struct wl_display *display)
   nextspace_shell_v1_set_pointer(_shell, _inputSerial, wl_fixed_from_double([speed doubleValue]), [profile unsignedIntValue]);
   return [self waitForInputResult:sequence];
 }
+- (NSDictionary *)setTrackpadSettings:(NSDictionary *)settings
+{
+  if (!_shell || _dispatching || nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_SET_TRACKPAD_SINCE_VERSION ||
+      ![settings isKindOfClass:[NSDictionary class]]) return nil;
+  id tracking = [settings objectForKey:@"tracking"], scrolling = [settings objectForKey:@"scrolling"];
+  id options = [settings objectForKey:@"options"];
+  for (id value in @[tracking ?: [NSNull null], scrolling ?: [NSNull null], options ?: [NSNull null]]) {
+    if (![value isKindOfClass:[NSNumber class]] || !isfinite([value doubleValue]) ||
+        [value doubleValue] < 0 || [value doubleValue] > UINT32_MAX ||
+        [value doubleValue] != [value longLongValue]) return nil;
+  }
+  NSUInteger sequence = _inputResultSequence;
+  if (++_inputSerial == 0) ++_inputSerial;
+  nextspace_shell_v1_set_trackpad(_shell, _inputSerial, [tracking unsignedIntValue],
+    [scrolling unsignedIntValue], [options unsignedIntValue]);
+  return [self waitForInputResult:sequence];
+}
+- (BOOL)supportsCaptureShortcuts
+{
+  return _shell && nextspace_shell_v1_get_version(_shell) >= NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN_SINCE_VERSION;
+}
+
 - (NSDictionary *)setShortcuts:(NSArray *)accelerators
 {
   if (!_shell || _dispatching || nextspace_shell_v1_get_version(_shell) < 12 ||
-      ![accelerators isKindOfClass:[NSArray class]] || [accelerators count] != 18) return nil;
-  uint32_t values[18][2] = {{0}};
+      ![accelerators isKindOfClass:[NSArray class]]) return nil;
+  NSUInteger count = [accelerators count];
+  if (count != NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN &&
+      (count != NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR + 1 || ![self supportsCaptureShortcuts])) return nil;
+  uint32_t values[NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR + 1][2] = {{0}};
   NSUInteger index = 0;
   for (id accelerator in accelerators) {
     if (![accelerator isKindOfClass:[NSString class]] || [accelerator length] > 128) return nil;
@@ -1072,7 +1122,7 @@ static BOOL shellRoundtrip(struct wl_display *display)
     }
     index++;
   }
-  struct wl_array wire = {.size = sizeof(values), .alloc = sizeof(values), .data = values};
+  struct wl_array wire = {.size = count * sizeof(values[0]), .alloc = sizeof(values), .data = values};
   NSUInteger sequence = _inputResultSequence;
   if (++_inputSerial == 0) ++_inputSerial;
   nextspace_shell_v1_set_shortcuts(_shell, _inputSerial, &wire);
@@ -1088,6 +1138,13 @@ static BOOL shellRoundtrip(struct wl_display *display)
 {
   if (!_shell || nextspace_shell_v1_get_version(_shell) < 15 || milliseconds < 1 || milliseconds > 60000) return NO;
   nextspace_shell_v1_set_double_click_time(_shell, (uint32_t)milliseconds);
+  [self flush]; return YES;
+}
+- (BOOL)setMouseWheelSpeed:(NSUInteger)speed primaryButtonOnRight:(BOOL)right
+{
+  if (!_shell || nextspace_shell_v1_get_version(_shell) < NEXTSPACE_SHELL_V1_SET_MOUSE_OPTIONS_SINCE_VERSION ||
+      speed < 1 || speed > 1000) return NO;
+  nextspace_shell_v1_set_mouse_options(_shell, (uint32_t)speed, right);
   [self flush]; return YES;
 }
 - (BOOL)setTitleAppearance:(NSDictionary *)appearance

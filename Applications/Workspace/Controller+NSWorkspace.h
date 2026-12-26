@@ -278,6 +278,7 @@ APPKIT_EXPORT NSString *NSShellCommandFileType;
     launched and NO otherwise.*/
 // --- [NSWorkspace _workspaceApplication]
 - (BOOL)launchApplication:(NSString *)appName showIcon:(BOOL)showIcon autolaunch:(BOOL)autolaunch;
+- (BOOL)launchLoginApplication:(NSString *)appName hidden:(BOOL)hidden;
 
 /** Returns NSDictionary with application information:
     @"NSApplicationPath" - The full path to the app, as a NSString object.

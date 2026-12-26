@@ -15,11 +15,14 @@ static void shortcut_context_update(struct nextspace_server *server)
     server->shortcut_view = view;
   }
   if (!view) return;
-  /* Modal toplevels may omit their app ID. Resolve through their xdg parent. */
-  struct wlr_xdg_toplevel *owner = view->xdg_toplevel;
-  while ((!owner->app_id || !*owner->app_id) && owner->parent)
-    owner = owner->parent;
-  wlr_foreign_toplevel_handle_v1_set_app_id(server->shortcut_handle, owner->app_id ?: "");
+  /* Modal toplevels can inherit their app ID from their parent. */
+  struct nextspace_toplevel *owner = view;
+  for (unsigned depth = 0; depth < 64 && !*view_app_id(owner); depth++) {
+    struct nextspace_toplevel *parent = policy_parent(owner);
+    if (!parent) break;
+    owner = parent;
+  }
+  wlr_foreign_toplevel_handle_v1_set_app_id(server->shortcut_handle, view_app_id(owner));
   wlr_foreign_toplevel_handle_v1_set_title(server->shortcut_handle, view_title(view) ?: "");
   wlr_foreign_toplevel_handle_v1_set_activated(server->shortcut_handle, true);
 }

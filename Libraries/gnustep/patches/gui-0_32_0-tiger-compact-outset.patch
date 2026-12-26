@@ -1,0 +1,29 @@
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -468,8 +468,25 @@
+ // The themed focus layer extends beyond the control's hit rectangle.
++- (BOOL) _nxsCompactRoundedButton
++{
++  CGFloat height = NSHeight([self bounds]);
++  return height >= 24 && height < 32 && [self _nxsThemedButton];
++}
++
+ - (BOOL) wantsDefaultClipping
+ {
+-  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell]) return NO;
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell] ||
++      [self _nxsCompactRoundedButton]) return NO;
+   return [super wantsDefaultClipping];
+ }
+ 
++// Legacy allocations need the same full exterior damage on pulse, press,
++// default-role changes and focus transitions.
++- (void) setNeedsDisplay: (BOOL)flag
++{
++  [super setNeedsDisplay: flag];
++  if (flag && [self superview] && [self _nxsCompactRoundedButton])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect: NSInsetRect([self bounds], -3, -3) toView: [self superview]]];
++}
++
+ - (void) _nxsInvalidateExteriorFocus

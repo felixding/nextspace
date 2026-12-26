@@ -1,0 +1,6220 @@
+{
+  "name": "stock-search-field",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.search_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/search_reference.py": "1b11028272b6df6baecb5ecd595aa3a81132dd1b0ae2120e0d004a292b92e615"
+  },
+  "composition_export": {
+    "symbol": "search",
+    "order": [
+      "bezel_regular_normal",
+      "paper_17",
+      "find_regular",
+      "find_regular_menu",
+      "cancel_regular",
+      "bezel_regular_dim",
+      "find_regular_dim",
+      "cancel_regular_dim",
+      "find_regular_menu_dim",
+      "cancel_regular_pressed",
+      "focus_regular_aqua",
+      "focus_regular_graphite",
+      "bezel_small_normal",
+      "paper_14",
+      "find_small",
+      "find_small_menu",
+      "cancel_small",
+      "bezel_small_dim",
+      "find_small_dim",
+      "cancel_small_dim",
+      "find_small_menu_dim",
+      "cancel_small_pressed",
+      "focus_small_aqua",
+      "focus_small_graphite",
+      "bezel_mini_normal",
+      "paper_12",
+      "find_mini",
+      "find_mini_menu",
+      "paper_11",
+      "cancel_mini",
+      "bezel_mini_dim",
+      "find_mini_dim",
+      "cancel_mini_dim",
+      "find_mini_menu_dim",
+      "cancel_mini_pressed",
+      "focus_mini_aqua",
+      "focus_mini_graphite",
+      "bezel_medium_normal",
+      "bezel_medium_dim",
+      "focus_medium_aqua",
+      "focus_medium_graphite",
+      "paper_16"
+    ]
+  },
+  "cases": [
+    {
+      "id": "regular_empty",
+      "name": "search-regular_empty",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          12,
+          128,
+          30
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              12,
+              128,
+              30
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "da7107ec67723c1bb8cf86ef9bfff8c330152ca25dd9d3090395a611c8109399",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "da7107ec67723c1bb8cf86ef9bfff8c330152ca25dd9d3090395a611c8109399",
+        "125": "6dc808002fab39423ed808e33acdaa29aa093f3b06436899ee87d08be904123c",
+        "150": "bfb28885e597b7a68293bc0a585fd00b773927dbb7e62c8f3a2e1556b60f01a8",
+        "175": "d780f65bc750a2903d48c0443f8fef90dd556c57a55d1ac982fefd5c0d607131",
+        "200": "a01dcc7bd0a3fd7f03e506bdfd4f86e46dbd56a44f4b73d27baf266a3e41a2f5"
+      }
+    },
+    {
+      "id": "regular_menu_empty",
+      "name": "search-regular_menu_empty",
+      "cell_size": [
+        65,
+        30
+      ],
+      "reference": {
+        "width": 57,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          76,
+          65,
+          30
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              76,
+              65,
+              30
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "69edf7fb5cb98bc59746642f398745dff5fbf587a6acdcf49e0cccf0339c03a0",
+        "backdrop_sha256": "fcbc41968217ae41f93f1a8289788febcadf86e87d73de4ff139ea613fed9187",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_menu_sha256": "877a03c6cfb2a3b61feaf5f80e52d4319cc4c4fa19ade0afae3d5233a8d25d83"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular_menu": {
+          "kind": "button",
+          "key": 69206016,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 57,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            30,
+            6
+          ],
+          "width": 12,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "69edf7fb5cb98bc59746642f398745dff5fbf587a6acdcf49e0cccf0339c03a0",
+        "125": "acabb16c549529b698b8be0eafa645b2e182c12944aacf3210dc1ff394a9cbed",
+        "150": "0a87829c80622919fe0c9caec7a191a6a31549bd5a21078e8c0cddfe3d3e8e3c",
+        "175": "0dcd3ebe317b5f4f805ec0d91288c1fa88a94f5c7ae493c0bb2b03874c8a5245",
+        "200": "119d49be7d26894c751855e3870bb2619d8bf1084327034ee575daef2d2ddaeb"
+      }
+    },
+    {
+      "id": "regular_blank_cancel",
+      "name": "search-regular_blank_cancel",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "103a882c845a8f33b1c24eb33a247aab5289014fd7948bb650b734a328590e27",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "cancel_regular_sha256": "5783521d6750caad5935ae3e332ee68cef4bce94052f1c1e59378b5d9d233452"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "cancel_regular": {
+          "kind": "button",
+          "key": 69730304,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular",
+          "origin": [
+            102,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "103a882c845a8f33b1c24eb33a247aab5289014fd7948bb650b734a328590e27",
+        "125": "971c5deab03677113577bc28bb903337e05b1e4cee82b652bdd7bf4a408d1980",
+        "150": "e038353a2ab658562d5e8367af4836cc9284f789a04c5aac2b7edc70db7defa8",
+        "175": "03d622c40bfb133cb0c521ba5002cf4b222a357f33003a5d8d71cdd1798e04a9",
+        "200": "745b30a8f48745c61ca136dadb35c963d0e81858796016a9b25262f6be62a8df"
+      }
+    },
+    {
+      "id": "regular_disabled",
+      "name": "search-regular_disabled",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": false,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "4f960cd88822789731c51d5defb13e5571aebe166eac88a41bb3ed77a54b9a91",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_dim_sha256": "7278ac123d363fee7bd780076f002ed0ff5f66bf0052dad800fd5bb6d07d9c6d",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_dim_sha256": "6707aaa81e8b015f9f70b4437a47fed2175714448f275ba57610063c3bb82557",
+        "cancel_regular_dim_sha256": "5e99b88406d95ef721809604a42041fe562687bf39ba063b0e7848acd3b8f66e"
+      },
+      "materials": {
+        "bezel_regular_dim": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": true
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular_dim": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": true
+        },
+        "cancel_regular_dim": {
+          "kind": "button",
+          "key": 69730304,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular_dim",
+          "origin": [
+            102,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "4f960cd88822789731c51d5defb13e5571aebe166eac88a41bb3ed77a54b9a91",
+        "125": "1a66e10149f6715b5e4bf587c0ca52a7a459375dc6b1e01477566b8121537993",
+        "150": "c2d583c83d798c85d8edfd4a7e3b7216b12bfe369027becec320d7f92f417823",
+        "175": "4cbfe4f3c098213c917a0aabc0c1c9d28462b86995d45d62afef0ddfb4142391",
+        "200": "60cf97b1c745b85f100039d6866be5de702cb26d76850d9811a0ae3cbd2c9694"
+      }
+    },
+    {
+      "id": "regular_disabled_menu",
+      "name": "search-regular_disabled_menu",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": false,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "c150fabb803f8a4e5d29634bad718634694a5a0719e86ee40d9ccbf563c633ca",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_dim_sha256": "7278ac123d363fee7bd780076f002ed0ff5f66bf0052dad800fd5bb6d07d9c6d",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_menu_dim_sha256": "73d43e6a30cb12c943077eeb96184fc1b443ecd48790c0f1f54752142fdf0da9"
+      },
+      "materials": {
+        "bezel_regular_dim": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": true
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular_menu_dim": {
+          "kind": "button",
+          "key": 69206016,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            30,
+            6
+          ],
+          "width": 75,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular_menu_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c150fabb803f8a4e5d29634bad718634694a5a0719e86ee40d9ccbf563c633ca",
+        "125": "6f723b519bc4cf1d9a900cc75d58e410dff434a4a7794153638fa1f2504ec154",
+        "150": "be86f4c541e5c42611cbb4683186c073034c72d12a6d28e19cc156920a85153f",
+        "175": "b68ac9d618f8dcda4ea71687f0623c256640d4f49d8fecb703bfcdd63d85c161",
+        "200": "a104cdb329d75f833f2305d940cea1e7b614698ab0dbdc93c134c7d02e1b1bfd"
+      }
+    },
+    {
+      "id": "regular_readonly",
+      "name": "search-regular_readonly",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": false,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "24d31b12257678b69a0b4d93cf04ad7f4ee9a8b8a7970a95f4c4f8f2fb0860d4",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_dim_sha256": "7278ac123d363fee7bd780076f002ed0ff5f66bf0052dad800fd5bb6d07d9c6d",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_menu_sha256": "877a03c6cfb2a3b61feaf5f80e52d4319cc4c4fa19ade0afae3d5233a8d25d83",
+        "cancel_regular_sha256": "5783521d6750caad5935ae3e332ee68cef4bce94052f1c1e59378b5d9d233452"
+      },
+      "materials": {
+        "bezel_regular_dim": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": true
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular_menu": {
+          "kind": "button",
+          "key": 69206016,
+          "disabled": false
+        },
+        "cancel_regular": {
+          "kind": "button",
+          "key": 69730304,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            30,
+            6
+          ],
+          "width": 75,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular",
+          "origin": [
+            102,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "24d31b12257678b69a0b4d93cf04ad7f4ee9a8b8a7970a95f4c4f8f2fb0860d4",
+        "125": "59af522cf1104ef27851731f391419180ebaa42fad77d69766e2ab59fd12f051",
+        "150": "3f948b21f533a601f8d9084665c20a7d8ba044126f5ddf55a6adf53e2c6d78bd",
+        "175": "ffccb78d71835382127ad63f8013d17a4fc96a16cdc14627f8bc97a14f6b1ea3",
+        "200": "3c8999c498ce684622390799f27b05fd10fe969b6949886e85e61a2a15cdb5d7"
+      }
+    },
+    {
+      "id": "regular_narrow",
+      "name": "search-regular_narrow",
+      "cell_size": [
+        46,
+        30
+      ],
+      "reference": {
+        "width": 38,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          152,
+          76,
+          46,
+          30
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              448,
+              76,
+              46,
+              30
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "5025788158641feab7d437665ec0ddf69b655d8c19818fb87ea7ff96a64abcf9",
+        "backdrop_sha256": "61bd5ba61dfa9aea067a4768918c1dd692c44c29f8361751f570957a87713a13",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "find_regular_menu_sha256": "877a03c6cfb2a3b61feaf5f80e52d4319cc4c4fa19ade0afae3d5233a8d25d83",
+        "cancel_regular_sha256": "5783521d6750caad5935ae3e332ee68cef4bce94052f1c1e59378b5d9d233452"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "find_regular_menu": {
+          "kind": "button",
+          "key": 69206016,
+          "disabled": false
+        },
+        "cancel_regular": {
+          "kind": "button",
+          "key": 69730304,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 38,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular",
+          "origin": [
+            20,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "5025788158641feab7d437665ec0ddf69b655d8c19818fb87ea7ff96a64abcf9",
+        "125": "805e90f4e4b25e1bca83c31496260471bf1754cd48bdebf6aba26fcb6e19b1a5",
+        "150": "16ff9ceb772586b947fa0ade41b9ee1bd7f151e7948a523b3106dffc6beb1ede",
+        "175": "42c7b9a60cc7f17d9a15398958f87806aca3562a9f6596a991f369c7831faecf",
+        "200": "0f25e575a5a5c063b2c57bbc4634dab3afedc11ec3de3eea64de33331203e33a"
+      }
+    },
+    {
+      "id": "regular_cancel_pressed",
+      "name": "search-regular_cancel_pressed",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": true,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "91d406be9cca1424466e4e4f1818c0baa693e7ebb6b23832c12485cbaea69a1d",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "cancel_regular_pressed_sha256": "2cdf9f387bee659cedf25aef77cfe82c341a8b4558a8e79f523d8e1474e13e26"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "cancel_regular_pressed": {
+          "kind": "button",
+          "key": 69730306,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular_pressed",
+          "origin": [
+            102,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "91d406be9cca1424466e4e4f1818c0baa693e7ebb6b23832c12485cbaea69a1d",
+        "125": "d2bafe50ae574008c348fd1d6a8d95ac913009dea7a2d28fe89ba588562fa4a2",
+        "150": "f7e9364512c190e3b2253a2c26a3ea75ab00f83d7492c63df8f85829cfeaec25",
+        "175": "19afb372f5dba9f2e5a6ac1322fab519695587c4274046fb05fa20660fde6faa",
+        "200": "3c098fdd96ef250a40599ab41e12110555ac1216f997f2f66b07a8099fe48a11"
+      }
+    },
+    {
+      "id": "regular_find_only",
+      "name": "search-regular_find_only",
+      "cell_size": [
+        207,
+        30
+      ],
+      "reference": {
+        "width": 199,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "a7e94f7eab313e910158e963241bcaab4f1c881a8b99737b0eec428adee7302d",
+        "backdrop_sha256": "c2e062244dcf89bd404f808eb680691776b27ea4aeb51d70f3d768386ac71155",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 171,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a7e94f7eab313e910158e963241bcaab4f1c881a8b99737b0eec428adee7302d",
+        "125": "f0f629fbb97060a8778a42a4089274667919311a66f2995ed1fdbb8118dd424f",
+        "150": "e77629861742400f03c67fafb1e1883626266947f3ce2857ad94708bc850c6e0",
+        "175": "51990f51e83dc3a1c64c6aabfedcf975121df3a8d33d7b112f6d6744a80f0bbd",
+        "200": "fd42bdd21c1bc8b72988ddcdc0ed46f50cc0fd5d858c9c6c0dc1df992b2626ba"
+      }
+    },
+    {
+      "id": "regular_no_buttons",
+      "name": "search-regular_no_buttons",
+      "cell_size": [
+        207,
+        30
+      ],
+      "reference": {
+        "width": 199,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "80503d40591d70c78ef88288fb7da9a35f89ebafd315b508663b4ec68124be31",
+        "backdrop_sha256": "c2e062244dcf89bd404f808eb680691776b27ea4aeb51d70f3d768386ac71155",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            14,
+            6
+          ],
+          "width": 179,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "80503d40591d70c78ef88288fb7da9a35f89ebafd315b508663b4ec68124be31",
+        "125": "8cf2629ffae46154ea2d007fbb52971065f1ec029e6e4e11d037ded7daa5b225",
+        "150": "2e6e3aeb8f91a1b02b9daa9fec76ffa3f45ca7a98fc90ff0d7778c38a269104b",
+        "175": "bf621c24973fc9c6c7653417c7ca47ad6489365c713865673290487ec1b22df4",
+        "200": "fd5048fb61df888905a01c8bec0ef419274d56dff771a468ca0cd82f1cf0db28"
+      }
+    },
+    {
+      "id": "regular_cancel_only",
+      "name": "search-regular_cancel_only",
+      "cell_size": [
+        207,
+        30
+      ],
+      "reference": {
+        "width": 199,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "0734e14f875271bf84877a4068e663e083a8fd47825d7668a3c102ec6cb28350",
+        "backdrop_sha256": "c2e062244dcf89bd404f808eb680691776b27ea4aeb51d70f3d768386ac71155",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "cancel_regular_sha256": "5783521d6750caad5935ae3e332ee68cef4bce94052f1c1e59378b5d9d233452"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "cancel_regular": {
+          "kind": "button",
+          "key": 69730304,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            14,
+            6
+          ],
+          "width": 170,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_regular",
+          "origin": [
+            181,
+            4
+          ],
+          "width": 22,
+          "cap_widths": [
+            0,
+            22,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0734e14f875271bf84877a4068e663e083a8fd47825d7668a3c102ec6cb28350",
+        "125": "ffbe25d11b23bb93789dedb7ed60e7640e0b2b1e8983b2486197bbe489e26a9a",
+        "150": "ec47645302b922a7ce34ab1c7e54f1400c4577669b84494faba589aa9b5745d2",
+        "175": "e0d19138d939456070fa53372078ea61ea066ef0dbf8673957f88144de680d59",
+        "200": "193547ef2010c95429daa71a5bea04ea811b72f56262c2833134a40b7b222c65"
+      }
+    },
+    {
+      "id": "regular_focus_aqua",
+      "name": "search-regular_focus_aqua",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-focus.ppm.gz",
+        "crop": [
+          1,
+          0,
+          128,
+          30
+        ],
+        "sha256": "9615c2df9c4acdc1ab0562970fb624379e9c0f9bc2750b71bece9f801a2b6532",
+        "backdrop_sha256": "b0c5b2b688256d381f366ddc453b3adcdd80003213a28f762a13d228c678dda2",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "focus_regular_aqua_sha256": "7b2c1563d06a275565036bc64226fac1b4876fec0ed881e76ccf2702104f1db3",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "focus_regular_aqua": {
+          "kind": "focus",
+          "part": 60,
+          "tint": 1
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_regular_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9615c2df9c4acdc1ab0562970fb624379e9c0f9bc2750b71bece9f801a2b6532",
+        "125": "f793644717692adbe9e1caabaee6fa4d4edb67253b3259c3bb1c8c1d70a4e3e7",
+        "150": "daf414f2a2a9704ee2f3187aed513639c30a5a2b0ffae80b20631618b83bcae8",
+        "175": "c60ce67c454baf60afeb30d4ad492e79999f59791a8be5d2a07deb6a974c8f5d",
+        "200": "53dc5812cf4138797dd3f3e8b6667a8c149b5745b913235b305e377502852279"
+      }
+    },
+    {
+      "id": "regular_focus_graphite",
+      "name": "search-regular_focus_graphite",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": true,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-graphite-focus.ppm.gz",
+        "crop": [
+          1,
+          0,
+          128,
+          30
+        ],
+        "sha256": "b974cc8b5cc1e5e7548362978540ce98a74a6cf8a6399e6c181fe61891abc70c",
+        "backdrop_sha256": "b0c5b2b688256d381f366ddc453b3adcdd80003213a28f762a13d228c678dda2",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "focus_regular_graphite_sha256": "3d3e8b2af9c3d1d354704ee9d9c02f423b69ce92f21e48f8b7a72f86cb67021d",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "focus_regular_graphite": {
+          "kind": "focus",
+          "part": 60,
+          "tint": 6
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_regular_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b974cc8b5cc1e5e7548362978540ce98a74a6cf8a6399e6c181fe61891abc70c",
+        "125": "6b85e293259585d1f52f29109a5fa8d5c4cc23b2a2433195f0c8fbbab6eab0b9",
+        "150": "c39decf526d6c7cff35345d2a7743989b9a08e0f1ee93404ef29f10e103e0ea8",
+        "175": "6b50154ac9f8ef88683b2949315d944715d438387239ab4f0d45ce22be8e3112",
+        "200": "6ed56455c1a1cc9880df860ec6faf859bd022ca775c6f6b534e129ce04fab50f"
+      }
+    },
+    {
+      "id": "regular_inactive",
+      "name": "search-regular_inactive",
+      "cell_size": [
+        128,
+        30
+      ],
+      "reference": {
+        "width": 120,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "da7107ec67723c1bb8cf86ef9bfff8c330152ca25dd9d3090395a611c8109399",
+        "backdrop_sha256": "5951e6784aa04d91415ea83d75911a0aaa46bf4e4028e7c54cd17f0bd4dbe8c8",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "da7107ec67723c1bb8cf86ef9bfff8c330152ca25dd9d3090395a611c8109399",
+        "125": "6dc808002fab39423ed808e33acdaa29aa093f3b06436899ee87d08be904123c",
+        "150": "bfb28885e597b7a68293bc0a585fd00b773927dbb7e62c8f3a2e1556b60f01a8",
+        "175": "d780f65bc750a2903d48c0443f8fef90dd556c57a55d1ac982fefd5c0d607131",
+        "200": "a01dcc7bd0a3fd7f03e506bdfd4f86e46dbd56a44f4b73d27baf266a3e41a2f5"
+      }
+    },
+    {
+      "id": "small_empty",
+      "name": "search-small_empty",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          108,
+          128,
+          27
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              108,
+              128,
+              27
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "a8c0801d56888fd839a999790d550bb7fa28236bac6e8b7cc4894732ff35fe3b",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a8c0801d56888fd839a999790d550bb7fa28236bac6e8b7cc4894732ff35fe3b",
+        "125": "3031ee5461cd3b6fce440cb6b8075dc68d117c1f69a209251b4de13e1f093eb3",
+        "150": "6912f531f0a7c5000f4ad63cf05eec4cdb48c1cb91ca2454392656fbeeb8733b",
+        "175": "ef24479685c6d02e54013a1d2d69d3ac84778084c6649ab9d149eb29ffb96d6e",
+        "200": "f9edfc07d48e5d9a4d648504e0d715a90c22e910bc0bf2c696506da4512f999c"
+      }
+    },
+    {
+      "id": "small_menu_empty",
+      "name": "search-small_menu_empty",
+      "cell_size": [
+        65,
+        27
+      ],
+      "reference": {
+        "width": 57,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          172,
+          65,
+          27
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              172,
+              65,
+              27
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "2a9021f8377d7e4ee42d39f2ccd3d6e767423757834084020b0c388f7b1d05ac",
+        "backdrop_sha256": "89cf0ed9edcd38551d20018e77266fc2ec1d9c5731b34a2adc125da0412781f5",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_menu_sha256": "07fb399f90ff4b0572fcdbcca84a0e1c77425782516d2d4940cf7ba356c44221"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small_menu": {
+          "kind": "button",
+          "key": 174063616,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 57,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            28,
+            7
+          ],
+          "width": 17,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2a9021f8377d7e4ee42d39f2ccd3d6e767423757834084020b0c388f7b1d05ac",
+        "125": "eccf17c5d5e23860f01240645033741b21beb304986b4bbd9f22ae54167f67cc",
+        "150": "61c6101ee7df0fe84aba41ebc7d8ef880ebd75d773062590359dd8292ed43908",
+        "175": "2d142b620105655ba18c5acad030ea0427f2a9eddb96bbced74f1fe9762d46c3",
+        "200": "25abe583515207c3fd31df8b94c26f10c97973c54511ad4febcf229f8b158699"
+      }
+    },
+    {
+      "id": "small_blank_cancel",
+      "name": "search-small_blank_cancel",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "6b5b0b61ea70ec4f32fdf57217c408fdc2bde3ec5d63e7e25fee3eb35007db7e",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d",
+        "cancel_small_sha256": "c7822ab051f7e6451d39c584fe6ac9543b13ef48f848de24204136899e67f37b"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        },
+        "cancel_small": {
+          "kind": "button",
+          "key": 174587904,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small",
+          "origin": [
+            105,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6b5b0b61ea70ec4f32fdf57217c408fdc2bde3ec5d63e7e25fee3eb35007db7e",
+        "125": "19648c6c24de983cdb5cd6eca742ca1bf4d30419f15367228038f50a23da9f3b",
+        "150": "2f912ecfcf644b8f3d96532c93bb943b091c75a1397900a31b3e353222774b11",
+        "175": "39747e57e6083c55556dbfc93bb76d85e7cf32907ee7572648d91d7f5eb9c39f",
+        "200": "ca9e237651c825a492928d2b39cd3371b6146e9506a5c66be8f9f01c81b48d71"
+      }
+    },
+    {
+      "id": "small_disabled",
+      "name": "search-small_disabled",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": false,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "c4f6622aa8e05c8a744cbadf7a07a897132eb098b09e3758fd5218ed366558f6",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_dim_sha256": "c06a9660a439d289523d627889b962ab41f2af283a9cf267b92dd33c7ca813a8",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_dim_sha256": "4183bab5ad88ab57795df199f7e19621a6cbc0ab46911afaac1e0d01536b2f75",
+        "cancel_small_dim_sha256": "9cf24974120f157c2a67045f44c944973d13d85cfd809e8dce5808ab80d3b94d"
+      },
+      "materials": {
+        "bezel_small_dim": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": true
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small_dim": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": true
+        },
+        "cancel_small_dim": {
+          "kind": "button",
+          "key": 174587904,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small_dim",
+          "origin": [
+            105,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c4f6622aa8e05c8a744cbadf7a07a897132eb098b09e3758fd5218ed366558f6",
+        "125": "2ad91d5fb38b7b2e9c36caea43a88eb0d6a4a0fcc58e18b17a1d4a75b30520ae",
+        "150": "18dbf8e8c2e3eef65d74d623b79fd9c090da3e650b7c8641badc6e26942c7ef7",
+        "175": "7236b82b50f2b310351dc1b9fefd7ba8091c79a7527923c9657f7345cd63b652",
+        "200": "2cfba3b40224ab1b8be7b6f1e05a2390cc3a6754b24d4bcda2ef6b395bf68452"
+      }
+    },
+    {
+      "id": "small_disabled_menu",
+      "name": "search-small_disabled_menu",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": false,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "72ebc359aba0003a4b71ddc2df8d830767c82ea4e6cc0ce33b5da4341ccf4a24",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_dim_sha256": "c06a9660a439d289523d627889b962ab41f2af283a9cf267b92dd33c7ca813a8",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_menu_dim_sha256": "249e48d4b4d07bd6bb6bca84ece396c90948e5ad3d69c414ad7f4fb9d648b3a7"
+      },
+      "materials": {
+        "bezel_small_dim": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": true
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small_menu_dim": {
+          "kind": "button",
+          "key": 174063616,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            28,
+            7
+          ],
+          "width": 80,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small_menu_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "72ebc359aba0003a4b71ddc2df8d830767c82ea4e6cc0ce33b5da4341ccf4a24",
+        "125": "c9163816239cade990cf163577a982cf38e0718b169ac0d90656d0ec7d6456a5",
+        "150": "804df4f35f2edaea1c32148e474797137ec20000acef482cd2ef28e516e49084",
+        "175": "b46b9d903a5564b211fbdc5d26273b5812c05f9f871fe733b872b09a146b985b",
+        "200": "fbae7ef081a97f53041cfc75a4027fac75fcb9fdfcb7e29604366ed5f50b403b"
+      }
+    },
+    {
+      "id": "small_readonly",
+      "name": "search-small_readonly",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": false,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "ed401b8c756ab846087a242234946e9fda1b75d64da0eb1c15443f0933e9e85c",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_dim_sha256": "c06a9660a439d289523d627889b962ab41f2af283a9cf267b92dd33c7ca813a8",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_menu_sha256": "07fb399f90ff4b0572fcdbcca84a0e1c77425782516d2d4940cf7ba356c44221",
+        "cancel_small_sha256": "c7822ab051f7e6451d39c584fe6ac9543b13ef48f848de24204136899e67f37b"
+      },
+      "materials": {
+        "bezel_small_dim": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": true
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small_menu": {
+          "kind": "button",
+          "key": 174063616,
+          "disabled": false
+        },
+        "cancel_small": {
+          "kind": "button",
+          "key": 174587904,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            28,
+            7
+          ],
+          "width": 80,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small",
+          "origin": [
+            105,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "ed401b8c756ab846087a242234946e9fda1b75d64da0eb1c15443f0933e9e85c",
+        "125": "c229820b54c15036057aa41495549506e574dca27137d74aca7bbd33146bf78a",
+        "150": "fa4165e411eaaf1cda77b114addf0f8ae95c31b0b8e18ea6921378d460170662",
+        "175": "12cd638d7027f13f050f9e987716ad3080dc483eec759855f69d2e1f0514ec9d",
+        "200": "999b1e3ba55474d12777e9bcf69e488cbc35f2d6a6d9adc593212126dd608f66"
+      }
+    },
+    {
+      "id": "small_narrow",
+      "name": "search-small_narrow",
+      "cell_size": [
+        46,
+        27
+      ],
+      "reference": {
+        "width": 38,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          152,
+          172,
+          46,
+          27
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              448,
+              172,
+              46,
+              27
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "66c3c55473599768d43eb4b44d605ca10498edf2c19a00ced22edb0f31f24bcc",
+        "backdrop_sha256": "337a483f4cc0891901998994b3e7ec23c92323ce8efb9a2c71edf40bbaf2778d",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "find_small_menu_sha256": "07fb399f90ff4b0572fcdbcca84a0e1c77425782516d2d4940cf7ba356c44221",
+        "cancel_small_sha256": "c7822ab051f7e6451d39c584fe6ac9543b13ef48f848de24204136899e67f37b"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "find_small_menu": {
+          "kind": "button",
+          "key": 174063616,
+          "disabled": false
+        },
+        "cancel_small": {
+          "kind": "button",
+          "key": 174587904,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 38,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_small_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small",
+          "origin": [
+            23,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "66c3c55473599768d43eb4b44d605ca10498edf2c19a00ced22edb0f31f24bcc",
+        "125": "0916f6699865c8d1743b4eda79b46271f7f0f7b5a0b75b92c5ca655e1ea27319",
+        "150": "101a3912f0b720ab18d028814d7e9b374ced00545ea6fd493a442c5d8f24fbbb",
+        "175": "71dd6c213eaa8174a76338391c5efe755c1d31782e260b6183568e71eff9cb3f",
+        "200": "37578b064ccd9adc8d35e51b6939c286dec07a80e3539ce8038947a17a958aaf"
+      }
+    },
+    {
+      "id": "small_cancel_pressed",
+      "name": "search-small_cancel_pressed",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": true,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "24a4bd1e50e0f4056550b42a3a5d835d263eeea980228f6fcbde2839bd397ca7",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d",
+        "cancel_small_pressed_sha256": "286d316af5247844d6154305611fc5ad2f34793f02c77867608c82c5bbed984c"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        },
+        "cancel_small_pressed": {
+          "kind": "button",
+          "key": 174587906,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small_pressed",
+          "origin": [
+            105,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "24a4bd1e50e0f4056550b42a3a5d835d263eeea980228f6fcbde2839bd397ca7",
+        "125": "d0eb17cc48294f8f11adf323265cae4df01e588e6bfd20394e132e7bfae3ff8f",
+        "150": "0810df6f51bc5c493a3447adbb62511246bd5f2e881da6715c9b139c8670dc84",
+        "175": "adf9de39adf3579de946ecc62af89ea90b9966630d66f4e52261759bbd10594b",
+        "200": "edaac51ed8f69dcaa45040c7041843da585f2f3d51d143d4f33428aeec7ca985"
+      }
+    },
+    {
+      "id": "small_find_only",
+      "name": "search-small_find_only",
+      "cell_size": [
+        207,
+        27
+      ],
+      "reference": {
+        "width": 199,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "12cd7ce054aaf6381f416e8e10815349eb45a7141bfc485a5d6633ca6a06ab54",
+        "backdrop_sha256": "dd0f5e17f80544c0c3d2d526a05fea5767d3a4c7ac752af39d21b88fee9249a7",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 172,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "12cd7ce054aaf6381f416e8e10815349eb45a7141bfc485a5d6633ca6a06ab54",
+        "125": "1de86437d82681991f143b31d7d749b1275eea1bf6e23f1a54aab32c31bd2c25",
+        "150": "4f5dda175d70a9f8896c33affb6da798c32816a27a67c0b8751df0058b16e73a",
+        "175": "da789e90be6c151b91a3815e1a9264f05ba3ff87f038de5d6cfb5f93a69bde33",
+        "200": "22dd45647032feec65ea174850f26b0e9d25fa1dc2b5a5fc5b758703f2d44bcf"
+      }
+    },
+    {
+      "id": "small_no_buttons",
+      "name": "search-small_no_buttons",
+      "cell_size": [
+        207,
+        27
+      ],
+      "reference": {
+        "width": 199,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "c69fba688770f0af9762fcdda33d03d4446021018bd54421205cd5f42f74fda9",
+        "backdrop_sha256": "dd0f5e17f80544c0c3d2d526a05fea5767d3a4c7ac752af39d21b88fee9249a7",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            13,
+            7
+          ],
+          "width": 181,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c69fba688770f0af9762fcdda33d03d4446021018bd54421205cd5f42f74fda9",
+        "125": "72955f78172143970d8c8a01cbdb9c01d49b34d5035894ce4e0554aedf24557c",
+        "150": "00ac8add2d3e88894ca45b0b1f7c8d81782ec88dfa3f3f8118fb0538e844bc93",
+        "175": "7dc8e230f47405a93f52a7cf6b4b3a3f9f427448655af5df106bd520af4119b6",
+        "200": "85ea35ecc2d19bc9bce3f185f16eb9a5ef723b1f0e00ec181f27df0bb30ebd87"
+      }
+    },
+    {
+      "id": "small_cancel_only",
+      "name": "search-small_cancel_only",
+      "cell_size": [
+        207,
+        27
+      ],
+      "reference": {
+        "width": 199,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "e97d0721cad48be62661380cb5e1a76725628396b9cb443657cfff7214c9e53f",
+        "backdrop_sha256": "dd0f5e17f80544c0c3d2d526a05fea5767d3a4c7ac752af39d21b88fee9249a7",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "cancel_small_sha256": "c7822ab051f7e6451d39c584fe6ac9543b13ef48f848de24204136899e67f37b"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "cancel_small": {
+          "kind": "button",
+          "key": 174587904,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            13,
+            7
+          ],
+          "width": 174,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_small",
+          "origin": [
+            184,
+            4
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e97d0721cad48be62661380cb5e1a76725628396b9cb443657cfff7214c9e53f",
+        "125": "19b5eb10034a6027e721be9f52e0ee840c335662521e90efd2e1ac72feed85c3",
+        "150": "636e88a25c99a4ab173716f2b6969cd8131d8319f75467e4f029c7ae80507f1a",
+        "175": "66ec81e7d101b04050314c6cb0a7b348c631c5daf875b5f418d86c86bd23b823",
+        "200": "6fa60c8efd565e0041f01c268979f134e269da2cb0e8474021919f0e15217986"
+      }
+    },
+    {
+      "id": "small_focus_aqua",
+      "name": "search-small_focus_aqua",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "221147bda484bc92ecce1d452319ba90e9748ade2e7fb8e2f915cf8bfcb521c1",
+        "backdrop_sha256": "c372cf4968593540ec39fc11f083fab7aca0aada7a6e42d9c4298ea7a4c8b86b",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "focus_small_aqua_sha256": "548cde284bbe738992117018243b7b09b4e0d00bc85a0b736a41144565ad1986",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "focus_small_aqua": {
+          "kind": "focus",
+          "part": 260,
+          "tint": 1
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_small_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "221147bda484bc92ecce1d452319ba90e9748ade2e7fb8e2f915cf8bfcb521c1",
+        "125": "2699aea0a80d8fff0da06facf2c72dbc4b6eca7bea20d3e0eebea311ef25f3d6",
+        "150": "6cea027e69f01d691d7d426f4e9b50b505ac265152423d44d532b0ddb0c9e3a5",
+        "175": "a9141094f06c6280109a1a4b4eceffd46d2226d03067eb4a14e7b9109d6ba3d6",
+        "200": "bb893f27b86af6804e64bd6ba12af92bb64e829d9d144ce32e2496cc26a2e499"
+      }
+    },
+    {
+      "id": "small_focus_graphite",
+      "name": "search-small_focus_graphite",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": true,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "7d293bc01bc08c35cdf9d7a95c59cf5f2aa94661b0f3a9ee6a0934809501a22b",
+        "backdrop_sha256": "c372cf4968593540ec39fc11f083fab7aca0aada7a6e42d9c4298ea7a4c8b86b",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "focus_small_graphite_sha256": "e04ebd95693a8adc456a0498c72f7fc44435e0db0b8a0aa49d2d88e21a568aa6",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "focus_small_graphite": {
+          "kind": "focus",
+          "part": 260,
+          "tint": 6
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_small_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7d293bc01bc08c35cdf9d7a95c59cf5f2aa94661b0f3a9ee6a0934809501a22b",
+        "125": "e6796ad50a0a433d560b997c4c7c007b2d9af54057149b9caefab794bbef9644",
+        "150": "d431714adab958db384e3cabf83f375da089c456ceb98cca5f7f96334e6ad854",
+        "175": "53b41d59474bf01b1d63d966e79ca567bff4ce0f53ad108dd42c796ff021f7ba",
+        "200": "66f070f8d64267c53f420b701cf1cd2136a0ac7606bb169ed64071c930059d8c"
+      }
+    },
+    {
+      "id": "small_inactive",
+      "name": "search-small_inactive",
+      "cell_size": [
+        128,
+        27
+      ],
+      "reference": {
+        "width": 120,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 1,
+        "text_height": 14,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "a8c0801d56888fd839a999790d550bb7fa28236bac6e8b7cc4894732ff35fe3b",
+        "backdrop_sha256": "91bfd4e61e1c468e821bdb9d3012680c7688d876b9f9aa2ecffe0240e8186434",
+        "bezel_small_normal_sha256": "7c08aec153f55a4e8ef51c9ac9e5f811c32ea87ac09861c640149c3487a20996",
+        "paper_14_sha256": "528ff50ab05e77bbbd224a9ec86165dbb6824a9a9efb544be0a1d57d5b416457",
+        "find_small_sha256": "f557e350235febeac7b4d271e188d1dc2803e9c67ccadb36de859c7a8da02e2d"
+      },
+      "materials": {
+        "bezel_small_normal": {
+          "kind": "bezel",
+          "part": 260,
+          "dim": false
+        },
+        "paper_14": {
+          "kind": "paper",
+          "height": 14
+        },
+        "find_small": {
+          "kind": "button",
+          "key": 173539328,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_small_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_14",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 86,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_small",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            24,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a8c0801d56888fd839a999790d550bb7fa28236bac6e8b7cc4894732ff35fe3b",
+        "125": "3031ee5461cd3b6fce440cb6b8075dc68d117c1f69a209251b4de13e1f093eb3",
+        "150": "6912f531f0a7c5000f4ad63cf05eec4cdb48c1cb91ca2454392656fbeeb8733b",
+        "175": "ef24479685c6d02e54013a1d2d69d3ac84778084c6649ab9d149eb29ffb96d6e",
+        "200": "f9edfc07d48e5d9a4d648504e0d715a90c22e910bc0bf2c696506da4512f999c"
+      }
+    },
+    {
+      "id": "mini_empty",
+      "name": "search-mini_empty",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          204,
+          128,
+          23
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              204,
+              128,
+              23
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "ebfb97a7d4e3c3cf5b4ae9829945e6097254b2c4d680463af7870ef6fe290958",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "ebfb97a7d4e3c3cf5b4ae9829945e6097254b2c4d680463af7870ef6fe290958",
+        "125": "cd0d6a0feb3eb8d26006f3981eb6968940ffd2636b5c7876fab25517726d7a88",
+        "150": "36a18550e1d4eb73dded77c80eea0cc12c2ee15ce400c266e09edfa3b1269beb",
+        "175": "13f5fcb44d715e0bfba81ae7fd2b53a0c488fbb81a418abecbffc1937e9574e8",
+        "200": "6592c83edc59536aeaa2b0c9e33d4299cd8a1c69b007e808462c880d27b931a0"
+      }
+    },
+    {
+      "id": "mini_menu_empty",
+      "name": "search-mini_menu_empty",
+      "cell_size": [
+        65,
+        23
+      ],
+      "reference": {
+        "width": 57,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+        "crop": [
+          14,
+          268,
+          65,
+          23
+        ],
+        "backdrop_captures": [
+          {
+            "path": ".aqua-tab-input/stock-search-field/native-aqua-idle.ppm.gz",
+            "crop": [
+              310,
+              268,
+              65,
+              23
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ]
+          }
+        ],
+        "sha256": "3c2635c9b045d96f13059cea5309aa724e1e3cf7ab265c1f92e36b0717996f8e",
+        "backdrop_sha256": "bf50c78d80c8e4f41653c4a389ae7cf21b37b551063e5ce283926e58f67f4916",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2",
+        "find_mini_menu_sha256": "7cb15a48cff6ff88b1d938fb413f8873ba8a8c8daefaf6738e4e425d2d049ae2"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        },
+        "find_mini_menu": {
+          "kind": "button",
+          "key": 278921216,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 57,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            25,
+            6
+          ],
+          "width": 24,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "3c2635c9b045d96f13059cea5309aa724e1e3cf7ab265c1f92e36b0717996f8e",
+        "125": "fa80fe5ad1970f65abce73e42a82b77ac80f3813fa9d97a4c0f905a86375966a",
+        "150": "97e747c47496a38d19b41053113f101772b5f2ed3f5cf4cdbb99a8bd3eca3fef",
+        "175": "802e0bac00e89825a1fc343256c99bd257a52fe83f200376927dc52e3fa8139c",
+        "200": "5cc81e00fe85ae44b67010fa217be9f1e6a00f5d454c98ebdfa59997737d8816"
+      }
+    },
+    {
+      "id": "mini_blank_cancel",
+      "name": "search-mini_blank_cancel",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "5e62cef706a8e142a3badfdb7e76e431b731560dbc7a9572e901482c57118a94",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7",
+        "cancel_mini_sha256": "fbdd71f4561f949fe8b898ec5175b6ccb428ca37e9666808a829a35e9deff79a"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        },
+        "cancel_mini": {
+          "kind": "button",
+          "key": 279445504,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini",
+          "origin": [
+            109,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "5e62cef706a8e142a3badfdb7e76e431b731560dbc7a9572e901482c57118a94",
+        "125": "ea89b6083eefdd10971fcf76c0bbdf2b43445b18f0d5e7e8a9fa44204d291996",
+        "150": "88188d804f62196a17f1fe240b5dfc72f782ea19e7bb1eb20c0ad519553ff708",
+        "175": "8c8dacd7f7bfed2d73d1d4a69c82c4e8b1c0fb207641d753eb77f0ad0d5ed7f5",
+        "200": "6debdf08424379d732535b4ba62012f9ed4258c3c2c43485c5ff6268cb660024"
+      }
+    },
+    {
+      "id": "mini_disabled",
+      "name": "search-mini_disabled",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": false,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "6eb2fffe0cb88fe9875d97b782f1331a75fca64de8ddbbeb26a9a4ed292b601a",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_dim_sha256": "ba65dd54371cb9e39954693475a273f8ef4011235f1330debbf0dcffba27ca1f",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "find_mini_dim_sha256": "e9658c66ae2cfb9f9859a9b69c6cbf2466672f1f623daa353791209690304790",
+        "cancel_mini_dim_sha256": "3e9d4236cdc7ca1b239353aff2c820c08f690eb2d56dcebf9bfda93781391380"
+      },
+      "materials": {
+        "bezel_mini_dim": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": true
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "find_mini_dim": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": true
+        },
+        "cancel_mini_dim": {
+          "kind": "button",
+          "key": 279445504,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini_dim",
+          "origin": [
+            109,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6eb2fffe0cb88fe9875d97b782f1331a75fca64de8ddbbeb26a9a4ed292b601a",
+        "125": "7c2f6fdbc1d36417a9268404508a7038d9f7fcd4025e62b7585f644955e8f48f",
+        "150": "cfe2d0addf190938fe6b59515dca54f609a6df835229e690d03fbff389028fce",
+        "175": "069f47a8c911491ebd2541fb83f67b0cdc1910c39bc3fd315ac6f1e65f1199b0",
+        "200": "67f9bbad9bb174223baaebd9f0bcdd8882eedf2a9bf253d8684632b63f3b61f9"
+      }
+    },
+    {
+      "id": "mini_disabled_menu",
+      "name": "search-mini_disabled_menu",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": false,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "308f0e5d6a4aefccbdf08d2893128885c45bc07c7c330d1057761dc652399bdd",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_dim_sha256": "ba65dd54371cb9e39954693475a273f8ef4011235f1330debbf0dcffba27ca1f",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2",
+        "find_mini_menu_dim_sha256": "82a95ff24f0f2a1588ac82eddfd515e996c341a6051e4a8263329f3e80684ead"
+      },
+      "materials": {
+        "bezel_mini_dim": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": true
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        },
+        "find_mini_menu_dim": {
+          "kind": "button",
+          "key": 278921216,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            25,
+            6
+          ],
+          "width": 87,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini_menu_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "308f0e5d6a4aefccbdf08d2893128885c45bc07c7c330d1057761dc652399bdd",
+        "125": "88a28331c3d70268866c2230d3a0935a587ee4e2ea9ffb2781e61c685e152fe7",
+        "150": "db2c65591c9748f4cddbd5506351f0f6788d60e2504e041a3fc5a2eb36acc738",
+        "175": "0a47909e0d5954083f57cff4eb0a5e29240d7e28b7f7b89fdd53a2ee11b74eb9",
+        "200": "85ed1773c768b863f06d8ac48403427fc989254833f9dcb966416548224df8de"
+      }
+    },
+    {
+      "id": "mini_readonly",
+      "name": "search-mini_readonly",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": false,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "a4a981cb343589ec1340517c3f2c4da9bc233c7ef2220b5fcdfe40b1f57986a8",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_dim_sha256": "ba65dd54371cb9e39954693475a273f8ef4011235f1330debbf0dcffba27ca1f",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "find_mini_menu_sha256": "7cb15a48cff6ff88b1d938fb413f8873ba8a8c8daefaf6738e4e425d2d049ae2",
+        "cancel_mini_sha256": "fbdd71f4561f949fe8b898ec5175b6ccb428ca37e9666808a829a35e9deff79a"
+      },
+      "materials": {
+        "bezel_mini_dim": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": true
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "find_mini_menu": {
+          "kind": "button",
+          "key": 278921216,
+          "disabled": false
+        },
+        "cancel_mini": {
+          "kind": "button",
+          "key": 279445504,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            25,
+            6
+          ],
+          "width": 87,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini",
+          "origin": [
+            109,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a4a981cb343589ec1340517c3f2c4da9bc233c7ef2220b5fcdfe40b1f57986a8",
+        "125": "58a3790a72ea69a717c5147324eda9f0f5cecc062d099cbe41e74ed6dfb4144a",
+        "150": "59da889e999ceac981f275f794e8eff20167726156e33ef776e29891ca61cdf3",
+        "175": "216cbc9443ad9288c06f496b38eb4dae33a4e2016de4e4d948c3490d966ac80c",
+        "200": "c7883df6466d068d5bb11b106a2065e733faec3d621d9df80634adfa9ff75720"
+      }
+    },
+    {
+      "id": "mini_narrow",
+      "name": "search-mini_narrow",
+      "cell_size": [
+        46,
+        23
+      ],
+      "reference": {
+        "width": 38,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": true,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "f223047b49d0d6025e1641626aa9da6d75a00bfcdca45347484216f5eb1aa856",
+        "backdrop_sha256": "a4f3bcf75febd9f7e086b44c0690c80420ab00596f0bdb0e12b9d98e59a34a62",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "find_mini_menu_sha256": "7cb15a48cff6ff88b1d938fb413f8873ba8a8c8daefaf6738e4e425d2d049ae2",
+        "cancel_mini_sha256": "fbdd71f4561f949fe8b898ec5175b6ccb428ca37e9666808a829a35e9deff79a"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "find_mini_menu": {
+          "kind": "button",
+          "key": 278921216,
+          "disabled": false
+        },
+        "cancel_mini": {
+          "kind": "button",
+          "key": 279445504,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 38,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            25,
+            6
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini_menu",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini",
+          "origin": [
+            27,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f223047b49d0d6025e1641626aa9da6d75a00bfcdca45347484216f5eb1aa856",
+        "125": "36b58f12b56b2dc75db504691faf1a289658df8e653d1d89166054df0bb1a71e",
+        "150": "28144e1ae7c3ca42f818afb79ddf29075990044a7a830def0cbc5569fe130d01",
+        "175": "a108b7623212f0e60af5923e4cd43a7ba18020d703d28729e02a0dff17c4517a",
+        "200": "12e6058c5f8fb732f34b76191cab24de03f859c09badf588a9dd81419426fe5e"
+      }
+    },
+    {
+      "id": "mini_cancel_pressed",
+      "name": "search-mini_cancel_pressed",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": true,
+        "pressed": true,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "c72d32583395f3dbcbb2b6b4424388fe9cd2199e83888f8a6381e9a06837fd9f",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7",
+        "cancel_mini_pressed_sha256": "a0fb039eaeba8bc94f896bb305f563bbf68a11befc82693a92e5c7817214a7c1"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        },
+        "cancel_mini_pressed": {
+          "kind": "button",
+          "key": 279445506,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini_pressed",
+          "origin": [
+            109,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c72d32583395f3dbcbb2b6b4424388fe9cd2199e83888f8a6381e9a06837fd9f",
+        "125": "f9b68bc3cf6c5093867c371c391270f1a6bfca5736016ac327c1805359dd6b4a",
+        "150": "21f348f1ab98c19111c9ebc133f5446f6f7604836d6a27f54d303ba663eae2da",
+        "175": "628079a46e0e4a85b77b1b4b56c5a61d329cb72f467214a98173d44aa2624cc0",
+        "200": "cf698029ea78eefeec10c733d451e0b88c5c7d28b0f81dd61c4781f714bf28dc"
+      }
+    },
+    {
+      "id": "mini_find_only",
+      "name": "search-mini_find_only",
+      "cell_size": [
+        207,
+        23
+      ],
+      "reference": {
+        "width": 199,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "74e328398622c46666677e646630d26eb69c001e44d94e5926de5a3b863a6aba",
+        "backdrop_sha256": "82423036a96d870195e0b1ff478000c1d27b296b5e05b53e9d7083756da64c78",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 176,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "74e328398622c46666677e646630d26eb69c001e44d94e5926de5a3b863a6aba",
+        "125": "b930bf73c04bcc93621828de580922a4e5c7337d53572895d70b6f028c21cee8",
+        "150": "a622f536e8a94885a509ea2a3fce351ebbb33da51ef26b8b0b52308425603683",
+        "175": "35ef795461cafebff9e043a01a3660dfbbf183f49b5a4e8b10ac20b851815f69",
+        "200": "60760ecd9481d0c13f6a465ab689b7a83a8404cf944580b59a4f60b5ef5ef541"
+      }
+    },
+    {
+      "id": "mini_no_buttons",
+      "name": "search-mini_no_buttons",
+      "cell_size": [
+        207,
+        23
+      ],
+      "reference": {
+        "width": 199,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": false,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "f4226e77ff91e8e7dd6e9e686210040f08204d4da0565c0ceffc1351a18d0edd",
+        "backdrop_sha256": "82423036a96d870195e0b1ff478000c1d27b296b5e05b53e9d7083756da64c78",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            12,
+            6
+          ],
+          "width": 183,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f4226e77ff91e8e7dd6e9e686210040f08204d4da0565c0ceffc1351a18d0edd",
+        "125": "6aec9eb2f84ea2ecde876c775a4dc2de3d3b1ca6df9f0249799085face6ebac6",
+        "150": "fcdfb082000b03d8ea3963d8958d3f3cd94e7afa190e5a78eabf49f3ae4953e0",
+        "175": "b0d1a816486796204728a2735ae4bdb064fee1744f8ef6911ef00267cc9fd9b9",
+        "200": "88dbee413e157c8b922929712cffbabd0518a1d61d52e2edcfae7f1668c1375f"
+      }
+    },
+    {
+      "id": "mini_cancel_only",
+      "name": "search-mini_cancel_only",
+      "cell_size": [
+        207,
+        23
+      ],
+      "reference": {
+        "width": 199,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": false,
+        "clear": true,
+        "nonempty": true,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 11,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "53caa99ced72fdefb0423b9bb795d5a4ca25ed52fe2357100ca10d565e1a215b",
+        "backdrop_sha256": "82423036a96d870195e0b1ff478000c1d27b296b5e05b53e9d7083756da64c78",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_11_sha256": "463d5921a6bfd5c98f6047f561495800372e627c07ce458c23b7ac164a22be51",
+        "cancel_mini_sha256": "fbdd71f4561f949fe8b898ec5175b6ccb428ca37e9666808a829a35e9deff79a"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_11": {
+          "kind": "paper",
+          "height": 11
+        },
+        "cancel_mini": {
+          "kind": "button",
+          "key": 279445504,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_11",
+          "origin": [
+            12,
+            6
+          ],
+          "width": 179,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "cancel_mini",
+          "origin": [
+            188,
+            4
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "53caa99ced72fdefb0423b9bb795d5a4ca25ed52fe2357100ca10d565e1a215b",
+        "125": "aec4c55126c693f2b307d4b10db8390fe99157f8789ef3c551069ae4fb30f8a8",
+        "150": "4387e37eb633d8674580f188e1c78ce7677e971c957d03edcbee29c865c8aacd",
+        "175": "a57b2f0825b614506cd27cea8f26d78eee726baaf1132a3a4474d7871b595488",
+        "200": "c00fe46f125ad226ae951ab526b24997f70eb57dcd9c02c3253f27dee0b7b36d"
+      }
+    },
+    {
+      "id": "mini_focus_aqua",
+      "name": "search-mini_focus_aqua",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "a6d2b15608921efeaf4a6f439751a3556ca28367ec2cb0d1705425a8d25eeec6",
+        "backdrop_sha256": "b3a69e287ea718d3ace6f1f4e3f309e25b97047574e6447c7735bb9beaec9813",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "focus_mini_aqua_sha256": "eee2fcaa3a3706b5e97168ece89725f0276f71d7e48761f00329c90b3828c0ac",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "focus_mini_aqua": {
+          "kind": "focus",
+          "part": 460,
+          "tint": 1
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_mini_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            17,
+            1,
+            17
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a6d2b15608921efeaf4a6f439751a3556ca28367ec2cb0d1705425a8d25eeec6",
+        "125": "4c17a5d6df69b0bf0351a59a972e2683f52248f1aa87728f3fdbb93cdc027dc5",
+        "150": "de7bd8d552f6a9592db930646763164f0fbc5e21d4a63b92fce029eaddc5264f",
+        "175": "d0f3335f8096d9b61895a2dba747a18abb37201ab7b0fe0bf6aa7b0bfa53f0f2",
+        "200": "4fb8e050f0be35d1ff9e77ca9650e04d93b5db54aff14b8c2a842847d1930b00"
+      }
+    },
+    {
+      "id": "mini_focus_graphite",
+      "name": "search-mini_focus_graphite",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": true,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "02841dafc043e85e66d4c801e2a1f1f646436a664c84a37ea134c9bb2c7433ae",
+        "backdrop_sha256": "b3a69e287ea718d3ace6f1f4e3f309e25b97047574e6447c7735bb9beaec9813",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "focus_mini_graphite_sha256": "11aa1e6c49327ffb9a2cb3197ae9a538cb768bde1dc21646a9f3547684698991",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "focus_mini_graphite": {
+          "kind": "focus",
+          "part": 460,
+          "tint": 6
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_mini_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            17,
+            1,
+            17
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "02841dafc043e85e66d4c801e2a1f1f646436a664c84a37ea134c9bb2c7433ae",
+        "125": "23f10209f74c9fa88814cc205586e43939555ac361f77956da44001e085248d3",
+        "150": "a90b16aa3aec35a35dfedfaa92fae4b1697c3cc1ea493c84b582bc31882fbd30",
+        "175": "76c79aeea2a44e2dc20270d3eaa4f8f079043944baf9c9f996fadc22e7797d1d",
+        "200": "72ed5c207a42817c47e35d07466a6019886a0b7ff453cbb76f419e11071afdfa"
+      }
+    },
+    {
+      "id": "mini_inactive",
+      "name": "search-mini_inactive",
+      "cell_size": [
+        128,
+        23
+      ],
+      "reference": {
+        "width": 120,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 2,
+        "text_height": 12,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "ebfb97a7d4e3c3cf5b4ae9829945e6097254b2c4d680463af7870ef6fe290958",
+        "backdrop_sha256": "a97b869bd2ec97bf8efa3116fb6b1f39ea88adbc976cb3d04a597d0a29d775e4",
+        "bezel_mini_normal_sha256": "3fbfacf9bc8ec1a33546661c3fdf668e9b191999e4a5ff31dc4604d3c05a20b7",
+        "paper_12_sha256": "80a76a18acf8cb64fec3a659ffc4bab4a87cd9a6fde4dab2161a8751d136c9d2",
+        "find_mini_sha256": "8a1ce963936e457ddf40605b7c9b57a3c8368dae5400d29ee04c092d4b1993d7"
+      },
+      "materials": {
+        "bezel_mini_normal": {
+          "kind": "bezel",
+          "part": 460,
+          "dim": false
+        },
+        "paper_12": {
+          "kind": "paper",
+          "height": 12
+        },
+        "find_mini": {
+          "kind": "button",
+          "key": 278396928,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_mini_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_12",
+          "origin": [
+            19,
+            6
+          ],
+          "width": 93,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_mini",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 21,
+          "cap_widths": [
+            0,
+            21,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "ebfb97a7d4e3c3cf5b4ae9829945e6097254b2c4d680463af7870ef6fe290958",
+        "125": "cd0d6a0feb3eb8d26006f3981eb6968940ffd2636b5c7876fab25517726d7a88",
+        "150": "36a18550e1d4eb73dded77c80eea0cc12c2ee15ce400c266e09edfa3b1269beb",
+        "175": "13f5fcb44d715e0bfba81ae7fd2b53a0c488fbb81a418abecbffc1937e9574e8",
+        "200": "6592c83edc59536aeaa2b0c9e33d4299cd8a1c69b007e808462c880d27b931a0"
+      }
+    },
+    {
+      "id": "medium_empty",
+      "name": "search-medium_empty",
+      "cell_size": [
+        128,
+        28
+      ],
+      "reference": {
+        "width": 120,
+        "height": 20,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "b2fdf8e951096a6c0921057eba85edf23332b56c53a378f92212746766134c24",
+        "backdrop_sha256": "1625aca711caafd5c9d89ce06f9ce93be258204a959ff91904a980198fbcb16b",
+        "bezel_medium_normal_sha256": "7f79d9576544eefeadb92a664bc6c30d3d9683256db946883431e5f73df50566",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_medium_normal": {
+          "kind": "bezel",
+          "part": 61,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_medium_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            5
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            3
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b2fdf8e951096a6c0921057eba85edf23332b56c53a378f92212746766134c24",
+        "125": "d874fee244e399a7461e6e4db88811fe295f961747fd572e3e7879ae21f2e5c7",
+        "150": "b2cfc9e802eb17afc9a6ffcb1df08b445576d9c2da87009deb2ef4dcfbfd410f",
+        "175": "874bce28cb72c3113f2c4f13307f86f397d5f21076abee751ec6d8acdccb71a4",
+        "200": "5ba9157dcb2d4b335cb7fc33ac0d1cab434d6816a67f4ee7a034436e7258feda"
+      }
+    },
+    {
+      "id": "medium_disabled",
+      "name": "search-medium_disabled",
+      "cell_size": [
+        128,
+        28
+      ],
+      "reference": {
+        "width": 120,
+        "height": 20,
+        "enabled": false,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "8eca8b68facf7e9cb1c60af26ddbb73f18af567ccd04a31e8f9db715c55135b7",
+        "backdrop_sha256": "1625aca711caafd5c9d89ce06f9ce93be258204a959ff91904a980198fbcb16b",
+        "bezel_medium_dim_sha256": "163685e0bc5e17d326e4c5d28115deaa8bbb685af4ad824a80184f22963a5bf6",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_dim_sha256": "6707aaa81e8b015f9f70b4437a47fed2175714448f275ba57610063c3bb82557"
+      },
+      "materials": {
+        "bezel_medium_dim": {
+          "kind": "bezel",
+          "part": 61,
+          "dim": true
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular_dim": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": true
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_medium_dim",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            16,
+            10
+          ]
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            5
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular_dim",
+          "origin": [
+            4,
+            3
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8eca8b68facf7e9cb1c60af26ddbb73f18af567ccd04a31e8f9db715c55135b7",
+        "125": "cee4df2001ef63acf41d097e2e380ff85dfa401f580710ddd26f128b18812be4",
+        "150": "dcd9aa7b38cac5bc3026453e84fc37597dce9bf6b1475bcb2bd49473ff438f83",
+        "175": "8586dd3696637d1b7a4b839eab764e55e3c0c8be0a148195b9eeea9d57090860",
+        "200": "ec476bf67de2fa5be1dbd2fe28972f9b7a2cf1f37c64a2574b7042617ce86b9c"
+      }
+    },
+    {
+      "id": "medium_focus_aqua",
+      "name": "search-medium_focus_aqua",
+      "cell_size": [
+        128,
+        28
+      ],
+      "reference": {
+        "width": 120,
+        "height": 20,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "8d34628ecc02584560f2dece392a30909bc4a2c54a55c7c2f4a15dd211da417a",
+        "backdrop_sha256": "1625aca711caafd5c9d89ce06f9ce93be258204a959ff91904a980198fbcb16b",
+        "bezel_medium_normal_sha256": "7f79d9576544eefeadb92a664bc6c30d3d9683256db946883431e5f73df50566",
+        "focus_medium_aqua_sha256": "d7ca0e41f198ba0660db51c54aa1832c6a630eafcce1554188316987c85cebba",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926"
+      },
+      "materials": {
+        "bezel_medium_normal": {
+          "kind": "bezel",
+          "part": 61,
+          "dim": false
+        },
+        "focus_medium_aqua": {
+          "kind": "focus",
+          "part": 61,
+          "tint": 1
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_medium_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_medium_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            17,
+            1,
+            17
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            3
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            5
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8d34628ecc02584560f2dece392a30909bc4a2c54a55c7c2f4a15dd211da417a",
+        "125": "ddcb33dbcff523f001e3b9f0ed5a97695d33e8e4fd24c60ac5c902481ddcb2a2",
+        "150": "915eae3d544a3e84ae14c19f520f41e48548c8b8f48bf9426af471c5da3fb20e",
+        "175": "1bf9992840936ac3c1baef3795053a809e3889c3204700a4bc6e59c3edc6aa99",
+        "200": "a40e41469800cd73bbf57295dc35cb5730e3590efeee6c3087d672ccce106158"
+      }
+    },
+    {
+      "id": "medium_focus_graphite",
+      "name": "search-medium_focus_graphite",
+      "cell_size": [
+        128,
+        28
+      ],
+      "reference": {
+        "width": 120,
+        "height": 20,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": true,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "21448b9d5493f7f5ef7b53c051b40c26c3d1eac8cf63b325610c10bf0875fa0b",
+        "backdrop_sha256": "1625aca711caafd5c9d89ce06f9ce93be258204a959ff91904a980198fbcb16b",
+        "bezel_medium_normal_sha256": "7f79d9576544eefeadb92a664bc6c30d3d9683256db946883431e5f73df50566",
+        "focus_medium_graphite_sha256": "b16436cf6a4a5aa6be578f95d9b2ccc07317eba26475539c08cffbefff5220da",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926"
+      },
+      "materials": {
+        "bezel_medium_normal": {
+          "kind": "bezel",
+          "part": 61,
+          "dim": false
+        },
+        "focus_medium_graphite": {
+          "kind": "focus",
+          "part": 61,
+          "tint": 6
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_medium_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 120,
+          "cap_widths": [
+            10,
+            1,
+            10
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_medium_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 128,
+          "cap_widths": [
+            17,
+            1,
+            17
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            3
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            5
+          ],
+          "width": 83,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "21448b9d5493f7f5ef7b53c051b40c26c3d1eac8cf63b325610c10bf0875fa0b",
+        "125": "3791c5cbee6a50cbd01e939b6ceba6d044086103484e0641d992392e86a41a79",
+        "150": "107b336bba76bc15c260d1a2ba68dc793bb5a9f3b94b566310b9ecfcd989d9eb",
+        "175": "b92dc23c7d298f3a94bb976febbb88c2999901e53a684c02fa9e53cedb1fcffa",
+        "200": "38f9afcbd28826dbab11d394a67b78e6413df5eeea51a4025f56e15b0705ea11"
+      }
+    },
+    {
+      "id": "regular_wide",
+      "name": "search-regular_wide",
+      "cell_size": [
+        207,
+        30
+      ],
+      "reference": {
+        "width": 199,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 17,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "f769465d2d56c1e935532c794f94ddcc928237ee1bf2e0cb7fa0b08d5520cdc8",
+        "backdrop_sha256": "c2e062244dcf89bd404f808eb680691776b27ea4aeb51d70f3d768386ac71155",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_17_sha256": "45711c71a8ea9075f812520ebd55ac5565beaa67a4a54b7f7768d156e728d926",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_17": {
+          "kind": "paper",
+          "height": 17
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_17",
+          "origin": [
+            22,
+            6
+          ],
+          "width": 162,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f769465d2d56c1e935532c794f94ddcc928237ee1bf2e0cb7fa0b08d5520cdc8",
+        "125": "0ec542467011e8642250b4bfffd18ea00a0281167f65819d9c2354e33f95a3df",
+        "150": "fc73bc871013b0918b2ffeb55ce89d97251d0eca23de8db9a33690e2713bc340",
+        "175": "eb82873a30b1bfc3a87af01adfff58f7789fd87e51b4f4eb4b5faa931279f2f5",
+        "200": "eca538ac92c7b2a752cfabd46679881d1ac6c27e319ca7faf2f7db401d09f644"
+      }
+    },
+    {
+      "id": "regular_default_12",
+      "name": "search-regular_default_12",
+      "cell_size": [
+        207,
+        30
+      ],
+      "reference": {
+        "width": 199,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 16,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "font_size": 12,
+        "background_rows": [
+          [
+            236,
+            236,
+            236
+          ],
+          [
+            236,
+            236,
+            236
+          ],
+          [
+            240,
+            240,
+            240
+          ],
+          [
+            240,
+            240,
+            240
+          ]
+        ],
+        "path": ".aqua-tab-input/stock-search-field/gtk3-height/native-active.png",
+        "crop": [
+          134,
+          532,
+          207,
+          30
+        ],
+        "sha256": "b65c6a94feb6328d5d01d421bb3ade9b59fe2f7f1a4f7792d53c0f679775687b",
+        "backdrop_sha256": "803f77b2ff823feb277948b25d756265d25fd0ea7f69943399ebe28aa3139672",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_16_sha256": "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_16": {
+          "kind": "paper",
+          "height": 16
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 199,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_16",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 162,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b65c6a94feb6328d5d01d421bb3ade9b59fe2f7f1a4f7792d53c0f679775687b",
+        "125": "31da820b996bb18726b0057203378c36b758f53d57c760dd973f1d10c621d906",
+        "150": "4b65d8088b31f14695b1158e4968d58776cce277152be942c7b0b5d83377801a",
+        "175": "926798e8e5e6da41ef192ea44b6835727a56b08e3bba1458debdbf041ee08dbc",
+        "200": "21d145b3e45a26d0e39b6c99f9ab5717fe86c75a739d26ba62e156f7c68314c3"
+      }
+    },
+    {
+      "id": "regular_focus_cleared",
+      "name": "search-regular_focus_cleared",
+      "cell_size": [
+        72,
+        30
+      ],
+      "reference": {
+        "width": 64,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": true,
+        "graphite": false,
+        "size": 0,
+        "text_height": 16,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "font_size": 12,
+        "sha256": "bb3e953cece771b47b0729ef136b6aa5170d0d99ba9d4ab389aadb3cc94328e6",
+        "backdrop_sha256": "5b49d9d8cfc5297fc3e7d02177866b1212599c820827ba94310d6e2728ac8f18",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "focus_regular_aqua_sha256": "7b2c1563d06a275565036bc64226fac1b4876fec0ed881e76ccf2702104f1db3",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a",
+        "paper_16_sha256": "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "focus_regular_aqua": {
+          "kind": "focus",
+          "part": 60,
+          "tint": 1
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        },
+        "paper_16": {
+          "kind": "paper",
+          "height": 16
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 64,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "focus_regular_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 72,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            4
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "profile": "paper_16",
+          "origin": [
+            22,
+            7
+          ],
+          "width": 27,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "bb3e953cece771b47b0729ef136b6aa5170d0d99ba9d4ab389aadb3cc94328e6",
+        "125": "b53b52aa7ca3a88c1791f9015adfc839240939807774798c5974ffba920e5530",
+        "150": "5b94320f58016773083d3020a530ed51206c54e99ddfb93e83150a26be2fd427",
+        "175": "6dee3f23ba968b89b6fe2f449795a425b206cb14c529eeaac22e4125720e8195",
+        "200": "75da0cb89f044fba50fa993a9faffe5819cd6b9dd7690c3393f9097f436c50ae"
+      }
+    },
+    {
+      "id": "regular_tall_12",
+      "name": "search-regular_tall_12",
+      "cell_size": [
+        284,
+        34
+      ],
+      "reference": {
+        "width": 276,
+        "height": 26,
+        "enabled": true,
+        "editable": true,
+        "menu": false,
+        "find": true,
+        "clear": true,
+        "nonempty": false,
+        "pressed": false,
+        "focused": false,
+        "graphite": false,
+        "size": 0,
+        "text_height": 16,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "font_size": 12,
+        "sha256": "64ea6d27f839dde7ef9b0903390b843257f2f1a08c9366b2f891941d9559075a",
+        "backdrop_sha256": "ba7cf26aac500c3172d6c4ed02c2b430d9b9adf46810c735bc2a2d25a5262a56",
+        "bezel_regular_normal_sha256": "97e63bec5390f7801d6076c98fa694e2e9ad2c080972efb77d2e1ee8b40b38e4",
+        "paper_16_sha256": "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7",
+        "find_regular_sha256": "c7c5799ef25f98097044ff7297a2d24b3c455e74cc8af0823dfb949fe54e541a"
+      },
+      "materials": {
+        "bezel_regular_normal": {
+          "kind": "bezel",
+          "part": 60,
+          "dim": false
+        },
+        "paper_16": {
+          "kind": "paper",
+          "height": 16
+        },
+        "find_regular": {
+          "kind": "button",
+          "key": 68681728,
+          "disabled": false
+        }
+      },
+      "layers": [
+        {
+          "profile": "bezel_regular_normal",
+          "origin": [
+            4,
+            6
+          ],
+          "width": 276,
+          "cap_widths": [
+            12,
+            1,
+            12
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "paper_16",
+          "origin": [
+            22,
+            9
+          ],
+          "width": 239,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "profile": "find_regular",
+          "origin": [
+            4,
+            6
+          ],
+          "width": 25,
+          "cap_widths": [
+            0,
+            25,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "64ea6d27f839dde7ef9b0903390b843257f2f1a08c9366b2f891941d9559075a",
+        "125": "ebfa16af3952cc649a6baf128daa8f2a4d821a5d724484227afe315ccc2c4033",
+        "150": "234becfef4da87b329577129ff6083748bd40fd144460a84a4b87c8f8b7f720b",
+        "175": "ab15b1f87be3b528fac17704b9762aae60935d38c095aff0dc2e98c393ce2763",
+        "200": "5f2b5c77076d7ecedefb234a7d3979cba1dfa68247a1627aa5822286f4591d4a"
+      }
+    }
+  ],
+  "qualification": {
+    "original_replays": [
+      "stock-search-field-reference",
+      "stock-search-field-default-font",
+      "stock-search-field-editor-reference",
+      "stock-search-field-accessibility",
+      "regular-field-intel-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "host_probes": [
+      {
+        "name": "search-field-metrics",
+        "sources": [
+          "Tests/Tiger/search-field-metrics.c",
+          "Libraries/NativeUI/Tiger/Fitted/SearchRenderer.c",
+          "Libraries/NativeUI/Tiger/Fitted/CapLayer.c",
+          "Libraries/NativeUI/Tiger/Fitted/CapComposition.c",
+          "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c",
+          "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c",
+          "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c"
+        ]
+      }
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_actions",
+        "all_scales": true
+      },
+      {
+        "name": "drag_cancel_reentry",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "readonly_action",
+        "all_scales": true
+      },
+      {
+        "name": "whole_search_return",
+        "all_scales": true
+      },
+      {
+        "name": "partial_search_timer",
+        "all_scales": true
+      },
+      {
+        "name": "immediate_empty",
+        "all_scales": true
+      },
+      {
+        "name": "escape_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "programmatic_actions",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_editing",
+        "all_scales": true
+      },
+      {
+        "name": "clipboard_undo",
+        "all_scales": true
+      },
+      {
+        "name": "tab_traversal",
+        "all_scales": true
+      },
+      {
+        "name": "live_editor_resize",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "recent_menu_selection",
+        "all_scales": true
+      },
+      {
+        "name": "recent_menu_clear_dismiss",
+        "all_scales": true
+      },
+      {
+        "name": "recent_autosave",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_text_children",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_search_menu",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_menu_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_blank_cancel_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_disabled_menu_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_readonly_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_narrow_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_cancel_pressed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_find_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_no_buttons_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_cancel_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_focus_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_focus_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_menu_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_blank_cancel_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_disabled_menu_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_readonly_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_narrow_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_cancel_pressed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_find_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_no_buttons_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_cancel_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_focus_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_focus_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_menu_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_blank_cancel_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_disabled_menu_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_readonly_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_narrow_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_cancel_pressed_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_find_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_no_buttons_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_cancel_only_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_focus_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_focus_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_medium_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_medium_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_medium_focus_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_medium_focus_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_wide_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_default_12_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_focus_cleared_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_tall_12_pixels",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterSearchField",
+    "sources": [
+      "SearchRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "guest_adapter": "guest_search.py",
+    "arguments": [
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "text_height",
+        "type": "int"
+      },
+      {
+        "field": "enabled",
+        "type": "bool"
+      },
+      {
+        "field": "editable",
+        "type": "bool"
+      },
+      {
+        "field": "menu",
+        "type": "bool"
+      },
+      {
+        "field": "find",
+        "type": "bool"
+      },
+      {
+        "field": "clear",
+        "type": "bool"
+      },
+      {
+        "field": "nonempty",
+        "type": "bool"
+      },
+      {
+        "field": "pressed",
+        "type": "bool"
+      },
+      {
+        "field": "focused",
+        "type": "bool"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      }
+    ],
+    "states": [
+      {
+        "id": "regular_empty",
+        "case": "regular_empty",
+        "operation": "installed_regular_empty_pixels"
+      },
+      {
+        "id": "regular_menu_empty",
+        "case": "regular_menu_empty",
+        "operation": "installed_regular_menu_empty_pixels"
+      },
+      {
+        "id": "regular_blank_cancel",
+        "case": "regular_blank_cancel",
+        "operation": "installed_regular_blank_cancel_pixels"
+      },
+      {
+        "id": "regular_disabled",
+        "case": "regular_disabled",
+        "operation": "installed_regular_disabled_pixels"
+      },
+      {
+        "id": "regular_disabled_menu",
+        "case": "regular_disabled_menu",
+        "operation": "installed_regular_disabled_menu_pixels"
+      },
+      {
+        "id": "regular_readonly",
+        "case": "regular_readonly",
+        "operation": "installed_regular_readonly_pixels"
+      },
+      {
+        "id": "regular_narrow",
+        "case": "regular_narrow",
+        "operation": "installed_regular_narrow_pixels"
+      },
+      {
+        "id": "regular_cancel_pressed",
+        "case": "regular_cancel_pressed",
+        "operation": "installed_regular_cancel_pressed_pixels"
+      },
+      {
+        "id": "regular_find_only",
+        "case": "regular_find_only",
+        "operation": "installed_regular_find_only_pixels"
+      },
+      {
+        "id": "regular_no_buttons",
+        "case": "regular_no_buttons",
+        "operation": "installed_regular_no_buttons_pixels"
+      },
+      {
+        "id": "regular_cancel_only",
+        "case": "regular_cancel_only",
+        "operation": "installed_regular_cancel_only_pixels"
+      },
+      {
+        "id": "regular_focus_aqua",
+        "case": "regular_focus_aqua",
+        "operation": "installed_regular_focus_aqua_pixels"
+      },
+      {
+        "id": "regular_focus_graphite",
+        "case": "regular_focus_graphite",
+        "operation": "installed_regular_focus_graphite_pixels"
+      },
+      {
+        "id": "regular_inactive",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_pixels"
+      },
+      {
+        "id": "small_empty",
+        "case": "small_empty",
+        "operation": "installed_small_empty_pixels"
+      },
+      {
+        "id": "small_menu_empty",
+        "case": "small_menu_empty",
+        "operation": "installed_small_menu_empty_pixels"
+      },
+      {
+        "id": "small_blank_cancel",
+        "case": "small_blank_cancel",
+        "operation": "installed_small_blank_cancel_pixels"
+      },
+      {
+        "id": "small_disabled",
+        "case": "small_disabled",
+        "operation": "installed_small_disabled_pixels"
+      },
+      {
+        "id": "small_disabled_menu",
+        "case": "small_disabled_menu",
+        "operation": "installed_small_disabled_menu_pixels"
+      },
+      {
+        "id": "small_readonly",
+        "case": "small_readonly",
+        "operation": "installed_small_readonly_pixels"
+      },
+      {
+        "id": "small_narrow",
+        "case": "small_narrow",
+        "operation": "installed_small_narrow_pixels"
+      },
+      {
+        "id": "small_cancel_pressed",
+        "case": "small_cancel_pressed",
+        "operation": "installed_small_cancel_pressed_pixels"
+      },
+      {
+        "id": "small_find_only",
+        "case": "small_find_only",
+        "operation": "installed_small_find_only_pixels"
+      },
+      {
+        "id": "small_no_buttons",
+        "case": "small_no_buttons",
+        "operation": "installed_small_no_buttons_pixels"
+      },
+      {
+        "id": "small_cancel_only",
+        "case": "small_cancel_only",
+        "operation": "installed_small_cancel_only_pixels"
+      },
+      {
+        "id": "small_focus_aqua",
+        "case": "small_focus_aqua",
+        "operation": "installed_small_focus_aqua_pixels"
+      },
+      {
+        "id": "small_focus_graphite",
+        "case": "small_focus_graphite",
+        "operation": "installed_small_focus_graphite_pixels"
+      },
+      {
+        "id": "small_inactive",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_pixels"
+      },
+      {
+        "id": "mini_empty",
+        "case": "mini_empty",
+        "operation": "installed_mini_empty_pixels"
+      },
+      {
+        "id": "mini_menu_empty",
+        "case": "mini_menu_empty",
+        "operation": "installed_mini_menu_empty_pixels"
+      },
+      {
+        "id": "mini_blank_cancel",
+        "case": "mini_blank_cancel",
+        "operation": "installed_mini_blank_cancel_pixels"
+      },
+      {
+        "id": "mini_disabled",
+        "case": "mini_disabled",
+        "operation": "installed_mini_disabled_pixels"
+      },
+      {
+        "id": "mini_disabled_menu",
+        "case": "mini_disabled_menu",
+        "operation": "installed_mini_disabled_menu_pixels"
+      },
+      {
+        "id": "mini_readonly",
+        "case": "mini_readonly",
+        "operation": "installed_mini_readonly_pixels"
+      },
+      {
+        "id": "mini_narrow",
+        "case": "mini_narrow",
+        "operation": "installed_mini_narrow_pixels"
+      },
+      {
+        "id": "mini_cancel_pressed",
+        "case": "mini_cancel_pressed",
+        "operation": "installed_mini_cancel_pressed_pixels"
+      },
+      {
+        "id": "mini_find_only",
+        "case": "mini_find_only",
+        "operation": "installed_mini_find_only_pixels"
+      },
+      {
+        "id": "mini_no_buttons",
+        "case": "mini_no_buttons",
+        "operation": "installed_mini_no_buttons_pixels"
+      },
+      {
+        "id": "mini_cancel_only",
+        "case": "mini_cancel_only",
+        "operation": "installed_mini_cancel_only_pixels"
+      },
+      {
+        "id": "mini_focus_aqua",
+        "case": "mini_focus_aqua",
+        "operation": "installed_mini_focus_aqua_pixels"
+      },
+      {
+        "id": "mini_focus_graphite",
+        "case": "mini_focus_graphite",
+        "operation": "installed_mini_focus_graphite_pixels"
+      },
+      {
+        "id": "mini_inactive",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_pixels"
+      },
+      {
+        "id": "medium_empty",
+        "case": "medium_empty",
+        "operation": "installed_medium_empty_pixels"
+      },
+      {
+        "id": "medium_disabled",
+        "case": "medium_disabled",
+        "operation": "installed_medium_disabled_pixels"
+      },
+      {
+        "id": "medium_focus_aqua",
+        "case": "medium_focus_aqua",
+        "operation": "installed_medium_focus_aqua_pixels"
+      },
+      {
+        "id": "medium_focus_graphite",
+        "case": "medium_focus_graphite",
+        "operation": "installed_medium_focus_graphite_pixels"
+      },
+      {
+        "id": "regular_wide",
+        "case": "regular_wide",
+        "operation": "installed_regular_wide_pixels"
+      },
+      {
+        "id": "regular_default_12",
+        "case": "regular_default_12",
+        "operation": "installed_regular_default_12_pixels"
+      },
+      {
+        "id": "regular_focus_cleared",
+        "case": "regular_focus_cleared",
+        "operation": "installed_regular_focus_cleared_pixels"
+      },
+      {
+        "id": "regular_tall_12",
+        "case": "regular_tall_12",
+        "operation": "installed_regular_tall_12_pixels"
+      }
+    ]
+  }
+}

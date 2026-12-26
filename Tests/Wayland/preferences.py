@@ -51,7 +51,8 @@ def check_wallpaper_layout(controls, head):
 
 
 def check_pane_transitions(scale, command, query, window, captures, artifacts):
-    controls = query("--preferences-icon", "Sound")
+    pane_title = "Mouse"
+    controls = query("--preferences-icon", pane_title)
     overview = until(lambda: panel if (panel := window("System Preferences")) and
                      panel["height"] == controls["target_height"] and panel["preferred_scale"] == scale else None,
                      "Preferences overview at its fitted size")
@@ -73,7 +74,7 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
                          "overview scrolls at natural icon size")
         assert vy <= scrolled <= vy + vh, (scale, scrolled, controls["viewport"])
         assert command("scroll -1000")["ok"]
-        controls = query("--preferences-icon", "Sound")
+        controls = query("--preferences-icon", pane_title)
 
     def read_pixels():
         with Image.open(capture) as image:
@@ -83,10 +84,15 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
     pixels = read_pixels()
     # The category background spans the document, including when the overview scrolls.
     vx, vy, vw, vh = controls["viewport"]
+    if vw >= 659:
+        # Snow Leopard's full Show All grid has eight columns in a 647-point span.
+        expected_x = vx + 6 + (controls["column"] + .5) * (647 / 8)
+        assert abs(controls["slot_center"][0] - expected_x) <= 1, controls
     band_y = edge(overview["height"] - vy - 3)
     assert pixels.getpixel((edge(vx + 2), band_y)) == pixels.getpixel((edge(vx + vw - 2), band_y)), (
         scale, "overview has side gutters")
-    for target, button in (("Sound", "slot_center"), ("System Preferences", "show_all_center")):
+    short_height = None
+    for target, button in ((pane_title, "slot_center"), ("System Preferences", "show_all_center")):
         x, y = controls[button]
         x, y = round(overview["x"] + x), round(overview["y"] + overview["height"] - y)
         assert command(f"hit {x} {y}")["id"] == overview["id"]
@@ -118,8 +124,10 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
         final = read_pixels()
         label = f"preferences-{target.replace(' ', '-')}-{scale}"
         final.save(artifacts / f"{label}-final.png")
-        assert heights == sorted(heights, reverse=target == "Sound"), (target, heights)
-        assert final.height == edge(heights[-1]) and (final.height < pixels.height) == (target == "Sound")
+        assert heights == sorted(heights, reverse=target == pane_title), (target, heights)
+        assert final.height == edge(heights[-1]) and (final.height < pixels.height) == (target == pane_title)
+        if target == pane_title:
+            short_height = heights[-1]
         # Compare the live search field and separator, then the shared upper pane
         # at fixed pixel coordinates. A stretched snapshot fails the latter comparison.
         toolbar = (edge(width // 2), edge(top), edge(width - right - 4), edge(top + 36))
@@ -148,6 +156,27 @@ def check_pane_transitions(scale, command, query, window, captures, artifacts):
             intermediate += 1
         assert intermediate, (target, scale, "no intermediate frame", heights)
         pixels = final
+
+    if not controls["scrollable"]:
+        # A short pane at the bottom must move up to show the whole overview.
+        head = next(h for h in command("outputs")
+                    if h["x"] <= overview["x"] + width / 2 < h["x"] + h["width"]
+                    and h["y"] <= overview["y"] + overview["height"] / 2 < h["y"] + h["height"])
+        bottom = head["work_y"] + head["work_height"]
+        x, y = controls["slot_center"]
+        assert command(f"pointer {round(overview['x'] + x)} {round(overview['y'] + overview['height'] - y)}")["ok"]
+        assert command("button 272")["ok"]
+        until(lambda: (panel := window(pane_title)) and panel["height"] == short_height, "short pane opens")
+        assert command(f"move {overview['id']} {overview['x']} {bottom - short_height}")["ok"]
+        until(lambda: (panel := window(pane_title)) and panel["y"] == bottom - short_height, "short pane at bottom")
+        x, y = controls["show_all_center"]
+        assert command(f"pointer {round(overview['x'] + x)} {round(bottom - short_height + overview['height'] - y)}")["ok"]
+        assert command("button 272")["ok"]
+        fitted = until(lambda: panel if (panel := window("System Preferences"))
+                       and panel["height"] == overview["height"] else None, "full overview fits after moving up")
+        assert fitted["y"] == bottom - fitted["height"], (scale, fitted, head)
+        assert not query("--preferences-icon-position", pane_title)["scrollable"]
+        assert command(f"move {overview['id']} {overview['x']} {overview['y']}")["ok"]
 
 
 def run(executable, probe, env, command, query, processes, artifacts):
@@ -181,33 +210,56 @@ def run(executable, probe, env, command, query, processes, artifacts):
                 for line in mappings if any(token in line for token in ("libgnustep-base.so.", "libgnustep-gui.so.",
                     "libgnustep-wayland-", "SystemKit.framework", "DesktopKit.framework"))})), indent=2) + "\n")
     module_runtime('Font')
-    original_font_aa = font["antialiased"]
-    font_path = Path(font["wm_defaults_path"])
-    assert font_path.is_relative_to(Path(env["XDG_RUNTIME_DIR"])), "Font test requires isolated defaults"
-    original_font_file = font_path.read_bytes() if font_path.exists() else None
-    original_frame_font = command("decoration-settings")["title_appearance"]
-    font_results = []
-    try:
-        for enabled in (1, 0, original_font_aa):
-            query("--preferences-action", "Font", "enableAntiAliasingButton", str(enabled))
-            saved = query("--preferences-metadata", "Font")["controls"]["wm_preferences"]
-            assert font_path.is_file() and f"antialias={'true' if enabled else 'false'}" in saved["WindowTitleFont"], saved
-            until(lambda: command("decoration-settings")["title_appearance"]["antialiased"] == bool(enabled),
-                  "real Font-panel notification repaints compositor titles")
-            frame = command("decoration-settings")["title_appearance"]
-            font_results.append(dict(enabled=enabled, saved=saved, frame=frame, original=original_frame_font))
-            (artifacts / "preferences-font.json").write_text(json.dumps(font_results, indent=2) + "\n")
-            if original_font_file is None:
-                assert frame["font"] == original_frame_font["font"], \
-                    "Antialias toggle changed the default title face or size"
-    finally:
-        query("--preferences-action", "Font", "enableAntiAliasingButton", str(original_font_aa))
-        if original_font_file is None: font_path.unlink(missing_ok=True)
-        else: font_path.write_bytes(original_font_file)
-        query("--post-appearance")
-        until(lambda: all(command("decoration-settings")["title_appearance"][key] == original_frame_font[key]
-                          for key in ("font", "antialiased", "justification")), "restore original title preferences")
-    (artifacts / "preferences-font.json").write_text(json.dumps(font_results, indent=2) + "\n")
+    theme_request = artifacts / "theme-request.json"
+
+    def request_theme(**changes):
+        theme_request.write_text(json.dumps(dict(action="theme", **changes)))
+        return query("--display-request", str(theme_request))
+
+    def check_date_icon(theme):
+        # The artwork center is above the narrow hit rectangle of an ordinary
+        # Tiger push button. An overview tile must accept that click in either theme.
+        controls = query("--preferences-icon", "Date & Time")
+        overview = until(lambda: w if (w := window("System Preferences")) and
+                         w["height"] == controls["target_height"] else None,
+                         f"Preferences overview in {theme}")
+        x, y = controls["slot_center"]
+        x = round(overview["x"] + x)
+        y = round(overview["y"] + overview["height"] - y)
+        assert command(f"hit {x} {y}")["id"] == overview["id"]
+        assert command(f"pointer {x} {y}")["ok"] and command("button 272")["ok"]
+        until(lambda: window("Date & Time"), f"Date & Time artwork opens in {theme}")
+
+    initial_theme = request_theme()
+    assert initial_theme["theme"] == "nextstep" and "mode" not in initial_theme
+    assert font["theme"]["selection"] == "NeXTSTEP" and font["theme"]["nextstep_enabled"]
+    themes = font["theme"]
+    assert themes["count"] == len(initial_theme["available"])
+    assert themes["horizontal_scroller"] == (themes["document_width"] > themes["viewport_width"])
+    if "tiger" in initial_theme["available"]:
+        try:
+            invalid = request_theme(theme="unknown")
+            assert invalid["error"] and invalid["theme"] == "nextstep"
+            for _ in range(2):
+                changed = query("--preferences-action", "Font", "themeSelector", "1")["controls"]["theme"]
+                assert changed["selection"] == "Tiger" and changed["tiger_enabled"]
+                assert request_theme(theme="tiger")["theme"] == "tiger"
+                invalid = request_theme(theme="aqua")
+                assert invalid["error"] and invalid["theme"] == "tiger"
+                check_date_icon("Tiger")
+                changed = query("--preferences-action", "Font", "themeSelector", "0")["controls"]["theme"]
+                assert changed["selection"] == "NeXTSTEP" and changed["tiger_enabled"]
+                assert request_theme()["theme"] == "nextstep"
+                check_date_icon("NeXTSTEP")
+        finally:
+            request_theme(theme="nextstep")
+    else:
+        assert not font["theme"]["tiger_enabled"]
+        assert "Tiger" not in font["theme"]["titles"]
+        unavailable = request_theme(theme="tiger")
+        assert unavailable["error"] and unavailable["theme"] == "nextstep"
+    assert font["font_roles"] == ["Application Font", "Fixed Pitch Font", "System Font",
+                                  "Bold System Font", "Tool Tips Font"]
     def input_request(action, **values):
         request = artifacts / "preferences-input-request.json"
         request.write_text(json.dumps(dict(action=action, **values)))
@@ -222,7 +274,7 @@ def run(executable, probe, env, command, query, processes, artifacts):
     mouse_results = []
     try:
         for interval in dict.fromkeys((intervals[0], intervals[len(intervals) // 2], intervals[-1])):
-            query("--preferences-action", "Mouse", "doubleClickMtrx", str(interval))
+            query("--preferences-action", "Mouse", "doubleClickSlider", str(interval))
             until(lambda: command("decoration-settings")["double_click_time"] == interval,
                   "Mouse Preferences timing reaches compositor-owned frames")
             assert query("--preferences-metadata", "Mouse")["controls"]["double_click_time"] == interval
@@ -231,9 +283,70 @@ def run(executable, probe, env, command, query, processes, artifacts):
         query("--preferences-action", "Mouse", "doubleClickTime", str(original_interval))
         until(lambda: command("decoration-settings")["double_click_time"] == original_interval,
               "original mouse timing restored")
+    assert intervals == [5000, 3000, 2000, 1800, 1700, 1400, 1100, 800, 500, 200, 150]
+    original_options = command("mouse-options")
+    original_speed = input_request("input-state")["speed"]
+
+    def mouse_frame(name):
+        return tuple(map(float, re.findall(r"-?\d+(?:\.\d+)?", mouse[name])))
+
+    # RegularMouse.nib aligns both left sliders and spaces the columns 240 points apart.
+    tracking = mouse_frame("trackingSlider")
+    double_click = mouse_frame("doubleClickSlider")
+    scrolling = mouse_frame("scrollingSlider")
+    assert tracking[2] == double_click[2] == scrolling[2] == 153
+    assert double_click[:2] == (tracking[0] + 240, tracking[1])
+    assert scrolling[:2] == (tracking[0], tracking[1] - 82)
+
+    def click_mouse_control(name, relative_x, relative_y):
+        panel = window("Mouse")
+        x, y, width, height = mouse_frame(name)
+        px = round(panel["x"] + x + width * relative_x)
+        py = round(panel["y"] + panel["height"] - y - height * relative_y)
+        assert command(f"hit {px} {py}")["id"] == panel["id"]
+        assert command(f"pointer {px} {py}")["ok"]
+        button = 273 if command("mouse-options")["primary_right"] else 272
+        assert command(f"button {button}")["ok"]
+
+    try:
+        for right in (True, False, True, False):
+            click_mouse_control("primaryButtonMatrix", 0.15, 0.25 if right else 0.75)
+            until(lambda: command("mouse-options")["primary_right"] == right,
+                  "the selected physical button activates the primary-button radio group")
+        for choice in (0, 7, 3):
+            query("--preferences-action", "Mouse", "scrollingSlider", str(choice))
+            until(lambda: command("mouse-options")["wheel_speed"] == choice + 1, "wheel speed reaches compositor")
+        for choice, expected in ((0, -1), (9, 1)):
+            query("--preferences-action", "Mouse", "trackingSlider", str(choice))
+            until(lambda: input_request("input-state")["speed"] == expected, "tracking speed reaches compositor")
+    finally:
+        query("--preferences-action", "Mouse", "primaryButtonMatrix", str(int(original_options["primary_right"])))
+        query("--preferences-action", "Mouse", "wheelScrollLines", str(original_options["wheel_speed"]))
+        query("--preferences-action", "Mouse", "trackingSpeed", str(original_speed))
+        until(lambda: command("mouse-options") == original_options, "original mouse options restored")
     (artifacts / "mouse-timing.json").write_text(json.dumps(mouse_results, indent=2) + "\n")
 
     initial_input = input_request("input-state")
+    initial_repeat = query("--preferences-metadata", "Keyboard")["controls"]
+    try:
+        query("--preferences-action", "Keyboard", "delaySlider", "6")
+        query("--preferences-action", "Keyboard", "rateSlider", "6")
+        repeat = input_request("input-state")
+        assert repeat["delay"] == 250 and repeat["rate"] == 30
+        query("--preferences-action", "Keyboard", "delaySlider", "0")
+        assert input_request("input-state")["rate"] == 0
+        query("--preferences-action", "Keyboard", "rateSlider", "4")
+        assert input_request("input-state")["rate"] == 0
+        query("--preferences-action", "Keyboard", "delaySlider", "4")
+        repeat = input_request("input-state")
+        assert repeat["delay"] == 583 and repeat["rate"] == 5
+    finally:
+        original_rate = initial_input["rate"]
+        original_interval = round(1000 / original_rate) if original_rate else (
+            2000, 1500, 1000, 500, 200, 100, 33)[initial_repeat["rateSlider"]]
+        query("--preferences-action", "Keyboard", "restoreRepeat",
+              str(initial_input["delay"] if original_rate else 0), str(original_interval))
+        assert input_request("keyboard", settings=initial_input)["success"]
     initial_modifiers = query("--preferences-action", "Keyboard", "sectionsBtn", "5")["controls"]
     for control, value, expected_options in (
             ("swapCAMtrx", "1", {"ctrl:swap_lalt_lctl", "ctrl:rctrl_ralt"}),

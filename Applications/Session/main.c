@@ -244,6 +244,7 @@ static bool environment(void)
     strcmp(theme, "xdgdesktopportal") == 0;
   if (setenv("NEXTSPACE_SESSION_ID", identifier, 1) < 0 ||
       setenv("NEXTSPACE_GS_BACKEND", "wayland", 1) < 0 ||
+      setenv("NEXTSPACE_SEAT_SCROLL", "1", 1) < 0 ||
       setenv("XDG_SESSION_TYPE", "wayland", 1) < 0 ||
       setenv("XDG_SESSION_DESKTOP", "NextSpace", 1) < 0 ||
       setenv("DESKTOP_SESSION", "nextspace-wayland", 1) < 0 ||
@@ -325,9 +326,15 @@ static bool start_private_bus(pid_t *bus, char **directory)
 static bool publish_activation_environment(void)
 {
   char *arguments[] = {"dbus-update-activation-environment", "NEXTSPACE_SESSION_ID",
-    "NEXTSPACE_GS_BACKEND", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "XDG_SESSION_CLASS",
+    "NEXTSPACE_GS_BACKEND", "NEXTSPACE_SEAT_SCROLL", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR", "XDG_SESSION_TYPE", "XDG_SESSION_CLASS",
     "XDG_SESSION_DESKTOP", "XDG_CURRENT_DESKTOP", "DESKTOP_SESSION", "XCURSOR_THEME", "XDG_MENU_PREFIX",
-    getenv("NEXTSPACE_NATIVE_UI_SOCKET") ? "NEXTSPACE_NATIVE_UI_SOCKET" : NULL, NULL};
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+  size_t count = 0;
+  while (arguments[count]) count++;
+  const char *optional[] = {"DISPLAY", "GTK_PATH", "GTK2_RC_FILES", "NEXTSPACE_NATIVE_UI_PROVIDER",
+    "NEXTSPACE_NATIVE_UI_SOCKET"};
+  for (size_t i = 0; i < sizeof(optional) / sizeof(*optional); i++)
+    if (getenv(optional[i])) arguments[count++] = (char *)optional[i];
   pid_t child = launch(arguments, -1, -1, false);
   if (child < 0) return false;
   int64_t deadline = milliseconds() + 5000;
@@ -346,19 +353,32 @@ static bool publish_activation_environment(void)
   }
 }
 
+struct compositor_ready {
+  bool want_xwayland, wayland, xwayland;
+};
+
 /* No arbitrary compositor output becomes an environment variable. */
-static void ready_line(char *line, bool *wayland)
+static bool ready_line(char *line, struct compositor_ready *ready)
 {
   char *value = strchr(line, '=');
-  if (!value) return;
-  *value++ = 0;
-  if (strcmp(line, "WAYLAND_DISPLAY") == 0 && *value && !strchr(value, '/')) {
-    setenv(line, value, 1); *wayland = true;
-  } else return;
+  if (value) *value++ = 0;
+  bool *received;
+  if (strcmp(line, "WAYLAND_DISPLAY") == 0) {
+    if (!value || !*value || strchr(value, '/')) return false;
+    received = &ready->wayland;
+  } else if (ready->want_xwayland && strcmp(line, "DISPLAY") == 0) {
+    if (!value || value[0] != ':' || !value[1] ||
+        strspn(value + 1, "0123456789") != strlen(value + 1) ||
+        strtoul(value + 1, NULL, 10) > INT_MAX) return false;
+    received = &ready->xwayland;
+  } else return true;
+  if (*received || setenv(line, value, 1) < 0) return false;
+  *received = true;
   printf("%s=%s\n", line, value); fflush(stdout);
+  return true;
 }
 
-static bool read_ready(int descriptor, bool *wayland)
+static bool read_ready(int descriptor, struct compositor_ready *ready)
 {
   static char line[256];
   static size_t used;
@@ -368,8 +388,10 @@ static bool read_ready(int descriptor, bool *wayland)
   if (count == 0) return false;
   for (ssize_t index = 0; index < count; index++) {
     if (bytes[index] == '\n') {
-      line[used] = 0; ready_line(line, wayland); used = 0;
-    } else if (used < sizeof(line) - 1) line[used++] = bytes[index];
+      line[used] = 0;
+      if (!ready_line(line, ready)) return false;
+      used = 0;
+    } else if (bytes[index] && used < sizeof(line) - 1) line[used++] = bytes[index];
     else return false;
   }
   return true;
@@ -585,7 +607,9 @@ int main(int argc, char **argv)
   bool lock_confirmed = false;
   unsigned lock_failures = 0;
   int64_t lock_restart = 0, lock_deadline = 0;
-  bool wayland = false, stopping = false, initial = true;
+  const char *xwayland = getenv("NEXTSPACE_XWAYLAND");
+  struct compositor_ready ready = {.want_xwayland = xwayland && strcmp(xwayland, "1") == 0};
+  bool stopping = false, initial = true;
   bool activation_ready = !want_private_bus;
   unsigned failures = 0;
   int64_t deadline = milliseconds() + 10000, first_failure = 0, restart = 0;
@@ -611,23 +635,24 @@ int main(int argc, char **argv)
       logind.lock_requested = false;
       if (!request_lock(broker[0], 'R', &lock_requested, locker, &lock_failures, &lock_restart)) break;
     }
-    if (!activation_ready && wayland) {
+    bool displays_ready = ready.wayland && (!ready.want_xwayland || ready.xwayland);
+    if (!activation_ready && displays_ready) {
       if (!publish_activation_environment()) {
         fprintf(stderr, "[session] Cannot publish the D-Bus activation environment.\n"); break;
       }
       activation_ready = true;
       printf("DBUS_SESSION_BUS_ADDRESS=%s\n", getenv("DBUS_SESSION_BUS_ADDRESS")); fflush(stdout);
     }
-    if (wayland && activation_ready) native_ui_tick(&native);
+    if (displays_ready && activation_ready) native_ui_tick(&native);
     bool native_ready = !native.command || native.ready;
-    if (hook_command && !hooks_started && wayland && activation_ready && native_ready) {
+    if (hook_command && !hooks_started && displays_ready && activation_ready && native_ready) {
       hooks_started = true;
       int stop_result = -1;
       int code = run_hook(hook_command, "LoginHook", signals, output[0], &stop_result);
       if (stop_result >= 0) { result = stop_result; break; }
       hook_status |= code;
     }
-    if (!profile_ready && profile < 0 && wayland && activation_ready) {
+    if (!profile_ready && profile < 0 && displays_ready && activation_ready) {
       char *arguments[] = {profile_command, "--nextspace-shell-fd", "3", NULL};
       profile = launch_client(broker[0], 'C', arguments);
       if (profile < 0) {
@@ -639,13 +664,13 @@ int main(int argc, char **argv)
       fprintf(stderr, "[session] Display preparation timed out; keeping the safe layout.\n");
       kill(profile, SIGKILL); profile_deadline = 0;
     }
-    if (wayland && activation_ready && profile_ready) {
+    if (displays_ready && activation_ready && profile_ready) {
       service_start(&method, broker[0], false);
       service_start(&capture, broker[0], lock_requested || lock_confirmed);
       service_start(&shortcuts, broker[0], lock_requested || lock_confirmed);
     }
     if (lock_requested && locker_command && locker < 0 && lock_failures < 3 &&
-        wayland && activation_ready && milliseconds() >= lock_restart) {
+        displays_ready && activation_ready && milliseconds() >= lock_restart) {
       char *arguments[] = {locker_command, NULL};
       locker = launch_client(broker[0], 'L', arguments);
       if (locker < 0) { fprintf(stderr, "[session] Cannot start locker; desktop remains locked.\n"); break; }
@@ -655,7 +680,7 @@ int main(int argc, char **argv)
       fprintf(stderr, "[session] Locker startup timed out; desktop remains locked.\n");
       kill(locker, SIGKILL); lock_deadline = 0;
     }
-    if (workspace < 0 && wayland && activation_ready && profile_ready && native_ready && milliseconds() >= restart) {
+    if (workspace < 0 && displays_ready && activation_ready && profile_ready && native_ready && milliseconds() >= restart) {
       if (initial && agent_command) {
         char *arguments[] = {agent_command, NULL};
         agent = launch(arguments, -1, -1, false);
@@ -667,19 +692,21 @@ int main(int argc, char **argv)
       if (workspace < 0) { fprintf(stderr, "[session] Cannot start Workspace.\n"); break; }
       initial = false;
     }
-    int timeout = workspace < 0 ? (int)((wayland ? restart : deadline) - milliseconds()) : -1;
+    int timeout = workspace < 0 ? (int)((displays_ready ? restart : deadline) - milliseconds()) : -1;
     if (timeout < 0 && workspace < 0) {
-      if (!wayland) {
-        fprintf(stderr, "[session] Compositor startup timed out.\n"); break;
+      if (!displays_ready) {
+        fprintf(stderr, "[session] Compositor startup timed out waiting for %s.\n",
+          ready.wayland ? "DISPLAY" : "WAYLAND_DISPLAY");
+        break;
       }
       timeout = 0;
     }
-    if (workspace < 0 && wayland && !native_ready) timeout = -1;
+    if (workspace < 0 && displays_ready && !native_ready) timeout = -1;
     if (!profile_ready && profile >= 0) {
       int delay = (int)(profile_deadline - milliseconds());
       timeout = profile_deadline ? (delay > 0 ? delay : 0) : -1;
     }
-    if (wayland && activation_ready && profile_ready) {
+    if (displays_ready && activation_ready && profile_ready) {
       service_timeout(&method, false, &timeout);
       service_timeout(&capture, lock_requested || lock_confirmed, &timeout);
       service_timeout(&shortcuts, lock_requested || lock_confirmed, &timeout);
@@ -711,7 +738,7 @@ int main(int argc, char **argv)
       report_compositor_exit(server);
       result = 1; break;
     }
-    if ((descriptors[1].revents & POLLIN) && !read_ready(output[0], &wayland)) {
+    if ((descriptors[1].revents & POLLIN) && !read_ready(output[0], &ready)) {
       fprintf(stderr, "[session] Invalid compositor readiness output.\n"); result = 1; break;
     }
     if (descriptors[2].revents) {
@@ -749,7 +776,7 @@ int main(int argc, char **argv)
     struct signalfd_siginfo info;
     while (read(signals, &info, sizeof(info)) == sizeof(info)) {
       if (info.ssi_signo == SIGUSR1) {
-        if (locker_command && wayland) {
+        if (locker_command && ready.wayland) {
           if (!request_lock(broker[0], 'R', &lock_requested, locker, &lock_failures, &lock_restart))
             { result = 1; stopping = true; }
         }

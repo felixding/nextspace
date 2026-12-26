@@ -8,6 +8,13 @@ def run(command, query, artifacts, restart=None):
     legacy = [Path.home() / "Library/Preferences/.NextSpace" / name for name in ("WM.plist", "WMState.plist")]
     preceding = {path: path.read_bytes() if path.exists() else None for path in legacy}
     initial = query("--desktop-preferences")
+    request = artifacts / "desktop-settings-request.json"
+
+    def session_settings(**changes):
+        request.write_text(json.dumps(dict(action="desktop-settings", **changes)))
+        return query("--display-request", str(request))
+
+    initial_settings = session_settings()
     renamed = query("--desktop-preferences", "name", "Native Desktop")
     assert renamed["names"][initial["current"]] == "Native Desktop"
     count = query("--desktop-preferences", "desktopsNumber", "3")
@@ -22,9 +29,7 @@ def run(command, query, artifacts, restart=None):
         assert reloaded["names"] == changed["names"] and reloaded["shortcuts"] == changed["shortcuts"]
 
     def state():
-        request = artifacts / "desktop-settings-request.json"
-        request.write_text(json.dumps(dict(action="desktop-settings")))
-        return query("--display-request", str(request))
+        return session_settings()
 
     def key(code, modifiers, expected):
         for modifier in modifiers:
@@ -44,10 +49,25 @@ def run(command, query, artifacts, restart=None):
     key(2, (29,), 2)  # The previous direct shortcut must be unbound.
     key(2, (29, 56), 0)
 
+    before_disable = state()
+    disabled_names = set(before_disable["disabled"])
+    disabled_names.add("NextWorkspaceKey")
+    disabled = session_settings(disabled=sorted(disabled_names))
+    assert disabled["shortcuts"]["NextWorkspaceKey"] == "None"
+    assert disabled["bindings"]["NextWorkspaceKey"] == changed["shortcuts"]["NextWorkspaceKey"]
+    key(106, (29, 125), 0)  # The disabled binding does not switch workspaces.
+    if restart:
+        restart()
+        assert set(state()["disabled"]) == set(disabled["disabled"])
+        key(106, (29, 125), 0)
+    restored_binding = session_settings(disabled=before_disable["disabled"])
+    assert restored_binding["shortcuts"]["NextWorkspaceKey"] == changed["shortcuts"]["NextWorkspaceKey"]
+    key(106, (29, 125), 1)
+    key(2, (29, 56), 0)
+
     # Restore the complete pre-test preference value through the same service.
-    request = artifacts / "desktop-settings-request.json"
-    request.write_text(json.dumps(dict(action="desktop-settings", names=initial["names"], shortcuts=initial["shortcuts"])))
-    restored = query("--display-request", str(request))
+    restored = session_settings(names=initial["names"], shortcuts=initial_settings["bindings"],
+                                disabled=initial_settings["disabled"])
     assert restored["names"] == initial["names"] and restored["shortcuts"] == initial["shortcuts"]
     assert all((path.read_bytes() if path.exists() else None) == content for path, content in preceding.items()), \
         "Native desktop preferences changed the X11 preference files"

@@ -21,8 +21,92 @@
 
 #import "NXTSound.h"
 #import <GNUstepGUI/GSSoundSource.h>
+#import <SystemKit/OSEDefaults.h>
+#import <Foundation/NSTask.h>
 
 @implementation NXTSound
+
++ (NSString *)alertSoundPath
+{
+  NSString *path = [[OSEDefaults globalUserDefaults] objectForKey:@"NXSystemBeep"];
+  return path && [[NSFileManager defaultManager] fileExistsAtPath:path] ?
+    path : @"/usr/NextSpace/Sounds/Bonk.snd";
+}
+
++ (NSUInteger)alertSoundVolume
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  if (![defaults objectForKey:@"NXAlertSoundVolume"]) return PA_VOLUME_NORM;
+  return MAX(0, MIN((NSInteger)PA_VOLUME_NORM, [defaults integerForKey:@"NXAlertSoundVolume"]));
+}
+
++ (BOOL)playsUserInterfaceSounds
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  return ![defaults objectForKey:@"NXPlayUserInterfaceSounds"] || [defaults boolForKey:@"NXPlayUserInterfaceSounds"];
+}
+
++ (BOOL)playsVolumeFeedback
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  return ![defaults objectForKey:@"NXPlayVolumeFeedback"] || [defaults boolForKey:@"NXPlayVolumeFeedback"];
+}
+
+// Use the sound server's native player for short, fire-and-forget events.
+// The stream has its own volume, independent of the output device's volume.
++ (NSTask *)playEventFile:(NSString *)path device:(NSString *)device volume:(NSUInteger)volume
+{
+  if (![[NSFileManager defaultManager] fileExistsAtPath:path]) return nil;
+  NSMutableArray *arguments = [NSMutableArray arrayWithObjects:@"--property=media.role=event",
+    [NSString stringWithFormat:@"--volume=%lu", (unsigned long)volume], nil];
+  [arguments addObject:@"--"];
+  [arguments addObject:path];
+  @try {
+    if ([device length]) {
+      // A dedicated alert output may have been unplugged since it was chosen.
+      // exec keeps the task cancellable for the lifetime of the player.
+      NSMutableArray *command = [NSMutableArray arrayWithObjects:@"-c",
+        @"device=$1; shift; if ! /usr/bin/pactl get-sink-volume \"$device\" >/dev/null 2>&1; then device=@DEFAULT_SINK@; fi; exec /usr/bin/paplay \"--device=$device\" \"$@\"",
+        @"nextspace-alert", device, nil];
+      [command addObjectsFromArray:arguments];
+      return [NSTask launchedTaskWithLaunchPath:@"/bin/sh" arguments:command];
+    }
+    [arguments insertObject:@"--device=@DEFAULT_SINK@" atIndex:0];
+    return [NSTask launchedTaskWithLaunchPath:@"/usr/bin/paplay" arguments:arguments];
+  }
+  @catch (NSException *exception) {
+    NSLog(@"Unable to play sound: %@", [exception reason]);
+    return nil;
+  }
+}
+
++ (NSTask *)playSystemAlert
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  [defaults synchronize];
+  [defaults reload];
+  return [self playEventFile:[self alertSoundPath] device:[defaults objectForKey:@"NXSoundEffectsDevice"]
+                     volume:[self alertSoundVolume]];
+}
+
++ (NSTask *)playVolumeFeedback
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  [defaults synchronize];
+  [defaults reload];
+  return [self playsVolumeFeedback] ?
+    [self playEventFile:@"/usr/NextSpace/Sounds/Bonk.snd" device:nil volume:PA_VOLUME_NORM] : nil;
+}
+
++ (NSTask *)playUserInterfaceSound:(NSString *)name
+{
+  OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
+  [defaults synchronize];
+  [defaults reload];
+  if (![self playsUserInterfaceSounds]) return nil;
+  return [self playEventFile:[@"/usr/NextSpace/Sounds" stringByAppendingPathComponent:name]
+                       device:[defaults objectForKey:@"NXSoundEffectsDevice"] volume:[self alertSoundVolume]];
+}
 
 - (void)dealloc
 {

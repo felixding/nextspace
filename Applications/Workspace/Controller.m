@@ -18,6 +18,9 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
+#import <Foundation/NSDistributedNotificationCenter.h>
+#import <Foundation/NSTask.h>
+
 #import <errno.h>
 #import <string.h>
 #import <sys/utsname.h>
@@ -432,15 +435,18 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
   // [systemPower release];
 
   // System Beep
+  [[NSDistributedNotificationCenter defaultCenter] removeObserver:self name:@"NXTRingBell" object:nil];
   if (bellSound) {
-    [bellSound stop];
+    if ([bellSound isRunning]) [bellSound terminate];
     [bellSound release];
+    bellSound = nil;
   }
 
   // Controller (NSWorkspace) objects
   TEST_RELEASE(_wrappers);
   TEST_RELEASE(_iconMap);
   TEST_RELEASE(_launched);
+  TEST_RELEASE(_hiddenLoginProcesses);
   
   [[OSEDefaults userDefaults] synchronize];
 
@@ -574,6 +580,8 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
   NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
   NSUserDefaults *df = [NSUserDefaults standardUserDefaults];
 
+  [[NSDistributedNotificationCenter defaultCenter] addObserver:self selector:@selector(ringBellNotification:)
+                                                       name:@"NXTRingBell" object:nil];
   // Services
   [NSApp setServicesProvider:self];
 
@@ -665,6 +673,29 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
   [WSCurrentWindowManager() finishStartup];
 
   fprintf(stderr, "=== Workspace is ready. Welcome to the NeXT world! ===\n");
+
+  // Open the user's login items once, on the initial desktop startup.
+#if NEXTSPACE_BUILD_WAYLAND
+  if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--nextspace-restore-settings"])
+#endif
+  {
+    NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Preferences/.NextSpace/LoginItems.plist"];
+    for (id item in [NSArray arrayWithContentsOfFile:path]) {
+      if (![item isKindOfClass:[NSDictionary class]]) continue;
+      NSString *file = item[@"path"];
+      if (![file isKindOfClass:[NSString class]] || ![file isAbsolutePath] ||
+          ![[NSFileManager defaultManager] fileExistsAtPath:file]) continue;
+      if ([[file pathExtension] isEqual:@"app"]) {
+        if (![self _isApplicationRunning:[[file lastPathComponent] stringByDeletingPathExtension]])
+          [self launchLoginApplication:file hidden:[item[@"hide"] boolValue]];
+      } else if ([[file pathExtension] isEqual:@"desktop"]) {
+        @try { [NSTask launchedTaskWithLaunchPath:@"/usr/bin/gio" arguments:@[@"launch",file]]; }
+        @catch (NSException *exception) { NSLog(@"Cannot open login item %@: %@",file,[exception reason]); }
+      } else {
+        [self openFile:file];
+      }
+    }
+  }
 
   // Start last session active not-docked applications
   [self _startSavedApplications];
@@ -1425,20 +1456,16 @@ static NSString *WMComputerShouldGoDownNotification = @"WMComputerShouldGoDownNo
 // Sounds
 //============================================================================
 // static NSTimer  *soundTimer = nil;
+- (void)ringBellNotification:(NSNotification *)notification
+{
+  [self ringBell];
+}
+
 - (void)ringBell
 {
-  if (bellSound == nil) {
-    OSEDefaults *defs = [OSEDefaults globalUserDefaults];
-    NSString *bellPath = [defs objectForKey:@"NXSystemBeep"];
-    if (bellPath == nil || [[NSFileManager defaultManager] fileExistsAtPath:bellPath] == NO) {
-      bellPath = @"/usr/NextSpace/Sounds/Bonk.snd";
-    }
-    bellSound = [[NXTSound alloc] initWithContentsOfFile:bellPath
-                                             byReference:YES
-                                              streamType:SNDEventType];
-  }
-
-  [bellSound play];
+  if ([bellSound isRunning]) [bellSound terminate];
+  [bellSound release];
+  bellSound = [[NXTSound playSystemAlert] retain];
 }
 
 @end

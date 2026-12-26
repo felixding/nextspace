@@ -30,7 +30,7 @@ native scrollbar. No application is patched or recompiled.
 ## Build and check
 
 On Debian 13 ARM64 with the installed native NEXTSPACE SDK, Clang, CMake,
-`libgtk-3-dev`, `libgtk-4-dev`, `libdbusmenu-gtk3-dev`, `libwayland-dev`,
+`libgtk2.0-dev`, `libgtk-3-dev`, `libgtk-4-dev`, `libdbusmenu-gtk3-dev`, `libwayland-dev`,
 `qt6-base-dev` and `qt6-wayland`:
 
 ```sh
@@ -43,6 +43,13 @@ python3 Tests/ForeignScrollers/run.py --build .build/foreign-scrollbars \
 
 Installing `qtbase5-dev` also builds the same adapter for Qt5 Widgets.
 Qt5 applications use Debian's `qtwayland5` platform plugin in a Wayland session.
+
+The GTK2 button adapter uses the shared AppKit provider through rootless
+Xwayland. The compositor publishes the X11 backing density, presents the
+native-resolution window buffer and maps pointer coordinates into the X11
+client. GTK2 retains the widget, its stock signals, menu and GAIL accessible.
+The desktop needs `xwayland`, `libgail-common`, `libatk-adaptor` and
+`gtk2-engines-pixbuf` for this path.
 Install the matching `qt6-base-private-dev` or `qtbase5-private-dev` build
 headers to enable native Qt context menus. Extracted matching headers can be
 supplied via `NEXTSPACE_QT6_PRIVATE_HEADERS` and `NEXTSPACE_QT5_PRIVATE_HEADERS`.
@@ -131,6 +138,13 @@ print dialog when NEXTSPACE enabled the portal by default and the session
 lacks a Print interface or the application supplies a custom print panel.
 Sandboxed apps and explicit portal settings keep GTK's portal path.
 [GTK3 print routing patch](patches/gtk3-print-routing.patch)
+
+GTK4's stock button AT-SPI action list also exposes Show Menu when an
+ordinary GtkButton owns an application-supplied GtkPopoverMenu. The
+application continues to own the menu model and actions. The matching
+GTK 4.18.6 source patch is selected in the private preview by the installed
+distribution library's SHA-256, using the same mechanism as GTK3.
+[GTK4 button accessibility patch](patches/gtk4-button-accessibility.patch)
 
 The GTK3 and GTK4 file chooser path bars use GNUstep path component cells for
 left-to-right folder navigation. GTK keeps the original folder buttons, keyboard

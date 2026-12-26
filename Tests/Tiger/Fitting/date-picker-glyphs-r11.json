@@ -1,0 +1,2884 @@
+{
+  "name": "date-picker-caption-glyphs-r11",
+  "model": "standalone-caption",
+  "model_adapter": "Fitting.caption_model",
+  "reference_adapter": "Fitting.glyph_reference",
+  "export_adapter": "Fitting.caption_model",
+  "caption_export_symbol": "date_picker_glyphs_r11",
+  "font": {
+    "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+  },
+  "input_sha256": {
+    "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+    "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+    "Tests/Tiger/Fitting/caption.py": "1968f62a193198d3ea613e57017195e05b61b8247971196a92d559d4f627cd43",
+    "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+    "Tests/Tiger/Fitting/glyph_reference.py": "07cb05cf476bd6dff77caf9006783abf23dc2b2c94c2d6040c73fd2af5167eba",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+  },
+  "cases": [
+    {
+      "id": "g-48-0",
+      "name": "r11-48-0",
+      "title": "r11-48-0",
+      "caption": "0",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "d4b968e0cb9f90f5636a05ef5c360c2c9e9decc4f815cf80c7713681977d1e50",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "0e2b14c803442d464565cc1097ad95e4bf1e8ad6e7081ba3a65905020ae4bc10",
+        "glyph_ink_sha256": "0e2b14c803442d464565cc1097ad95e4bf1e8ad6e7081ba3a65905020ae4bc10"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-48-0.json",
+          "sha256": "b31934ab269ecea89abca8782af45ec5565263436b99d897dfacd8614b7ebda2"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "d4b968e0cb9f90f5636a05ef5c360c2c9e9decc4f815cf80c7713681977d1e50",
+        "125": "7bdba52fb99b0efbdcdba4528977b18ab1a12d0c58e6c1210ef7467caafd2206",
+        "150": "465425757874adaab8a87679b2b219ad91579501768ae3b2e2e887ad2eb90652",
+        "175": "2b476947f9aace16dd4cd181a6339a542cf40ebff9a63fdef74ecf64a164838b",
+        "200": "8ba03a3974dda0a8b2612e073fe30ce7a5e902aa2007bf6745a289ef4bec71fb"
+      }
+    },
+    {
+      "id": "g-48-1",
+      "name": "r11-48-1",
+      "title": "r11-48-1",
+      "caption": "0",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "5b29853dd385be08c3e52216f98b876759cea442593011f7b08482c7eaf624f8",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ff72f783bc1701716d4b0d44b1823702171a44c8a1768cc93ccd5d9ad7b6d18b",
+        "glyph_ink_sha256": "ff72f783bc1701716d4b0d44b1823702171a44c8a1768cc93ccd5d9ad7b6d18b"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-48-1.json",
+          "sha256": "9001a703e13b6109bfc87de25aa7f888db52baf48def2bb24735d9e5ca34f765"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "5b29853dd385be08c3e52216f98b876759cea442593011f7b08482c7eaf624f8",
+        "125": "670415bc230496a342c40c86295e10f0320dc30efde9bb6f85374849b1354ebf",
+        "150": "e2f3bd3cedabdd13b12831bdca657fbd43295566b93c038e0ad940839fe66f3b",
+        "175": "1ff098e6bb2c4d6f73260f1229c534563ae789a3326c15fa1dbdb6500ec4bb4c",
+        "200": "5fcaa9139b3a7e23d22fd7bae056deac13d7288d34e0e88e7c21064d20fc3b65"
+      }
+    },
+    {
+      "id": "g-48-2",
+      "name": "r11-48-2",
+      "title": "r11-48-2",
+      "caption": "0",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "988f740165b5258d873278e0cec7e6523aac7ab88c272fe4e1d87a1b51dd0723",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "32cea3c6d3aec844101bdf96629f68901b418758aeb4bfe8672cb2875ec34714",
+        "glyph_ink_sha256": "32cea3c6d3aec844101bdf96629f68901b418758aeb4bfe8672cb2875ec34714"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-48-2.json",
+          "sha256": "2868f688ba67b5fe9b492154f8c152d49a302180da395de695f2f623d290d3a3"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "988f740165b5258d873278e0cec7e6523aac7ab88c272fe4e1d87a1b51dd0723",
+        "125": "ef96e326bc0af4e823003db1080c4975dd8ae23f7fdf946fbd0b841710354855",
+        "150": "c21b2fdf39696f1993608232049fb3cce77871e3f15c3fd31ca81b400fcdd2f8",
+        "175": "119576530e181be0e2d5fa8adc0fba85726363656e442ac890051b4ce3a4e95f",
+        "200": "8c8a672b133b448a80217a97b06ccb36adf44c92c92e398b7a4786dc26f07e52"
+      }
+    },
+    {
+      "id": "g-48-3",
+      "name": "r11-48-3",
+      "title": "r11-48-3",
+      "caption": "0",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "339c46a8c108b25a4fe49a759e93e31ba16ac90680017bdbcc871b49adfb52e1",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "51eab2a763ec13684d2306b490f8bb5317b14aa016f8a75146f1705c8852bbef",
+        "glyph_ink_sha256": "51eab2a763ec13684d2306b490f8bb5317b14aa016f8a75146f1705c8852bbef"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-48-3.json",
+          "sha256": "c65da29b3bc4edc997351d899b74dda14373b0710b27a549e6e24b227566103a"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "339c46a8c108b25a4fe49a759e93e31ba16ac90680017bdbcc871b49adfb52e1",
+        "125": "847f6b7e665062e29496c9cfd08b8c72c2930324d822eea68cdc891746c3f996",
+        "150": "5e3f44181e56d242ae94fb3a8e8b3840f2b2f99371346d9f8a93a3957c4a3667",
+        "175": "f10bcbdbf81a5f0140a7789872c76595845c1caeb4b0577d6020b6c65635f81b",
+        "200": "98b1c1484023030873669a2e80be79ea6b53b26cbd4319af864e52b5c4ec058a"
+      }
+    },
+    {
+      "id": "g-49-0",
+      "name": "r11-49-0",
+      "title": "r11-49-0",
+      "caption": "1",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "ce3290c2d16efb92bf15723cd4c47956a0bcb28ea2026b05222b9146a18e5cd6",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ea3d644e332e8e574905134643fe000da7a2b9e67986855208db067ee19a943f",
+        "glyph_ink_sha256": "ea3d644e332e8e574905134643fe000da7a2b9e67986855208db067ee19a943f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-49-0.json",
+          "sha256": "49edccacbdb544ce8c1767a9f4de4eeb303b09a3520a23a1d35f9064e98185a9"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "ce3290c2d16efb92bf15723cd4c47956a0bcb28ea2026b05222b9146a18e5cd6",
+        "125": "b9f27b7f3bc398f29a0d3079f7a51bfe41764dc65cab7411bbfb31881c58d77e",
+        "150": "4b731e75f27b82e21e1b849b64ef3f61ef10530a8a4020c5e4d34dbd5a70fced",
+        "175": "f418c09d4b19d570b2939af49e79499a00c03e6ddb477566fe41bc752354a61b",
+        "200": "f338c6c0fe651921d14e5bb43623ae41fd48b0142bb088b0f213769dc44540af"
+      }
+    },
+    {
+      "id": "g-49-1",
+      "name": "r11-49-1",
+      "title": "r11-49-1",
+      "caption": "1",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "f570e99ff6689cadffe9b08921f8c7009f9284e089d96c06e03acd69619b7a1c",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "99c0fb758c4be4da569d5532c0756f893e59b4af8e7bc36a6eb9903ba89377ab",
+        "glyph_ink_sha256": "99c0fb758c4be4da569d5532c0756f893e59b4af8e7bc36a6eb9903ba89377ab"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-49-1.json",
+          "sha256": "582d9c82b6c51efb5beb5d51ed5a0b26924bc93a6abfa742f3cdb14daf0033c2"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "f570e99ff6689cadffe9b08921f8c7009f9284e089d96c06e03acd69619b7a1c",
+        "125": "c620e2726d0e82ffaf4641f6cdbb2fdbe9ea5c8ee513d816f522c404e4b28d3f",
+        "150": "0b9f23f5658094b5d1a2469dfc4ad252495e0dd84b39c056de53474df16b0118",
+        "175": "661f095cb1fc282524bfb938585e17dad90a7920dd2feb7a5bb6c0cc305915c8",
+        "200": "fe50bad09b75678baae45cede001fd4ef814eedfa0f8a54a3528f25d1b530a6b"
+      }
+    },
+    {
+      "id": "g-49-2",
+      "name": "r11-49-2",
+      "title": "r11-49-2",
+      "caption": "1",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "8ac477632f861974d1b52a87fdde27f848488f11732845ebfee6d56cbe4cbb6a",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "3a16b9e12f8110d6c6cc3c2ddc1c36cbeb98355d4063fcd8d7ffdfd46cf5b50a",
+        "glyph_ink_sha256": "3a16b9e12f8110d6c6cc3c2ddc1c36cbeb98355d4063fcd8d7ffdfd46cf5b50a"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-49-2.json",
+          "sha256": "9d85492edd2a413f5d2132199e982d694439da8cbc441c6749df03fdf3f356f0"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "8ac477632f861974d1b52a87fdde27f848488f11732845ebfee6d56cbe4cbb6a",
+        "125": "4f4ae69dcad0a1d80c4439b889f59d0b4a7882f2cdd5cb26c79a758597d00459",
+        "150": "a2eb56e8ecbddf69620138b0e8f8baf3254ca2c80571f614edda9280ae8df5d7",
+        "175": "f76d22ec9ac2da7479357503da232db1a81dc5962eac46c72a0e85021c4693d3",
+        "200": "c865c2b96dced5b5fd337ec18ec13bd75aadf92b89653d056752432c772ef1f2"
+      }
+    },
+    {
+      "id": "g-49-3",
+      "name": "r11-49-3",
+      "title": "r11-49-3",
+      "caption": "1",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "190ca71667958ca1b012e04b4b0d4df4f410ccb429e92ce7377dbed4936ed957",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "7884a9f4f362d0e6c83edac1e34b246740295fb143622e189f8646c5c2b81e61",
+        "glyph_ink_sha256": "7884a9f4f362d0e6c83edac1e34b246740295fb143622e189f8646c5c2b81e61"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-49-3.json",
+          "sha256": "4abbe1f36ec3a7bd1e6220b0c94ff1888592d3f03490d2915b8634fcdcd5858a"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "190ca71667958ca1b012e04b4b0d4df4f410ccb429e92ce7377dbed4936ed957",
+        "125": "02b3064ab093983800858bf9fb7db8e9f8723e1eeff2df3d93321e5fc8e07893",
+        "150": "9f00dec566f3965330ce867549c1702bb190dcfebde6b629797984f2d93987cd",
+        "175": "ccc3ef0975a79d8ea30a953c0039b42c490796d3efb57727bb37b9c81e858b6d",
+        "200": "9e90ba9ac94b49a56d0666f23a05adc4221dd4747f80f01005f12add5c77b24d"
+      }
+    },
+    {
+      "id": "g-50-0",
+      "name": "r11-50-0",
+      "title": "r11-50-0",
+      "caption": "2",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "03cb46b891bc58d21bfc758ed5bcceb36f083279755a5a6d386f9aff49b3b6fd",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "fc8888779b1649887f3eefd1a3313624f1c57521f056dc2923fca3f8ae320db6",
+        "glyph_ink_sha256": "fc8888779b1649887f3eefd1a3313624f1c57521f056dc2923fca3f8ae320db6"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-50-0.json",
+          "sha256": "79ae0675ccdd77ae6f536bcdf9dee05ff71f5321f9b7ff3a7428c15f7672e27d"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "03cb46b891bc58d21bfc758ed5bcceb36f083279755a5a6d386f9aff49b3b6fd",
+        "125": "489e77eb059e8ae21e0aea976900a4aa35cfbf8aebb335fff75dc70ac4298486",
+        "150": "cf17daaf455bcef357c11cb4f9ccf3bb52ed4aca0ed0fd37dad892a64735c095",
+        "175": "f7e089123c9ec974cf287b9e691aed86faae46eb271a21394ae3635764a95dbb",
+        "200": "c8f510b6c61c025fda7ae9485554f2b01138d43944370ac62e32d40519b30cc1"
+      }
+    },
+    {
+      "id": "g-50-1",
+      "name": "r11-50-1",
+      "title": "r11-50-1",
+      "caption": "2",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "5bce18887b60db079eb8b8b88d96300bb11413e67d4222ce17eac3afd6a82098",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "63283b22e33cb284b63a7c2cd8acd8995b69b5d90c5afe142250b5c698814d7d",
+        "glyph_ink_sha256": "63283b22e33cb284b63a7c2cd8acd8995b69b5d90c5afe142250b5c698814d7d"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-50-1.json",
+          "sha256": "070495f0055bb8e143320fc459515ab81de64df3b670bb990bfbe97fd5188ad4"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "5bce18887b60db079eb8b8b88d96300bb11413e67d4222ce17eac3afd6a82098",
+        "125": "1c3397a1105fbb97d4f20fd9dd5d64b60834e56fcf4a2f8148cfe19ede92f039",
+        "150": "ea448c37092db51e31b95c072bd6de830bd7de26753e752059b429ef648389aa",
+        "175": "c5f33f5fe54c0686186c49286dac7f18eab3496c734662db237b8fa8d8299e75",
+        "200": "9d6232c4fb9a6e724b870909d71760e7d66085d049111c97c4b659c7e7d9d448"
+      }
+    },
+    {
+      "id": "g-50-2",
+      "name": "r11-50-2",
+      "title": "r11-50-2",
+      "caption": "2",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "ad7e9688405954171cd4904c6b65ea572babbfe203b52e1c9c1a3a8e2554f602",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "b791f37daea5ffb02f40903ab9312ac5f61d55c7482f1ecd761ff91fe7332711",
+        "glyph_ink_sha256": "b791f37daea5ffb02f40903ab9312ac5f61d55c7482f1ecd761ff91fe7332711"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-50-2.json",
+          "sha256": "3de6ae2d986424b29d386be7e9b5a05833dd83ee44a982af32e3ec67895cfc82"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "ad7e9688405954171cd4904c6b65ea572babbfe203b52e1c9c1a3a8e2554f602",
+        "125": "6bb739a4b805cc8c365ef6e3d241a3685381a3462627ca924050aa8b2581ec5d",
+        "150": "c69d7a23ade15ed118e3bd7428686057aa29669a922ef08440e1989c71f0388f",
+        "175": "265629763db3d6b026d62e01ed4549a5c0f0a94a9452feef5ce68fa167283580",
+        "200": "6ae319a0a8624f81a131e76fbadbc90db05c3b63eb5ec6df961c96c9cd3fc5e3"
+      }
+    },
+    {
+      "id": "g-50-3",
+      "name": "r11-50-3",
+      "title": "r11-50-3",
+      "caption": "2",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "d6864811487304a303c314b946bc3f53aca5ed03bd36c97ee1c4f4d35f55a8c4",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9af9e138a3847d10de92bffa9bceb617889d9031bc2229c7176aeb5a70498870",
+        "glyph_ink_sha256": "9af9e138a3847d10de92bffa9bceb617889d9031bc2229c7176aeb5a70498870"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-50-3.json",
+          "sha256": "076aececf66b6729b1fca05c22baa97b0e164360f7eff23b8aaa6c338def1cb6"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "d6864811487304a303c314b946bc3f53aca5ed03bd36c97ee1c4f4d35f55a8c4",
+        "125": "e68b4ee1b5db21cbe649625b202ae79734ce7ccba2e0f0307570e66fbfad0bd7",
+        "150": "aeece1d8d234220a8b6e6511cd796c675fd3d594d581181f6b4cf5a1eef52628",
+        "175": "f3a0783598c58ed83fdaf463be3d06bd83c42edd55511dde6868dff8c999e09c",
+        "200": "d397d0537b005b7770b43c9802ab9350a9d9591da792fc0b6921922f33acf08d"
+      }
+    },
+    {
+      "id": "g-51-0",
+      "name": "r11-51-0",
+      "title": "r11-51-0",
+      "caption": "3",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "59ac798fda1ec40b42d319b32c366821abab065a50f3857120b0b7ed0260ebb5",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "2e3fa86c065ad7789bf693131dbcb847a2658bc098a23c8cfae4457c218fc1fa",
+        "glyph_ink_sha256": "2e3fa86c065ad7789bf693131dbcb847a2658bc098a23c8cfae4457c218fc1fa"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-51-0.json",
+          "sha256": "99a273d3ab1aff49c3c2d39a45e8efb002dab86b26a1aca02ea98276737d54a4"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "59ac798fda1ec40b42d319b32c366821abab065a50f3857120b0b7ed0260ebb5",
+        "125": "7ab206565933fa337c6b5989aaad601a9087ecb9cdfc52eb7e414a75639c08c3",
+        "150": "14fc5305df6757d50b7cdab6dfdbbf1d3085952456f1516645e44bd72454eced",
+        "175": "71af68c917d0d59736107264d8723fffc5659f9f5631fb840859ff8207caebb1",
+        "200": "71766f4f2420c129e5b21e900e8c29216849eddab1627ce9d263dcc1ab397c2a"
+      }
+    },
+    {
+      "id": "g-51-1",
+      "name": "r11-51-1",
+      "title": "r11-51-1",
+      "caption": "3",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "eae941f23a681aaa810a3553683e21acef0af558bacbd4bdfa5d0cd33a4d700e",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "bfc3f8f3cf523d0c58ee0d4866880d7b9a07cc54f44073129dc0b77f8eb300e4",
+        "glyph_ink_sha256": "bfc3f8f3cf523d0c58ee0d4866880d7b9a07cc54f44073129dc0b77f8eb300e4"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-51-1.json",
+          "sha256": "96e411c86283665eedb01952f42b6e527ba8a9c81efbaa10f2bd129666ca2e2f"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "eae941f23a681aaa810a3553683e21acef0af558bacbd4bdfa5d0cd33a4d700e",
+        "125": "54d2c5898d4e11994ed5809522890c8605395eab46be16005830999135d31fdf",
+        "150": "96a5e6882e1b43dde7297325458c6d376ac08ab30a7f0058ce4bbdc498ab9907",
+        "175": "ce02b8a0941d2bab7de406d87a8c8a927822467bb203bc76f8d63d0ba677b796",
+        "200": "f5234de6a727e79a2b72e4797610576dc163bfe3319d0b0d1efd037266edc9fd"
+      }
+    },
+    {
+      "id": "g-51-2",
+      "name": "r11-51-2",
+      "title": "r11-51-2",
+      "caption": "3",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "debf438ce2d35c644c3cc690a252596b95251efd2cde7bad70162cfe0e391537",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "cba6eca90dcbc28af15e85b9ecf8b1133ac6ceb739eeab6aa6213834d2093ab1",
+        "glyph_ink_sha256": "cba6eca90dcbc28af15e85b9ecf8b1133ac6ceb739eeab6aa6213834d2093ab1"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-51-2.json",
+          "sha256": "23195ad4ba4fe60f75686a7aee41584492583b7a2fbd8af09030d85d2061333e"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "debf438ce2d35c644c3cc690a252596b95251efd2cde7bad70162cfe0e391537",
+        "125": "2b4059b29ba2abb4c6b314f9ab8a50617eff43f24133a64fa649bc7ef69e1a09",
+        "150": "e02afa8004ebc203df2f445384e75825305ecd4a3fa658c5375ccaf4bbd67b43",
+        "175": "541b9a2023e2beb72941e0dfcffdcfa454d12f999d33358eaa24a61e908a185e",
+        "200": "fd50a7cee70a7523851d447b4277a33f11ddda1e28a1ebd857cf899272d844f0"
+      }
+    },
+    {
+      "id": "g-51-3",
+      "name": "r11-51-3",
+      "title": "r11-51-3",
+      "caption": "3",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "4ad40d8ea46232c61e5636ac2b7d6775a41a1a138c8ad694fd18c5e66bcd9130",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "279b5bdd093271c089aa2cb3b259d73a6fead5691694bb8a8e40bd0f052368ac",
+        "glyph_ink_sha256": "279b5bdd093271c089aa2cb3b259d73a6fead5691694bb8a8e40bd0f052368ac"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-51-3.json",
+          "sha256": "e353ea7ddd9a80a814048550b92e38993abe939238b48b6b8628c3a04debe23c"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "4ad40d8ea46232c61e5636ac2b7d6775a41a1a138c8ad694fd18c5e66bcd9130",
+        "125": "fb28fcbb9883091b9304eb4b4d56d2cd7be912b8d68c8356343434515a167bde",
+        "150": "dc98967d44631ebcf93de57e208e5b75574fffed5b7faf5a1e975606a9d8a72a",
+        "175": "527677301148df5140241114b861d32b5d8ec71da6b981e6318b0542504123c6",
+        "200": "0fd08d9ff02a2bbcb0a5f64a5101cda7b8650e852a9b6e9eb6fe77fe9dc94698"
+      }
+    },
+    {
+      "id": "g-52-0",
+      "name": "r11-52-0",
+      "title": "r11-52-0",
+      "caption": "4",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "63870966ed5bb1cc31ec06d2b8726136a8f02d39f50660bf01d44dee8f97c721",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "087e7df5403ce79aa7f182bce6354e6f706e509e7cb41ebd32fd561546b9abd9",
+        "glyph_ink_sha256": "087e7df5403ce79aa7f182bce6354e6f706e509e7cb41ebd32fd561546b9abd9"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-52-0.json",
+          "sha256": "23b45aa9f8ec12def98e1c9d6054e9bb7f2b03794eae0d2fb3e0c5d78150b640"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "63870966ed5bb1cc31ec06d2b8726136a8f02d39f50660bf01d44dee8f97c721",
+        "125": "7915aa9049cb2791bae391d556bd280548b7b08a20cc0c82d235b54a7818d391",
+        "150": "80d985571cd3ad64bbc96aee303a720ffd265cf5d04a896070379920e467304c",
+        "175": "d261355631e35f3ad6df9061da5b13f6e163dbba16df26e70ec8a23fb77594a3",
+        "200": "3330ee5ec1b12762b0e2d7cf811f71a4fb34aebe24869adf2ea75b1332a79544"
+      }
+    },
+    {
+      "id": "g-52-1",
+      "name": "r11-52-1",
+      "title": "r11-52-1",
+      "caption": "4",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "e5ba770513707be1d6ed805a32a63faa527eb911db5e4120cfae9a407766ec7a",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "5716fcc24315c7953da922a3f7702df0feefdff7b93bf601fd766bee4af44439",
+        "glyph_ink_sha256": "5716fcc24315c7953da922a3f7702df0feefdff7b93bf601fd766bee4af44439"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-52-1.json",
+          "sha256": "c1eedf0db7c3f8a12e779a9078c33ce26ac57d92151a6810ef663dba57e7e099"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "e5ba770513707be1d6ed805a32a63faa527eb911db5e4120cfae9a407766ec7a",
+        "125": "5cceb363ecab548073e3fe8673b7a99cc21f55fe0aa6b232936ab330266dba5a",
+        "150": "a7df06118f602aacc92c9404923242f5aff192335297bb230286e79a095ff44c",
+        "175": "79c1bd7468de3f7d9185fe2b8135a466d844d505d191ba7393bceb723b1c83f8",
+        "200": "ca4cd1bf85e44e9729401167f0ae9d28759da5f33f4ff2ed127fa69d408a02ff"
+      }
+    },
+    {
+      "id": "g-52-2",
+      "name": "r11-52-2",
+      "title": "r11-52-2",
+      "caption": "4",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "7009aa3ca2df57466109a23ce4eca7aee0961a042cb5e664e60775f79d323f1f",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9b557cf26b96361b27eeb629f9ca4e47b28e70fbbb3b5d430785f66be0c55c4c",
+        "glyph_ink_sha256": "9b557cf26b96361b27eeb629f9ca4e47b28e70fbbb3b5d430785f66be0c55c4c"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-52-2.json",
+          "sha256": "6b8a9a89ef2c06ae1f6642f76960636a458b2de16512f0973fc7eda6a2fbf4e9"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "7009aa3ca2df57466109a23ce4eca7aee0961a042cb5e664e60775f79d323f1f",
+        "125": "2b682743ee137328fbfcaea8ceb3d6bbf874c0fdcc258bada5281c544b59e92b",
+        "150": "6536731e2cc2dab06e47b0ed52d5131e88bffd2380ff9ba987ef475b7eea5e0c",
+        "175": "a579716c647a1dc7d8843eae829bc08fcc6089e6fe65be016c231763b92d80d4",
+        "200": "f0f8224ad851b60515e07c7a0150a80a18e9d78649521028948afdf2126722ab"
+      }
+    },
+    {
+      "id": "g-52-3",
+      "name": "r11-52-3",
+      "title": "r11-52-3",
+      "caption": "4",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "b7d1487000b712e38b80a93422b2efb20a899cb8b1af2e56515b78d165421a4f",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "f33454e796edaa4df86db1a989dc69d3063409e2f0423ee1b0ba003864cee9fd",
+        "glyph_ink_sha256": "f33454e796edaa4df86db1a989dc69d3063409e2f0423ee1b0ba003864cee9fd"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-52-3.json",
+          "sha256": "445ca75ec8eadaca1e3fb8297748a67aee1f9f4761477412385a202bf7a7cd46"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "b7d1487000b712e38b80a93422b2efb20a899cb8b1af2e56515b78d165421a4f",
+        "125": "7f81e839dbe068172640da61f9c88ea2154487d4ac3ad2bf5c9402959a0ac42a",
+        "150": "a76647bdd38bbb2eb16d035c6dc338f6a50ed8f284e497843d58324da710bac2",
+        "175": "2ddee681ddfc42e8b788e56d7480e2a224f451d5811e4929d722355df1120fa9",
+        "200": "c888804428be0a07d99dab1b6fdf484703b71e435298a58b5d840341f7423b40"
+      }
+    },
+    {
+      "id": "g-53-0",
+      "name": "r11-53-0",
+      "title": "r11-53-0",
+      "caption": "5",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "8f09972885070741d839146503a5a68046611de0c212a0d768bbe3cc94a70b1e",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "5372cb4f652344e4ef2d256888c77fe13211af02d9923330ad4210487c37447b",
+        "glyph_ink_sha256": "5372cb4f652344e4ef2d256888c77fe13211af02d9923330ad4210487c37447b"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-53-0.json",
+          "sha256": "b4d949e19bd16fd8a54d5d9d09f6af0779b00266d356cff9a974aa57322daa59"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "8f09972885070741d839146503a5a68046611de0c212a0d768bbe3cc94a70b1e",
+        "125": "c2466a42ce517263b56e057f91b70fbb9c59df6443144e59fca0a5ea3106dbea",
+        "150": "128d9ee751491968ddd1bd0b361c272c254cc0854225a9c43e734c8de9770636",
+        "175": "b70bb45567b6384c77e61b19f319bcec045f1f492c86bcb8c8fa02b158a0c3ec",
+        "200": "67550686aee77e80872ba82b81103a0582a3ecaf6800016a9c31f9f5dab2ecb6"
+      }
+    },
+    {
+      "id": "g-53-1",
+      "name": "r11-53-1",
+      "title": "r11-53-1",
+      "caption": "5",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "b24430f92e1a5118d53b81086e7b8745c480c7786d96e9c7a51b89baa702be0d",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ac33a1f1c047153788c05ace858f7814bcbdbb9b1255b7c2bfe834a80a089605",
+        "glyph_ink_sha256": "ac33a1f1c047153788c05ace858f7814bcbdbb9b1255b7c2bfe834a80a089605"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-53-1.json",
+          "sha256": "32fb11e9b5d5a6b50f636af2d613d0df85a1b1599fa177f7e090707193f9d6c6"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "b24430f92e1a5118d53b81086e7b8745c480c7786d96e9c7a51b89baa702be0d",
+        "125": "66927de8621852e14b3053338f23c322f60923cb1c9cc0a656b1d9233caad1e1",
+        "150": "a4288f6ce8c82b0ce5d012803ff7fd6b6c6a4677557afc10233fdfb40c9a9cf9",
+        "175": "4d289c5a811c00f5aba9e0764eb448c0e083157ec3d08f65770894f01ea4789c",
+        "200": "12735b411529c968bcce7d0d22145932c191595e3d4a9e2989b1cf02669efa1e"
+      }
+    },
+    {
+      "id": "g-53-2",
+      "name": "r11-53-2",
+      "title": "r11-53-2",
+      "caption": "5",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "5ebdc6f46c707fcdfff0b4fb1b84ef15a988810deaa5a1f56fc3dec46541ead5",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "69ab92de008d53bc82deb559b295b8582adaffb273656144932511b0003487fa",
+        "glyph_ink_sha256": "69ab92de008d53bc82deb559b295b8582adaffb273656144932511b0003487fa"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-53-2.json",
+          "sha256": "443cc19a68330e2658fe58115d6666411927c8ea4577b5a4b6a5a976d7ce8881"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "5ebdc6f46c707fcdfff0b4fb1b84ef15a988810deaa5a1f56fc3dec46541ead5",
+        "125": "a590e61018b70e0aeac918dfd4cca61ee829b2cb97c9aad2e1563ea928f97fe0",
+        "150": "a8e569aad579117f6e35a0623e6e4a0f084e72b6f68b131e722b6ff58f159e28",
+        "175": "c5c9b774a49900f5dcb33d2dc2c085fd03fb0a503c2bcd28df5929d8fcc4da92",
+        "200": "d44090f9c8a407446e2fedc02416312046bdf2cadca8bfcaccfd5e48614a9b1d"
+      }
+    },
+    {
+      "id": "g-53-3",
+      "name": "r11-53-3",
+      "title": "r11-53-3",
+      "caption": "5",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "1598a845808671c38a485e200d7322d23a0f77d2d340c7010904d0f7ff9e68bc",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "c4db8e0d7bfa722bd5747f8e26d64ddc6ccdd9b2fb318999661772916de6b555",
+        "glyph_ink_sha256": "c4db8e0d7bfa722bd5747f8e26d64ddc6ccdd9b2fb318999661772916de6b555"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-53-3.json",
+          "sha256": "01915000cb921456c11c2c402a3660734e3ab1d71dba51c116140646e22d1529"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "1598a845808671c38a485e200d7322d23a0f77d2d340c7010904d0f7ff9e68bc",
+        "125": "3fdf199b661e9f0db7eff64bb1a3de28387648e8b58bfed79b5e3697504f9d51",
+        "150": "e0072ec3fe2a6fa43163d32a83f9c316141b6cda17ed4c3b17f6d5c16ab87c7b",
+        "175": "2d225ec2caf143d87ef32214d1c3f9920a64adcc0b8760e6279e2b98745d81f8",
+        "200": "11e8a89ae6c07e15e35a223cf44939107e84dbbf6767a2a61cd64b2d3b66879d"
+      }
+    },
+    {
+      "id": "g-54-0",
+      "name": "r11-54-0",
+      "title": "r11-54-0",
+      "caption": "6",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "09a795142fe7d5a42d5e625ba54c6b2bfda7e6c956b5eed11aba5849ca48341c",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9f0cdba2b6332a97cf4d51c0dc27604ba4db67d0eea0cc8f5567c5a0a9a735d4",
+        "glyph_ink_sha256": "9f0cdba2b6332a97cf4d51c0dc27604ba4db67d0eea0cc8f5567c5a0a9a735d4"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-54-0.json",
+          "sha256": "3fc157e0883554362b21348deb8c7b12cdf0e770054c8dddea06de5cfb91fd86"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "09a795142fe7d5a42d5e625ba54c6b2bfda7e6c956b5eed11aba5849ca48341c",
+        "125": "b272643938accd0d83bdc6c9917f9d24da3de63d42a97f752efca33a2f790876",
+        "150": "fc72ca25383438b78a2270e0ce4aaf1a380b505838a29809c0bb98f3b79d0f50",
+        "175": "409d4d1eaeab0a806b06f186c492db2df86d07275bf8cf0ff4ab27c155b09c06",
+        "200": "798010d28bc613fcda7d7694ff0caec0920d3ca52d7b75229e3b0b321ddac9b8"
+      }
+    },
+    {
+      "id": "g-54-1",
+      "name": "r11-54-1",
+      "title": "r11-54-1",
+      "caption": "6",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "9948f746cf5dadacac7baba828c7d6f897f0d24368ee8a1f4a3c9697fb3c4aeb",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9816ab14d83741973ddbabd51e10943274140232a8f5dc1b84fc306f2771b8b1",
+        "glyph_ink_sha256": "9816ab14d83741973ddbabd51e10943274140232a8f5dc1b84fc306f2771b8b1"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-54-1.json",
+          "sha256": "411bdb8ffc2ab513315ee550a9afc0ded68fb00609e83176825920baf477afc8"
+        }
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "expected_native_sha256": {
+        "100": "9948f746cf5dadacac7baba828c7d6f897f0d24368ee8a1f4a3c9697fb3c4aeb",
+        "125": "5558f300303eb964f50bda26e95a5d5ca9e1db94ca59c86621cb2e73d142eff3",
+        "150": "5bcb720b25cb1948d2ac6842833803497ebbec6ee3a316189b954872ba64b6d0",
+        "175": "09e8d7d9a222419041a3ac034c4e0980c0b90e4205f95f762cfb0afb19c8fd90",
+        "200": "81f7b21f880d77a4a3c8b6a47ecd250eb7839bc09b15d3bcee0f1bf43a89e9e9"
+      }
+    },
+    {
+      "id": "g-54-2",
+      "name": "r11-54-2",
+      "title": "r11-54-2",
+      "caption": "6",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "10d4e11d39dfc7ca7cf305831382e30d1cc428b6013712124082f344830a7dca",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "6567924ded63b13679bc400fe8731476a1dfb6555af85d33b1090b8860ee4d57",
+        "glyph_ink_sha256": "6567924ded63b13679bc400fe8731476a1dfb6555af85d33b1090b8860ee4d57"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-54-2.json",
+          "sha256": "0a41eebb0d7523f0aa356eb2edde7f340fa166a47bf793d473780f4e880609fe"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "10d4e11d39dfc7ca7cf305831382e30d1cc428b6013712124082f344830a7dca",
+        "125": "80fe8169abb4fceb6b9080793c3c76d30d8822a00e4f79135d73658fd92d3322",
+        "150": "9570f696b897c8f2797f041aa2b82b09b50d6d055a825bf5334339924496f22c",
+        "175": "f1e4b0cf76e95b1a370f9b30730dbae6d5e29f900310835846058980ce4b0007",
+        "200": "3f2a352cd41c38c41692c29ac2f4b854a21fcaac4d9fe29b2c2ddf473398883d"
+      }
+    },
+    {
+      "id": "g-54-3",
+      "name": "r11-54-3",
+      "title": "r11-54-3",
+      "caption": "6",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "36770550d830fdec90441f98e1b15b2b88f47e12c7e43ef96d338a4838ba553e",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "d170b021881f45ff482b543778d237cdf2558c6c333025c23417b716241c8741",
+        "glyph_ink_sha256": "d170b021881f45ff482b543778d237cdf2558c6c333025c23417b716241c8741"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-54-3.json",
+          "sha256": "9d6c624c8acdc4cceeaf5c5c21720314b07fc72cbe384bbbeecd873084cb6c33"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "36770550d830fdec90441f98e1b15b2b88f47e12c7e43ef96d338a4838ba553e",
+        "125": "94f7ff3f67c1f5c7b58a90038fa55898725126ee2f04ca09ab507479ac97a36c",
+        "150": "6c181c9a0df1dc9e12eeb63cc5cd34bab8078cfd9577d295941d1a080fae7f33",
+        "175": "321170bed660b42a9512b18750ab593a9a90335cf661e9644628e59b4284210c",
+        "200": "2680c452d23b1d2f719326f6697cead7544e16194f2bd9d52f0cbf345f9bd87b"
+      }
+    },
+    {
+      "id": "g-55-0",
+      "name": "r11-55-0",
+      "title": "r11-55-0",
+      "caption": "7",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "47903a3037405c0d965133be521eb622b40e4467708e218646a4bdf703f620a9",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "56c644a132765f4bd63e06750ca4f722c81ccf97ec1e0c50ebd217a9dadc66b0",
+        "glyph_ink_sha256": "56c644a132765f4bd63e06750ca4f722c81ccf97ec1e0c50ebd217a9dadc66b0"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-55-0.json",
+          "sha256": "c10948596a93ac8e4ea33edd815a949f77d9b4d3fbc7fab99c7d2c2d8353b3c0"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "47903a3037405c0d965133be521eb622b40e4467708e218646a4bdf703f620a9",
+        "125": "cb1ab8d9c0df686cfd741a0bde019f240f63b2e7a75c4c70c62b7d1b38a50c13",
+        "150": "a17ad47466dd2f4c9488db20311eef2312baa3900998419164021ae1c3905575",
+        "175": "afc762d089843e0ade03ab4e4f82f08cb12a38cb9a1589c6a05f7007dcd1c3b6",
+        "200": "ddf2cb43810f6435bf3f3b030e9009a24507df38bf2dc08218c44184c30f8dd6"
+      }
+    },
+    {
+      "id": "g-55-1",
+      "name": "r11-55-1",
+      "title": "r11-55-1",
+      "caption": "7",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "e5499de1d08262ea8e18f44d1a6f5727029baee2d2ff9681c58ac460cecc06c8",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9f670df8a0f92c7a2f090889a170ceeef4febead6d0160ac6d07065523c72a48",
+        "glyph_ink_sha256": "9f670df8a0f92c7a2f090889a170ceeef4febead6d0160ac6d07065523c72a48"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-55-1.json",
+          "sha256": "34dec34bcb229272761e212680ecc6d9eb0bef54104ad9c831c04d6d7fe0a9f5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e5499de1d08262ea8e18f44d1a6f5727029baee2d2ff9681c58ac460cecc06c8",
+        "125": "7ce7c1c099dc13ade7aec819ca16d4bde06c8fe851b03a6b06d4c1733abaae47",
+        "150": "7429d1454f3e495733c529714acd3cf0fd1fb57113ea225c804f0321cd4f78f3",
+        "175": "0a2c9d24b23883d6e534959227206cecbfb2bb0093ee2bbbf719cb61e8884861",
+        "200": "5a4add0bfd91e516b2a836ae5150b897ad5472550a2695c8ac773ea5b8cfc0d5"
+      }
+    },
+    {
+      "id": "g-55-2",
+      "name": "r11-55-2",
+      "title": "r11-55-2",
+      "caption": "7",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "af9e7962ac53ccd490e108e1882740c391803f953bddafad4f3ec511ab0600f8",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "842c0bae9de86b44fc96501df7efa82c01e3561ce4e46c2db1d1440717544dec",
+        "glyph_ink_sha256": "842c0bae9de86b44fc96501df7efa82c01e3561ce4e46c2db1d1440717544dec"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-55-2.json",
+          "sha256": "440bc9188d123bc48d75132034f19e6ce8b3c26b69148cb3714d5e15ab22dc8c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "af9e7962ac53ccd490e108e1882740c391803f953bddafad4f3ec511ab0600f8",
+        "125": "8e4d08edbbc287841ac8c71ce75e38391c776021bdcecc2b0935415839d33268",
+        "150": "e421b581e528da5dfe31fa00fabe5f9eb6c2a92c1a5d8a8e07c729f9e55e6e9b",
+        "175": "824478a328d7c8c3f41f96eee61d16009cdc2b2ac83457864cab430919dd0129",
+        "200": "9ee260358a53a8903b359098bae9f3d4c4e0a04bffb8095063114393900c6403"
+      }
+    },
+    {
+      "id": "g-55-3",
+      "name": "r11-55-3",
+      "title": "r11-55-3",
+      "caption": "7",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "f11301aa53a9bf0ccfce8f691a25788e299eadb831917afb973c93c680ede660",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "b81ea4a700fd53f926f301e48fda941607aa5e78ec0e2b733c66099cae41b17c",
+        "glyph_ink_sha256": "b81ea4a700fd53f926f301e48fda941607aa5e78ec0e2b733c66099cae41b17c"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-55-3.json",
+          "sha256": "197365bf17c5421e8ca56dbafe5a45568728ad41bdb41fbd362381983569b7c9"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f11301aa53a9bf0ccfce8f691a25788e299eadb831917afb973c93c680ede660",
+        "125": "0c0aa7efba617d9f47a6f20743e91589540e51c0665192fcba7e84691efe3251",
+        "150": "6f88b919aa8b5b1799cc506e7de8e63b7cc46cc4e546749643bd3411774f925e",
+        "175": "5585311b55532d5effa6b1caef53c2db4241c5f9aabf0646a2de6c8c764ae963",
+        "200": "57f3bb6d62636c0e921acc9d2d8817f2cf7316017a370aa36048ab344011811a"
+      }
+    },
+    {
+      "id": "g-56-0",
+      "name": "r11-56-0",
+      "title": "r11-56-0",
+      "caption": "8",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "b36fcb27e0e372fe24f340bdb809d77db6eec83f69f7a7abb1150eeee8954ada",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "e72398bae3c7741b28d5655628947bea9cc8797917ea50fa7f602419aad51a00",
+        "glyph_ink_sha256": "e72398bae3c7741b28d5655628947bea9cc8797917ea50fa7f602419aad51a00"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-56-0.json",
+          "sha256": "c758f17f5599e6e081bd94e49d6b9ed3ceea534211c7d7c899f5e9e1f69bce6f"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "b36fcb27e0e372fe24f340bdb809d77db6eec83f69f7a7abb1150eeee8954ada",
+        "125": "5b10c3ef6546a1e8f8825f8d6072b180495eb6b85515f1999f9cf167b6aa3bc4",
+        "150": "25f918ba66a0dda70c5baac8d728debccb58266c63f2bbc3d06c52d6a838a7fb",
+        "175": "89e536655d3ed05cde38dcf261be74fdbde30b48637b7546ea42946af29c2877",
+        "200": "40754a2145915e785f6ad7b96e886fe8ae399bb930281a9b0a12da0a46c82c85"
+      }
+    },
+    {
+      "id": "g-56-1",
+      "name": "r11-56-1",
+      "title": "r11-56-1",
+      "caption": "8",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "f23dd7c574de8b1a79667c4c4b2ce1321267a6ac2317138ce83a49039b3e8c10",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "94be040715297b43d9be9f9cb2f38c27fb7d0b1a02851c32ab092ecc669d76eb",
+        "glyph_ink_sha256": "94be040715297b43d9be9f9cb2f38c27fb7d0b1a02851c32ab092ecc669d76eb"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-56-1.json",
+          "sha256": "1b3c743b5389861d961df3d8cd1e71bf6361d35603892de338ab24768265ef62"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f23dd7c574de8b1a79667c4c4b2ce1321267a6ac2317138ce83a49039b3e8c10",
+        "125": "40914b30c29419f58e050aa1c5bb6675bf81274ee2687ea76ba1810122692013",
+        "150": "1e18c9c5a147405e4700c1e34df51c9ec1d1a8cea782d66b3989c87871a24d56",
+        "175": "d00fedbb9dffeaeeee5e15864cca750fe7da34f37d8b8fefdfdd19ec3e7589ec",
+        "200": "78b4dd0f66a75eb88cf23e2549d69d5366ae7db871f802ff30285e22cfd43e3f"
+      }
+    },
+    {
+      "id": "g-56-2",
+      "name": "r11-56-2",
+      "title": "r11-56-2",
+      "caption": "8",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "c7ccd4a3e750f61c884d6220f028084c1349bcc4d25363200e2399c62d3b2029",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "6e2367116987b3e59bcde12ac2074680e3b9742caef8a73e19e4f7299f91464d",
+        "glyph_ink_sha256": "6e2367116987b3e59bcde12ac2074680e3b9742caef8a73e19e4f7299f91464d"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-56-2.json",
+          "sha256": "c70bfb7fe91174638a229401ae343da4788bb70a6c8866d7c50868196052142e"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c7ccd4a3e750f61c884d6220f028084c1349bcc4d25363200e2399c62d3b2029",
+        "125": "c149da39c706c52b48ef6cd8fdb9485bf1154dc9242f7fed0334ee51dd230850",
+        "150": "b7f77c3ef8b4fa9ab49117ff5308e89dee7c765f5d9e5a189ac10fbbeed5822c",
+        "175": "0618be146c477a9014b61650e108321259da44dd2a59225cfbc597532ac86714",
+        "200": "f7d0dfb21c4892a14c6195284c8cf5f8f2d493fe1018f68f5a914a8122bd4628"
+      }
+    },
+    {
+      "id": "g-56-3",
+      "name": "r11-56-3",
+      "title": "r11-56-3",
+      "caption": "8",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "866182ab2fd00c49c7cdd3189fd2cfdc6e19fa43e9f55a330cf1d8c4d37f9b5e",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "f89ab8574651972f0bbf7b7626def2b32465a4ff8814ff2a584cee14046c57b1",
+        "glyph_ink_sha256": "f89ab8574651972f0bbf7b7626def2b32465a4ff8814ff2a584cee14046c57b1"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-56-3.json",
+          "sha256": "60406f13927bc3d769bfbb5fbd5a38a9c759304531fd707869f9f65bcbf6e69c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "866182ab2fd00c49c7cdd3189fd2cfdc6e19fa43e9f55a330cf1d8c4d37f9b5e",
+        "125": "23e01db8e181752c264f5271f7f765f5faea9ee2345c7a581ba5c274f8953f8f",
+        "150": "aa602ac6520637f4d97e1e273b1fda8b454621f28aa77d4d9c894242d495fdd6",
+        "175": "929e1e427664a110700385a6f0b06615aa47dacd81cb5d3a02f907c260931ed0",
+        "200": "75e1f713e6cd3b4856b4a38782b3be9c3e67e9298c69b195a18e083e16c894ad"
+      }
+    },
+    {
+      "id": "g-57-0",
+      "name": "r11-57-0",
+      "title": "r11-57-0",
+      "caption": "9",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "87d95de9db78fca3fd9bb59b8d99a3266a81e434a7ff6512c3795f34e1002ec5",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "6a05762c5527d90eb8b2f2fdf192bb22dfb32263ac81e9d7154f315345adfad9",
+        "glyph_ink_sha256": "6a05762c5527d90eb8b2f2fdf192bb22dfb32263ac81e9d7154f315345adfad9"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-57-0.json",
+          "sha256": "d063f0a55c06ccecc835ae8806421c63e6345f0a524fbab881fe3a85ee5dfb75"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "87d95de9db78fca3fd9bb59b8d99a3266a81e434a7ff6512c3795f34e1002ec5",
+        "125": "cf2adaf3c37a95b609b9e06c6965d799af9c23e52f5d6f1fc520df1e89c34d7d",
+        "150": "487c2068a9648259736194a62dcbe44db5342e7aa0f575f24567c312e6130479",
+        "175": "20e804584bbacd2492119693bcf1ce2f5db7bc5396763f2e445db4c4fa6ea43a",
+        "200": "57cfb62a148e24f055cb3809b891e5b213d32eb823d8971604eff53f6ceb1066"
+      }
+    },
+    {
+      "id": "g-57-1",
+      "name": "r11-57-1",
+      "title": "r11-57-1",
+      "caption": "9",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "bbbe8d584bdc36ba7736d4f6d6dca09e39f4d81e6232a8eb0a86ae77de42752c",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "48378e9a2fea0485852f3f9f190072b358b2f12bac9d48003dd13618eb015e3c",
+        "glyph_ink_sha256": "48378e9a2fea0485852f3f9f190072b358b2f12bac9d48003dd13618eb015e3c"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-57-1.json",
+          "sha256": "0f2310e02a4a9dc915277898251e47f97a144bc0c496509bad93166c2a44ec87"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "bbbe8d584bdc36ba7736d4f6d6dca09e39f4d81e6232a8eb0a86ae77de42752c",
+        "125": "bbb69055a2b623b548fc14e1c79b918420303597e3a14612d80b7c62a2f3e30f",
+        "150": "3a6f78bf96e8f6f436ceee2bc7a8574a5fead519fdd8cb93f37a1451501434ee",
+        "175": "d09e6d25783e212806393cdf399a79cb0bd6014b34c51f00711684a2ac7d91f0",
+        "200": "7b14f8786f0de514fe034a92a80ba379df07a7db0da5df971387ee8a05899771"
+      }
+    },
+    {
+      "id": "g-57-2",
+      "name": "r11-57-2",
+      "title": "r11-57-2",
+      "caption": "9",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "a671ea30091f9ef29bd95b876c5cec3deeb80f382bc8ac39ccedb565d4763f31",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "292a53d233e9bad52b922a151c15e17662ff2d81d088fbbfb30357cb4fa38d5f",
+        "glyph_ink_sha256": "292a53d233e9bad52b922a151c15e17662ff2d81d088fbbfb30357cb4fa38d5f"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-57-2.json",
+          "sha256": "c4fa870b06b24935abc48615b3510d3b57806a2e09478a2fa1519985deaa982c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "a671ea30091f9ef29bd95b876c5cec3deeb80f382bc8ac39ccedb565d4763f31",
+        "125": "32ae0f0b3731e714062cba2e1f8790dd5b9032b017599e06d7d0b911553bf5c2",
+        "150": "3cba606e91880ee740f6f402e35179fafb0ca0fdf62eeaed88eb3912b12db27c",
+        "175": "019d07ea99b27d08f2b16bd9e3c9c741e38289674202dc2102a42ef50e3db9e3",
+        "200": "e24bc1416fa665ace01e4e9a5cae3e33197bcbf143ec2ac9966f9402f6a818fd"
+      }
+    },
+    {
+      "id": "g-57-3",
+      "name": "r11-57-3",
+      "title": "r11-57-3",
+      "caption": "9",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.95556640625,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "801785747776b61d01f23bc7f37ae91dc2ee828e4c76b08906ac9d894adabbb3",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "5dfa55a5d887c584ab5d663e9523520bcc2ab265e9849448ccc1221efbbdffe0",
+        "glyph_ink_sha256": "5dfa55a5d887c584ab5d663e9523520bcc2ab265e9849448ccc1221efbbdffe0"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-57-3.json",
+          "sha256": "5ade35bffe9d191a42dc99a142fc154df2f44061350778ba9351d0c6246b491d"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "801785747776b61d01f23bc7f37ae91dc2ee828e4c76b08906ac9d894adabbb3",
+        "125": "0afb4c2ce41578a34c2d2de4851ff46cb47e4f0b6c7291cb929940b5e5e4504d",
+        "150": "2ba03619c17756f9c369d1ddb16fb496699b835bd8c7bef1cf929dbc75de3d11",
+        "175": "233ba774f8fe690baf6edf18c76d3641fb9c9a99ee81f01cce4fd2a51c622b7a",
+        "200": "8a5d320a0b5252c3306c8e82945ed0ed1a99308a882cea5c4b2716c601f35bc5"
+      }
+    },
+    {
+      "id": "g-47-0",
+      "name": "r11-47-0",
+      "title": "r11-47-0",
+      "caption": "/",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 5.7685546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "493c8d5428f983422cb8573b2d28d3c51790897d15ed25d9fc631224b5d0eea5",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "6f35d3b58a1c339dbda6d774daf116bafcda5ae0d1abe0f49b69ea1c7c57327c",
+        "glyph_ink_sha256": "6f35d3b58a1c339dbda6d774daf116bafcda5ae0d1abe0f49b69ea1c7c57327c"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-47-0.json",
+          "sha256": "db7d07a8dc16181b2127964a55411cb171e4529cfdc9854d7663d390549ff411"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "493c8d5428f983422cb8573b2d28d3c51790897d15ed25d9fc631224b5d0eea5",
+        "125": "a2dd10bf61f9a140e107c84f95536f571e0a61d0589cf56aac3034323f56f6a7",
+        "150": "afd86f79dcdf6e7ae2ecab1524be094363137d061af68914a242ee309b50dbe6",
+        "175": "e2193772e1d9239b973dca43dcfa5db7ce4a6090e7caed2204850df78f3a1815",
+        "200": "eb4d5f5410044eeae976585c3cd0c0e723a0a25802651d883c25db3997c86402"
+      }
+    },
+    {
+      "id": "g-47-1",
+      "name": "r11-47-1",
+      "title": "r11-47-1",
+      "caption": "/",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 5.7685546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "b9b1f6ff9858c3f356857dfc90f16aa2cf9e82360bbaa99d67024871f92b5bb8",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "7117480a5cee2abfda52d67eea2d8517fc0ddb37b7c4acbf8f067389b47b2bb3",
+        "glyph_ink_sha256": "7117480a5cee2abfda52d67eea2d8517fc0ddb37b7c4acbf8f067389b47b2bb3"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-47-1.json",
+          "sha256": "1dd2df88692a1183e3f4b469e177b754af0a043c958fb5cc8d835ce8e01c1515"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "b9b1f6ff9858c3f356857dfc90f16aa2cf9e82360bbaa99d67024871f92b5bb8",
+        "125": "6dcc3cfeaab7985113739e4bd432fdab11f9bdf8a5367f6545689ac1d7f32dc1",
+        "150": "b4e37285bb30bc588ba3804961a9c1809ba1f65e431abe2961fabbd4df83e81a",
+        "175": "1662468526eb21c0b3a574b6a5d63774e2097afc9785efd57d375b3dc39104e6",
+        "200": "7e1af67e1e35b3f3eac8b2f1579e7b47381e4a13716956db9335227efe58274a"
+      }
+    },
+    {
+      "id": "g-47-2",
+      "name": "r11-47-2",
+      "title": "r11-47-2",
+      "caption": "/",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 5.7685546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "ee0f95da0a1025bdde9b796ed479fd1c2a0b2f3a6ce5d71bb22a30628f0b7e5c",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "d1bb5bdc24f0cd95e3ae0cb8846199fda373a34020a21a472812cb8b1e3dd616",
+        "glyph_ink_sha256": "d1bb5bdc24f0cd95e3ae0cb8846199fda373a34020a21a472812cb8b1e3dd616"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-47-2.json",
+          "sha256": "7e232ce5e5f7774cbda683f0feecac18a54c5d5616bc500e4c9f718d2c7127e0"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ee0f95da0a1025bdde9b796ed479fd1c2a0b2f3a6ce5d71bb22a30628f0b7e5c",
+        "125": "f44b6970d5fff95944b8aee637271af75584422928534628dba4caecca0a6802",
+        "150": "ad9ca7acfb8c2b720e8999f1fc60f97b01131b7336d5667fe9f16044fc2e9461",
+        "175": "454bb2796ba1ad0832623726a38c406bcf97d8222e1fb3a633e7870fb2ca1a20",
+        "200": "0004d2cf84628bc8623d9797430450cc2a0f26773941a30f0a75fb1730f99c98"
+      }
+    },
+    {
+      "id": "g-47-3",
+      "name": "r11-47-3",
+      "title": "r11-47-3",
+      "caption": "/",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 5.7685546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "cb2fc5cdc0d1f2d67bbed6ddfe85b92694ca776ee3e54dc21a5020296cee98f4",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ac5ee42e36afffe4ee16c04049a5695cc5aefa50fdd13727ece6d8ffabb40dc0",
+        "glyph_ink_sha256": "ac5ee42e36afffe4ee16c04049a5695cc5aefa50fdd13727ece6d8ffabb40dc0"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-47-3.json",
+          "sha256": "1e1814617669f986f1bde819f3e0bbafb2c3a1e71c2390514ab06cca3c626736"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "cb2fc5cdc0d1f2d67bbed6ddfe85b92694ca776ee3e54dc21a5020296cee98f4",
+        "125": "d6cda7a92f8a131b94a0e93bfa7c69ba9f67576bf6707dac2d7f7df3b5711aac",
+        "150": "f59c6a703548d796bcdc1464d07443293fd2dad629dc686c743ccd06d123ded3",
+        "175": "5f368cbcb78514dceae41882f24302fc2516dae55757568a0361af65135a06ec",
+        "200": "10b75e286991b805e64f9a9123709b30f93f77ea2386e7257863925e8c92e348"
+      }
+    },
+    {
+      "id": "g-58-0",
+      "name": "r11-58-0",
+      "title": "r11-58-0",
+      "caption": ":",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "d9baeea5c934a094cc9642eb06c9e2c4ded59bf58a65c370e52d33a6640513a8",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "a7cd92e01b730433841a19ba3ab96d8a92efbb0e35d3bd690f1ce9c0fa70d571",
+        "glyph_ink_sha256": "a7cd92e01b730433841a19ba3ab96d8a92efbb0e35d3bd690f1ce9c0fa70d571"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-58-0.json",
+          "sha256": "e42596d322725c1f9036a33aa6338ea9111f61cf479382ac67b7de9ee0d33df8"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "d9baeea5c934a094cc9642eb06c9e2c4ded59bf58a65c370e52d33a6640513a8",
+        "125": "2920ab150522a8dcf5eb40fa1ad259cd2706a8eb1626c1c99031cf0991068921",
+        "150": "88c73ec446c6522c741d52e3e6106026ca7df60eebbba0dbe1a2d33e78fae081",
+        "175": "00603a2e47da796fd56a60ebdd8d1cb3fbf253d80ef186654170c0f579c9fea4",
+        "200": "c58f0fe451a37a178ba744937c2509e8dd1c63119a7808f6d0fb650b05fe1fe6"
+      }
+    },
+    {
+      "id": "g-58-1",
+      "name": "r11-58-1",
+      "title": "r11-58-1",
+      "caption": ":",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "017c144683ad524c7b7f6106aabbd115e5709b4865baa2c96ea769b3477b59b9",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "c0711ff667adf48cbeb8c8a43876b240a9d0669aa08110d5671e81b33cbd6da1",
+        "glyph_ink_sha256": "c0711ff667adf48cbeb8c8a43876b240a9d0669aa08110d5671e81b33cbd6da1"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-58-1.json",
+          "sha256": "cc70d3f0cddff1c2de2f163859e9efdc8e49825637ff858a771fd4d71e87919d"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "017c144683ad524c7b7f6106aabbd115e5709b4865baa2c96ea769b3477b59b9",
+        "125": "9d456eefbfc7f752d2fe058121f4b0b477f3c68efd483bfefdc4a216baeeeb13",
+        "150": "261cbd3efa2a06b4c8f809f3407cbe55deade4fbe1e9eabe1d537b5a198ae2d6",
+        "175": "63673f3425e0ba7b729aa2e654383627ee2b7fc914dbb154f0f1a9bef6c1ea87",
+        "200": "45008e6d0f5b6aef060433ca7151fe8c717483ec7b104997c9478d036104dba7"
+      }
+    },
+    {
+      "id": "g-58-2",
+      "name": "r11-58-2",
+      "title": "r11-58-2",
+      "caption": ":",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "2fc38120d52aa385599ae117e525105a45c1a19f6c78356e4866965969f086eb",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "e066ee9883ae3ae9e2be794acd181b11ab1f94d07c90bfd03d0dc6b06ec4160a",
+        "glyph_ink_sha256": "e066ee9883ae3ae9e2be794acd181b11ab1f94d07c90bfd03d0dc6b06ec4160a"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-58-2.json",
+          "sha256": "8cfffbbb5cf93fe46e946b7763e4b64c4f8ef944f271564e84b3697904796dfa"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "2fc38120d52aa385599ae117e525105a45c1a19f6c78356e4866965969f086eb",
+        "125": "581526dada5ed0334ec493c7e56e046ace132dca64536a1daf8f7980f85f14ab",
+        "150": "58065606aa7b915af12401df8482119247bb72bec4e700729e47e105831e2a8c",
+        "175": "56a0c33cb190ab4b7b44f513c625ea100494443bc40f7d89a90bcfa8f3319807",
+        "200": "00625865cf03dab2d0378598ccbc9b2ba0683816905b5d9346adb004aaaf2d2d"
+      }
+    },
+    {
+      "id": "g-58-3",
+      "name": "r11-58-3",
+      "title": "r11-58-3",
+      "caption": ":",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "012add60f46c95ccd2da03504c16a060b306976b1a488c138b17c5e987f443ab",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "39ef6feb69a99ba3b9094807b8554a54e18a18220babd0e8a86a41844def0f22",
+        "glyph_ink_sha256": "39ef6feb69a99ba3b9094807b8554a54e18a18220babd0e8a86a41844def0f22"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-58-3.json",
+          "sha256": "e86620cb156567f5af01820dd277d4f1d2dbd1c4403646524c5b5535acf3fcc3"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "012add60f46c95ccd2da03504c16a060b306976b1a488c138b17c5e987f443ab",
+        "125": "7935f2587174c13405c58dbea42b405f033835e5317801f64d6c6b569d3245e6",
+        "150": "d3f54edbdd749adbfc35d83beb84a02c37156ac4b98f004dda9d6a57e61c72ee",
+        "175": "dfc5001a23f7e76e4d7b1dbdce7deed745048d2a1518ba099621f15dcad40922",
+        "200": "b87f979d1704007769a6511bc685d918794e6644c398d7a272aa6d6a9d2156d2"
+      }
+    },
+    {
+      "id": "g-46-0",
+      "name": "r11-46-0",
+      "title": "r11-46-0",
+      "caption": ".",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "ae3783a01e5f43430e0ffc9a3b7b8fe21dd2a66e5b34098c2d8a0c774a4c284b",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "760445b75433cf178285b8501a385af6bb34f04b8f6600525f35b921c53a011b",
+        "glyph_ink_sha256": "760445b75433cf178285b8501a385af6bb34f04b8f6600525f35b921c53a011b"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-46-0.json",
+          "sha256": "5ba4b204d40913274cbfca7d7d7e9f912b4e86eae83f5c7d1da9aefd8239b308"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ae3783a01e5f43430e0ffc9a3b7b8fe21dd2a66e5b34098c2d8a0c774a4c284b",
+        "125": "8fc78426d31f2f74a02378751f5632590b3a9c8da950daf38f62dbda0db3a265",
+        "150": "39d1906c7ffa11b7a58a843cbfefd945ced8d67b641a8a889abb4a2e692c161c",
+        "175": "cdc9082cafaed1bf570d2759cfa21450f4d36c745a9b50d4305fa580be6fe074",
+        "200": "e0f587c993c481d760f8bc6dcc18da67caeba8f1a420cdb78098f2e4d5529e5b"
+      }
+    },
+    {
+      "id": "g-46-1",
+      "name": "r11-46-1",
+      "title": "r11-46-1",
+      "caption": ".",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "0a1d229cecb9a6fc4d725670b9d77b3bb841c3d0c8a0403b364e015859b1b655",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "9f8ebcfb2363ad5e5a11682948c51ad9f714cf6cce49a123e533f0841d30ef0a",
+        "glyph_ink_sha256": "9f8ebcfb2363ad5e5a11682948c51ad9f714cf6cce49a123e533f0841d30ef0a"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-46-1.json",
+          "sha256": "506519be9fcbe81329bf6396ee078da3b19869c3d281c7f19f131e7b1ad1377a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "0a1d229cecb9a6fc4d725670b9d77b3bb841c3d0c8a0403b364e015859b1b655",
+        "125": "80d6792b27947c11c4002446ff2e28330792fe73799a9f1f797930094b8bd35e",
+        "150": "984c43899b2756dcf7e47c20b2b219b9b7909efd1e3d5c8c2a2217d5cab7069d",
+        "175": "7ba09a87cf0b96f92cf9c646c37fca6e0919f4c7b4bb26180a3c976e76aa2e0b",
+        "200": "120996819fcd304cc94675a27df36274b51cd9754e2cbe15b7812a46a12da4f1"
+      }
+    },
+    {
+      "id": "g-46-2",
+      "name": "r11-46-2",
+      "title": "r11-46-2",
+      "caption": ".",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "e4ebc43373644d93719b0b243de24e51c7757ae7900385b9ed832c06a253b28a",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "f99fb06c0aac0577f78c2bd2c883c5c2e6dadb0a3f65bc875f50bcb236ac5f9a",
+        "glyph_ink_sha256": "f99fb06c0aac0577f78c2bd2c883c5c2e6dadb0a3f65bc875f50bcb236ac5f9a"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-46-2.json",
+          "sha256": "5410d6ca9778ce8db119078a05fc16bd35fe25fa8b3a634c64ae188ed21131f9"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e4ebc43373644d93719b0b243de24e51c7757ae7900385b9ed832c06a253b28a",
+        "125": "6ce4d55617a6352a8616d912b3bb353434d861c3b4577784af1731349bdaf621",
+        "150": "fd915190aedc31bde441cfc9a863c6ea7aebfb5f275f3e3bd6ad5133674ee004",
+        "175": "f5a92c3e8dc918229f2042958c17f3669a1d475ef4b24ea1bfff603ed2a39999",
+        "200": "1b22f647f25a656a8acefb4435fc421c3882a7e06b2956a3415b9be751c255b9"
+      }
+    },
+    {
+      "id": "g-46-3",
+      "name": "r11-46-3",
+      "title": "r11-46-3",
+      "caption": ".",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 3.48046875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "0a87089102e3e9ea63579cabdd62ed61f71b1e9fa2d5aa16039d35d80de78fe1",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ccba679a34ae5078d345bab77e95db8b1fcfe5a7c0632e3d80d111e522a168b1",
+        "glyph_ink_sha256": "ccba679a34ae5078d345bab77e95db8b1fcfe5a7c0632e3d80d111e522a168b1"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-46-3.json",
+          "sha256": "e115fe7feb56ed611fe32b0e8ae263d0d1b24a148d2a2ed4dea8ff30ad5f27fd"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "0a87089102e3e9ea63579cabdd62ed61f71b1e9fa2d5aa16039d35d80de78fe1",
+        "125": "69e253bcd97e952a202480ea3a88bb2af75dbf24052fc7ec1f24ee934b1d12e3",
+        "150": "51ab6d8c40122069786d4cad4428813be5cfd31bdcf0d03d237a6de8bdbabd0f",
+        "175": "bc3af37fdc2212466468e89a9774a80ea42162eaceff8efca6fcaaf6d8a8d223",
+        "200": "c768fd4074b0834e63a61a95814752684e4c0a04c0fe4d2b443ade4d45ff6315"
+      }
+    },
+    {
+      "id": "g-65-0",
+      "name": "r11-65-0",
+      "title": "r11-65-0",
+      "caption": "A",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 7.58935546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "12e6005301866ec65254b09207fe557fde678182e69bf8118d6fdc3eb6f0c85b",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "3be0ff0130a6ee6305c6a72b38c2d6ef14272bd57e0b0cb3531555a78b2dfe30",
+        "glyph_ink_sha256": "3be0ff0130a6ee6305c6a72b38c2d6ef14272bd57e0b0cb3531555a78b2dfe30"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-65-0.json",
+          "sha256": "c626d3fc77d61d2d682f1ad27256f193eb0af4fbdc831beb8d4cb0c999026573"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "12e6005301866ec65254b09207fe557fde678182e69bf8118d6fdc3eb6f0c85b",
+        "125": "56cc33b2e196bcf9057758117c0ff6dad86c7f098211683540e7b453a6aeb3b8",
+        "150": "33438b6dd09aaf166c9babc399bbd6dab805899dd281c0035d767019e1e59bdd",
+        "175": "c02fa3ca13e90c2471cd8df30c14467c3e1fea7e64e44178804047a12d87f2ba",
+        "200": "bb9071fc105b7413236f4a4c817f7e57a18787dc8d41d4b24b3e8178e4fbab9b"
+      }
+    },
+    {
+      "id": "g-65-1",
+      "name": "r11-65-1",
+      "title": "r11-65-1",
+      "caption": "A",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 7.58935546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "c6c6cee67e7dc700c500ca2db8b798cdffd8581902ed5b6aed96e45d9b0546e6",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "0c17703ad579e2915b662b0c06ad52b4fba80f2c8e1d8bd82a5562463499a3fb",
+        "glyph_ink_sha256": "0c17703ad579e2915b662b0c06ad52b4fba80f2c8e1d8bd82a5562463499a3fb"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-65-1.json",
+          "sha256": "676a014f0eea99d63a10df18d82e0e3459b2246551845b88267f3c6f9d5543ef"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c6c6cee67e7dc700c500ca2db8b798cdffd8581902ed5b6aed96e45d9b0546e6",
+        "125": "ca2bbd67e2e54b5193a5ff2ea861b6834c8c22df73dddc5fa3b496a358ac74e4",
+        "150": "7f5ab68a4686906a8ead3cf02907266bf419ec660c0d5741298190ad49cc0ba1",
+        "175": "ac1532bb1adeafce34f97d86671ef21866310154d337dbc1a58009d25c9515a8",
+        "200": "ff57900ede9cdc5aa122624e3246939f79c7f6a418b4dc10fa869bde10518975"
+      }
+    },
+    {
+      "id": "g-65-2",
+      "name": "r11-65-2",
+      "title": "r11-65-2",
+      "caption": "A",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 7.58935546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "675427280f668fe415d297f702f7ad365e4b083399d1aaa85059c2fc35ad3ce4",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "33390169ab265edba8014f6812cf9f1ee80916541de2643cf7caa143991893e2",
+        "glyph_ink_sha256": "33390169ab265edba8014f6812cf9f1ee80916541de2643cf7caa143991893e2"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-65-2.json",
+          "sha256": "71c76192e5073a650808d46907a6ef78109335ae6279f07e3cefb7afdc735f20"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "675427280f668fe415d297f702f7ad365e4b083399d1aaa85059c2fc35ad3ce4",
+        "125": "a5dc3a1b12b51a9400263be3e03e38d4be0ea41c8a455b02e0943ff1961cbef3",
+        "150": "3516505dd80230114a5c6a16f307ef1c3f19eaab11b8f6cacb89472468e5b4b7",
+        "175": "99b3c600759c8b53f9d142da6b81faa097208fa62e963663bd7ada1a64ee4c46",
+        "200": "c7294661cd14892193cac3439e66115c919f5c13cc18d60b261716ec76d84068"
+      }
+    },
+    {
+      "id": "g-65-3",
+      "name": "r11-65-3",
+      "title": "r11-65-3",
+      "caption": "A",
+      "cell_size": [
+        13,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 7.58935546875,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "76b5968d0dcf847567cdb58bde49c7f990bd9ebfc5e9ac428959bd532f30b923",
+        "backdrop_sha256": "75245310a5e248ab7043e086437c1a2f6d134020d6c548702a63dd2663a19dcd",
+        "ink_sha256": "d02a6b83daec5e7b5ba7eddc021b58522dd3f2eb3dadbcfc75408236b21a381f",
+        "glyph_ink_sha256": "d02a6b83daec5e7b5ba7eddc021b58522dd3f2eb3dadbcfc75408236b21a381f"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-65-3.json",
+          "sha256": "a3b5335974a58829719cbd442c3a0866d91ba21264b68ace55e6cfd4afaf1708"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "76b5968d0dcf847567cdb58bde49c7f990bd9ebfc5e9ac428959bd532f30b923",
+        "125": "84f453c6c933563f362606e68c87067a3ec49160b4e4d24bc5af83d1176fe962",
+        "150": "aeb4b3e41d1d58120bced92816e698a801231c6cb198ce4684a4c532ac39c88b",
+        "175": "065182d68b3bfc4ee470a8f13401473599f151578ae62bc636898acad88335cb",
+        "200": "654ae86b1692b63f3af678f82b246d431a3a2aee984986e97212467a224ecb1a"
+      }
+    },
+    {
+      "id": "g-77-0",
+      "name": "r11-77-0",
+      "title": "r11-77-0",
+      "caption": "M",
+      "cell_size": [
+        13,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 9.474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "f30fb31e6ee8ce531625afc873e6d4a16fed9c5ffa2e6445aae5826e6dcd8351",
+        "backdrop_sha256": "75245310a5e248ab7043e086437c1a2f6d134020d6c548702a63dd2663a19dcd",
+        "ink_sha256": "94a2a161cc44929035b6a88a33047721cf2377cd94a7af77621b40aa522caf9e",
+        "glyph_ink_sha256": "94a2a161cc44929035b6a88a33047721cf2377cd94a7af77621b40aa522caf9e"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-77-0.json",
+          "sha256": "345bf078994e210ab1f0e14226bf04dc3ae88137a77229f3f22a0d6069adbfef"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f30fb31e6ee8ce531625afc873e6d4a16fed9c5ffa2e6445aae5826e6dcd8351",
+        "125": "a392862558f6645ddb3ea419058b185a335f13426fd9248a3100fc1284109856",
+        "150": "ff528eff4fbda8eb33a47d6d5aabafd97081c0d13f327aa15307d9674275786f",
+        "175": "00c5550d2ce3dac54611bfec4d2d001e3e5418d7436f257ed72d5a8d38fff5f3",
+        "200": "5289580355893586318f31afe9d1c19088e37b3fc8bcb6481674da9403a94ba6"
+      }
+    },
+    {
+      "id": "g-77-1",
+      "name": "r11-77-1",
+      "title": "r11-77-1",
+      "caption": "M",
+      "cell_size": [
+        13,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 9.474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "08188fbca2a36ad62625371fdfd91f3e1708ecfd2ffe8e6d68feab83670007b6",
+        "backdrop_sha256": "75245310a5e248ab7043e086437c1a2f6d134020d6c548702a63dd2663a19dcd",
+        "ink_sha256": "679e2e905810a2cd5d25aedcd47e82c1f3f1e4131d3a0e97a7bd98eebac59350",
+        "glyph_ink_sha256": "679e2e905810a2cd5d25aedcd47e82c1f3f1e4131d3a0e97a7bd98eebac59350"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-77-1.json",
+          "sha256": "6f36eae79362a013d56258da1521a4fdc0ac98a28e32f0c701f6c4681b76b696"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "08188fbca2a36ad62625371fdfd91f3e1708ecfd2ffe8e6d68feab83670007b6",
+        "125": "08f89c9bb955120ce3bed5fbba25b190deedc51ec9d1ef2781eeaba73bf65c2d",
+        "150": "e10bbd535695098a0152fac9449b1972a0a7f92bda1dd86cc087ed1a69535afd",
+        "175": "6e8e268b0fee4b840b64c4aab84f03032b2d7dfe7b145719fc72faa957f04a32",
+        "200": "4f647631d411525a69d56a998b3f2b48f91a35448e16d389942c32c9b0d726b6"
+      }
+    },
+    {
+      "id": "g-77-2",
+      "name": "r11-77-2",
+      "title": "r11-77-2",
+      "caption": "M",
+      "cell_size": [
+        13,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 9.474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "325d9af50f67b94b9b550288924eedfe4e0fda65d5729105aa7c848652a0eb55",
+        "backdrop_sha256": "75245310a5e248ab7043e086437c1a2f6d134020d6c548702a63dd2663a19dcd",
+        "ink_sha256": "e3b572bad11b4609e3a322219aa73cfe1d9969b4d4f6124d5d26af5aab91a614",
+        "glyph_ink_sha256": "e3b572bad11b4609e3a322219aa73cfe1d9969b4d4f6124d5d26af5aab91a614"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-77-2.json",
+          "sha256": "80ed2e0f31d01aa8217d67feea88c10250b11d456d0e56ea463948aa185ebe28"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "325d9af50f67b94b9b550288924eedfe4e0fda65d5729105aa7c848652a0eb55",
+        "125": "71ac5bce4745acfa268268a3adcdc84b070c350d3dc8e356c907c4bcc5d7bd7a",
+        "150": "a8651b19049c3858cd7baa3f369d7eef2e8e8539d27ad0f9a59c21db33561fc7",
+        "175": "673a97d4b814a84655ff2311c0ee7fb300db1ea44d729adedd5a66cbd63ef839",
+        "200": "3145a94cdc4203726652a8d755165b65271e1fc60e50b818ffca505e53cb7a08"
+      }
+    },
+    {
+      "id": "g-77-3",
+      "name": "r11-77-3",
+      "title": "r11-77-3",
+      "caption": "M",
+      "cell_size": [
+        14,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 9.474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "3e86b7d9248cdade25208e87cfbca8292e24fb074f61e922a6d99c5063de1ec5",
+        "backdrop_sha256": "dc6a17c9570845b5667fe6faa1361f05e471f5ab033213aec9b26acc0aab8849",
+        "ink_sha256": "311a15d48848c99b18cfe6def65b4937233651f377e841e4c44aad3f256d9e3d",
+        "glyph_ink_sha256": "311a15d48848c99b18cfe6def65b4937233651f377e841e4c44aad3f256d9e3d"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-77-3.json",
+          "sha256": "24fd8a195d13a3018831c6ef8a0cf1fbfc5e39f39d1eed024e84fe25261f85a7"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "3e86b7d9248cdade25208e87cfbca8292e24fb074f61e922a6d99c5063de1ec5",
+        "125": "658ee127b7d81684b3923ca145c75679e16c171d7b5cc23827fd5c2264df2292",
+        "150": "268c7c53cdcc5d5240181fb39b9ee322720f51f267a063032b62c81b4be99988",
+        "175": "49bd38e8103d19b7ec7f1d1cc3156693b78d673cc48803b0c4ae7291b5391e1c",
+        "200": "084354f26871e7a6ffaafacd2ff07d19811dd20d6d40c6ae54b1ab7eedf42a40"
+      }
+    },
+    {
+      "id": "g-80-0",
+      "name": "r11-80-0",
+      "title": "r11-80-0",
+      "caption": "P",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.080078125,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "a6b336c8b8427c52a529ff9be19dfbeefb852aeb311af07b1a85c362e169408b",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "ca16f2e6637f1aee4419a5f939e4f5903d43ad651888967a5eb5121d6bbe366b",
+        "glyph_ink_sha256": "ca16f2e6637f1aee4419a5f939e4f5903d43ad651888967a5eb5121d6bbe366b"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-80-0.json",
+          "sha256": "d9b88a1e3f3c9227a6009bdb5294ee45e48fb715473e8b64023ee65e688a11cd"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "a6b336c8b8427c52a529ff9be19dfbeefb852aeb311af07b1a85c362e169408b",
+        "125": "8c93529b1c1a237e72b1fbe73f5fe01489584235ef6769e86793be1507fed996",
+        "150": "36c01ea5de1a4d676a2b0910bebe4700e8e234a05cc12e31b4b69ae3efd0ee63",
+        "175": "8afb1a2f8682caabec5bbbdcc7d7c2cd7058745082d3d9adeb774909925973a8",
+        "200": "2ed912549123cf0c2a32921ae95c5101490e820b06caa62f99dfebc924f17a96"
+      }
+    },
+    {
+      "id": "g-80-1",
+      "name": "r11-80-1",
+      "title": "r11-80-1",
+      "caption": "P",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.080078125,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "e79531e2c7b02e812f0602a0f0f150d0bd244e6ff7a2367957bdeb3a9629920b",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "8be58f75ddbae4f5d7cebe9d8d3927c6c53654c42eba295dc04c73d260019b94",
+        "glyph_ink_sha256": "8be58f75ddbae4f5d7cebe9d8d3927c6c53654c42eba295dc04c73d260019b94"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-80-1.json",
+          "sha256": "44cbddf485ed84d4f2a71c44251b90f2d89f2d04efe6bf66629fa329f6e1d669"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e79531e2c7b02e812f0602a0f0f150d0bd244e6ff7a2367957bdeb3a9629920b",
+        "125": "c13cdfe4e9e840f631412f95af4a96cd3e34a700971f15eb8549d489de88bc9c",
+        "150": "83e04e65a6efb95aee0d0279d5b5c9d0cdec032ad56c61b391823f4d7625e17a",
+        "175": "41d96d5202d3d69675bba45b81424f9b4269257f27418ee33823975ae2f85f43",
+        "200": "ec3cbc7f0692226a57242696ad10a1dafb42d496c0fd87bdfb9c867328d770e8"
+      }
+    },
+    {
+      "id": "g-80-2",
+      "name": "r11-80-2",
+      "title": "r11-80-2",
+      "caption": "P",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.080078125,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "1c0ef150bd01f9563c26c71c200f00acb5e0df289732fece882d9ff46b90f0e7",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "1200de2ed806762abee2c66e5829aca33e3d28f5c75407ff2d93d39ea1ab3c47",
+        "glyph_ink_sha256": "1200de2ed806762abee2c66e5829aca33e3d28f5c75407ff2d93d39ea1ab3c47"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-80-2.json",
+          "sha256": "82ab87cade16fb623d01318269d63071e37f0867641f04a37e33fd2c8e658aea"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "1c0ef150bd01f9563c26c71c200f00acb5e0df289732fece882d9ff46b90f0e7",
+        "125": "207f81d8f10fd178667d391a440ec294dfa23d4388d9e09249f8ac04261986b7",
+        "150": "258b8b2ac033d38e79e4d18b44e9d6b64917127cda27d3c2f8f219afc643ff8e",
+        "175": "92814b7c098ffac1b284d7188d40f990d623746f00ddbb6d71daa36637ff56a3",
+        "200": "4e23d43b6dbf0e126ed2299c7d2f68ea25e7c27ba98f79171d4726c299161420"
+      }
+    },
+    {
+      "id": "g-80-3",
+      "name": "r11-80-3",
+      "title": "r11-80-3",
+      "caption": "P",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.080078125,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "fe5cee35ac6571c71f486ab76545cbedc4764e322d3eb1768b13ba8818794824",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "c67948f402ebc8c07c66066dd6dd786dc4a39c7f237189ea1ca25d96f9a9ee75",
+        "glyph_ink_sha256": "c67948f402ebc8c07c66066dd6dd786dc4a39c7f237189ea1ca25d96f9a9ee75"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-80-3.json",
+          "sha256": "08e1a91e78886b2b428d309bfacdca3c30d69a5c9daeb176c4dacf6554109b1c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "fe5cee35ac6571c71f486ab76545cbedc4764e322d3eb1768b13ba8818794824",
+        "125": "4e8d98f91810c66f77aee1d6cb8881225c49deb1ea9b8d4119e023c4d07c7c78",
+        "150": "0388f3124f24e1b2c33ab1543469c9bbca8ed2909abcc704ee5f3444eb40e02f",
+        "175": "b403aac2e2d459092f00c0aa0687586138f54c89f04c98cf1d27539933f43392",
+        "200": "29cce2719fe27b15caa83e1db937f6a4397d80c595c9492f132a0a6380f79da3"
+      }
+    },
+    {
+      "id": "g-45-0",
+      "name": "r11-45-0",
+      "title": "r11-45-0",
+      "caption": "-",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 0,
+        "phase_count": 4,
+        "advance": 6.36474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "5c129aeb56597f48f147d7e146d4d8a61dde1a2be6bd2bc303ca40b017ec459e",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "76b35af81316be246ea5fe129d9a3ebee6d0cae7601c011ced3742acefd47a14",
+        "glyph_ink_sha256": "76b35af81316be246ea5fe129d9a3ebee6d0cae7601c011ced3742acefd47a14"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-45-0.json",
+          "sha256": "c824fcd363de20088d95ca20fa299cf006d6ba81a8b83a54be29b71fc0919176"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "5c129aeb56597f48f147d7e146d4d8a61dde1a2be6bd2bc303ca40b017ec459e",
+        "125": "5b4a9c61a6c097d39c165d66167af56900c0a05332943d2a0a0eb9b2ee39ac89",
+        "150": "240dc71fbdad3197d7eab8027be7b307bacd3882790b3a4f2d4ecefdd5c8bdb7",
+        "175": "6b19a50c037c473cf27ae547c79a0e5d1bff8cf7fff1b71e14412168746a81dd",
+        "200": "7b5c3f7f7d2c1b01fee40404ae562b9b9ea4bbeedf5f37f282ef58c2d4bfceee"
+      }
+    },
+    {
+      "id": "g-45-1",
+      "name": "r11-45-1",
+      "title": "r11-45-1",
+      "caption": "-",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 1,
+        "phase_count": 4,
+        "advance": 6.36474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "8f00d5d89557c24b5d6c9ab0357311511f6db9d9d4739cfdf17d1df90ba92e75",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "59747395776c2e7e08400cd71be435cf873d15002cd32884b90da07d24c9a0a3",
+        "glyph_ink_sha256": "59747395776c2e7e08400cd71be435cf873d15002cd32884b90da07d24c9a0a3"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-45-1.json",
+          "sha256": "93bdb0d37112c7d277e24f38e5c631d486031855d9125e95befeb65368f6c8a8"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8f00d5d89557c24b5d6c9ab0357311511f6db9d9d4739cfdf17d1df90ba92e75",
+        "125": "1d67e5d6245c74a53cc2c5bae5a3ba499742db9a1b5d90344b2dbb8920f49656",
+        "150": "2f8d665f5140dfa15422be4580732e8b95f2257cfb38eedf2b0fdc76bc55b3e7",
+        "175": "3d38a659664f750fa2f38e889969e32e2b3db08b84980c98757e733e1d886784",
+        "200": "64e6b2b63fe30d929d694a79edb9481b7dbe8ede4be50e51a18993d45dbfc2cf"
+      }
+    },
+    {
+      "id": "g-45-2",
+      "name": "r11-45-2",
+      "title": "r11-45-2",
+      "caption": "-",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 2,
+        "phase_count": 4,
+        "advance": 6.36474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "9c38ba96882f0ace4b45993b46e75552cce6f78d0a0c7ac76761b2d1ded280f1",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "b0c961ea5f43664ee5f99f30eb2c5ca56cf89077ce83c69f8a222c5cf2a8df8a",
+        "glyph_ink_sha256": "b0c961ea5f43664ee5f99f30eb2c5ca56cf89077ce83c69f8a222c5cf2a8df8a"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-45-2.json",
+          "sha256": "59b39e54885e154f5a295e560d9bdfc3528aa03b3883fe5eca7c2f366be683eb"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "9c38ba96882f0ace4b45993b46e75552cce6f78d0a0c7ac76761b2d1ded280f1",
+        "125": "dbfe4080010d6ca77f57c3ed9867b186fa8346fa7f906703fa4323c8a1bb5f79",
+        "150": "aa686bf4d481f51e789a8a210548cb73a056f3c72d1b0bdfa238ea3f4d7b5a03",
+        "175": "f3cdd139e03bee005988aa0952270b6280fec6573d78eac6eac1a46c6db5ee4e",
+        "200": "75db9d70621509f12a39523078151adf2f3ac012c1a08b48256bb4ccad3f5f2b"
+      }
+    },
+    {
+      "id": "g-45-3",
+      "name": "r11-45-3",
+      "title": "r11-45-3",
+      "caption": "-",
+      "cell_size": [
+        12,
+        18
+      ],
+      "reference": {
+        "point_size": 11,
+        "weight": "regular",
+        "phase": 3,
+        "phase_count": 4,
+        "advance": 6.36474609375,
+        "origin": [
+          2,
+          13
+        ],
+        "provenance": "original AppKit CGATS raster replay",
+        "sha256": "bcd8ed60313c4a4921c016195e689fd446663e59b602d201ab212606c749cf29",
+        "backdrop_sha256": "a818847102ee5cade5ca790f6888e7eb065d867b31a39b9a9ebc2586d8e4d627",
+        "ink_sha256": "92cbe7ff42dfbc619436ad40a966facbab11cf0eea015bbce57bd7774fc990b7",
+        "glyph_ink_sha256": "92cbe7ff42dfbc619436ad40a966facbab11cf0eea015bbce57bd7774fc990b7"
+      },
+      "caption_fit": {
+        "analytic_area_fit": true
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/date-picker-glyphs-r11/g-45-3.json",
+          "sha256": "b2fec961e38aba269c3f5caf1520a1269e17a9ee6b1e8ab1a15b526bbc8c14cb"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "bcd8ed60313c4a4921c016195e689fd446663e59b602d201ab212606c749cf29",
+        "125": "ba1b65edcfe843eb15459eba93260a3b96c611c0174a791d479fb24415a9b4ca",
+        "150": "cbd985e2fe2493f01042902f7e29d2beba46291afb2ee1d8db9e3f789d828526",
+        "175": "bb45877951c14e457399505e962a662d402d3c0ca8fcccd66571b1b3e19797a3",
+        "200": "85546c572cadf1e3b644667d54ccec3c50fea1c92260b6c7e890f4026b5cd15b"
+      }
+    }
+  ]
+}

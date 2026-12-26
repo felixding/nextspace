@@ -85,7 +85,8 @@ static bool shell_send_window(struct nextspace_toplevel *view, bool force)
   if (version >= 19) {
     struct nextspace_appmenu *menu = appmenu_for_surface(server, view_surface(view));
     nextspace_shell_v1_send_window_appmenu(server->shell_resource, view->id,
-      menu && menu->service ? menu->service : "", menu && menu->path ? menu->path : "");
+      menu && menu->service ? menu->service : view->x11_menu_service ?: "",
+      menu && menu->path ? menu->path : view->x11_menu_path ?: "");
   }
   if (version >= 20)
     nextspace_shell_v1_send_window_parent(server->shell_resource, view->id, parent_id);
@@ -237,7 +238,7 @@ static void shell_close(struct wl_client *client, struct wl_resource *resource, 
 {
   struct nextspace_toplevel *view = shell_view(wl_resource_get_user_data(resource), id);
   if (!view) return;
-  wlr_xdg_toplevel_send_close(view->xdg_toplevel);
+  view_close(view);
 }
 
 static void shell_move(struct wl_client *client, struct wl_resource *resource,
@@ -398,6 +399,16 @@ static void shell_set_double_click_time(struct wl_client *client, struct wl_reso
   server->decoration_click_view = 0;
 }
 
+static void shell_set_mouse_options(struct wl_client *client, struct wl_resource *resource,
+    uint32_t wheel_speed, uint32_t primary_right)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(resource);
+  if (wheel_speed < 1 || wheel_speed > 1000 || primary_right > 1) return;
+  server->wheel_speed = wheel_speed;
+  if (server->primary_right != (bool)primary_right) server->decoration_click_view = 0;
+  server->primary_right = primary_right;
+}
+
 static void shell_set_title_appearance(struct wl_client *client, struct wl_resource *resource,
     const char *font, uint32_t antialiased, uint32_t justification)
 { decoration_set_title_appearance(wl_resource_get_user_data(resource), font, antialiased, justification); }
@@ -464,7 +475,8 @@ static const struct nextspace_shell_v1_interface shell_impl = {
   .screenshot_command = shell_screenshot_command, .screenshot_window = shell_screenshot_window,
   .place_dock_tile = shell_place_dock_tile, .get_window_thumbnail = shell_get_window_thumbnail,
   .set_dock_preview = shell_set_dock_preview, .set_wallpaper = shell_set_wallpaper,
-  .activate_dock_window = shell_activate_dock_window,
+  .activate_dock_window = shell_activate_dock_window, .set_mouse_options = shell_set_mouse_options,
+  .set_trackpad = shell_set_trackpad,
 };
 
 static void shell_resource_destroy(struct wl_resource *resource)

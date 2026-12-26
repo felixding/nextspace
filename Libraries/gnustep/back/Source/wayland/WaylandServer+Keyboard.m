@@ -448,6 +448,42 @@ const struct wl_keyboard_listener keyboard_listener
   }
   return names;
 }
+
+static void shortcut_inhibitor_changed(void *data, struct zwp_keyboard_shortcuts_inhibitor_v1 *inhibitor)
+{
+}
+static const struct zwp_keyboard_shortcuts_inhibitor_v1_listener shortcut_inhibitor_listener = {
+  .active = shortcut_inhibitor_changed, .inactive = shortcut_inhibitor_changed
+};
+
+- (BOOL)setKeyboardShortcutsInhibited:(BOOL)inhibited forWindow:(NSInteger)windowID
+{
+  struct window *w = get_window_with_id(wlconfig, windowID);
+  if (!w || !w->surface) return NO;
+  if (inhibited && !w->shortcut_inhibitor) {
+    if (!wlconfig->shortcut_inhibit_manager || !wlconfig->seat) return NO;
+    w->shortcut_inhibitor = zwp_keyboard_shortcuts_inhibit_manager_v1_inhibit_shortcuts(
+      wlconfig->shortcut_inhibit_manager, w->surface, wlconfig->seat);
+    if (!w->shortcut_inhibitor) return NO;
+    zwp_keyboard_shortcuts_inhibitor_v1_add_listener(w->shortcut_inhibitor, &shortcut_inhibitor_listener, NULL);
+  } else if (!inhibited && w->shortcut_inhibitor) {
+    zwp_keyboard_shortcuts_inhibitor_v1_destroy(w->shortcut_inhibitor);
+    w->shortcut_inhibitor = NULL;
+  }
+  wl_display_flush(wlconfig->display);
+  return YES;
+}
+
+- (NSString *)shortcutKeyNameForKeyCode:(NSUInteger)key
+{
+  if (!wlconfig->xkb.state || !wlconfig->xkb.keymap) return nil;
+  const xkb_keysym_t *symbols;
+  xkb_layout_index_t layout = xkb_state_key_get_layout(wlconfig->xkb.state, key);
+  if (xkb_keymap_key_get_syms_by_level(wlconfig->xkb.keymap, key, layout, 0, &symbols) != 1) return nil;
+  char name[128];
+  if (xkb_keysym_get_name(symbols[0], name, sizeof(name)) <= 0) return nil;
+  return [NSString stringWithUTF8String:name];
+}
 - (NSInteger)keyboardLayoutIndex
 {
   return wlconfig->xkb.state ? xkb_state_serialize_layout(wlconfig->xkb.state, XKB_STATE_LAYOUT_EFFECTIVE) : 0;

@@ -53,6 +53,9 @@ BOOL LoginIsScreenLock(void);
   BOOL canSwitchUsers;
   BOOL unlockPending;
   BOOL nativePowerPending;
+  BOOL manualLogin;
+  NSUInteger failedAttempts;
+  NSString *attemptedAccount;
 }
 - (void)displayHostname;
 - (void)clearFields;

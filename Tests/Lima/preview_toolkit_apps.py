@@ -64,9 +64,17 @@ def prepare_preview_browsers(stage, env):
 
 
 def toolkit_command(stage, argv, env):
+    if argv[0] == str(stage / 'nextspace-session'):
+        xwayland = stage / 'xwayland/bin/Xwayland'
+        if xwayland.is_file():
+            env = dict(env, NEXTSPACE_XWAYLAND='1', WLR_XWAYLAND=str(xwayland))
     if argv[0] == str(stage / 'nextspace-session') and env.get('NEXTSPACE_PREVIEW_PRIVATE_RUNTIME') == '1':
         # Set defaults before the launcher copies this environment to its children.
         prepare_preview_browsers(stage, env)
+        method = Path('/workspace/OS/Linux/usr/NextSpace/bin/nextspace-input-method')
+        if method.is_file() and Path('/usr/bin/fcitx5').is_file():
+            argv = [argv[0], '--input-method', str(method), *argv[1:]]
+            env = dict(env, NEXTSPACE_RIME_ICE_ARCHIVE=str(stage / 'rime-ice.zip'))
     recorder_bin = stage / 'recorder/bin'
     if (recorder_bin / 'wf-recorder').is_file():
         env = dict(env, PATH=str(recorder_bin) + os.pathsep + env.get('PATH', os.defpath))
@@ -84,6 +92,7 @@ def toolkit_command(stage, argv, env):
         if menu_libraries.is_dir():
             library_paths.append(menu_libraries)
         for directory, soname in (('gdk3', 'libgdk-3.so.0'), ('gtk3', 'libgtk-3.so.0'),
+                                  ('gtk4', 'libgtk-4.so.1'),
                                   ('qt5-wayland', 'libQt5WaylandClient.so.5')):
             variants = adapters / directory
             installed = Path('/usr/lib') / multiarch / soname

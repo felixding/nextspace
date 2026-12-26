@@ -31,7 +31,11 @@ static struct wlr_scene_tree *policy_view_layer(struct nextspace_toplevel *view,
 
 static struct nextspace_toplevel *policy_parent(struct nextspace_toplevel *view)
 {
-  if (!view || !view->xdg_toplevel) return NULL;
+  if (!view) return NULL;
+  if (view->xsurface) {
+    struct wlr_xwayland_surface *parent = view->xsurface->parent;
+    return parent && !parent->override_redirect ? parent->data : NULL;
+  }
   struct wlr_xdg_toplevel *parent = view->xdg_toplevel->parent;
   struct wlr_scene_tree *tree = parent ? parent->base->data : NULL;
   return tree ? tree->node.data : NULL;
@@ -84,6 +88,7 @@ static struct nextspace_toplevel *popup_owner(struct nextspace_popup *popup)
 
 static void policy_update_popups(struct nextspace_server *server)
 {
+  xwayland_update_popups(server);
   input_popup_update_all(server);
   /* Creation order keeps nested popup parents ahead of their children. */
   struct nextspace_popup *popup;
@@ -125,6 +130,8 @@ static void policy_order(struct nextspace_toplevel *view, bool above, struct nex
     if (above) wlr_scene_node_place_above(&view->scene_tree->node, &relative->scene_tree->node);
     else wlr_scene_node_place_below(&view->scene_tree->node, &relative->scene_tree->node);
   } else if (!relative) {
+    if (view->xsurface)
+      wlr_xwayland_surface_restack(view->xsurface, NULL, above ? XCB_STACK_MODE_ABOVE : XCB_STACK_MODE_BELOW);
     if (above) wlr_scene_node_raise_to_top(&view->scene_tree->node);
     else wlr_scene_node_lower_to_bottom(&view->scene_tree->node);
   }
@@ -276,6 +283,7 @@ static void policy_set_minimized(struct nextspace_toplevel *view, bool minimized
   if (dock_animation_finish(view)) policy_apply_visibility(view);
   if (minimized) dock_animation_start(view, NULL);
   view->minimized = minimized;
+  if (view->xsurface) wlr_xwayland_surface_set_minimized(view->xsurface, minimized);
   policy_apply_visibility(view);
   if (view->application_window && wl_resource_get_version(view->application_window->resource) >= 3)
     nextspace_window_v1_send_minimized(view->application_window->resource, minimized);
@@ -313,8 +321,8 @@ static struct nextspace_output *policy_size_output(struct nextspace_toplevel *vi
 
 static struct wlr_box foreign_window_minimum(struct nextspace_toplevel *view)
 {
-  const struct wlr_xdg_toplevel_state *state = &view->xdg_toplevel->current;
-  struct wlr_box minimum = {.width = state->min_width, .height = state->min_height};
+  const struct view_size_limits size = view_size_limits(view);
+  struct wlr_box minimum = {.width = size.min_width, .height = size.min_height};
   if (decoration_visible(view)) {
     minimum.width += ns_frame_horizontal(view->frame);
     minimum.height += ns_frame_vertical(view->frame);
@@ -488,7 +496,7 @@ static void policy_menu_geometry_changed(struct nextspace_toplevel *menu)
 
 static void policy_center_fullscreen(struct nextspace_toplevel *view)
 {
-  if (!view->fullscreen || !view->mapped || !view->xdg_toplevel->current.fullscreen) return;
+  if (!view->fullscreen || !view->mapped || (view->xdg_toplevel && !view->xdg_toplevel->current.fullscreen)) return;
   struct nextspace_output *output = policy_size_output(view, view->fullscreen_output, NULL);
   if (!output) return;
   struct wlr_box bounds, geometry;
@@ -514,7 +522,8 @@ static void policy_apply_size_state(struct nextspace_toplevel *view, unsigned ma
   if (!view->scene_tree) return;
   if (!during_move) policy_cancel_interactive(view);
   if (!view->maximized && !view->fullscreen && (maximized || fullscreen) &&
-      (!view->xdg_toplevel->current.maximized && !view->xdg_toplevel->current.fullscreen)) {
+      (!view->xdg_toplevel ||
+       (!view->xdg_toplevel->current.maximized && !view->xdg_toplevel->current.fullscreen))) {
     view_geometry(view, &view->normal_geometry);
     view->normal_geometry.x = view->scene_tree->node.x;
     view->normal_geometry.y = view->scene_tree->node.y;
@@ -534,8 +543,13 @@ static void policy_apply_size_state(struct nextspace_toplevel *view, unsigned ma
     view->normal_geometry.x, view->normal_geometry.y);
   view->maximized = maximized; view->fullscreen = fullscreen;
   if (maximized || fullscreen) policy_set_shaded(view, false);
-  wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, maximized != 0);
-  wlr_xdg_toplevel_set_fullscreen(view->xdg_toplevel, fullscreen);
+  if (view->xsurface) {
+    wlr_xwayland_surface_set_maximized(view->xsurface, maximized & MAXIMIZE_HORIZONTAL, maximized & MAXIMIZE_VERTICAL);
+    wlr_xwayland_surface_set_fullscreen(view->xsurface, fullscreen);
+  } else {
+    wlr_xdg_toplevel_set_maximized(view->xdg_toplevel, maximized != 0);
+    wlr_xdg_toplevel_set_fullscreen(view->xdg_toplevel, fullscreen);
+  }
 
   policy_focus_layers(view->server, view_for_surface(view->server, view->server->seat->keyboard_state.focused_surface));
   if (fullscreen && !view->fullscreen_background) {

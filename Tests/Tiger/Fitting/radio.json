@@ -1,0 +1,1147 @@
+{
+  "name": "regular-radio",
+  "model": "round-indicator",
+  "reference_adapter": "Fitting.radio_reference",
+  "model_adapter": "Fitting.checkbox_model",
+  "cell_size": [
+    18,
+    18
+  ],
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/radio_reference.py": "f7f3dc541e04e45707ec87e814f71e1e1380a44ddb5d6ee02f5b871281731dc8"
+  },
+  "cases": [
+    {
+      "id": "off",
+      "name": "radio-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "rest",
+        "value": 0,
+        "sha256": "748e0412d93b87dccbc481277960a1c427b851ed93a253d633f7265066a4ed54",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "748e0412d93b87dccbc481277960a1c427b851ed93a253d633f7265066a4ed54",
+        "125": "51e5673da1ee62f5a2f4f4e2516e98378085bc91e3d6d06c036a8e4d600f6a0c",
+        "150": "07b09e4d5c95679bff0ef872f8991c763c9a41aed3106cbe1f9793164eaadcec",
+        "175": "7d2d4cfaf17a780c66215fc252aefdeb168bfe7cc580bc3a40b3a5d9999d9ab6",
+        "200": "25c3bb8873f665e0ed742cd22f9961c00658870b9f5eeea09aee6500f6dba90a"
+      }
+    },
+    {
+      "id": "on",
+      "name": "radio-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "rest",
+        "value": 1,
+        "sha256": "a3b0756950ebc1865ef6029e5d1b03d214af93360695b43d6e7b1a33000168c1",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "a3b0756950ebc1865ef6029e5d1b03d214af93360695b43d6e7b1a33000168c1",
+        "125": "85c706afeb2f315e409a326eb090d62092933c66906195c396d4c8e511c9202b",
+        "150": "5ace1f8374804c838d40b4dfb39dfb7a145f56223b9f6905108856d28af0ee41",
+        "175": "810993ace01880afb3dc21c7dd63a640685dc2f12fc2ee15b3866ae7730df81a",
+        "200": "5bdc8f6d3b703264e9a2090d16a7e424a750086ad139b53ba986bb7bc3994eac"
+      }
+    },
+    {
+      "id": "held-off",
+      "name": "radio-held-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": true,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "held",
+        "value": 0,
+        "sha256": "42882503901548f0b414ba839c8e21ac7249d1a2e41d474f6ed641818f7f0fd4",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "42882503901548f0b414ba839c8e21ac7249d1a2e41d474f6ed641818f7f0fd4",
+        "125": "40e34b5cd7591075d8a2904c6c5e0c0545a323eeacdb07adcd81f4585dbb56c2",
+        "150": "f6bfdaead5471a1a2999dbe74bd163c44ae64911f1b2f4a810ac78acfca57441",
+        "175": "077eb2de3587839c10983179108ad81551150bdb4597f4d87e3ff61ec18e5b63",
+        "200": "29a248b451536457be464bb115b3b6f6ddf6a268548b52bc0dfe5d8ea816d321"
+      }
+    },
+    {
+      "id": "held-on",
+      "name": "radio-held-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": true,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "held",
+        "value": 1,
+        "sha256": "4ef9e9b78cbb33dc91fa7b08460e4f516d8e6c65ba1475476a9c0428c693801c",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "4ef9e9b78cbb33dc91fa7b08460e4f516d8e6c65ba1475476a9c0428c693801c",
+        "125": "32881b01bb7954a6ccc92ef888dcd17839a9e88b1fe8bc445fb2665c65dc985d",
+        "150": "611ff7f74530869ae55d0849e63e0703bd0ab94b87d300ae25b510c4a8970f89",
+        "175": "e07ef19f3767f94b8c336d0b64d871d2ef52b62587dc67d3f5480bdc05f6add6",
+        "200": "5cf9bf03c23eff1b7e7509b2dc7c13229b4b90dbedbad3c81eb2bc10caae4bd7"
+      }
+    },
+    {
+      "id": "disabled-off",
+      "name": "radio-disabled-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "disabled",
+        "value": 0,
+        "sha256": "4c370e17ccd27ac38cb0d3bd67c5163cac61437557cff8315acebe5924056165",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "4c370e17ccd27ac38cb0d3bd67c5163cac61437557cff8315acebe5924056165",
+        "125": "b73240bcd592fb2fea2112ba367f0b909006feb693d394be7e45c8c959ea178b",
+        "150": "c1b771e3101ce01d26766e21aa2db357a5de86a80e85e58cee2b9b44c94fd860",
+        "175": "c50dbe4802020c64fccbfea18bfc9120d2f87a4960fa3208908c16a892823d4c",
+        "200": "fb1f0ab978a682c16c7a228c1ee9bfa2f1254652bb4f62dc57041bc20b04a2b8"
+      }
+    },
+    {
+      "id": "disabled-on",
+      "name": "radio-disabled-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "disabled",
+        "value": 1,
+        "sha256": "011eeb6d4ccbe4c481e0dd3b0274aa543c740c6b4ca5e7d7062e301b20e98dbb",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "011eeb6d4ccbe4c481e0dd3b0274aa543c740c6b4ca5e7d7062e301b20e98dbb",
+        "125": "a2e3e810619394452fa50d483c9462c9b88b0bcdb24dddbbc122d91c9dc49351",
+        "150": "811341f6ffe37a741a1c0f469e3b49229f8c9a500c70c323f13ac8c257ffe58d",
+        "175": "16151ac7eee3b30c31bc58576ef65d88ff687763ac0ca3aad9474a410f837c17",
+        "200": "db6ea01dc3080835283aad1309b6f6a196e7fb25e3241ddd45cf413fb40377a9"
+      }
+    },
+    {
+      "id": "inactive-off",
+      "name": "radio-inactive-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "inactive",
+        "value": 0,
+        "sha256": "748e0412d93b87dccbc481277960a1c427b851ed93a253d633f7265066a4ed54",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "748e0412d93b87dccbc481277960a1c427b851ed93a253d633f7265066a4ed54",
+        "125": "51e5673da1ee62f5a2f4f4e2516e98378085bc91e3d6d06c036a8e4d600f6a0c",
+        "150": "07b09e4d5c95679bff0ef872f8991c763c9a41aed3106cbe1f9793164eaadcec",
+        "175": "7d2d4cfaf17a780c66215fc252aefdeb168bfe7cc580bc3a40b3a5d9999d9ab6",
+        "200": "25c3bb8873f665e0ed742cd22f9961c00658870b9f5eeea09aee6500f6dba90a"
+      }
+    },
+    {
+      "id": "inactive-on",
+      "name": "radio-inactive-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "inactive",
+        "value": 1,
+        "sha256": "54195ff35216adda13681250ce3392b178cf2ba5e206faf892084dbad9bc1cb0",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "54195ff35216adda13681250ce3392b178cf2ba5e206faf892084dbad9bc1cb0",
+        "125": "80a1b89eaa435fd71d03893f1d7164da56f130002da08c33835e35b2ed4443f1",
+        "150": "cb17ba91254edafa331159d759de4f0f2cfefb0cc5f8ffbfcdc47af5183e0905",
+        "175": "e4458f3f645af51db7814b45b76f53227219235781933b07c5a08959da7771d6",
+        "200": "11eacc0e4e1b6bb25ab366116468cf8e498facba22b8d1b2a213b94f381a3315"
+      }
+    },
+    {
+      "id": "focused-off",
+      "name": "radio-focused-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "key",
+        "value": 0,
+        "sha256": "02d961945a7d65c0ffaea6cb2b6fb28cd18583a39ad7d2257740509922b52eed",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "02d961945a7d65c0ffaea6cb2b6fb28cd18583a39ad7d2257740509922b52eed",
+        "125": "bdca127e4b87b083398d296c53bffd32fbe5447a8d25e023f5f0d62a46b0d493",
+        "150": "46168a2ff71f61fc9248021287da3a527a0118bcbe301baaf46ae1b1bca96f9b",
+        "175": "367cd8a4fdab5c771b34515b1aa239f87d2616aeba2d130d63086ceb04f0627c",
+        "200": "eeb5825aa9b0489d6bc1fbcc41c76a99035e28f781cc54640be078759f3ab5b7"
+      }
+    },
+    {
+      "id": "focused-on",
+      "name": "radio-focused-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "replay_backing": 170,
+        "phase": "key",
+        "value": 1,
+        "sha256": "775e5c77d800f7773906f1bfbdbb85d6962a160b2d42580277404961629c842f",
+        "backdrop_sha256": "722dc4c32b12f4599a523741aa009acf1e97946bc34cfbbe37e6dfe72c1d4c1c"
+      },
+      "expected_native_sha256": {
+        "100": "775e5c77d800f7773906f1bfbdbb85d6962a160b2d42580277404961629c842f",
+        "125": "eb40fcf63a25c3ffc770593c56c81b16a13bcd911a195e5afa1987113dd60683",
+        "150": "a808de8ac6596adc0c5b4ce4438e67874125be757fffb4ecac694b7e06452956",
+        "175": "ebf7fd397bf855de8dee8b0815b29139501f0ce59e6170819064e68567c47c16",
+        "200": "4c9ca6a1d9b94d3125d11f35d6ed8e71a25d37a95450bc44036b384227639e8d"
+      }
+    },
+    {
+      "id": "screen-off",
+      "name": "radio-screen-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/together-rest.png",
+        "origin": [
+          447,
+          224
+        ],
+        "backing_x": 611,
+        "sha256": "b9ef1b5ed64c4e8d1a45cc7bd3c8876c65a1d1cf8deef63bd39b529ad563611f",
+        "backdrop_sha256": "6d3b49348594d3ba416d06063f03b48b3ccbca7ea0a9fbf19bd78e4a1f36536f"
+      },
+      "expected_native_sha256": {
+        "100": "b9ef1b5ed64c4e8d1a45cc7bd3c8876c65a1d1cf8deef63bd39b529ad563611f",
+        "125": "3f56dc6cf33a9cb8779a0cef69bc7f692f552543adb0273190fc4d4689b1ddba",
+        "150": "4cc50b3f76ab57bbdd003387ee09678d75a143f59a5b79afe8990c01707203fb",
+        "175": "1ea55877a8cfdb8e842579dfdef297bb8aa3044952ddb0511f4602973264e756",
+        "200": "d88b377fa708755ba93ed2a24663d060948408bed9f6fbef7d22a795083f280d"
+      }
+    },
+    {
+      "id": "screen-on",
+      "name": "radio-screen-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/together-rest.png",
+        "origin": [
+          447,
+          245
+        ],
+        "backing_x": 611,
+        "sha256": "eb30aa6d2433c6dbca02e914268ba1e483b93d957cc8d7878709a416276c0e21",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "eb30aa6d2433c6dbca02e914268ba1e483b93d957cc8d7878709a416276c0e21",
+        "125": "6b2a4c86477d6050c38d41b77d767a825ba4c99609442bca373faf2d6cdf8d7a",
+        "150": "287d793f414197770f3b46aab9c75de472f1848f6a4800e507c5760da38cafd2",
+        "175": "33e0b85e7d82ca79bdff9accb86b6429ebd8d279313720f860ffd87cdaa620f9",
+        "200": "f4c8b7d76533ce101f48a9e71733ff8f823027b525242f545948b23ddd341c7b"
+      }
+    },
+    {
+      "id": "screen-held-off",
+      "name": "radio-screen-held-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": true,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/off-held.png",
+        "origin": [
+          447,
+          224
+        ],
+        "backing_x": 611,
+        "sha256": "37aaa15dd8d6793382bc1652dc6b1c6ea964070b42e55d2f15a65a85a93fcafb",
+        "backdrop_sha256": "6d3b49348594d3ba416d06063f03b48b3ccbca7ea0a9fbf19bd78e4a1f36536f"
+      },
+      "expected_native_sha256": {
+        "100": "37aaa15dd8d6793382bc1652dc6b1c6ea964070b42e55d2f15a65a85a93fcafb",
+        "125": "bbfa0d3b2f8a92b373cd7f17d8cab0ef0969471cb1f4f80bc677cca06b70e3b7",
+        "150": "25c2a3270539f7ae574e9cdcb3c282e565a72a45cdbf17891add18ac0675a74e",
+        "175": "89e24198be295689bd77fe5e364fb9cc0a480f177a8c4eb18da2d3e31583f8b9",
+        "200": "0af9de40ada45f3da8a2be2856ecddfe4994b51b731a2721da583589c1045962"
+      }
+    },
+    {
+      "id": "screen-held-on",
+      "name": "radio-screen-held-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": true,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/selected-held-aligned.png",
+        "origin": [
+          447,
+          223
+        ],
+        "backing_x": 611,
+        "sha256": "c4da8450a9d59347b14afa5e51ce0e9517c8543dc5e5aa499af2247f0f3ee15b",
+        "backdrop_sha256": "6d3b49348594d3ba416d06063f03b48b3ccbca7ea0a9fbf19bd78e4a1f36536f"
+      },
+      "expected_native_sha256": {
+        "100": "c4da8450a9d59347b14afa5e51ce0e9517c8543dc5e5aa499af2247f0f3ee15b",
+        "125": "905401a263a70a9aae04fa9e772b06620c7778bc979274f81df7a052aaa4f9f4",
+        "150": "1f8d0f4e38fa11aa36d7cb409f1ede04f97c0b419fa854ac7de072b8f6f72b17",
+        "175": "f190d1224a498c1ab59c4642523b81dddcde2af9438ab96ae24f0460b179e9e1",
+        "200": "b253c0e462a66bbccbf58ec87ce5d77d9432c90af2dff384a6a2ad4ff62549f2"
+      }
+    },
+    {
+      "id": "screen-inactive-off",
+      "name": "radio-screen-inactive-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/inactive-aligned.png",
+        "origin": [
+          447,
+          244
+        ],
+        "backing_x": 611,
+        "sha256": "fb5d5cc310ad543c5e703f108e3e47c07773f5e3f51aaabec6ead35bbbed0806",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "fb5d5cc310ad543c5e703f108e3e47c07773f5e3f51aaabec6ead35bbbed0806",
+        "125": "75c5f07606b957a24057ad2e477654965122eea5d3d5a66e26be2235e1bb2134",
+        "150": "6ff39d3b024db974914674ecb79f2335516320d0046492e87b6830e37d604a5b",
+        "175": "80375ff472be9df192e31f08cb840f6379c065541134cc0de35f896b5d2fa1e3",
+        "200": "1c291ef2f40bfb9a2102c41047163a14a143f41b61041cb1ccf3608f5916b28c"
+      }
+    },
+    {
+      "id": "screen-inactive-on",
+      "name": "radio-screen-inactive-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/inactive-aligned.png",
+        "origin": [
+          447,
+          223
+        ],
+        "backing_x": 611,
+        "sha256": "0145a63fd3d5bdef648358ad0bfc0e0a4b72bacc12fc98dfedbc8b3c30af5c8f",
+        "backdrop_sha256": "6d3b49348594d3ba416d06063f03b48b3ccbca7ea0a9fbf19bd78e4a1f36536f"
+      },
+      "expected_native_sha256": {
+        "100": "0145a63fd3d5bdef648358ad0bfc0e0a4b72bacc12fc98dfedbc8b3c30af5c8f",
+        "125": "b44ab6d417a2e398cb24debca5ecc3f4fb822987f80df204de4de4b4ded68fa3",
+        "150": "b305bf6377fb6e11e9431cb5d73febc3fef2413539772d4ae9a9a3ad8cfc9f67",
+        "175": "1934659c95b279dbf3dc1668cacf5a773fc804dbf0b61f480244eac398c8f8f3",
+        "200": "9499b3b318fbcc89c38913c462350897e8ed0ddf1333d48a18bef49a28503065"
+      }
+    },
+    {
+      "id": "screen-focused-off",
+      "name": "radio-screen-focused-off",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 2,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/key-command-down.png",
+        "origin": [
+          447,
+          244
+        ],
+        "backing_x": 611,
+        "sha256": "257b10e0dd05501983180044c8bf07eed9b1acbff315860c1943bcf7bfc9c0cf",
+        "backdrop_sha256": "e02b59a0c2068202223cddb694f7bc15570329c762ede731fe703212728d70e4"
+      },
+      "expected_native_sha256": {
+        "100": "257b10e0dd05501983180044c8bf07eed9b1acbff315860c1943bcf7bfc9c0cf",
+        "125": "68c579d5c5f3aa62786a28429f3bf7e82dab5a30453d562af9c13a1b3f17eb81",
+        "150": "12cc551e088701f56232986ea7ef53067aeb907aa019b9e7e928c98f6bcb3bee",
+        "175": "dc80126e91f1bf920b7e18b01a90fc7e76a93c27d313d0ba47293dd85560be32",
+        "200": "356f1f01a34cb750e8942c6f034835fedc2e007bf0d0170ea1712750eb14a854"
+      }
+    },
+    {
+      "id": "screen-focused-on",
+      "name": "radio-screen-focused-on",
+      "cell_size": [
+        18,
+        18
+      ],
+      "mark": 3,
+      "held": false,
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/radio-key-focus.png",
+        "origin": [
+          447,
+          223
+        ],
+        "backing_x": 611,
+        "sha256": "84f953f138e58554183e17ac07a65bbe2a825d3f5c1270296b29f1f265d476d8",
+        "backdrop_sha256": "6d3b49348594d3ba416d06063f03b48b3ccbca7ea0a9fbf19bd78e4a1f36536f"
+      },
+      "expected_native_sha256": {
+        "100": "84f953f138e58554183e17ac07a65bbe2a825d3f5c1270296b29f1f265d476d8",
+        "125": "8f6eea40e22a94afcbd37275ab93a76af1ffd7f4448ec371ef7c6b970177a436",
+        "150": "fbcfff7a4a275eec4e03e960cd57d7ef7260d6104aa632a759ed8b079a474279",
+        "175": "6c815304be7a58c662a0c4ee53efb3b2f665f354c8e47a3ed57e37f154e602ae",
+        "200": "4f08a36dbad9a8eb8eca7c5d5ea79ca079d076059b6c15fc8fcbcb1306c8f6c5"
+      }
+    },
+    {
+      "id": "focus-off",
+      "name": "radio-focus-off",
+      "cell_size": [
+        24,
+        24
+      ],
+      "reference": {
+        "replay_backing": 170,
+        "phase": "key",
+        "value": 0,
+        "sha256": "24fdee4826ea066302af29cc26a4343eb39b004705ba8d73e43204ad3e4f9356",
+        "backdrop_sha256": "d37b2227b8f1702e53beacbb2bda0ebdf08a68f598f6e76ad8caa08fa4713f58"
+      },
+      "model": "rounded-focus-layer",
+      "reference_adapter": "Fitting.radio_reference",
+      "model_adapter": "Fitting.focus_model",
+      "export_adapter": "Fitting.focus_model",
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "mark": 0,
+      "core_adapter": "Fitting.checkbox_model",
+      "core_profile": 8,
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
+        "Tests/Tiger/Fitting/radio_reference.py": "f7f3dc541e04e45707ec87e814f71e1e1380a44ddb5d6ee02f5b871281731dc8",
+        "Libraries/NativeUI/Tiger/Fitted/radio_parameters.h": "a697043ddfb24bf58882bace9b908bcd2ff3a736e1a7f8f4a28c45d488e0017f"
+      },
+      "expected_native_sha256": {
+        "100": "24fdee4826ea066302af29cc26a4343eb39b004705ba8d73e43204ad3e4f9356",
+        "125": "44da865206690c793f709368224581a5191db240f7310a3420af682215337bdc",
+        "150": "6e1ec75fdb056c33069c42bcf7f8f8fdb8bca0feeea2f71f2dd3cffad51e7cde",
+        "175": "20f92e0d48884214ed36116861d61b6251a87b79f1acb5b430220dc664c9bd76",
+        "200": "1accd9d4d25d5811f08e953c53bccc37eacb5bb9657a41c0f31286ee9690bcd6"
+      }
+    },
+    {
+      "id": "focus-on",
+      "name": "radio-focus-on",
+      "cell_size": [
+        24,
+        24
+      ],
+      "reference": {
+        "replay_backing": 170,
+        "phase": "key",
+        "value": 1,
+        "sha256": "a4974e70b61eb1960ed5d65ef1ea65cb91d5a82b515aefed8fa433fe2e47d158",
+        "backdrop_sha256": "d37b2227b8f1702e53beacbb2bda0ebdf08a68f598f6e76ad8caa08fa4713f58"
+      },
+      "model": "rounded-focus-layer",
+      "reference_adapter": "Fitting.radio_reference",
+      "model_adapter": "Fitting.focus_model",
+      "export_adapter": "Fitting.focus_model",
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "mark": 1,
+      "core_adapter": "Fitting.checkbox_model",
+      "core_profile": 9,
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
+        "Tests/Tiger/Fitting/radio_reference.py": "f7f3dc541e04e45707ec87e814f71e1e1380a44ddb5d6ee02f5b871281731dc8",
+        "Libraries/NativeUI/Tiger/Fitted/radio_parameters.h": "a697043ddfb24bf58882bace9b908bcd2ff3a736e1a7f8f4a28c45d488e0017f"
+      },
+      "expected_native_sha256": {
+        "100": "a4974e70b61eb1960ed5d65ef1ea65cb91d5a82b515aefed8fa433fe2e47d158",
+        "125": "2c806c95e6aa01e6b7a08d9ee011964b8ccf75da608ac08b448e6715032cc5d4",
+        "150": "22c669a0d8478e4541be3767e7c57197b58bf4d498f704ccec32610f33251cf2",
+        "175": "39ac5978f268f7ba7f97ec4583939d63d8f43e771f6d09ccbc72fd64db6aa3dd",
+        "200": "a0b32804755a5d06ed7ccbbfb75331c857586ac9165b74860d79a5ecdda7dc03"
+      }
+    },
+    {
+      "id": "screen-focus-off",
+      "name": "radio-screen-focus-off",
+      "cell_size": [
+        24,
+        24
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/key-command-down.png",
+        "origin": [
+          444,
+          241
+        ],
+        "backing_x": 611,
+        "caption_overlap": true,
+        "sha256": "095c5ff0792914e48bbe1d08652a934f49bc8101a08191773a2cfd77de95e83e",
+        "backdrop_sha256": "dc33bd22a9d9416b96dffadc1278dc08907d3560d41bb540d3e2277ed61210b2"
+      },
+      "model": "rounded-focus-layer",
+      "reference_adapter": "Fitting.radio_reference",
+      "model_adapter": "Fitting.focus_model",
+      "export_adapter": "Fitting.focus_model",
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "mark": 0,
+      "core_adapter": "Fitting.checkbox_model",
+      "core_profile": 16,
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
+        "Tests/Tiger/Fitting/radio_reference.py": "f7f3dc541e04e45707ec87e814f71e1e1380a44ddb5d6ee02f5b871281731dc8",
+        "Libraries/NativeUI/Tiger/Fitted/radio_parameters.h": "a697043ddfb24bf58882bace9b908bcd2ff3a736e1a7f8f4a28c45d488e0017f"
+      },
+      "expected_native_sha256": {
+        "100": "095c5ff0792914e48bbe1d08652a934f49bc8101a08191773a2cfd77de95e83e",
+        "125": "8e6b5f99cff08bb93a5bc3a168a57aa51bf1950dc3ab5fcbab591edce6acad2b",
+        "150": "2da1642594a794a1ec28005a3f1c63ee4585498bab190b3e7fc807d7a8642844",
+        "175": "707614401d493133f3aaabeea7808b30409773cc4badfcda7ea553d13740e0d1",
+        "200": "799b836de230723315bd30fc2e08f2442e9dffece6d6f76085cec2f56c497239"
+      }
+    },
+    {
+      "id": "screen-focus-on",
+      "name": "radio-screen-focus-on",
+      "cell_size": [
+        24,
+        24
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/radio-key-focus.png",
+        "origin": [
+          444,
+          220
+        ],
+        "backing_x": 611,
+        "caption_overlap": true,
+        "sha256": "9eb38437dbcf6dcbb4716a5b119f7fdaecab348af218c445c59c86a2f6b665e2",
+        "backdrop_sha256": "f6d453084f1fa7579b6885be92238a183e31ca729e497fcea187838b6932be4b"
+      },
+      "model": "rounded-focus-layer",
+      "reference_adapter": "Fitting.radio_reference",
+      "model_adapter": "Fitting.focus_model",
+      "export_adapter": "Fitting.focus_model",
+      "core_rect": [
+        3,
+        3,
+        18,
+        18
+      ],
+      "mark": 1,
+      "core_adapter": "Fitting.checkbox_model",
+      "core_profile": 17,
+      "core_sources": [
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c"
+      ],
+      "input_sha256": {
+        "Tests/Tiger/Fitting/focus_model.py": "3dc30855fb839dff07bcecbf6cb4282f5504a3872fbf0604112092ac5c701c26",
+        "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.c": "fffe3884c92f89e9dccc924109cc6cc0137063b2aefb9dd164f0ae1b4da3dc8e",
+        "Libraries/NativeUI/Tiger/Fitted/FocusLayer.h": "59905d66dcc653917a50b57a21baab00d71642f5f1820802c335b96c5d84c031",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/Checkbox.c": "5740d4eb59d140a96b006ac116a8d144f0d3764978ac5dfe142bb9772c91b45a",
+        "Libraries/NativeUI/Tiger/Fitted/CheckboxRenderer.c": "aba9bb207f4b1b12c13c8363f10dd0027bbdad53a237bd38a1a1d1ebfc4865a5",
+        "Libraries/NativeUI/Tiger/Fitted/checkbox_parameters.h": "cb38f598c651aed33dbdf62a9568bb61183c81ad47fb04d2c18996cec4ece0bc",
+        "Tests/Tiger/Fitting/checkbox_model.py": "ded4545457ff3f5b0a0bc0b7de680fa6eeb3c8f8fe3810b9c156dfe00de1eef5",
+        "Tests/Tiger/Fitting/radio_reference.py": "f7f3dc541e04e45707ec87e814f71e1e1380a44ddb5d6ee02f5b871281731dc8",
+        "Libraries/NativeUI/Tiger/Fitted/radio_parameters.h": "a697043ddfb24bf58882bace9b908bcd2ff3a736e1a7f8f4a28c45d488e0017f"
+      },
+      "expected_native_sha256": {
+        "100": "9eb38437dbcf6dcbb4716a5b119f7fdaecab348af218c445c59c86a2f6b665e2",
+        "125": "35dea6c2703a0963d079e3e22c4d9e08974b5d8ca1163df849072dbb207bab46",
+        "150": "bb445226c435d5ccd7e5f495748d492fd4408cec35615d61574db2e59cf82bac",
+        "175": "24afe588a06c9e333e9a29c1b691efdb0c1273b9625216eac40199cd4e8caaae",
+        "200": "5f8a37f63edbe0a44d34d0e8e67bf11142cb46d7e207a96aa90cd5f9a1d30b3b"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "reference_adapter": "Fitting.caption_reference",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "id": "caption-top",
+      "name": "radio-caption-top",
+      "cell_size": [
+        117,
+        18
+      ],
+      "title": "At top and bottom",
+      "caption": "Attopandbottom",
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/together-rest.png",
+        "origin": [
+          467,
+          224
+        ],
+        "backing_x": 611,
+        "text_start": 20,
+        "text_origin_x": 20,
+        "baseline": 14,
+        "sha256": "88fb18a3e853705b8482b9c4b2a27028b67caf565a442515a39447dc68afca09",
+        "backdrop_sha256": "aead5fa21acf393a5060e88b27827af4eac5883db42ce2bc99a9098718102ab9",
+        "ink_sha256": "0c17df68e203c23ce04567f4686e8811d423dcb6a78ef8f6308cfc793b68b740",
+        "glyph_ink_sha256": "8d5957ff3bae5eec6434d2a3e1f217813bb43e6c3716f64d14947b2040e813ca"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-radio/caption-top-seed.json",
+          "sha256": "4a09b22799c99b6b63a15d7700c5f665d064cfca42aabd38743c5fed826629c9"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "88fb18a3e853705b8482b9c4b2a27028b67caf565a442515a39447dc68afca09",
+        "125": "3b6403699b6a5298ef3c2e792b0301a4159f3e06a158fdec18cdf17d718114e5",
+        "150": "2d86e04054dc4bdca3b8997a2069f9b1c49c6ead5d9cf80ae2832dfd0310ba12",
+        "175": "f5645539305f249403fe21f4503a4adc56d4a682492478c08ddde5586cf85d5c",
+        "200": "bd228cf7fa32f91c0c0d701e7d1997ea0f951ef10440fe0c89bbb4c8508203a8"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "reference_adapter": "Fitting.caption_reference",
+      "model_adapter": "Fitting.caption_model",
+      "export_adapter": "Fitting.caption_model",
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "id": "caption-together",
+      "name": "radio-caption-together",
+      "cell_size": [
+        58,
+        18
+      ],
+      "title": "Together",
+      "caption": "Together",
+      "reference": {
+        "path": ".aqua-tab-input/radio-intel-reference/frames/together-rest.png",
+        "origin": [
+          467,
+          245
+        ],
+        "backing_x": 611,
+        "text_start": 20,
+        "text_origin_x": 20,
+        "baseline": 14,
+        "sha256": "c86cc6b9c965be844f6c7b5d28074ad4666c57da55040f46825877902da4c65b",
+        "backdrop_sha256": "269f0525fcda137a92a782803278816816a14b96893e6223ad5c3c8d442e8673",
+        "ink_sha256": "a30b1ecfcd6297df435adba200f95fd4716b0cd3cc02b58628d66f0971cb1e32",
+        "glyph_ink_sha256": "709b34afec8ecda084e293d286f92015f625d09350199cf440e354730497bc0f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-radio/caption-together-seed.json",
+          "sha256": "d72941904bd85dabebb1ebcb2b48a6a2a6fbc6f6ed8efb108ec0470293a15d7e"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c86cc6b9c965be844f6c7b5d28074ad4666c57da55040f46825877902da4c65b",
+        "125": "3eab6faab652a73d8b4bd685e69cf258783e375829b43dcccb16ab675e2ce052",
+        "150": "e339a0375fc4cbb53dd71257c468edaf4cfef928f08ec4ceda693bb7147d5adb",
+        "175": "2071708e810755f4a751cb13f4f55dcb162c40c880f100bbd92ca49b3a34ed9c",
+        "200": "23886e2690f8af5009d17a452abba0f88c0395ff42ea5879c4c120da664c48b3"
+      }
+    }
+  ],
+  "export_adapter": "Fitting.checkbox_model",
+  "indicator_export": {
+    "symbol": "radio",
+    "order": [
+      "off",
+      "on",
+      "held-off",
+      "held-on",
+      "disabled-off",
+      "disabled-on",
+      "inactive-off",
+      "inactive-on",
+      "focused-off",
+      "focused-on",
+      "screen-off",
+      "screen-on",
+      "screen-held-off",
+      "screen-held-on",
+      "screen-inactive-off",
+      "screen-inactive-on",
+      "screen-focused-off",
+      "screen-focused-on"
+    ]
+  },
+  "focus_export_symbol": "radio_focus",
+  "installed_adapter": "Fitting.checkbox_installed",
+  "installed_indicator": {
+    "type": "radio",
+    "states": [
+      [
+        "off",
+        0,
+        false,
+        true,
+        false
+      ],
+      [
+        "on",
+        1,
+        false,
+        true,
+        false
+      ],
+      [
+        "held-off",
+        0,
+        true,
+        true,
+        false
+      ],
+      [
+        "held-on",
+        1,
+        true,
+        true,
+        false
+      ],
+      [
+        "disabled-off",
+        0,
+        false,
+        false,
+        false
+      ],
+      [
+        "disabled-on",
+        1,
+        false,
+        false,
+        false
+      ],
+      [
+        "inactive-off",
+        0,
+        false,
+        true,
+        false
+      ],
+      [
+        "inactive-on",
+        1,
+        false,
+        true,
+        false
+      ],
+      [
+        "focused-off",
+        0,
+        false,
+        true,
+        true
+      ],
+      [
+        "focused-on",
+        1,
+        false,
+        true,
+        true
+      ]
+    ],
+    "caption_states": [
+      "off",
+      "on",
+      "held-off",
+      "held-on",
+      "focused-off",
+      "focused-on",
+      "focus-cleared"
+    ],
+    "repeat_focus": false,
+    "guest_adapter": "guest_radio.py",
+    "caption_backing_differs": true,
+    "caption_case": "caption-together",
+    "caption_overlaps_focus": true,
+    "focus_original_extent": [
+      0,
+      0,
+      23,
+      24
+    ],
+    "additional_captions": [
+      {
+        "case": "caption-top",
+        "capture": "matrix-caption-top",
+        "operation": "installed_matrix_caption_pixels"
+      }
+    ],
+    "additional_indicators": [
+      {
+        "case": "screen-off",
+        "profile": 10,
+        "mark": 0,
+        "operation": "installed_screen_off_pixels"
+      },
+      {
+        "case": "screen-on",
+        "profile": 11,
+        "mark": 1,
+        "operation": "installed_screen_on_pixels",
+        "caption_case": "caption-together"
+      }
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "regular-radio-intel-reference",
+      "stock-radio-size-reference",
+      "stock-radio-action-reference",
+      "stock-radio-caption-reference",
+      "stock-radio-constrained-caption-reference",
+      "stock-radio-grid-reference",
+      "stock-radio-horizontal-reference",
+      "stock-radio-navigation-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "cross_row_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "reentry_selection",
+        "all_scales": true
+      },
+      {
+        "name": "repeat_selection",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_selection",
+        "all_scales": true
+      },
+      {
+        "name": "focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "focus_exterior_cleared",
+        "all_scales": true
+      },
+      {
+        "name": "installed_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_off_exterior_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_on_exterior_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_held_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_held_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focused_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_focus_cleared_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_matrix_caption_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_off_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_on_caption_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "mouse_callback_order",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_callback_order",
+        "all_scales": true
+      },
+      {
+        "name": "key_only_selection",
+        "all_scales": true
+      },
+      {
+        "name": "matrix_accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "matrix_focus_frame",
+        "all_scales": true
+      }
+    ]
+  },
+  "caption_export_symbol": "radio_caption"
+}

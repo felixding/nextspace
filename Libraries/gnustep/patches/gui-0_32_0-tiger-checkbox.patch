@@ -1,0 +1,123 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -581,5 +581,12 @@
+ }
+ 
++- (GSTheme *)selectedCheckboxThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector: @selector(checkboxThemeForCell:)] &&
++    [theme performSelector: @selector(checkboxThemeForCell:) withObject: cell] != nil ? theme : nil;
++}
++
+ - (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell
+ {
+   if (![cell isKindOfClass: [NSButtonCell class]] || ![cell isBordered])
+--- a/Source/NSButtonCell.m
++++ b/Source/NSButtonCell.m
+@@ -72,6 +72,9 @@
+ @interface GSTheme (NXTThemePushButton)
+ - (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
+ - (NSSize)buttonSize: (NSButtonCell *)cell content: (NSSize)content;
++- (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
++- (BOOL)drawCheckbox: (NSButtonCell *)cell frame: (NSRect)frame view: (NSView *)view;
++- (NSSize)checkboxSize: (NSButtonCell *)cell;
+ - (NSRect)buttonContentRect: (NSButtonCell *)cell bounds: (NSRect)bounds;
+ - (NSAttributedString *)buttonTitle: (NSAttributedString *)title cell: (NSButtonCell *)cell;
+ @end
+@@ -1101,6 +1104,10 @@
+ 
+   _control_view = controlView;
+ 
++  GSTheme *checkbox = [[GSTheme theme] selectedCheckboxThemeForCell: self];
++  if (checkbox && [checkbox drawCheckbox: self frame: cellFrame view: controlView])
++    return;
++
+   cellFrame = [self drawingRectForBounds: cellFrame];
+ 
+   if (_cell.is_highlighted)
+@@ -1345,6 +1352,8 @@
+ 
+ - (NSSize) cellSize
+ {
++  GSTheme *checkbox = [[GSTheme theme] selectedCheckboxThemeForCell: self];
++  if (checkbox) return [checkbox checkboxSize: self];
+   NSSize s;
+   GSThemeMargins border;
+   unsigned mask;
+--- a/Source/GSThemeDrawing.m
++++ b/Source/GSThemeDrawing.m
+@@ -100,6 +100,7 @@
+ 
+ @interface GSTheme (NXTThemeButtonDrawing)
+ - (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell;
++- (GSTheme *)selectedCheckboxThemeForCell:(NSCell *)cell;
+ @end
+ 
+ @implementation	GSTheme (Drawing)
+@@ -330,7 +331,8 @@
+ {
+   GSDrawTiles *tiles = [self tilesNamed: @"NSFocusRing" state: GSThemeNormalState];
+   if ([view isKindOfClass: [NSButton class]] &&
+-      [self selectedPushButtonThemeForCell: [(NSButton *)view cell]]) return;
++      ([self selectedPushButtonThemeForCell: [(NSButton *)view cell]] ||
++       [self selectedCheckboxThemeForCell: [(NSButton *)view cell]])) return;
+ 
+ 
+   if (tiles == nil)
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -49,6 +49,7 @@
+ 
+ @interface GSTheme (NXTThemePushButton)
+ - (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
++- (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
+ - (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
+ - (void)setTrackingButton: (NSButton *)button;
+ @end
+@@ -536,8 +537,9 @@
+ - (BOOL) _nxsThemedButton
+ {
+   GSTheme *theme = [GSTheme theme];
+-  return [theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)] &&
+-    [theme selectedPushButtonThemeForCell: _cell] != nil;
++  return ([theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)] &&
++    [theme selectedPushButtonThemeForCell: _cell] != nil) ||
++    [theme selectedCheckboxThemeForCell: _cell] != nil;
+ }
+ 
+ - (NSMenu *) menuForEvent: (NSEvent *)event
+@@ -548,7 +550,10 @@
+ }
+ 
+ - (BOOL) isAccessibilityElement { return [self _nxsThemedButton]; }
+-- (NSString *) accessibilityRole { return NSAccessibilityButtonRole; }
++- (NSString *) accessibilityRole
++{
++  return [[GSTheme theme] selectedCheckboxThemeForCell: _cell] ? NSAccessibilityCheckBoxRole : NSAccessibilityButtonRole;
++}
+ - (NSString *) accessibilityLabel { return [self title]; }
+ - (NSString *) accessibilityTitle { return [self title]; }
+ - (BOOL) isAccessibilityEnabled { return [self isEnabled]; }
+@@ -563,15 +568,20 @@
+ }
+ - (NSArray *) accessibilityAttributeNames
+ {
+-  return @[NSAccessibilityRoleAttribute, NSAccessibilityTitleAttribute,
++  NSArray *attributes = @[NSAccessibilityRoleAttribute, NSAccessibilityTitleAttribute,
+            NSAccessibilityEnabledAttribute, NSAccessibilityFocusedAttribute,
+            NSAccessibilityParentAttribute, NSAccessibilityPositionAttribute,
+            NSAccessibilitySizeAttribute];
++  return [[GSTheme theme] selectedCheckboxThemeForCell: _cell] ?
++    [attributes arrayByAddingObject: NSAccessibilityValueAttribute] : attributes;
+ }
+ - (BOOL) accessibilityIsAttributeSettable: (NSString *)attribute { return NO; }
+ - (id) accessibilityAttributeValue: (NSString *)attribute
+ {
+   if ([attribute isEqual: NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([attribute isEqual: NSAccessibilityValueAttribute] &&
++      [[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++    return @([self state] == NSMixedState ? 2 : [self state]);
+   if ([attribute isEqual: NSAccessibilityTitleAttribute]) return [self accessibilityTitle];
+   if ([attribute isEqual: NSAccessibilityEnabledAttribute]) return @([self isEnabled]);
+   if ([attribute isEqual: NSAccessibilityFocusedAttribute]) return @([self isAccessibilityFocused]);

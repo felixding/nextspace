@@ -100,7 +100,7 @@
 
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender
 {
-  return YES;
+  return !prefsController || [prefsController acceptNavigation] ? NSTerminateNow : NSTerminateCancel;
 }
 
 - (void)applicationWillTerminate:(NSNotification *)aNotif
@@ -129,10 +129,7 @@
   if (![NSApp isActive]) {
     [NSApp activateIgnoringOtherApps:YES];
   }
-  NSWindow *window = [prefsController window];
-  if (![window isKeyWindow] || ![window isVisible]) {
-    [window makeKeyAndOrderFront:self];
-  }
+  [prefsController showWindow];
 }
 
 - (void)showInfoPanel:(id)sender

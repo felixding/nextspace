@@ -468,3 +468,28 @@ void nextspace_gtk3_menu_popup_at_pointer(GtkMenu *menu, const GdkEvent *event)
   if (current)
     gdk_event_free(current);
 }
+
+void nextspace_gtk3_menu_popup_at_widget(GtkMenu *menu,GtkWidget *widget,GdkGravity widget_anchor,
+                                       GdkGravity menu_anchor,const GdkEvent *event)
+{
+  /* An accessibility or keyboard request has no pointer trigger event.
+   * Anchor this ordinary button's supplied menu in its actual client
+   * geometry and use the existing shared native menu presentation. */
+  if (G_OBJECT_TYPE(widget)==GTK_TYPE_BUTTON && gtk_widget_get_mapped(widget) &&
+      widget_anchor==GDK_GRAVITY_SOUTH_WEST && menu_anchor==GDK_GRAVITY_NORTH_WEST &&
+      !g_object_get_data(G_OBJECT(menu),"nextspace-original-menu")) {
+    GtkWidget *top=gtk_widget_get_toplevel(widget);
+    GdkWindow *window=gtk_widget_get_window(top);
+    GdkRectangle rect={0,gtk_widget_get_allocated_height(widget),1,1};
+    if (window && GDK_IS_WAYLAND_WINDOW(window) &&
+        gtk_widget_translate_coordinates(widget,top,rect.x,rect.y,&rect.x,&rect.y)) {
+      nextspace_gtk3_menu_popup_at_rect(menu,window,&rect,widget_anchor,menu_anchor,event);
+      return;
+    }
+  }
+  void *gtk=dlopen("libgtk-3.so.0",RTLD_NOW|RTLD_NOLOAD);
+  void (*original)(GtkMenu *,GtkWidget *,GdkGravity,GdkGravity,const GdkEvent *)=
+    gtk?dlsym(gtk,"gtk_menu_popup_at_widget"):NULL;
+  if(original)original(menu,widget,widget_anchor,menu_anchor,event);
+  if(gtk)dlclose(gtk);
+}

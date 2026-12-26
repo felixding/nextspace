@@ -1,0 +1,1138 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -598,6 +598,19 @@
+     [theme performSelector:@selector(textAreaThemeForView:) withObject:view]!=nil?theme:nil;
+ }
+ 
++- (NSControlTint)sessionControlTint
++{
++  return [tigerTheme active]&&[[NSUserDefaults standardUserDefaults] integerForKey:@"AppleAquaColorVariant"]==6?
++    NSGraphiteControlTint:NSBlueControlTint;
++}
++
++- (GSTheme *)selectedComboThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(comboThemeForCell:)]&&
++    [theme performSelector:@selector(comboThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSComboBoxCell.m
++++ b/Source/NSComboBoxCell.m
+@@ -39,6 +39,13 @@
+ #import "AppKit/NSBrowserCell.h"
+ #import "AppKit/NSButtonCell.h"
+ #import "AppKit/NSComboBox.h"
++#import "AppKit/NSClipView.h"
++#import "AppKit/NSColor.h"
++#import "AppKit/NSFont.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
++#include <math.h>
+ #import "AppKit/NSComboBoxCell.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSGraphicsContext.h"
+@@ -53,15 +60,41 @@
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GSGuiPrivate.h"
+ 
++@interface NSComboBox (NXTTigerComboCellAccessibility)
++- (BOOL)nxsSetComboExpanded:(BOOL)expanded;
++- (NSArray *)accessibilityChildren;
++@end
++
++@interface GSTheme (NXTTigerCombo)
++- (GSTheme *)selectedComboThemeForCell:(NSCell *)cell;
++- (NSRect)comboTextFrame:(NSRect)frame cell:(NSComboBoxCell *)cell;
++- (NSRect)comboButtonFrame:(NSRect)frame cell:(NSComboBoxCell *)cell;
++- (NSSize)comboSizeForCell:(NSComboBoxCell *)cell textSize:(NSSize)size;
++- (NSRect)comboEditorFrame:(NSRect)textFrame cell:(NSComboBoxCell *)cell;
++- (BOOL)drawCombo:(NSComboBoxCell *)cell frame:(NSRect)frame view:(NSView *)view held:(BOOL)held;
++@end
++
+ static NSNotificationCenter *nc;
+ 
+ @interface GSComboBoxTableView : NSTableView
+ {
+-}
+-
++  BOOL _nxsTigerList;
++}
++- (void)nxsSetTigerList:(BOOL)flag;
+ @end
+ 
+ @implementation GSComboBoxTableView
++- (void)nxsSetTigerList:(BOOL)flag {_nxsTigerList=flag;}
++- (void)highlightSelectionInClipRect:(NSRect)clip
++{
++  if(!_nxsTigerList){[super highlightSelectionInClipRect:clip];return;}
++  [[NSColor colorWithDeviceRed:56./255 green:117./255 blue:215./255 alpha:1] set];
++  NSIndexSet *selected=[self selectedRowIndexes];
++  for(NSUInteger row=[selected firstIndex];row!=NSNotFound;row=[selected indexGreaterThanIndex:row]){
++    NSRect rect=[self rectOfRow:row];rect.size.height=MAX(0,NSHeight(rect)-1);
++    NSRectFill(NSIntersectionRect(rect,clip));
++  }
++}
+ - (BOOL) acceptsFirstMouse: (NSEvent *)event
+ {
+   return YES;
+@@ -74,6 +107,11 @@
+    GSComboBoxTableView *_tableView;
+    NSComboBoxCell *_cell;
+    BOOL _stopped;
++   BOOL _nxsTiger, _nxsSyncing, _nxsCommit, _nxsSendAction;
++   BOOL _nxsOpeningPress, _nxsOpeningDrag;
++   NSInteger _nxsCommittedRow;
++   NSView *_nxsListContainer;
++   BOOL _nxsAbove;
+ }
+ 
+ + (GSComboWindow *) defaultPopUp;
+@@ -94,7 +132,22 @@
+ - (void) moveUpSelection;
+ - (void) moveDownSelection;
+ - (void) validateSelection;
+-
++- (void)nxsSynchronizeAtIndex:(NSInteger)index;
++- (void)nxsAcceptRow:(NSInteger)row sendAction:(BOOL)send;
++- (NSRect)nxsItemScreenRect:(NSInteger)row;
++- (BOOL)nxsComboPopup;
++- (NSRect)nxsComboPopupPanelRect;
++- (NSRect)nxsComboPanelScreenRect;
++- (BOOL)nxsComboPopupAbove;
++
++@end
++
++@interface NSComboBoxCell (NXTTigerComboGeometry)
++- (GSTheme *)nxsComboTheme;
++- (NSRect)nxsComboTextFrame:(NSRect)frame;
++- (NSRect)nxsComboButtonFrame:(NSRect)frame;
++- (NSRect)nxsComboRawFrame;
++- (void)nxsConfigureTigerFieldEditor:(NSText *)editor active:(BOOL)active;
+ @end
+ 
+ @interface NSComboBoxCell (GNUstepPrivate)
+@@ -107,6 +160,14 @@
+ - (void) _setSelectedItem: (NSInteger)index;
+ - (void) _loadButtonCell;
+ - (void) _selectCompleted;
++- (id)nxsComboObjectAtIndex:(NSInteger)row;
++- (void)nxsSynchronizeComboSelection;
++- (void)nxsCommitComboRow:(NSInteger)row sendAction:(BOOL)send;
++- (BOOL)nxsComboExpanded;
++- (void)nxsDismissCombo;
++- (BOOL)nxsSelectOpenComboRow:(NSInteger)row;
++- (NSRect)nxsComboListRect;
++- (NSRect)nxsComboItemRect:(NSInteger)row;
+ @end
+ 
+ // ---
+@@ -144,6 +205,7 @@
+     return self;
+ 
+   [self setLevel: NSPopUpMenuWindowLevel];
++  [self setReleasedWhenClosed:NO];
+   [self setBecomesKeyOnlyIfNeeded: YES];
+   
+   box = [[NSBox alloc] initWithFrame: contentRect];
+@@ -200,6 +262,33 @@
+   return NO;
+ }
+ 
++- (BOOL)nxsComboPopup {return _nxsTiger;}
++- (BOOL)isKeyWindow {return _nxsTiger?YES:[super isKeyWindow];}
++- (BOOL)worksWhenModal {return _nxsTiger?YES:[super worksWhenModal];}
++
++- (BOOL)nxsComboPopupAbove {return _nxsAbove;}
++- (NSRect)nxsComboPopupPanelRect {return [[_tableView enclosingScrollView] frame];}
++- (NSRect)nxsComboPanelScreenRect
++{
++  return [self convertRectToScreen:[_nxsListContainer convertRect:[self nxsComboPopupPanelRect] toView:nil]];
++}
++
++- (void)nxsSetPanelSize:(NSSize)size
++{
++  const CGFloat left=12,top=12,bottom=16;
++  NSSize surface=NSMakeSize(4*ceil((size.width+2*left)/4),4*ceil((size.height+top+bottom)/4));
++  [self setFrame:NSMakeRect(NSMinX([self frame]),NSMinY([self frame]),surface.width,surface.height) display:NO];
++  [[_tableView enclosingScrollView] setFrame:NSMakeRect(left,surface.height-top-size.height,size.width,size.height)];
++}
++
++- (NSRect)nxsItemScreenRect:(NSInteger)row
++{
++  if(row<0||row>=[_tableView numberOfRows]||![self isVisible])return NSZeroRect;
++  NSRect r=NSIntersectionRect([_tableView rectOfRow:row],[_tableView visibleRect]);
++  if(NSIsEmptyRect(r))return NSZeroRect;
++  return [self convertRectToScreen:[_tableView convertRect:r toView:nil]];
++}
++
+ - (void)dealloc
+ {
+   // Browser, table view and scroll view were not retained so don't release them
+@@ -217,6 +306,36 @@
+   NSInteger num = [comboBoxCell numberOfItems];
+   NSInteger max = [comboBoxCell numberOfVisibleItems];
+   
++  if(_nxsTiger){
++    NSScrollView *scroll=[_tableView enclosingScrollView];
++    if(!_nxsListContainer){
++      RETAIN(scroll);[scroll removeFromSuperview];
++      _nxsListContainer=[[[NSView alloc] initWithFrame:[[self contentView] bounds]] autorelease];
++      [self setContentView:_nxsListContainer];[_nxsListContainer addSubview:scroll];RELEASE(scroll);
++      [self setOpaque:NO];[self setBackgroundColor:[NSColor clearColor]];
++      [scroll setAutoresizingMask:NSViewWidthSizable|NSViewHeightSizable];
++    }
++    [scroll setHasVerticalScroller:[comboBoxCell hasVerticalScroller]];
++    [scroll setAutohidesScrollers:YES];
++    [[scroll verticalScroller] setControlSize:[comboBoxCell controlSize]];
++    [scroll setBorderType:NSNoBorder];
++    [_tableView nxsSetTigerList:YES];[_tableView setBackgroundColor:[NSColor whiteColor]];
++    NSTableColumn *column=[[_tableView tableColumns] objectAtIndex:0];
++    [column setEditable:NO];
++    NSTextFieldCell *rowCell=[[[NSTextFieldCell alloc] initTextCell:@""] autorelease];
++    [rowCell setBordered:NO];[rowCell setBezeled:NO];[rowCell setDrawsBackground:NO];
++    [rowCell setFont:[comboBoxCell font]];[rowCell setWraps:NO];[column setDataCell:rowCell];
++    [_tableView setRowHeight:MAX(1,[comboBoxCell itemHeight]+[comboBoxCell intercellSpacing].height)];
++    [_tableView setIntercellSpacing:[comboBoxCell intercellSpacing]];
++    CGFloat scroller=[comboBoxCell controlSize]==NSSmallControlSize?11:15;
++    CGFloat textWidth=NSWidth([comboBoxCell _textCellFrame]);
++    CGFloat width=MAX(textWidth+scroller-2,scroller+20);
++    CGFloat height=MAX(1,max)*([comboBoxCell itemHeight]+[comboBoxCell intercellSpacing].height);
++    [self nxsSetPanelSize:NSMakeSize(width,MAX(1,height))];
++    [_tableView sizeLastColumnToFit];
++    return;
++  }
++
+   // Manage table view or browser cells height
+   
+   itemHeight = [comboBoxCell itemHeight];
+@@ -280,6 +399,27 @@
+    
+   [self layoutWithComboBoxCell: comboBoxCell];
+   
++  if(_nxsTiger){
++    NSWindow *owner=[viewWithComboCell window];
++    NSRect cell=[viewWithComboCell convertRect:[comboBoxCell nxsComboRawFrame] toView:nil];
++    NSRect text=[viewWithComboCell convertRect:[comboBoxCell _textCellFrame] toView:nil];
++    cell=[owner convertRectToScreen:cell];text=[owner convertRectToScreen:text];
++    NSRect visible=[[owner screen] visibleFrame],panel=[self nxsComboPopupPanelRect];
++    CGFloat below=NSMinY(cell)+1,above=NSMaxY(cell)-1;
++    CGFloat lower=MAX(0,below-NSMinY(visible)),upper=MAX(0,NSMaxY(visible)-above);
++    BOOL openBelow=NSHeight(panel)<=lower||lower>=upper;
++    _nxsAbove=!openBelow;
++    panel.size.height=MIN(NSHeight(panel),MAX(1,openBelow?lower:upper));
++    panel.origin.y=openBelow?below-NSHeight(panel):above;
++    panel.origin.x=NSMinX(text)+1;
++    if(NSMaxX(panel)>NSMaxX(visible))panel.origin.x=MAX(NSMinX(visible),NSMaxX(visible)-NSWidth(panel));
++    [self nxsSetPanelSize:panel.size];
++    NSRect surface=[self frame],local=[self nxsComboPopupPanelRect];
++    surface.origin=NSMakePoint(NSMinX(panel)-NSMinX(local),NSMinY(panel)-NSMinY(local));
++    [self setFrame:surface display:NO];
++    return;
++  }
++
+   // Now we can ask for the size
+   comboWindowFrame = [self frame];
+   if (comboWindowFrame.size.width == 0 || comboWindowFrame.size.height == 0)
+@@ -333,22 +473,41 @@
+ - (void) popUpForComboBoxCell: (NSComboBoxCell *)comboBoxCell
+ {
+   _cell = comboBoxCell;
+-   
+-  [self positionWithComboBoxCell: _cell];
+-  [_cell _selectCompleted];
+-  [self reloadData];
++  _nxsTiger=[comboBoxCell nxsComboTheme]!=nil;
++  _stopped=NO;_nxsCommit=NO;_nxsSendAction=NO;_nxsCommittedRow=-1;
++  NSEvent *opener=[NSApp currentEvent];
++  _nxsOpeningPress=_nxsTiger&&[opener type]==NSLeftMouseDown&&
++    [opener window]==[[_cell controlView] window];
++  _nxsOpeningDrag=NO;
++  [self positionWithComboBoxCell:_cell];
++  if(_nxsTiger){
++    [nc postNotificationName:NSComboBoxWillPopUpNotification object:[_cell controlView] userInfo:nil];
++    if(![_cell isEnabled]||![[_cell controlView] window]||_stopped||![_cell nxsComboTheme]){
++      [nc postNotificationName:NSComboBoxWillDismissNotification object:[_cell controlView] userInfo:nil];
++      _cell=nil;return;
++    }
++    [self reloadData];
++    [_cell nxsSynchronizeComboSelection];
++    [self setHasShadow:YES];
++  }else{
++    [_cell _selectCompleted];
++    [self reloadData];
++  }
+   [self enableKeyEquivalentForDefaultButtonCell];
+-  [self runModalPopUpWithComboBoxCell: _cell];
+-
+-  _cell = nil;
+-  [self deselectItemAtIndex: 0];
++  [self runModalPopUpWithComboBoxCell:_cell];
++  if(_nxsTiger&&_nxsCommit){
++    [_cell nxsCommitComboRow:_nxsCommittedRow sendAction:_nxsSendAction];
++  }
++  _cell=nil;
++  [self deselectItemAtIndex:0];
+ }
+ 
+ - (void) runModalPopUpWithComboBoxCell: (NSComboBoxCell *)comboBoxCell
+ {
+   NSWindow	*onWindow;
+   
+-  onWindow = [[_cell controlView] window];
++  onWindow = RETAIN([[_cell controlView] window]);
++  @try {
+ 
+   [nc addObserver: self selector: @selector(onWindowEdited:) 
+     name: NSWindowWillCloseNotification object: onWindow];
+@@ -371,19 +530,97 @@
+     name: NSWindowDidResizeNotification object: onWindow];
+   // End of the code to remove
+   
++  if(_nxsTiger){
++    [nc addObserver:self selector:@selector(onWindowEdited:) name:NSApplicationDidResignActiveNotification object:NSApp];
++    [onWindow addChildWindow:self ordered:NSWindowAbove];
++  }
+   [self orderFront: self];
+   [self makeFirstResponder: _tableView];
++  if(_nxsTiger){
++    [_tableView setNeedsDisplay:YES];[[[_tableView enclosingScrollView] verticalScroller] setNeedsDisplay:YES];
++    [self displayIfNeeded];
++  }
+   [self runLoopWithComboBoxCell: comboBoxCell];
+   
+-  [nc removeObserver: self name: nil object: onWindow];
+-  
+-  [self close];
+-
+-  [onWindow makeFirstResponder: [_cell controlView]];
++  }
++  @finally {
++    [nc removeObserver:self name:nil object:onWindow];
++    if(_nxsTiger){
++      [nc removeObserver:self name:NSApplicationDidResignActiveNotification object:NSApp];
++      @try {[nc postNotificationName:NSComboBoxWillDismissNotification object:[_cell controlView] userInfo:nil];}
++      @finally {[self orderOut:nil];[[self parentWindow] removeChildWindow:self];RELEASE(onWindow);}
++    }else{
++      [self close];
++      [onWindow makeFirstResponder:[_cell controlView]];
++      RELEASE(onWindow);
++    }
++  }
++}
++
++- (void)nxsAcceptRow:(NSInteger)row sendAction:(BOOL)send
++{
++  if(row<0||row>=[_tableView numberOfRows]||!_cell||![_cell isEnabled])return;
++  _nxsCommit=YES;_nxsSendAction=send;_nxsCommittedRow=row;_stopped=YES;
++}
++
++- (void)nxsRunList
++{
++  NSView *owner=[_cell controlView];
++  NSWindow *window=[owner window];
++  CGFloat scale=[window backingScaleFactor];NSRect ownerFrame=[owner frame];
++  while(!_stopped&&[self isVisible]&&[_cell isEnabled]&&[_cell nxsComboTheme]&&[owner window]==window&&
++        [window backingScaleFactor]==scale&&NSEqualRects([owner frame],ownerFrame)){
++    NSAutoreleasePool *pool=[NSAutoreleasePool new];
++    NSEvent *event=[NSApp nextEventMatchingMask:NSAnyEventMask
++      untilDate:[NSDate dateWithTimeIntervalSinceNow:.05] inMode:NSEventTrackingRunLoopMode dequeue:YES];
++    if(event){
++      NSEventType type=[event type];
++      BOOL ownerEvent=[event window]==window;
++      if(type==NSKeyDown){
++        NSString *characters=[event charactersIgnoringModifiers];
++        unichar key=[characters length]?[characters characterAtIndex:0]:0;
++        if([event modifierFlags]&NSCommandKeyMask){
++          if(![window performKeyEquivalent:event])[[NSApp mainMenu] performKeyEquivalent:event];
++        }else if(key==0x1b){
++          _stopped=YES;
++        }else if(key==NSUpArrowFunctionKey||key==NSDownArrowFunctionKey){
++          if([event modifierFlags]&NSShiftKeyMask)[window sendEvent:event];
++          else if(key==NSUpArrowFunctionKey)[self moveUpSelection];
++          else [self moveDownSelection];
++        }else if((key==NSCarriageReturnCharacter||key==NSEnterCharacter)&&[_tableView selectedRow]>=0){
++          [self nxsAcceptRow:[_tableView selectedRow] sendAction:NO];
++        }else if([_cell isEditable]){
++          [window sendEvent:event];
++        }
++      }else if(_nxsOpeningPress&&(type==NSLeftMouseDragged||type==NSLeftMouseUp)){
++        NSPoint screen=[[event window] convertBaseToScreen:[event locationInWindow]];
++        NSPoint local=[_tableView convertPoint:[self convertScreenToBase:screen] fromView:nil];
++        NSInteger row=NSPointInRect(local,[_tableView visibleRect])?[_tableView rowAtPoint:local]:-1;
++        if(type==NSLeftMouseDragged){
++          _nxsOpeningDrag=YES;
++          if(row>=0)[_tableView selectRow:row byExtendingSelection:NO];
++        }else{
++          _nxsOpeningPress=NO;
++          if(row>=0){[_tableView selectRow:row byExtendingSelection:NO];[self nxsAcceptRow:row sendAction:YES];}
++          else if(_nxsOpeningDrag)_stopped=YES;
++        }
++      }else if(type==NSLeftMouseDown||type==NSRightMouseDown||type==NSOtherMouseDown){
++        _nxsOpeningPress=NO;
++        if([event window]==self)[self sendEvent:event];
++        else if(ownerEvent&&[_cell _isWantedEvent:event]&&[_cell isEditable])[window sendEvent:event];
++        else _stopped=YES;
++      }else if(type==NSLeftMouseDragged&&ownerEvent){
++        if([_cell _isWantedEvent:event])[window sendEvent:event];
++      }else if([event window]==self)[self sendEvent:event];
++      else [NSApp sendEvent:event];
++    }
++    [pool drain];
++  }
+ }
+ 
+ - (void) runLoopWithComboBoxCell: (NSComboBoxCell *)comboBoxCell
+ {
++  if(_nxsTiger){[self nxsRunList];return;}
+   NSEvent *event;
+   NSDate *limit = [NSDate distantFuture];
+   unichar key;
+@@ -456,11 +693,13 @@
+ 
+ - (void) reloadData
+ {
++  BOOL prior=_nxsSyncing;_nxsSyncing=_nxsTiger;
+   [_tableView reloadData];
+   NSInteger selected = [_cell indexOfSelectedItem];
+   [self selectItemAtIndex: selected];
+   if (selected >= 0 && selected < [_tableView numberOfRows])
+     [_tableView scrollRowToVisible: selected];
++  _nxsSyncing=prior;
+ }
+ 
+ - (void) noteNumberOfItemsChanged
+@@ -482,8 +721,20 @@
+   [_tableView scrollRowToVisible: index];
+ }
+ 
++- (void)nxsSynchronizeAtIndex:(NSInteger)index
++{
++  BOOL previous=_nxsSyncing;_nxsSyncing=YES;
++  if(index<0||index>=[_tableView numberOfRows])[_tableView deselectAll:self];
++  else {
++    [_tableView selectRow:index byExtendingSelection:NO];
++    [_tableView scrollRowToVisible:index];
++  }
++  _nxsSyncing=previous;
++}
++
+ - (void) selectItemAtIndex: (NSInteger)index
+ { 
++  if(_nxsTiger){[self nxsSynchronizeAtIndex:index];return;}
+   if (index < 0)
+     return;
+   
+@@ -495,6 +746,7 @@
+ 
+ - (void) deselectItemAtIndex: (NSInteger)index
+ {
++  if(_nxsTiger){[self nxsSynchronizeAtIndex:-1];return;}
+   [_tableView deselectAll: self];
+ }
+ 
+@@ -503,6 +755,7 @@
+ {  
+   if (_cell == nil)
+     return;
++  if(_nxsTiger){[self nxsAcceptRow:[sender selectedRow] sendAction:YES];return;}
+   
+   [_cell _setSelectedItem: [sender selectedRow]];
+   [self validateSelection];
+@@ -541,12 +794,25 @@
+ 
+ - (id) tableView: (NSTableView *)tv objectValueForTableColumn: (NSTableColumn *)tc row: (NSInteger)row
+ {
+-  return [_cell _stringValueAtIndex: row];
++  return _nxsTiger?[_cell nxsComboObjectAtIndex:row]:[_cell _stringValueAtIndex:row];
+ }
+ 
+ // Table view delegate methods
++- (void)tableViewSelectionIsChanging:(NSNotification *)notification
++{
++  if(_nxsTiger&&!_nxsSyncing&&_cell)
++    [nc postNotificationName:NSComboBoxSelectionIsChangingNotification object:[_cell controlView] userInfo:nil];
++}
++
++- (void)tableView:(NSTableView *)tableView willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)column row:(NSInteger)row
++{
++  if(_nxsTiger&&[cell isKindOfClass:[NSTextFieldCell class]])
++    [cell setTextColor:[tableView isRowSelected:row]?[NSColor whiteColor]:[NSColor blackColor]];
++}
++
+ - (void) tableViewSelectionDidChange: (NSNotification *)notification
+ {
++  if(_nxsTiger&&(_nxsSyncing||!_cell))return;
+   [_cell _setSelectedItem: [[notification object] selectedRow]];
+   
+   [nc postNotificationName: NSComboBoxSelectionDidChangeNotification
+@@ -659,12 +925,14 @@
+   //_completes = NO;
+   _popUpList = [[NSMutableArray alloc] init];
+   _hasVerticalScroller = YES;
+-  _visibleItems = 10;
++  _visibleItems = 0;
+   _intercellSpacing = NSMakeSize(3.0, 2.0);
+-  _itemHeight = 16;
++  _itemHeight = 0;
+   _selectedItem = -1;
+   
+   [self _loadButtonCell];
++  [self setBezeled:YES];[self setScrollable:YES];[self setDrawsBackground:YES];
++  if([self nxsComboTheme])[self setFont:[NSFont systemFontOfSize:13]];
+ 
+   return self;
+ }
+@@ -683,7 +951,8 @@
+ 
+   c->_buttonCell = [_buttonCell copyWithZone: zone];
+   [c->_buttonCell setTarget: c];
+-  c->_popUpList = [_popUpList copyWithZone: zone];
++  c->_popUpList=[_popUpList mutableCopyWithZone:zone];
++  c->_popup=nil;
+ 
+   return c;
+ }
+@@ -737,9 +1006,23 @@
+ /**
+  * Returns the height of the items in the combo box cell list.
+  */
+-- (CGFloat) itemHeight 
+-{ 
+-  return _itemHeight; 
++- (CGFloat) itemHeight
++{
++  if(_itemHeight>0)return _itemHeight;
++  if(![self nxsComboTheme])return 16;
++  CGFloat pointSize=[[self font] pointSize];
++  if(pointSize==13)return 17;
++  if(pointSize==11)return 14;
++  if(pointSize==9)return 11;
++  NSTextFieldCell *row=[[[NSTextFieldCell alloc] initTextCell:@"Ag"] autorelease];
++  [row setFont:[self font]];
++  return MAX(1,ceil([row cellSize].height));
++}
++
++- (void)setFont:(NSFont *)font
++{
++  [super setFont:font];
++  if([self nxsComboTheme])_itemHeight=0;
+ }
+ 
+ /**
+@@ -748,8 +1031,7 @@
+  */
+ - (void) setItemHeight: (CGFloat)itemHeight
+ {
+-  if (itemHeight > 14.0)
+-    _itemHeight = itemHeight;
++  if(itemHeight>0&&isfinite(itemHeight))_itemHeight=itemHeight;
+ }
+ 
+ /**
+@@ -758,7 +1040,7 @@
+  */
+ - (NSInteger) numberOfVisibleItems 
+ { 
+-  return _visibleItems; 
++  return _visibleItems>0?_visibleItems:([self nxsComboTheme]?5:10);
+ }
+ 
+ /**
+@@ -767,8 +1049,7 @@
+  */
+ - (void) setNumberOfVisibleItems: (NSInteger)visibleItems
+ {
+-  if (visibleItems > 10)
+-    _visibleItems = visibleItems;
++  if(visibleItems>0)_visibleItems=MIN(visibleItems,65535);
+ }
+ 
+ /** 
+@@ -777,6 +1058,7 @@
+  */
+ - (void) reloadData
+ {
++  if([self nxsComboTheme]&&_selectedItem>=[self numberOfItems])_selectedItem=-1;
+   [_popup reloadData];
+ }
+ 
+@@ -793,6 +1075,7 @@
+  */
+ - (void) noteNumberOfItemsChanged
+ {
++  if([self nxsComboTheme]&&_selectedItem>=[self numberOfItems])_selectedItem=-1;
+   [_popup noteNumberOfItemsChanged];
+ }
+ 
+@@ -850,6 +1133,16 @@
+   if (index < 0 || [self numberOfItems] <= index)
+     return; // FIXME: Probably we should raise an exception
+ 
++  if([self nxsComboTheme]){
++    [[self retain] autorelease];
++    if(_selectedItem!=index){
++      [self _setSelectedItem:index];[_popup selectItemAtIndex:index];
++      [nc postNotificationName:NSComboBoxSelectionDidChangeNotification object:[self controlView] userInfo:nil];
++    }
++    if(_selectedItem>=0&&_selectedItem<[self numberOfItems])
++      [self setObjectValue:[self nxsComboObjectAtIndex:_selectedItem]];
++    return;
++  }
+   if (_selectedItem != index)
+     {
+       [self _setSelectedItem: index];
+@@ -1136,6 +1429,7 @@
+  */
+ - (id) objectValue
+ {
++  if([self nxsComboTheme])return [super objectValue];
+   NSInteger index = [self indexOfSelectedItem];
+ 
+   if (index == -1)
+@@ -1180,6 +1474,7 @@
+  */
+ - (id) objectValueOfSelectedItem
+ {
++  if([self nxsComboTheme])return [self nxsComboObjectAtIndex:[self indexOfSelectedItem]];
+   if (_usesDataSource)
+     {
+       NSLog(@"%@: This method is invalid, this combo box is set to use a data source", 
+@@ -1377,8 +1672,63 @@
+           untilMouseUp: [[_cell class] prefersTrackingUntilMouseUp]] */
+ }
+ 
++- (GSTheme *)nxsComboTheme
++{
++  return [[GSTheme theme] selectedComboThemeForCell:self];
++}
++
++- (BOOL)nxsThemedSquareField {return [self nxsComboTheme]!=nil;}
++- (BOOL)nxsFieldBounds:(NSRect)bounds
++{
++  return [self nxsThemedSquareField]&&NSWidth(bounds)>=25&&NSHeight(bounds)>=10;
++}
++- (NSRect)nxsComboTextFrame:(NSRect)frame
++{
++  GSTheme *theme=[self nxsComboTheme];
++  return theme?[theme comboTextFrame:frame cell:self]:textCellFrameFromRect(frame);
++}
++- (NSRect)nxsComboButtonFrame:(NSRect)frame
++{
++  GSTheme *theme=[self nxsComboTheme];
++  return theme?[theme comboButtonFrame:frame cell:self]:buttonCellFrameFromRect(frame);
++}
++- (NSRect)nxsComboRawFrame {return _lastValidFrame;}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[self nxsComboTheme];
++  return theme?[theme comboEditorFrame:bounds cell:self]:[super drawingRectForBounds:bounds];
++}
++
++- (NSRect)titleRectForBounds:(NSRect)bounds
++{
++  return [self nxsComboTheme]?[self drawingRectForBounds:[self nxsComboTextFrame:bounds]]:
++    [super titleRectForBounds:bounds];
++}
++
++- (BOOL)isOpaque {return [self nxsComboTheme]?NO:[super isOpaque];}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[self nxsComboTheme];
++  _lastValidFrame=frame;
++  if(theme&&[self nxsFieldBounds:frame]){
++    [self setControlView:view];
++    if([view isKindOfClass:[NSControl class]]){
++      NSText *editor=[(NSControl *)view currentEditor];
++      [self nxsConfigureTigerFieldEditor:editor active:YES];
++    }
++    if([theme drawCombo:self frame:frame view:view held:[_buttonCell isHighlighted]]){
++      [super drawInteriorWithFrame:frame inView:view];return;
++    }
++  }
++  [super drawWithFrame:frame inView:view];
++}
++
+ - (NSSize) cellSize
+ {
++  GSTheme *theme=[self nxsComboTheme];
++  if(theme)return [theme comboSizeForCell:self textSize:[super cellSize]];
+   NSSize textSize;
+   NSSize buttonSize;
+   NSSize mySize;
+@@ -1421,6 +1771,9 @@
+ 	 withFrame: (NSRect)cellFrame
+ 	    inView: (NSView *)controlView
+ {
++  if([self nxsComboTheme]){
++    [_buttonCell setHighlighted:flag];[controlView setNeedsDisplay:YES];return;
++  }
+   NSRect rect = cellFrame;
+ 
+   // FIX ME: Is this test case below with the method call really needed ?
+@@ -1456,6 +1809,15 @@
+ {
+   NSPoint point;
+   BOOL isFlipped = [controlView isFlipped];
++  if([self nxsComboTheme]){
++    if(![self isEnabled])return YES;
++    point=[controlView convertPoint:[theEvent locationInWindow] fromView:nil];
++    NSRect hit=[self nxsComboButtonFrame:cellFrame];
++    if(!NSMouseInRect(point,hit,isFlipped))return NO;
++    _lastValidFrame=cellFrame;[self setControlView:controlView];
++    [self _performClickWithFrame:cellFrame inView:controlView];
++    return YES;
++  }
+   NSRect buttonRect = buttonCellFrameFromRect(cellFrame);
+   NSRect textRect = textCellFrameFromRect(cellFrame);
+   BOOL result = NO;
+@@ -1529,14 +1891,15 @@
+ 
+ - (void) resetCursorRect: (NSRect)cellFrame inView: (NSView *)controlView
+ {
+-  [super resetCursorRect: textCellFrameFromRect(cellFrame)
++  [super resetCursorRect:[self nxsComboTextFrame:cellFrame]
+ 	 inView: controlView];
+ }
+ 
+ - (void) setEnabled: (BOOL)flag
+ {
+-  [_buttonCell setEnabled: flag];
+-  [super setEnabled: flag];
++  [_buttonCell setEnabled:flag];
++  [super setEnabled:flag];
++  if(!flag&&[self nxsComboTheme])[self nxsDismissCombo];
+ }
+ 
+ // NSCoding
+@@ -1567,7 +1930,8 @@
+       [coder encodeValueOfObjCType: @encode(BOOL) at: &_hasVerticalScroller];
+       [coder encodeValueOfObjCType: @encode(BOOL) at: &_completes];
+       [coder encodeValueOfObjCType: @encode(BOOL) at: &_usesDataSource];
+-      encode_NSInteger(coder, &_visibleItems);
++      NSInteger visible=[self numberOfVisibleItems];
++      encode_NSInteger(coder,&visible);
+       [coder encodeValueOfObjCType: @encode(NSSize) at: &_intercellSpacing];
+       [coder encodeValueOfObjCType: @encode(float) at: &_itemHeight];
+       encode_NSInteger(coder, &_selectedItem);
+@@ -1589,6 +1953,7 @@
+   if (nil == self)
+     return nil;
+ 
++  _selectedItem=-1;_itemHeight=0;_hasVerticalScroller=YES;_intercellSpacing=NSMakeSize(3,2);
+   if ([aDecoder allowsKeyedCoding])
+     {
+       //id delegate = [aDecoder decodeObjectForKey: @"NSDelegate"];
+@@ -1634,8 +1999,9 @@
+         }
+       if ([aDecoder containsValueForKey: @"NSPopUpListData"])
+         {
+-          ASSIGN(_popUpList, [aDecoder decodeObjectForKey: @"NSPopUpListData"]);
++          _popUpList=[[aDecoder decodeObjectForKey:@"NSPopUpListData"] mutableCopy];
+         }
++      if(!_popUpList)_popUpList=[NSMutableArray new];
+     }
+   else
+     {
+@@ -1675,7 +2041,7 @@
+ 		   start: (NSInteger)selStart 
+ 		  length: (NSInteger)selLength
+ {
+-  [super selectWithFrame: textCellFrameFromRect(aRect)
++  [super selectWithFrame:([self nxsComboTheme]?aRect:textCellFrameFromRect(aRect))
+                   inView: controlView
+                   editor: textObj 
+                 delegate: anObject
+@@ -1701,7 +2067,7 @@
+ 	      delegate: (id)delegate 
+ 	         event: (NSEvent *)theEvent
+ {
+-  [super editWithFrame: textCellFrameFromRect(frame)
++  [super editWithFrame:([self nxsComboTheme]?frame:textCellFrameFromRect(frame))
+                 inView: controlView
+                 editor: textObj
+               delegate: delegate
+@@ -1766,11 +2132,67 @@
+         }
+       RELEASE(myString);
+     }
++  if([self nxsComboTheme]&&_popup)[self nxsSynchronizeComboSelection];
+ }
+ 
+ @end
+ 
+ @implementation NSComboBoxCell (GNUstepPrivate)
++
++- (id)nxsComboObjectAtIndex:(NSInteger)row
++{
++  if(row<0||row>=[self numberOfItems])return nil;
++  if(!_usesDataSource)return [_popUpList objectAtIndex:row];
++  if([_dataSource respondsToSelector:@selector(comboBox:objectValueForItemAtIndex:)])
++    return [_dataSource comboBox:(NSComboBox *)[self controlView] objectValueForItemAtIndex:row];
++  if([_dataSource respondsToSelector:@selector(comboBoxCell:objectValueForItemAtIndex:)])
++    return [_dataSource comboBoxCell:self objectValueForItemAtIndex:row];
++  return nil;
++}
++
++- (void)nxsSynchronizeComboSelection
++{
++  id view=[self controlView];NSText *editor=[view currentEditor];NSString *text=editor?[editor string]:[self stringValue];
++  NSUInteger index=NSNotFound;
++  if(_usesDataSource&&[_dataSource respondsToSelector:@selector(comboBox:indexOfItemWithStringValue:)])
++    index=[_dataSource comboBox:view indexOfItemWithStringValue:text];
++  else if(_usesDataSource&&[_dataSource respondsToSelector:@selector(comboBoxCell:indexOfItemWithStringValue:)])
++    index=[_dataSource comboBoxCell:self indexOfItemWithStringValue:text];
++  else for(NSInteger i=0;i<[self numberOfItems];i++)
++    if([[self _stringValueAtIndex:i] isEqualToString:text]){index=i;break;}
++  _selectedItem=index<(NSUInteger)[self numberOfItems]?(NSInteger)index:-1;
++  [_popup nxsSynchronizeAtIndex:_selectedItem];
++}
++
++- (void)nxsCommitComboRow:(NSInteger)row sendAction:(BOOL)send
++{
++  if(![self isEnabled]||row<0||row>=[self numberOfItems])return;
++  [self selectItemAtIndex:row];
++  id view=[self controlView];
++  NSText *editor=[view currentEditor];
++  if(editor){
++    NSRange range=NSMakeRange(0,[[editor string] length]);
++    [editor setSelectedRange:range];[editor scrollRangeToVisible:range];
++  }
++  if(send&&[view window])[view sendAction:[self action] to:[self target]];
++}
++
++- (NSString *)accessibilityRoleAttribute {return NSAccessibilityComboBoxRole;}
++- (id)accessibilityExpandedAttribute {return @([self nxsComboExpanded]);}
++- (BOOL)accessibilityIsExpandedAttributeSettable {return YES;}
++- (void)accessibilitySetExpandedAttribute:(id)value {[(NSComboBox *)[self controlView] nxsSetComboExpanded:[value boolValue]];}
++- (NSArray *)accessibilityChildrenAttribute {return [(NSComboBox *)[self controlView] accessibilityChildren]?:@[];}
++- (BOOL)accessibilityIsChildrenAttributeSettable {return NO;}
++
++- (BOOL)nxsComboExpanded {return _popup&&[_popup isVisible];}
++- (void)nxsDismissCombo {[_popup onWindowEdited:nil];}
++- (BOOL)nxsSelectOpenComboRow:(NSInteger)row
++{
++  if(![self nxsComboExpanded]||![self isEnabled]||row<0||row>=[self numberOfItems])return NO;
++  [_popup nxsAcceptRow:row sendAction:YES];return YES;
++}
++- (NSRect)nxsComboListRect {return [self nxsComboExpanded]?[_popup nxsComboPanelScreenRect]:NSZeroRect;}
++- (NSRect)nxsComboItemRect:(NSInteger)row {return _popup?[_popup nxsItemScreenRect:row]:NSZeroRect;}
+ 
+ - (NSString *) _stringValueAtIndex: (NSInteger)index
+ {
+@@ -1821,6 +2243,17 @@
+ - (void) _performClickWithFrame: (NSRect)cellFrame 
+                          inView: (NSView *)controlView
+ {
++  if([self nxsComboTheme]){
++    if(![self isEnabled])return;
++    if(_popup){[self nxsDismissCombo];return;}
++    _lastValidFrame=cellFrame;[self setControlView:controlView];
++    RETAIN(self);RETAIN(controlView);
++    [_buttonCell setHighlighted:YES];[controlView setNeedsDisplay:YES];[[controlView window] displayIfNeeded];
++    @try {[self _didClickWithinButton:self];}
++    @finally {[_buttonCell setHighlighted:NO];[controlView setNeedsDisplay:YES];
++      [[controlView window] displayIfNeeded];RELEASE(controlView);RELEASE(self);}
++    return;
++  }
+   NSWindow *cvWindow = [controlView window];
+   NSRect buttonRect = buttonCellFrameFromRect(cellFrame);
+ 
+@@ -1850,6 +2283,15 @@
+   if ((_cell.is_disabled) || (controlView == nil))
+     return;
+ 
++  if([self nxsComboTheme]){
++    if(_popup)return;
++    GSComboWindow *list=[[GSComboWindow alloc] initWithContentRect:NSMakeRect(0,0,200,200)
++      styleMask:NSBorderlessWindowMask backing:NSBackingStoreBuffered defer:YES];
++    [list setOneShot:YES];_popup=list;
++    @try {[list popUpForComboBoxCell:self];}
++    @finally {_popup=nil;[list orderOut:nil];[[list parentWindow] removeChildWindow:list];[list release];}
++    return;
++  }
+   [nc postNotificationName: NSComboBoxWillPopUpNotification 
+                     object: controlView 
+ 		  userInfo: nil];
+@@ -1888,7 +2330,7 @@
+ 
+ - (NSRect) _textCellFrame
+ {
+-  return textCellFrameFromRect(_lastValidFrame);
++  return [self nxsComboTextFrame:_lastValidFrame];
+ }
+ 
+ - (void) _setSelectedItem: (NSInteger)index
+--- a/Source/NSComboBox.m
++++ b/Source/NSComboBox.m
+@@ -30,6 +30,11 @@
+ #import "AppKit/NSComboBoxCell.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSTextView.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSMenu.h"
++#import <Foundation/NSRunLoop.h>
+ 
+ /*
+  * Class variables
+@@ -44,7 +49,15 @@
+ 
+ @interface NSComboBoxCell (GNUstepPrivate)
+ - (void) _performClickWithFrame: (NSRect)cellFrame
+-			 inView: (NSView *)controlView;
++                         inView: (NSView *)controlView;
++- (BOOL)nxsThemedSquareField;
++- (NSRect)nxsComboButtonFrame:(NSRect)frame;
++- (BOOL)nxsComboExpanded;
++- (void)nxsDismissCombo;
++- (BOOL)nxsSelectOpenComboRow:(NSInteger)row;
++- (NSRect)nxsComboListRect;
++- (NSRect)nxsComboItemRect:(NSInteger)row;
++- (id)nxsComboObjectAtIndex:(NSInteger)row;
+ @end
+ 
+ /*
+@@ -74,6 +87,91 @@
+ /**
+ <p>No special instructions to use NSComboBox or text to detail the implementation.</p>
+  */
++@interface NSComboBox (NXTTigerComboAccessibility)
++- (BOOL)nxsThemedComboBox;
++- (BOOL)nxsComboExpanded;
++- (BOOL)nxsSetComboExpanded:(BOOL)expanded;
++- (NSRect)nxsComboButtonRect;
++- (NSRect)nxsComboListRect;
++- (NSRect)nxsComboItemRect:(NSInteger)row;
++- (id)nxsComboObjectAtIndex:(NSInteger)row;
++- (BOOL)nxsSelectOpenComboRow:(NSInteger)row;
++@end
++
++/* Expose the cell's real button and the live list model through AppKit.
++ * An accessibility press takes the same route as a pointer selection. */
++@interface NXTComboAccessibilityPart : NSObject {
++  NSComboBox *control;
++  NSInteger row;
++}
++- (id)initWithControl:(NSComboBox *)owner row:(NSInteger)index;
++- (NSInteger)itemRow;
++- (NSRect)screenRect:(BOOL)screen;
++@end
++@implementation NXTComboAccessibilityPart
++- (id)initWithControl:(NSComboBox *)owner row:(NSInteger)index
++{
++  if((self=[super init])){control=[owner retain];row=index;}return self;
++}
++- (void)dealloc {[control release];[super dealloc];}
++- (BOOL)nxsComboPart {return YES;}
++- (NSInteger)itemRow {return row;}
++- (NSString *)title
++{
++  if(row==-1)return [control nxsComboExpanded]?@"Hide choices":@"Show choices";
++  if(row==-2)return @"Choices";
++  id value=[control nxsComboObjectAtIndex:row];
++  if([value isKindOfClass:[NSAttributedString class]])return [value string];
++  return [value description]?:@"";
++}
++- (NSString *)accessibilityRole
++{
++  return row==-1?NSAccessibilityButtonRole:row==-2?NSAccessibilityListRole:NSAccessibilityRowRole;
++}
++- (NSString *)accessibilityLabel {return [self title];}
++- (BOOL)isAccessibilityElement {return YES;}
++- (NSArray *)accessibilityActionNames {return row==-2?@[]:@[NSAccessibilityPressAction];}
++- (BOOL)isEnabled {return [control isEnabled];}
++- (BOOL)isSelected {return row>=0&&[control indexOfSelectedItem]==row;}
++- (BOOL)isAccessibilitySelected {return [self isSelected];}
++- (NSWindow *)window {return [control window];}
++- (BOOL)isHiddenOrHasHiddenAncestor
++{
++  return [control isHiddenOrHasHiddenAncestor]||(row!=-1&&![control nxsComboExpanded]);
++}
++- (BOOL)isAccessibilityFocused {return row>=0&&[control nxsComboExpanded]&&[self isSelected];}
++- (BOOL)accessibilityPerformPress
++{
++  if(![self isEnabled]||[self isHiddenOrHasHiddenAncestor])return NO;
++  if(row==-1)return [control nxsSetComboExpanded:![control nxsComboExpanded]];
++  return row>=0&&[control nxsSelectOpenComboRow:row];
++}
++- (BOOL)grabFocus {return NO;}
++- (NSRect)screenRect:(BOOL)screen
++{
++  NSRect rect;
++  if(row==-1){
++    rect=[control convertRect:[control nxsComboButtonRect] toView:nil];
++    return screen?[[control window] convertRectToScreen:rect]:rect;
++  }
++  rect=row==-2?[control nxsComboListRect]:[control nxsComboItemRect:row];
++  return screen||NSIsEmptyRect(rect)?rect:[[control window] convertRectFromScreen:rect];
++}
++- (NSRect)accessibilityFrame {return [self screenRect:YES];}
++- (id)accessibilityParent
++{
++  return row<0?(id)control:[[[NXTComboAccessibilityPart alloc] initWithControl:control row:-2] autorelease];
++}
++- (NSArray *)accessibilityChildren
++{
++  if(row!=-2||![control nxsComboExpanded])return @[];
++  NSMutableArray *rows=[NSMutableArray array];
++  for(NSInteger index=0;index<[control numberOfItems];index++)
++    [rows addObject:[[[NXTComboAccessibilityPart alloc] initWithControl:control row:index] autorelease]];
++  return rows;
++}
++@end
++
+ @implementation NSComboBox
+ 
+ + (void) initialize
+@@ -107,6 +205,13 @@
+  * height in the list is inferior to the minimal height of the list displayed
+  * area. 
+  */
++- (id)initWithFrame:(NSRect)frame
++{
++  self=[super initWithFrame:frame];
++  if(self&&[_cell nxsThemedSquareField])[super setFrame:frame];
++  return self;
++}
++
+ - (BOOL)hasVerticalScroller
+ {
+   return [_cell hasVerticalScroller];
+@@ -482,8 +587,52 @@
+ }
+ 
+ // Overridden
++- (BOOL)nxsThemedComboBox {return [_cell nxsThemedSquareField];}
++- (NSMenu *)menuForEvent:(NSEvent *)event
++{
++  if([self nxsThemedComboBox]&&[_cell menu])return [_cell menu];
++  return [super menuForEvent:event];
++}
++- (NSRect)nxsComboButtonRect {return [_cell nxsComboButtonFrame:[self bounds]];}
++- (BOOL)nxsComboExpanded {return [_cell nxsComboExpanded];}
++- (NSRect)nxsComboListRect {return [_cell nxsComboListRect];}
++- (NSRect)nxsComboItemRect:(NSInteger)row {return [_cell nxsComboItemRect:row];}
++- (id)nxsComboObjectAtIndex:(NSInteger)row {return [_cell nxsComboObjectAtIndex:row];}
++- (BOOL)nxsSelectOpenComboRow:(NSInteger)row {return [_cell nxsSelectOpenComboRow:row];}
++- (void)nxsOpenCombo:(id)sender
++{
++  if([self nxsThemedComboBox]&&[self isEnabled]&&[self window]&&![self nxsComboExpanded])
++    [_cell _performClickWithFrame:[self bounds] inView:self];
++}
++- (BOOL)nxsSetComboExpanded:(BOOL)expanded
++{
++  if(![self nxsThemedComboBox]||(![self isEnabled]&&expanded)||![self window])return NO;
++  if(expanded&&![self nxsComboExpanded]){
++    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(nxsOpenCombo:) object:nil];
++    [self performSelector:@selector(nxsOpenCombo:) withObject:nil afterDelay:0
++      inModes:@[NSDefaultRunLoopMode,NSModalPanelRunLoopMode]];
++  }else if(!expanded){[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(nxsOpenCombo:) object:nil];[_cell nxsDismissCombo];}
++  return YES;
++}
++- (NSString *)accessibilityRole {return NSAccessibilityComboBoxRole;}
++- (BOOL)isAccessibilityElement {return YES;}
++- (id)accessibilityValue {NSText *editor=[self currentEditor];return editor?[editor string]:[self stringValue];}
++- (NSArray *)accessibilityChildren
++{
++  if(![self nxsThemedComboBox])return @[];
++  id arrow=[[[NXTComboAccessibilityPart alloc] initWithControl:self row:-1] autorelease];
++  if(![self nxsComboExpanded])return @[arrow];
++  id list=[[[NXTComboAccessibilityPart alloc] initWithControl:self row:-2] autorelease];
++  return @[arrow,list];
++}
++- (BOOL)isAccessibilityExpanded {return [self nxsComboExpanded];}
++- (void)setAccessibilityExpanded:(BOOL)expanded {[self nxsSetComboExpanded:expanded];}
++- (NSArray *)accessibilityActionNames {return [self nxsThemedComboBox]?@[NSAccessibilityPressAction]:@[];}
++- (BOOL)accessibilityPerformPress {return [self nxsThemedComboBox]&&[self nxsSetComboExpanded:![self nxsComboExpanded]];}
++
+ - (void) mouseDown: (NSEvent*)theEvent
+ {
++  if([self nxsThemedComboBox]&&![self isEnabled])return;
+   BOOL buttonClicked; 
+   // buttonClicked is set to the value NO when the click occurs in the text cell
+   // and to the value YES when it occurs in the button cell.
+@@ -501,6 +650,7 @@
+     return YES;
+   if (sel_isEqual(command, @selector(moveDown:)))
+     {
++      if([self nxsThemedComboBox]&&[self nxsComboExpanded])return NO;
+       [_cell _performClickWithFrame: [self bounds] inView: self];
+       return YES;
+     }
+@@ -509,6 +659,7 @@
+ 
+ - (void) setFrame: (NSRect)frame
+ {
++  if([self nxsThemedComboBox]){[super setFrame:frame];return;}
+   NSRect rect = NSMakeRect(frame.origin.x, frame.origin.y, frame.size.width, 21);
+   // FIX ME: We shouldn't harcode the height value
+   
+--- a/Source/NSColor.m
++++ b/Source/NSColor.m
+@@ -51,6 +51,10 @@
+ #import "AppKit/PSOperators.h"
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GSGuiPrivate.h"
++
++@interface GSTheme (NXTTigerControlTint)
++- (NSControlTint)sessionControlTint;
++@end
+ 
+ static Class	NSColorClass;
+ 
+@@ -582,8 +586,8 @@
+ 
+ + (NSControlTint) currentControlTint
+ {
+-  // FIXME: should be made a system setting
+-  return NSBlueControlTint;
++  GSTheme *theme=[GSTheme theme];
++  return theme?[theme sessionControlTint]:NSBlueControlTint;
+ }
+ 
+ + (NSColor*) colorWithPatternImage: (NSImage*)image
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -4431,4 +4431,9 @@
+   if(!NSIsEmptyRect(new)){
+-    if(NXTSquareFieldEditor(self))new.size.height=17.;
+-    else if(NXTTextAreaOwner(self))new.size.height=16.;
++    if(NXTSquareFieldEditor(self)){
++      NSControl *owner=(NSControl *)NXTSquareFieldOwner(self);
++      if([owner isKindOfClass:NSClassFromString(@"NSComboBox")]){
++        NSRect title=[[owner cell] titleRectForBounds:[owner bounds]];
++        if(NSHeight(title)>0)new.size.height=NSHeight(title);
++      }else new.size.height=17.;
++    }else if(NXTTextAreaOwner(self))new.size.height=16.;
+   }
+--- a/Source/NSScrollView.m
++++ b/Source/NSScrollView.m
+@@ -114,6 +114,10 @@
+ - (BOOL)drawTextArea:(NSScrollView *)view;
+ @end
+ 
++@interface NSWindow (NXTTigerComboList)
++- (BOOL)nxsComboPopup;
++@end
++
+ @implementation NSScrollView
+ 
+ - (BOOL)nxsThemedTextArea
+@@ -1130,6 +1134,9 @@
+   BOOL aqua=[self nxsThemedTextArea];
+   BOOL aquaScrollers=[[GSTheme theme] selectedScrollerTheme]!=nil;
+   CGFloat scrollerExtent=[NSScroller scrollerWidth];
++  NSWindow *comboWindow=[self window];
++  if([comboWindow respondsToSelector:@selector(nxsComboPopup)]&&[comboWindow nxsComboPopup])
++    scrollerExtent=[_vertScroller controlSize]==NSSmallControlSize?11:15;
+   if(aquaScrollers)innerBorderWidth=0;
+   if(aqua){border=NSMakeSize(1,1);innerBorderWidth=0;}
+   const BOOL useBottomCorner = [[GSTheme theme] scrollViewUseBottomCorner];

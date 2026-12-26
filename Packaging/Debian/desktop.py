@@ -75,6 +75,10 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
         (wayland / helper).parent.mkdir(parents=True, exist_ok=True)
         shutil.move(core / helper, wayland / helper)
     for relative in ('usr/NextSpace/libexec/nextspace-sharing',
+                     'usr/NextSpace/libexec/nextspace-accounts',
+                     'usr/share/polkit-1/actions/org.nextspace.accounts.policy',
+                     'usr/NextSpace/libexec/nextspace-date-time',
+                     'usr/share/polkit-1/actions/org.nextspace.date-time.policy',
                      'usr/NextSpace/share/nextspace-sharing/smb.conf',
                      'usr/NextSpace/share/nextspace-sharing/sshd_config',
                      'usr/lib/systemd/system/nextspace-file-sharing.service',
@@ -112,17 +116,17 @@ def assemble(repo, stage, wayland_stage, work, output, version, maintainer):
     results = []
     for name, tree in trees.items():
         depends = dependencies(tree, trees, name, version, maintainer)
-        extra = ('fonts-dejavu-core, fonts-noto-cjk, xcursor-themes, unzip, arj, lhasa, macutils, iproute2, python3-dbus' if name == CORE else
+        extra = ('fonts-dejavu-core, fonts-noto-cjk, aspell-en, xcursor-themes, unzip, arj, lhasa, macutils, iproute2, python3-dbus, python3-gi, pulseaudio-utils, cups, cups-pk-helper, python3-cups, avahi-daemon, smbclient' if name == CORE else
             f'{CORE} (= {version}), nextspace-wayland-compositor (= {version}), '
             'adwaita-icon-theme, kf6-breeze-icon-theme, mate-icon-theme, '
-            'xdg-desktop-portal (>= 1.20), pipewire (>= 1.4), wireplumber (>= 0.5)')
+            'xdg-desktop-portal (>= 1.20), pipewire (>= 1.4), wireplumber (>= 0.5), pipewire-pulse | pulseaudio, accountsservice, openssl, pkexec')
         depends = ', '.join(dict.fromkeys(part.strip() for value in (depends, extra) for part in value.split(',') if part.strip()))
         description = {CORE: 'NEXTSPACE shared toolkit, frameworks and applications',
             WAYLAND: 'NEXTSPACE native Wayland desktop backend and session'}[name]
         output_file = output / f'{name}_{version}_{architecture}.deb'
         result = write_binary(tree, output_file, dict(Package=name, Version=version, Architecture=architecture,
             Section='x11', Priority='optional', Maintainer=maintainer, Depends=depends,
-            **({'Recommends': 'network-manager, wpasupplicant'} if name == CORE else
+            **({'Recommends': 'network-manager, wpasupplicant, bluez'} if name == CORE else
                {'Recommends': 'pkexec, wayvnc (>= 0.9)'})), description,
             ['/Library/Preferences/GNUstep.conf', '/Library/Preferences/GlobalDefaults.plist',
              '/etc/fonts/conf.d/25-nextspace-fonts.conf'] if name == CORE else ())

@@ -1,0 +1,410 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedSegmentThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme = [self tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector: @selector(segmentThemeForCell:)] &&
++    [theme performSelector: @selector(segmentThemeForCell:) withObject: cell] != nil ? theme : nil;
++}
++
+ - (GSTheme *)selectedSliderThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme = [self tigerPushButtonTheme];
+--- a/Source/NSSegmentedCell.m
++++ b/Source/NSSegmentedCell.m
+@@ -33,6 +33,13 @@
+ #import "AppKit/NSImage.h"
+ #import "AppKit/NSMenu.h"
+ #import "AppKit/NSSegmentedCell.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSEvent.h"
++#import "AppKit/NSFont.h"
++#import <Foundation/NSDate.h>
++#import <Foundation/NSValue.h>
++#include <math.h>
+ #import "AppKit/NSStringDrawing.h"
+ #import "GNUstepGUI/GSTheme.h"
+ 
+@@ -254,6 +261,16 @@
+ 
+ @end
+ 
++@interface GSTheme (NXTSegments)
++- (GSTheme *)selectedSegmentThemeForCell:(NSCell *)cell;
++- (BOOL)drawSegments:(NSSegmentedCell *)cell frame:(NSRect)frame view:(NSView *)view frames:(NSArray *)frames;
++@end
++@interface NSCell (NXTSegmentAction)
++- (BOOL)_sendActionFrom:(id)sender;
++@end
++static NSSegmentedCell *nxsTrackingCell;
++static NSInteger nxsTrackingSegment=-1;
++
+ @implementation NSSegmentedCell 
+ 
+ - (id) init
+@@ -331,6 +348,7 @@
+   size = [_items count];
+   if (count < size)
+     [_items removeObjectsInRange: NSMakeRange(count, size - count)];
++  if(_selected_segment>=count)_selected_segment=-1;
+   
+   while (count-- > size)
+     {
+@@ -348,6 +366,11 @@
+ // Specifying selected segment...
+ - (void) setSelectedSegment: (NSInteger)segment
+ {
++  if(segment==-1){
++    for(id item in _items)[item setSelected:NO];
++    _selected_segment=-1;
++    return;
++  }
+   [self setSelected: YES forSegment: segment];
+ }
+ 
+@@ -355,8 +378,9 @@
+ {
+   NSSegmentItem *segment = [_items objectAtIndex: seg];
+   NSSegmentItem *previous = nil;
+-
+-  if (_selected_segment != -1)
++  if([self nxsThemedSegments] && ![segment isEnabled])return;
++
++  if (_selected_segment != -1 && (![self nxsThemedSegments] || flag))
+     {
+       previous = [_items objectAtIndex: _selected_segment];
+       if(_segmentCellFlags._tracking_mode == NSSegmentSwitchTrackingSelectOne)
+@@ -446,6 +470,132 @@
+   return _segmentCellFlags._tracking_mode;
+ }
+ 
++
++- (BOOL)nxsThemedSegments
++{
++  return [[GSTheme theme] selectedSegmentThemeForCell:self]!=nil;
++}
++
++- (CGFloat)nxsNaturalWidthForSegment:(NSInteger)i
++{
++  CGFloat width=[self widthForSegment:i];
++  if(width<=0){
++    NSString *title=[self labelForSegment:i]?:@"";
++    NSImage *image=[self imageForSegment:i];
++    NSFont *font=[NSFont fontWithName:@"GoRegular" size:13]?:[NSFont systemFontOfSize:13];
++    width=MAX(image?[image size].width:0,[font widthOfString:title])+16;
++  }
++  NSInteger count=[self segmentCount];
++  return ceil(width)+(count==1?6:(i==0?4:i==count-1?3:1));
++}
++
++- (NSSize)cellSize
++{
++  if(![self nxsThemedSegments])return [super cellSize];
++  CGFloat width=0;
++  for(NSInteger i=0;i<[self segmentCount];i++)width+=[self nxsNaturalWidthForSegment:i];
++  return NSMakeSize(width,24);
++}
++- (NSSize)cellSizeForBounds:(NSRect)bounds
++{
++  if(![self nxsThemedSegments])return [super cellSizeForBounds:bounds];
++  return [self cellSize];
++}
++- (NSArray *)nxsSegmentFrames:(NSRect)bounds
++{
++  NSInteger count=[self segmentCount];
++  if(count<=0)return @[];
++  CGFloat total=[self cellSize].width;
++  CGFloat used=MIN(total,NSWidth(bounds));
++  if(total<=0||used<25)return @[];
++  NSMutableArray *frames=[NSMutableArray arrayWithCapacity:count];
++  CGFloat edge=0,natural=0;
++  for(NSInteger i=0;i<count;i++){
++    natural+=[self nxsNaturalWidthForSegment:i];
++    CGFloat next=i==count-1?used:floor(natural*used/total+.5);
++    if(next-edge<(i==0?(count==1?24:13):(i==count-1?12:2)))return @[];
++    NSRect frame=NSMakeRect(NSMinX(bounds)+edge,NSMidY(bounds)-12,next-edge,24);
++    [frames addObject:[NSValue valueWithRect:frame]];
++    [[_items objectAtIndex:i] setFrame:frame];
++    edge=next;
++  }
++  return frames;
++}
++
++- (NSInteger)nxsHighlightedSegment
++{
++  return nxsTrackingCell==self?nxsTrackingSegment:-1;
++}
++- (NSInteger)nxsKeySegment
++{
++  NSInteger count=[self segmentCount];
++  if(_key_selection>=0&&_key_selection<count&&[self isEnabledForSegment:_key_selection])return _key_selection;
++  for(NSInteger i=0;i<count;i++)if([self isEnabledForSegment:i])return i;
++  return -1;
++}
++- (void)nxsSetKeySegment:(NSInteger)i
++{
++  if(i>=0&&i<[self segmentCount]&&[self isEnabledForSegment:i]){
++    _key_selection=(int)i;[[self controlView] setNeedsDisplay:YES];
++  }
++}
++- (void)nxsMoveKeySegment:(NSInteger)direction
++{
++  NSInteger i=[self nxsKeySegment]+direction;
++  while(i>=0&&i<[self segmentCount]){
++    if([self isEnabledForSegment:i]){[self nxsSetKeySegment:i];return;}
++    i+=direction;
++  }
++}
++- (BOOL)nxsActivateSegment:(NSInteger)i view:(NSView *)view
++{
++  if(![self isEnabled]||i<0||i>=[self segmentCount]||![self isEnabledForSegment:i])return NO;
++  NSMenu *menu=[self menuForSegment:i];
++  if(menu){
++    NSRect frame=[[[self nxsSegmentFrames:[view bounds]] objectAtIndex:i] rectValue];
++    NSPoint location=[view convertPoint:NSMakePoint(NSMidX(frame),NSMaxY(frame)) toView:nil];
++    NSEvent *event=[NSEvent mouseEventWithType:NSLeftMouseDown location:location modifierFlags:0
++       timestamp:[NSDate timeIntervalSinceReferenceDate] windowNumber:[[view window] windowNumber]
++       context:nil eventNumber:0 clickCount:1 pressure:1];
++    [NSMenu popUpContextMenu:menu withEvent:event forView:view];return YES;
++  }
++  BOOL momentary=[self trackingMode]==NSSegmentSwitchTrackingMomentary;
++  if([self trackingMode]==NSSegmentSwitchTrackingSelectAny)
++    [self setSelected:![self isSelectedForSegment:i] forSegment:i];
++  else [self setSelectedSegment:i];
++  [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++  [self _sendActionFrom:view];
++  if(momentary){[self setSelected:NO forSegment:i];[view setNeedsDisplay:YES];}
++  return YES;
++}
++- (NSInteger)nxsHitSegment:(NSPoint)point frames:(NSArray *)frames
++{
++  for(NSUInteger i=0;i<frames.count;i++)
++    if(NSPointInRect(point,[frames[i] rectValue])&&[self isEnabledForSegment:i])return i;
++  return -1;
++}
++- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)bounds ofView:(NSView *)view untilMouseUp:(BOOL)flag
++{
++  if(![self nxsThemedSegments])return [super trackMouse:event inRect:bounds ofView:view untilMouseUp:flag];
++  if(![self isEnabled])return NO;
++  NSArray *frames=[self nxsSegmentFrames:bounds];
++  NSInteger selected=[self nxsHitSegment:[view convertPoint:[event locationInWindow] fromView:nil] frames:frames];
++  if(selected<0)return NO;
++  RETAIN(self);RETAIN(view);
++  nxsTrackingCell=self;nxsTrackingSegment=selected;
++  for(;;){
++    if([event type]==NSLeftMouseUp)break;
++    nxsTrackingSegment=[self nxsHitSegment:[view convertPoint:[event locationInWindow] fromView:nil] frames:frames];
++    [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++    event=[NSApp nextEventMatchingMask:(NSLeftMouseDraggedMask|NSLeftMouseUpMask)
++      untilDate:[NSDate distantFuture] inMode:NSEventTrackingRunLoopMode dequeue:YES];
++  }
++  selected=nxsTrackingSegment;nxsTrackingCell=nil;nxsTrackingSegment=-1;
++  [self setHighlighted:NO];
++  if(selected>=0)[self nxsActivateSegment:selected view:view];
++  [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++  RELEASE(view);RELEASE(self);return YES;
++}
+ 
+ // Working with individual segments...
+ - (void) setWidth: (CGFloat)width forSegment: (NSInteger)seg
+@@ -607,9 +757,24 @@
+     }
+ }
+ 
++- (BOOL)nxsDrawSegments:(NSRect)frame view:(NSView *)view
++{
++  [self setControlView:view];
++  GSTheme *theme=[[GSTheme theme] selectedSegmentThemeForCell:self];
++  if(!theme)return NO;
++  NSArray *frames=[self nxsSegmentFrames:frame];
++  return frames.count>0&&[theme drawSegments:self frame:frame view:view frames:frames];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if(![self nxsDrawSegments:frame view:view])[super drawWithFrame:frame inView:view];
++}
++
+ - (void) drawInteriorWithFrame: (NSRect)cellFrame 
+                         inView: (NSView*)controlView
+ {
++  if([self nxsDrawSegments:cellFrame view:controlView])return;
+   NSInteger i;
+   NSUInteger count = [_items count];
+   NSRect frame = cellFrame;
+--- a/Source/NSSegmentedControl.m
++++ b/Source/NSSegmentedControl.m
+@@ -28,6 +28,21 @@
+ #import "AppKit/NSSegmentedControl.h"
+ #import "AppKit/NSSegmentedCell.h"
+ 
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSEvent.h"
++#import "AppKit/NSAccessibilityConstants.h"
++#import <Foundation/NSValue.h>
++
++@interface NSSegmentedCell (NXTSegmentControl)
++- (BOOL)nxsThemedSegments;
++- (NSArray *)nxsSegmentFrames:(NSRect)bounds;
++- (NSInteger)nxsKeySegment;
++- (void)nxsSetKeySegment:(NSInteger)i;
++- (void)nxsMoveKeySegment:(NSInteger)direction;
++- (BOOL)nxsActivateSegment:(NSInteger)i view:(NSView *)view;
++@end
++
+ static Class segmentedControlCellClass;
+ 
+ @implementation NSSegmentedControl 
+@@ -50,6 +65,7 @@
+ - (void) setSegmentCount: (NSInteger) count
+ {
+   [_cell setSegmentCount: count];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (NSInteger) segmentCount
+@@ -61,6 +77,7 @@
+ - (void) setSelectedSegment: (NSInteger) segment
+ {
+   [_cell setSelectedSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (NSInteger) selectedSegment
+@@ -71,12 +88,14 @@
+ - (void) selectSegmentWithTag: (NSInteger) tag
+ {
+   [_cell selectSegmentWithTag: tag];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ // Working with individual segments...
+ - (void) setWidth: (CGFloat)width forSegment: (NSInteger)segment
+ {
+   [_cell setWidth: width forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (CGFloat) widthForSegment: (NSInteger)segment
+@@ -87,6 +106,7 @@
+ - (void) setImage: (NSImage *)image forSegment: (NSInteger)segment
+ {
+   [_cell setImage: image forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (NSImage *) imageForSegment: (NSInteger)segment
+@@ -97,6 +117,7 @@
+ - (void) setLabel: (NSString *)label forSegment: (NSInteger)segment
+ {
+   [_cell setLabel: label forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (NSString *) labelForSegment: (NSInteger)segment
+@@ -107,6 +128,7 @@
+ - (void) setMenu: (NSMenu *)menu forSegment: (NSInteger)segment
+ {
+   [_cell setMenu: menu forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (NSMenu *) menuForSegment: (NSInteger)segment
+@@ -117,6 +139,7 @@
+ - (void) setSelected: (BOOL)flag forSegment: (NSInteger)segment
+ {
+   [_cell setSelected: flag forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (BOOL) isSelectedForSegment: (NSInteger)segment
+@@ -127,6 +150,7 @@
+ - (void) setEnabled: (BOOL)flag forSegment: (NSInteger)segment
+ {
+   [_cell setEnabled: flag forSegment: segment];
++  if([self nxsThemedSegments])[self setNeedsDisplay:YES];
+ }
+ 
+ - (BOOL) isEnabledForSegment: (NSInteger)segment
+@@ -142,6 +166,75 @@
+ - (NSSegmentStyle) segmentStyle
+ {
+   return [_cell segmentStyle];
++}
++
++- (BOOL)nxsThemedSegments {return [(NSSegmentedCell *)_cell nxsThemedSegments];}
++- (BOOL)wantsDefaultClipping {return [self nxsThemedSegments]?NO:[super wantsDefaultClipping];}
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedSegments]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-4,-4) toView:[self superview]]];
++}
++- (BOOL)acceptsFirstResponder
++{
++  if(![self nxsThemedSegments])return [super acceptsFirstResponder];
++  NSEvent *event=[NSApp currentEvent];
++  return [self isEnabled]&&[event type]!=NSLeftMouseDown;
++}
++- (BOOL)becomeFirstResponder
++{
++  if(![self nxsThemedSegments])return [super becomeFirstResponder];
++  if(![self isEnabled])return NO;
++  [_cell setShowsFirstResponder:YES];[self setNeedsDisplay:YES];return YES;
++}
++- (BOOL)resignFirstResponder
++{
++  if(![self nxsThemedSegments])return [super resignFirstResponder];
++  [_cell setShowsFirstResponder:NO];[self setNeedsDisplay:YES];return YES;
++}
++- (void)keyDown:(NSEvent *)event
++{
++  if([self nxsThemedSegments]&&[self isEnabled]){
++    NSString *characters=[event charactersIgnoringModifiers];
++    if(characters.length==1){
++      unichar key=[characters characterAtIndex:0];
++      if(key==NSRightArrowFunctionKey||key==NSLeftArrowFunctionKey){
++        [(NSSegmentedCell *)_cell nxsMoveKeySegment:key==NSRightArrowFunctionKey?1:-1];return;
++      }
++      if(key==' '){[(NSSegmentedCell *)_cell nxsActivateSegment:[(NSSegmentedCell *)_cell nxsKeySegment] view:self];return;}
++    }
++  }
++  [super keyDown:event];
++}
++- (NSRect)nxsSegmentRect:(NSInteger)i
++{
++  NSArray *frames=[(NSSegmentedCell *)_cell nxsSegmentFrames:[self bounds]];
++  return i>=0&&(NSUInteger)i<frames.count?[frames[i] rectValue]:NSZeroRect;
++}
++- (NSInteger)nxsKeySegment {return [(NSSegmentedCell *)_cell nxsKeySegment];}
++- (BOOL)nxsFocusSegment:(NSInteger)i
++{
++  if(![self isEnabled]||![_cell isEnabledForSegment:i]||![[self window] makeFirstResponder:self])return NO;
++  [(NSSegmentedCell *)_cell nxsSetKeySegment:i];return YES;
++}
++- (BOOL)nxsActivateSegment:(NSInteger)i {return [(NSSegmentedCell *)_cell nxsActivateSegment:i view:self];}
++- (BOOL)isAccessibilityElement {return [self nxsThemedSegments];}
++- (NSString *)accessibilityRole {return NSAccessibilityRadioGroupRole;}
++- (BOOL)isAccessibilityFocused {return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,
++    NSAccessibilityValueAttribute,NSAccessibilityParentAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)name
++{
++  if([name isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([name isEqual:NSAccessibilityValueAttribute])return @([self selectedSegment]);
++  if([name isEqual:NSAccessibilityFocusedAttribute])return @([self isAccessibilityFocused]);
++  if([name isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([name isEqual:NSAccessibilityParentAttribute])return [self superview];
++  return nil;
+ }
+ 
+ /*

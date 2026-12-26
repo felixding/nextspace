@@ -1,0 +1,1312 @@
+--- a/Source/NSSecureTextField.m
++++ b/Source/NSSecureTextField.m
+@@ -31,8 +31,26 @@
+ 
+ #import "config.h"
+ #import <Foundation/NSException.h>
++#import <Foundation/NSUndoManager.h>
++#import <Foundation/NSCharacterSet.h>
++#import <Foundation/NSValue.h>
++#import <Foundation/NSThread.h>
+ 
+ #import "AppKit/NSAttributedString.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSBezierPath.h"
++#import "AppKit/NSClipView.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSMenuItem.h"
++#import "AppKit/NSGraphics.h"
++#import "AppKit/NSTextStorage.h"
++#import "AppKit/NSPasteboard.h"
++#import "GNUstepGUI/GSTheme.h"
++#import "GSGuiPrivate.h"
++#include <stdlib.h>
++#include <math.h>
++#import <objc/runtime.h>
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSFont.h"
+ #import "AppKit/NSImage.h"
+@@ -48,12 +66,74 @@
+ // the Unicode code point for a bullet
+ #define BULLET 0x2022
+ 
+-/* 'Secure' subclasses */
++@interface GSTheme (NXTSecureField)
++- (GSTheme *)tigerPushButtonTheme;
++- (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell;
++- (BOOL)active;
++- (BOOL)secureFieldFitsContents:(NSSecureTextFieldCell *)cell;
++- (CGFloat)secureFieldBulletAdvance;
++- (BOOL)drawField:(NSTextFieldCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++
++@interface NSSecureTextFieldCell (NXTSecureEditor)
+++ (NSText *)_sharedSecureFieldEditorCreate;
+++ (NSText *)_sharedSecureFieldEditor;
++@end
++
++@interface NSTextFieldCell (NXTSecureField)
++- (BOOL)nxsThemedSquareField;
++- (BOOL)nxsFieldBounds:(NSRect)bounds;
++- (void)nxsConfigureTigerFieldEditor:(NSText *)editor active:(BOOL)active;
++- (void)nxsDrawInteriorAfterThemedField:(NSRect)frame inView:(NSView *)view;
++@end
++
++/* Store the measured advance with the native glyphs, so the same geometry
++ * drives sizing, cursor position, selection and scrolling. */
++@interface NSTextView (NXTSecureFieldWindow)
++- (void)becomeKeyWindow;
++- (void)resignKeyWindow;
++@end
++
++@interface NSLayoutManager (NXTSecureFieldGlyphs)
++- (void)insertGlyphs:(const NSGlyph *)glyphs withAdvancements:(const NSSize *)advances
++              length:(NSUInteger)length forStartingGlyphAtIndex:(NSUInteger)glyph
++      characterIndex:(NSUInteger)character;
++@end
++
++static BOOL NXTSecureTigerActive(void)
++{
++  return [[[GSTheme theme] tigerPushButtonTheme] active];
++}
++
++static NSArray *NXTSecureAccessibilityAttributes(void)
++{
++  return @[NSAccessibilityRoleAttribute, NSAccessibilitySubroleAttribute,
++           NSAccessibilityTitleAttribute, NSAccessibilityValueAttribute,
++           NSAccessibilityEnabledAttribute, NSAccessibilityFocusedAttribute,
++           NSAccessibilityParentAttribute, NSAccessibilityPositionAttribute,
++           NSAccessibilitySizeAttribute];
++}
++
++/* The secure editor owns a private edit history. Unlike the ordinary
++ * window field editor, a finished secure edit leaves no shared undo target. */
+ @interface NSSecureTextView : NSTextView
+ {
++  NSUndoManager *_secureUndo;
++  BOOL _secureCapsLock;
++  NSSecureTextFieldCell *_editingCell;
++  NSView *_editingHost; // The owner of the editor (or its enclosing clip).
++  NSRect _editingBounds;
++  NSUInteger _editingSession;
+ }
+ - (void) setEchosBullets:(BOOL)flag;
+ - (BOOL) echosBullets;
++- (void)nxsSetFittedEcho:(BOOL)flag advance:(CGFloat)advance;
++- (BOOL)nxsSecureCapsLockVisible;
++- (NSSecureTextFieldCell *)nxsEditingCell;
++- (NSView *)nxsEditingHost;
++- (void)nxsBeginEditingCell:(NSSecureTextFieldCell *)cell inView:(NSView *)view frame:(NSRect)frame;
++- (void)nxsClearEditingCell;
++- (NSRect)nxsEditingBounds;
+ @end
+ 
+ @interface GSSimpleSecureGlyphGenerator : NSGlyphGenerator
+@@ -66,9 +146,13 @@
+ @interface GSSimpleSecureLayoutManager : NSLayoutManager
+ {
+   BOOL _echosBullets;
++  BOOL _nxsFittedEcho;
++  CGFloat _nxsEchoAdvance;
+ }
+ - (void) setEchosBullets:(BOOL)flag;
+ - (BOOL) echosBullets;
++- (void)nxsSetFittedEcho:(BOOL)flag advance:(CGFloat)advance;
++- (BOOL)nxsFittedEcho;
+ @end
+ 
+ @implementation NSSecureTextField
+@@ -98,7 +182,43 @@
+ {
+   if((self = [super initWithCoder: coder]) != nil)
+     {
+-      [self setEchosBullets: YES];
++      Class factory = [[self class] cellClass];
++      if ([_cell class] != factory)
++        {
++          /* Cocoa nibs may archive an NSTextFieldCell inside a class-swapped
++           * NSSecureTextField. Its decoding is complete at this point. */
++          NSTextFieldCell *old = (NSTextFieldCell *)_cell;
++          NSSecureTextFieldCell *cell = [[factory alloc] initTextCell: @""];
++          if ([old isKindOfClass: [NSTextFieldCell class]])
++            {
++              [cell setEnabled: [old isEnabled]];
++              [cell setEditable: [old isEditable]];
++              [cell setBezeled: [old isBezeled]];
++              [cell setBezelStyle: [old bezelStyle]];
++              [cell setEditable: [old isEditable]];
++              [cell setDrawsBackground: [old drawsBackground]];
++              [cell setBackgroundColor: [old backgroundColor]];
++              [cell setTextColor: [old textColor]];
++              [cell setAlignment: [old alignment]];
++              [cell setWraps: [old wraps]];
++              [cell setFont: [old font]];
++              [cell setTag: [old tag]];
++              [cell setSendsActionOnEndEditing: [old sendsActionOnEndEditing]];
++              if ([old placeholderString])
++                [cell setPlaceholderString: [old placeholderString]];
++              if ([old placeholderAttributedString])
++                [cell setPlaceholderAttributedString: [old placeholderAttributedString]];
++            }
++          else
++            {
++              [cell setBezeled: YES];
++              [cell setEditable: YES];
++              [cell setDrawsBackground: YES];
++              [cell setBackgroundColor: [NSColor whiteColor]];
++            }
++          [self setCell: cell];
++          RELEASE(cell);
++        }
+     }
+   return self;
+ }
+@@ -110,13 +230,120 @@
+     return nil;
+ 
+   [self setEchosBullets: YES];
++  [[self cell] setScrollable: YES];
+ 
+   return self;
+ }
+ 
++- (void)setCell:(NSCell *)cell
++{
++  if (_cell!=cell && [_cell controlView]==self) [_cell setControlView:nil];
++  [super setCell:cell];
++  [cell setControlView:self];
++}
++
++- (void)dealloc
++{
++  if ([_cell controlView]==self) [_cell setControlView:nil];
++  [super dealloc];
++}
++
++- (NSText *)_fieldEditor
++{
++  return [NSSecureTextFieldCell _sharedSecureFieldEditorCreate];
++}
++
++- (void)selectText:(id)sender
++{
++  if (![self isEnabled]) return;
++  [super selectText:sender];
++  if (NXTSecureTigerActive() && [self currentEditor])
++    [[self currentEditor] selectAll:self];
++}
++
++- (void)setStringValue:(NSString *)value
++{
++  if (NXTSecureTigerActive() && [self currentEditor])
++    { [_cell setStringValue:value]; [self setNeedsDisplay:YES]; }
++  else [super setStringValue:value];
++}
++
++- (void)setObjectValue:(id)value
++{
++  if (NXTSecureTigerActive() && [self currentEditor])
++    { [_cell setObjectValue:value]; [self setNeedsDisplay:YES]; }
++  else [super setObjectValue:value];
++}
++
++- (BOOL)abortEditing
++{
++  if (!_text_object) return NO;
++  // NSTextView can post notifications while detaching from its clip view.
++  // Clear the control's editor reference before any such reentrant call.
++  NSText *editor = RETAIN(_text_object);
++  _text_object = nil;
++  if ([editor delegate]==self || [editor isDescendantOf:self])
++    {
++      [editor setDelegate:nil];
++      [_cell endEditing:editor];
++    }
++  [self setNeedsDisplay:YES];
++  RELEASE(editor);
++  return YES;
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  if (window != [self window] && _text_object) [self abortEditing];
++  [super viewWillMoveToWindow:window];
++}
++
++- (BOOL)isAccessibilityElement { return YES; }
++- (NSString *)accessibilityRole { return NSAccessibilityTextFieldRole; }
++- (NSString *)accessibilitySubrole { return NSAccessibilitySecureTextFieldSubrole; }
++- (NSString *)accessibilityLabel
++{
++  return [self toolTip] ?: [[self cell] placeholderString];
++}
++- (BOOL)isAccessibilityFocused
++{
++  return [[self window] isKeyWindow] && [self currentEditor]!=nil;
++}
++- (id)accessibilityValue { return nil; }
++- (NSArray *)accessibilityAttributeNames { return NXTSecureAccessibilityAttributes(); }
++- (NSArray *)accessibilityParameterizedAttributeNames { return @[]; }
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{
++  return [attribute isEqual:NSAccessibilityFocusedAttribute] && [self isEnabled] && [self isSelectable];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if ([attribute isEqual:NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([attribute isEqual:NSAccessibilitySubroleAttribute]) return [self accessibilitySubrole];
++  if ([attribute isEqual:NSAccessibilityTitleAttribute]) return [self accessibilityLabel];
++  if ([attribute isEqual:NSAccessibilityEnabledAttribute]) return @([self isEnabled]);
++  if ([attribute isEqual:NSAccessibilityFocusedAttribute]) return @([self isAccessibilityFocused]);
++  if ([attribute isEqual:NSAccessibilityParentAttribute]) return [self superview];
++  if ([attribute isEqual:NSAccessibilityPositionAttribute]) return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if ([attribute isEqual:NSAccessibilitySizeAttribute]) return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return nil;
++}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute
++{
++  if ([self accessibilityIsAttributeSettable:attribute] && [value boolValue])
++    [[self window] makeFirstResponder:self];
++}
++
+ - (void) setEchosBullets: (BOOL)flag
+ {
+   [_cell setEchosBullets: flag];
++  if ([_text_object isKindOfClass:[NSSecureTextView class]])
++    [(NSSecureTextView *)_text_object setEchosBullets:flag];
++  [self setNeedsDisplay:YES];
+ }
+ 
+ - (BOOL) echosBullets
+@@ -127,6 +354,15 @@
+ 
+ @implementation NSSecureTextFieldCell
+ 
++// The NSCell entry points are public. A host need not have obtained its
++// editor through NSTextField, or even have requested a window editor.
++- (NSSecureTextView *)nxsSecureEditorInView:(NSView *)view
++{
++  NSSecureTextView *editor = (NSSecureTextView *)[NSSecureTextFieldCell _sharedSecureFieldEditor];
++  return view && [editor nxsEditingCell] == self && [editor nxsEditingHost] == view
++    ? editor : nil;
++}
++
+ + (void)initialize
+ {
+   if (self == [NSSecureTextFieldCell class])
+@@ -135,94 +371,257 @@
+     }
+ }
+ 
+-- (BOOL) echosBullets
+-{
+-  return _echosBullets;
+-}
+-
+-/* Functionality not implemented.  */
+++ (NSText *)_sharedSecureFieldEditor
++{
++  return [[[NSThread currentThread] threadDictionary] objectForKey:@"NXTAppKitSecureFieldEditor"];
++}
++
+++ (NSText *)_sharedSecureFieldEditorCreate
++{
++  NSText *editor=[self _sharedSecureFieldEditor];
++  if (!editor)
++    {
++      editor=AUTORELEASE([[NSSecureTextView alloc] initWithFrame:NSMakeRect(0.,0.,10.,10.)]);
++      if (editor) [[[NSThread currentThread] threadDictionary] setObject:editor forKey:@"NXTAppKitSecureFieldEditor"];
++    }
++  return editor;
++}
++
++- (id)initTextCell:(NSString *)string
++{
++  if ((self = [super initTextCell:string]) != nil)
++    {
++      _echosBullets = YES;
++      [self setScrollable:YES];
++    }
++  return self;
++}
++
++- (BOOL) echosBullets { return _echosBullets; }
++
+ - (void) setEchosBullets: (BOOL)flag
+ {
++  if (_echosBullets == flag) return;
+   _echosBullets = flag;
+-}
+-
+-/* Substitute a fixed-pitch font for correct bullet drawing */
+-- (void) setFont: (NSFont *) f
+-{
+-  if (![f isFixedPitch])
+-    {
+-      f = [NSFont userFixedPitchFontOfSize: [f pointSize]];
+-    }
+-
+-  [super setFont: f];
++  NSView *view = [self controlView];
++  if (view)
++    {
++      NSText *editor = [self nxsSecureEditorInView:view];
++      if ([editor isKindOfClass:[NSSecureTextView class]])
++        [(NSSecureTextView *)editor setEchosBullets:flag];
++      [view setNeedsDisplay:YES];
++    }
++}
++
++- (BOOL)nxsFieldBounds:(NSRect)bounds
++{
++  NSWindow *window=[[self controlView] window];
++  CGFloat scale=window?[window backingScaleFactor]:1.;
++  return [self nxsThemedSquareField] && NSHeight(bounds)>=14 && NSHeight(bounds)<=64 &&
++    NSWidth(bounds)>=12 && NSWidth(bounds)<=4090 && scale>=1 && scale<=2 &&
++    fabs(scale*4-round(scale*4))<.004;
++}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  if (![self nxsFieldBounds:bounds]) return [super drawingRectForBounds:bounds];
++  CGFloat height = NSHeight(bounds);
++  CGFloat inset = 2, top = height==21 || height<=16 ? 2 : 3, bottom = 2;
++  if (![self isBezeled])
++    {
++      if ([self isBordered]) { inset = 1; top = 1; bottom = 1; }
++      else inset = top = bottom = 0;
++    }
++  else if ([self bezelStyle]==NSTextFieldRoundedBezel)
++    {
++      inset = [self controlSize]==NSRegularControlSize ? 10 : 9;
++      top = height==19 ? 3 : 2;
++    }
++  return NSMakeRect(NSMinX(bounds)+inset, NSMinY(bounds)+top,
++                    MAX(0,NSWidth(bounds)-2*inset), MAX(0,height-top-bottom));
++}
++
++- (BOOL)nxsFittedEchoForBounds:(NSRect)bounds
++{
++  GSTheme *theme = [[GSTheme theme] selectedFieldThemeForCell:self];
++  return [[self controlView] isKindOfClass:[NSControl class]] &&
++    [self nxsFieldBounds:bounds] && [theme secureFieldFitsContents:self];
++}
++
++- (void)nxsConfigureTigerFieldEditor:(NSText *)editor active:(BOOL)active
++{
++  [super nxsConfigureTigerFieldEditor:editor active:active];
++  if (![editor isKindOfClass:[NSSecureTextView class]]) return;
++  GSTheme *theme = [[GSTheme theme] selectedFieldThemeForCell:self];
++  NSRect bounds = [(NSSecureTextView *)editor nxsEditingBounds];
++  if (NSIsEmptyRect(bounds)) bounds = [[self controlView] bounds];
++  BOOL fitted = active && [self nxsFittedEchoForBounds:bounds];
++  NSFont *font=[self font];
++  CGFloat points=[font isEqual:[NSFont systemFontOfSize:0]]?13:[font pointSize];
++  [(NSSecureTextView *)editor nxsSetFittedEcho:fitted advance:[theme secureFieldBulletAdvance]*points/13.];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  // The fitted field path can bypass NSActionCell's drawWithFrame: hook.
++  // Preserve the stock control-view binding for the editor and cell services.
++  [self setControlView:view];
++  if (![view isKindOfClass:[NSTextField class]])
++    [self nxsConfigureTigerFieldEditor:[self nxsSecureEditorInView:view] active:[self nxsFieldBounds:frame]];
++  if (![view isKindOfClass:[NSTextField class]] && [self nxsFieldBounds:frame])
++    {
++      GSTheme *theme = [[GSTheme theme] selectedFieldThemeForCell:self];
++      if ([theme drawField:self frame:frame view:view])
++        {
++          [self nxsDrawInteriorAfterThemedField:frame inView:view];
++          return;
++        }
++    }
++  [super drawWithFrame:frame inView:view];
++}
++
++- (void)nxsDrawInteriorAfterThemedField:(NSRect)frame inView:(NSView *)view
++{
++  if ([self nxsFittedEchoForBounds:frame])
++    {
++      // The shared square-field renderer owns the masked line. The stock
++      // editor still updates its clip on resize and appearance changes.
++      if (_cell.in_editing)
++        {
++          [super drawInteriorWithFrame:frame inView:view];
++          return;
++        }
++      if ([[self stringValue] length] || !_echosBullets ||
++          (![self placeholderString] && ![self placeholderAttributedString])) return;
++    }
++  [super drawInteriorWithFrame:frame inView:view];
+ }
+ 
+ - (NSAttributedString *)_replacementAttributedString
+ {
+-  NSDictionary *attributes;
+-  NSMutableString *string;
+-  unsigned int length;
+-  unsigned int i;
+-  unichar *buf;
+-
+-  length = [[self stringValue] length];
+-  buf = NSZoneMalloc (NSDefaultMallocZone (), length * sizeof (unichar));
+-  for (i = 0; i < length; i++)
+-    {
+-      buf[i] = BULLET;
+-    }
+-
+-  string = [[NSMutableString alloc]
+-    initWithCharactersNoCopy: buf length: length freeWhenDone: YES];
+-  AUTORELEASE (string);
+-
+-  attributes = [self _nonAutoreleasedTypingAttributes];
+-  return AUTORELEASE([[NSAttributedString alloc] initWithString: string 
+-                                                 attributes: attributes]);
+-}
+-
+-- (NSAttributedString*) _drawAttributedString
+-{
+-  if (_echosBullets)
+-    {
+-      if (!_cell.is_disabled)
+-        {
+-          return [self _replacementAttributedString];
+-        }
+-      else
+-        {
+-          NSAttributedString *attrStr = [self _replacementAttributedString];
+-          NSDictionary *attribs;
+-          NSMutableDictionary *newAttribs;
+-          
+-          attribs = [attrStr attributesAtIndex: 0 
+-                             effectiveRange: NULL];
+-          newAttribs = [NSMutableDictionary 
+-                           dictionaryWithDictionary: attribs];
+-          [newAttribs setObject: [NSColor disabledControlTextColor]
+-                      forKey: NSForegroundColorAttributeName];
+-          
+-          return AUTORELEASE([[NSAttributedString alloc]
+-                                 initWithString: [attrStr string]
+-                                 attributes: newAttribs]);
+-        }
+-    }
+-  else
+-    {
+-      /* .. do nothing.  */
+-      return nil;
+-    }
++  unichar bullet = [[[self font] coveredCharacterSet] characterIsMember:BULLET] ? BULLET : '*';
++  NSString *character = [NSString stringWithCharacters:&bullet length:1];
++  NSString *string = [@"" stringByPaddingToLength:[[self stringValue] length] withString:character startingAtIndex:0];
++  NSDictionary *attributes = [self _nonAutoreleasedTypingAttributes];
++  NSMutableDictionary *appearance = [attributes mutableCopy];
++  RELEASE(attributes);
++  if (![self isEnabled])
++    [appearance setObject:[NSColor disabledControlTextColor] forKey:NSForegroundColorAttributeName];
++  NSAttributedString *result = [[NSAttributedString alloc] initWithString:string attributes:appearance];
++  RELEASE(appearance);
++  return AUTORELEASE(result);
++}
++
++- (NSAttributedString *)_drawAttributedString
++{
++  if (!_echosBullets) return nil;
++  if (![[self stringValue] length]) return [super _drawAttributedString];
++  return [self _replacementAttributedString];
++}
++
++- (NSString *)accessibilityRoleAttribute { return NSAccessibilityTextFieldRole; }
++- (NSString *)accessibilitySubroleAttribute { return NSAccessibilitySecureTextFieldSubrole; }
++- (id)accessibilityValueAttribute { return nil; }
++- (BOOL)accessibilityIsSubroleAttributeSettable { return NO; }
++- (NSArray *)accessibilityAttributeNames { return NXTSecureAccessibilityAttributes(); }
++- (NSArray *)accessibilityParameterizedAttributeNames { return @[]; }
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if ([attribute isEqual:NSAccessibilityRoleAttribute]) return [self accessibilityRoleAttribute];
++  if ([attribute isEqual:NSAccessibilitySubroleAttribute]) return [self accessibilitySubroleAttribute];
++  if ([attribute isEqual:NSAccessibilityEnabledAttribute]) return @([self isEnabled]);
++  if ([attribute isEqual:NSAccessibilityFocusedAttribute])
++    {
++      NSWindow *window=[[self controlView] window];
++      return @([window isKeyWindow] && [window firstResponder]==[self nxsSecureEditorInView:[self controlView]]);
++    }
++  if ([attribute isEqual:NSAccessibilityTitleAttribute])
++    return [[self controlView] toolTip] ?: [self placeholderString];
++  if ([attribute isEqual:NSAccessibilityParentAttribute]) return [[self controlView] superview];
++  if ([attribute isEqual:NSAccessibilityPositionAttribute] || [attribute isEqual:NSAccessibilitySizeAttribute])
++    {
++      NSView *host=[self controlView];
++      if (!host || ![host window]) return nil;
++      NSRect bounds=[[self nxsSecureEditorInView:host] nxsEditingBounds];
++      if (NSIsEmptyRect(bounds)) bounds=[host bounds];
++      NSRect frame=[[host window] convertRectToScreen:[host convertRect:bounds toView:nil]];
++      return [attribute isEqual:NSAccessibilityPositionAttribute] ? [NSValue valueWithPoint:frame.origin]
++        : [NSValue valueWithSize:frame.size];
++    }
++  if ([[self controlView] isKindOfClass:[NSSecureTextField class]])
++    return [(NSSecureTextField *)[self controlView] accessibilityAttributeValue:attribute];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{
++  return [[self controlView] isKindOfClass:[NSSecureTextField class]] &&
++    [(NSSecureTextField *)[self controlView] accessibilityIsAttributeSettable:attribute];
+ }
+ 
+ - (NSText *) setUpFieldEditorAttributes: (NSText *)textObject
+ {
+-  NSSecureTextView *secureView;
+-
+-  /* Replace the text object with a secure instance.  It's not shared.  */
+-  secureView = AUTORELEASE([[NSSecureTextView alloc] init]);
+-
+-  [secureView setEchosBullets: [self echosBullets]];
+-  return [super setUpFieldEditorAttributes: secureView];
++  NSSecureTextView *editor = (NSSecureTextView *)[NSSecureTextFieldCell _sharedSecureFieldEditorCreate];
++  // A delegate may decline the end of an edit, or install another secure
++  // control in response to it. Do not reset an attached editor in that case.
++  if ([editor superview])
++    {
++      NSWindow *window = [editor window];
++      if ([window firstResponder] == editor && ![window makeFirstResponder:nil]) return nil;
++      if ([editor superview]) return nil;
++    }
++  [editor setEchosBullets:[self echosBullets]];
++  return [super setUpFieldEditorAttributes:editor];
++}
++
++- (NSText *)nxsBeginSecureEdit:(NSText *)proposed inView:(NSView *)view frame:(NSRect)frame
++{
++  if (!view || ![view window] || [self type]!=NSTextCellType || ![self isEnabled] || ![self isSelectable]) return nil;
++  NSSecureTextView *editor = (NSSecureTextView *)[NSSecureTextFieldCell _sharedSecureFieldEditorCreate];
++  if (!editor) return nil;
++  if (proposed!=editor || [editor superview])
++    {
++      // Never send field contents to an ordinary supplied editor, including
++      // when a caller bypasses setUpFieldEditorAttributes: entirely.
++      if ([self setUpFieldEditorAttributes:proposed]!=editor) return nil;
++    }
++  if ([editor superview]) return nil;
++  [self setControlView:view];
++  [editor nxsBeginEditingCell:self inView:view frame:frame];
++  [editor setEchosBullets:[self echosBullets]];
++  [self nxsConfigureTigerFieldEditor:editor active:[self nxsFieldBounds:frame]];
++  return editor;
++}
++
++- (void)selectWithFrame:(NSRect)frame inView:(NSView *)view editor:(NSText *)editor
++               delegate:(id)delegate start:(NSInteger)start length:(NSInteger)length
++{
++  NSText *secure = [self nxsBeginSecureEdit:editor inView:view frame:frame];
++  if (!secure) return;
++  [super selectWithFrame:frame inView:view editor:secure delegate:delegate start:start length:length];
++  [view setNeedsDisplay:YES];
++}
++
++- (void)editWithFrame:(NSRect)frame inView:(NSView *)view editor:(NSText *)editor
++             delegate:(id)delegate event:(NSEvent *)event
++{
++  NSText *secure = [self nxsBeginSecureEdit:editor inView:view frame:frame];
++  if (!secure) return;
++  [super editWithFrame:frame inView:view editor:secure delegate:delegate event:event];
++  [view setNeedsDisplay:YES];
++}
++
++- (void)endEditing:(NSText *)editor
++{
++  // A stopped host may still hold the ordinary editor it originally supplied,
++  // or the thread editor may already have moved to another cell.
++  if (![editor isKindOfClass:[NSSecureTextView class]] ||
++      [(NSSecureTextView *)editor nxsEditingCell]!=self) return;
++  RETAIN(editor);
++  [(NSSecureTextView *)editor nxsClearEditingCell];
++  [super endEditing:editor];
++  if (![editor superview])
++    [[(NSSecureTextView *)editor undoManager] removeAllActions];
++  RELEASE(editor);
+ }
+ 
+ - (id) initWithCoder: (NSCoder *)decoder
+@@ -233,7 +632,8 @@
+ 
+   if ([decoder allowsKeyedCoding])
+     {
+-      _echosBullets = [decoder decodeBoolForKey: @"GSEchoBullets"];
++      _echosBullets = ![decoder containsValueForKey:@"GSEchoBullets"] ||
++        [decoder decodeBoolForKey:@"GSEchoBullets"];
+     }
+   else
+     {
+@@ -263,36 +663,25 @@
+                             glyphIndex: (NSUInteger*)glyph
+                         characterIndex: (NSUInteger*)index
+ {
+-  NSGlyph glyphs[num];
+-  NSGlyph gl;
+-  NSAttributedString *attrstr = [storage attributedString];
+-  GSFontInfo *fi;
+-  int i;
+-  NSRange maxRange = NSMakeRange(*index, num);
+-  NSRange curRange;
+-  NSDictionary *attributes;
+-
+-  attributes = [attrstr attributesAtIndex: *index
+-                        longestEffectiveRange: &curRange
+-                        inRange: maxRange];
+-  fi = [[self fontForCharactersWithAttributes: attributes] fontInfo];
+-  if (!fi)
+-    {
+-      [NSException raise: NSGenericException
+-                   format: @"Glyph generation with no font."];
++  NSAttributedString *string = [storage attributedString];
++  NSDictionary *attributes = [string attributesAtIndex:*index effectiveRange:NULL];
++  NSFont *font = [self fontForCharactersWithAttributes:attributes];
++  GSFontInfo *info = [font fontInfo];
++  if (!info)
++    {
++      [NSException raise:NSGenericException format:@"Secure glyph generation with no font."];
+       return;
+     }
+-
+-  gl = [fi glyphForCharacter: BULLET];
+-  for (i = 0; i < num; i++)
+-    {
+-      glyphs[i] = gl;
+-    }
+-
+-  [storage insertGlyphs: glyphs
+-                 length: num
+-           forStartingGlyphAtIndex: *glyph
+-         characterIndex: *index];
++  unichar bullet = [[font coveredCharacterSet] characterIsMember:BULLET] ? BULLET : '*';
++  NSGlyph glyphs[128];
++  NSGlyph echo = [info glyphForCharacter:bullet];
++  for (NSUInteger i=0;i<128;i++) glyphs[i]=echo;
++  while (num)
++    {
++      NSUInteger count=MIN(num,128);
++      [storage insertGlyphs:glyphs length:count forStartingGlyphAtIndex:*glyph characterIndex:*index];
++      *glyph += count;*index += count;num -= count;
++    }
+ }
+ 
+ @end
+@@ -304,23 +693,56 @@
+   return _echosBullets;
+ }
+ 
+-- (void) setEchosBullets: (BOOL)flag
+-{
++- (void) setEchosBullets:(BOOL)flag
++{
++  if (_echosBullets == flag) return;
+   _echosBullets = flag;
+-}
+-
+-- (void) drawGlyphsForGlyphRange: (NSRange)glyphRange
+-                         atPoint: (NSPoint)containerOrigin
+-{
+-  if ([self echosBullets])
+-    {
+-      [super drawGlyphsForGlyphRange: glyphRange
+-                             atPoint: containerOrigin];
+-    }
+-  else
+-    {
+-      /* Do nothing.  */
+-    }
++  NSRange range=NSMakeRange(0,[[self textStorage] length]);
++  [self invalidateGlyphsForCharacterRange:range changeInLength:0 actualCharacterRange:NULL];
++  [self invalidateLayoutForCharacterRange:range actualCharacterRange:NULL];
++  [[self firstTextView] setNeedsDisplay:YES];
++}
++
++- (BOOL)nxsFittedEcho { return _nxsFittedEcho; }
++
++- (void)nxsSetFittedEcho:(BOOL)flag advance:(CGFloat)advance
++{
++  if (_nxsFittedEcho==flag && (!flag || _nxsEchoAdvance==advance)) return;
++  _nxsFittedEcho=flag;_nxsEchoAdvance=advance;
++  NSRange range=NSMakeRange(0,[[self textStorage] length]);
++  [self invalidateGlyphsForCharacterRange:range changeInLength:0 actualCharacterRange:NULL];
++  [self invalidateLayoutForCharacterRange:range actualCharacterRange:NULL];
++  [[self firstTextView] setNeedsDisplay:YES];
++}
++
++- (void)insertGlyphs:(const NSGlyph *)echoGlyphs length:(NSUInteger)length
++    forStartingGlyphAtIndex:(NSUInteger)glyph characterIndex:(NSUInteger)character
++{
++  if (!_nxsFittedEcho && _echosBullets)
++    {
++      [super insertGlyphs:echoGlyphs length:length forStartingGlyphAtIndex:glyph characterIndex:character];
++      return;
++    }
++  // The original uses a zero-width echo character when bullets are disabled.
++  NSSize advances[128];
++  for (NSUInteger i=0;i<128;i++) advances[i]=NSMakeSize(_echosBullets?_nxsEchoAdvance:0,0);
++  while (length)
++    {
++      NSUInteger count=MIN(length,128);
++      [super insertGlyphs:echoGlyphs withAdvancements:advances length:count
++        forStartingGlyphAtIndex:glyph characterIndex:character];
++      echoGlyphs+=count;glyph+=count;character+=count;length-=count;
++    }
++}
++
++- (void)drawBackgroundForGlyphRange:(NSRange)range atPoint:(NSPoint)origin
++{
++  if (!_nxsFittedEcho) [super drawBackgroundForGlyphRange:range atPoint:origin];
++}
++
++- (void)drawGlyphsForGlyphRange:(NSRange)range atPoint:(NSPoint)origin
++{
++  if (_echosBullets && !_nxsFittedEcho) [super drawGlyphsForGlyphRange:range atPoint:origin];
+ }
+ 
+ @end
+@@ -348,6 +770,9 @@
+   RELEASE(m);
+ 
+   [self setFieldEditor: YES];
++  [self setSmartInsertDeleteEnabled:NO];
++  [self setContinuousSpellCheckingEnabled:NO];
++  _secureUndo = [NSUndoManager new];
+ 
+   return self;
+ }
+@@ -362,19 +787,223 @@
+   [(GSSimpleSecureLayoutManager*)[self layoutManager] setEchosBullets: flag];
+ }
+ 
+-- (BOOL) writeSelectionToPasteboard: (NSPasteboard*)pboard
+-			      types: (NSArray*)types
+-{
+-  /* Return NO since the selection should never be written to the
+-   * pasteboard */
+-  return NO;
+-}
+-
+-- (id) validRequestorForSendType: (NSString*) sendType
+-                      returnType: (NSString*) returnType
+-{
+-  /* Return nil to indicate that no type can be sent to the pasteboard
+-   * for an object of this class.  */
+-  return nil;
+-}
+-@end
++- (void)dealloc
++{
++  [_secureUndo removeAllActions];
++  DESTROY(_editingCell);
++  DESTROY(_secureUndo);
++  [super dealloc];
++}
++
++- (NSUndoManager *)undoManager { return _secureUndo; }
++
++- (NSSecureTextFieldCell *)nxsEditingCell { return _editingCell; }
++- (NSView *)nxsEditingHost { return _editingHost; }
++- (NSRect)nxsEditingBounds { return _editingBounds; }
++
++- (void)nxsBeginEditingCell:(NSSecureTextFieldCell *)cell inView:(NSView *)view frame:(NSRect)frame
++{
++  ++_editingSession;
++  ASSIGN(_editingCell,cell);
++  _editingHost=view;
++  _editingBounds=frame;
++  [_secureUndo removeAllActions];
++}
++
++- (void)nxsClearEditingCell
++{
++  [_secureUndo removeAllActions];
++  [_editingHost setNeedsDisplay:YES];
++  _editingHost=nil;
++  _editingBounds=NSZeroRect;
++  DESTROY(_editingCell);
++}
++
++- (BOOL)resignFirstResponder
++{
++  NSUInteger session = _editingSession;
++  NSSecureTextFieldCell *owner = RETAIN(_editingCell);
++  BOOL accepted = [super resignFirstResponder];
++  // NSTextField normally finishes the cell from its editing notification.
++  // A direct host can supply any delegate, including one with no such hook.
++  if (accepted && session==_editingSession && owner && owner==_editingCell) [owner endEditing:self];
++  RELEASE(owner);
++  return accepted;
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  if (!window && [self window] && _editingCell)
++    {
++      [self nxsClearEditingCell];
++      [self setDelegate:nil];
++      [self setString:@""];
++      [_secureUndo removeAllActions];
++    }
++  [super viewWillMoveToWindow:window];
++}
++
++- (BOOL)isAccessibilityElement { return NO; }
++- (id)accessibilityValue { return nil; }
++- (NSArray *)accessibilityAttributeNames { return @[]; }
++- (NSArray *)accessibilityParameterizedAttributeNames { return @[]; }
++- (id)accessibilityAttributeValue:(NSString *)attribute { return nil; }
++
++- (void)nxsSetFittedEcho:(BOOL)flag advance:(CGFloat)advance
++{
++  if (flag && [self hasMarkedText])
++    {
++      [super setMarkedText:@"" selectedRange:NSMakeRange(0,0)];
++      [self unmarkText];
++    }
++  [(GSSimpleSecureLayoutManager *)[self layoutManager] nxsSetFittedEcho:flag advance:advance];
++}
++
++- (void)nxsUpdateCapsLock:(NSEvent *)event
++{
++  if (!event) return;
++  switch ([event type])
++    {
++      case NSFlagsChanged: case NSKeyDown: case NSKeyUp:
++      case NSLeftMouseDown: case NSLeftMouseUp: case NSRightMouseDown:
++      case NSRightMouseUp: case NSMouseMoved: break;
++      default: return;
++    }
++  BOOL locked=([event modifierFlags]&NSAlphaShiftKeyMask)!=0;
++  if (locked==_secureCapsLock) return;
++  _secureCapsLock=locked;
++  [self setNeedsDisplay:YES];
++  [_editingHost setNeedsDisplay:YES];
++}
++
++- (BOOL)nxsSecureCapsLockVisible { return _secureCapsLock && [[self window] isKeyWindow]; }
++
++- (BOOL)becomeFirstResponder
++{
++  BOOL accepted=[super becomeFirstResponder];
++  if (accepted) [self nxsUpdateCapsLock:[NSApp currentEvent]];
++  return accepted;
++}
++
++- (void)becomeKeyWindow
++{
++  [super becomeKeyWindow];[self nxsUpdateCapsLock:[NSApp currentEvent]];
++  [self setNeedsDisplay:YES];
++}
++
++- (void)resignKeyWindow
++{
++  [super resignKeyWindow];[self setNeedsDisplay:YES];
++}
++
++- (void)flagsChanged:(NSEvent *)event
++{
++  [self nxsUpdateCapsLock:event];[super flagsChanged:event];
++}
++
++- (void)keyDown:(NSEvent *)event
++{
++  [self nxsUpdateCapsLock:event];[super keyDown:event];
++}
++
++- (void)drawRect:(NSRect)rect
++{
++  [super drawRect:rect];
++  GSSimpleSecureLayoutManager *layout=(GSSimpleSecureLayoutManager *)[self layoutManager];
++  if ([layout nxsFittedEcho] || !NXTSecureTigerActive() || ![self nxsSecureCapsLockVisible]) return;
++  // Custom text styling retains the native editor. Draw the same measured
++  // vector badge at its viewport end when the shared optical line is unused.
++  NSRect bounds=[self visibleRect];CGFloat x=NSMaxX(bounds)-18,y=NSMinY(bounds);
++  NSBezierPath *badge=[NSBezierPath bezierPathWithRoundedRect:NSMakeRect(x+.5,y+.5,16,16) xRadius:4 yRadius:4];
++  [badge setWindingRule:NSEvenOddWindingRule];
++  NSPoint arrow[]={{8.5,2},{4,7},{6.25,7},{6.25,10.25},{10.75,10.25},{10.75,7},{13,7}};
++  [badge moveToPoint:NSMakePoint(x+arrow[0].x,y+arrow[0].y)];
++  for (NSUInteger i=1;i<sizeof(arrow)/sizeof(*arrow);i++) [badge lineToPoint:NSMakePoint(x+arrow[i].x,y+arrow[i].y)];
++  [badge closePath];[badge appendBezierPathWithRect:NSMakeRect(x+6.25,y+12,4.5,2.25)];
++  [[NSColor colorWithCalibratedWhite:0 alpha:.4] set];[badge fill];
++}
++
++- (void)setSelectedRange:(NSRange)range affinity:(NSSelectionAffinity)affinity stillSelecting:(BOOL)dragging
++{
++  if (NXTSecureTigerActive())
++    {
++      NSUInteger length=[[self textStorage] length];
++      range=range.length?NSMakeRange(0,length):NSMakeRange(length,0);
++    }
++  [super setSelectedRange:range affinity:affinity stillSelecting:dragging];
++}
++
++- (NSRange)selectionRangeForProposedRange:(NSRange)range granularity:(NSSelectionGranularity)granularity
++{
++  if (!NXTSecureTigerActive()) return [super selectionRangeForProposedRange:range granularity:granularity];
++  NSUInteger length=[[self textStorage] length];
++  return range.length||granularity!=NSSelectByCharacter?NSMakeRange(0,length):NSMakeRange(length,0);
++}
++
++// Do not feed the native services any selected credential characters.
++- (NSArray *)writablePasteboardTypes { return @[]; }
++- (BOOL)writeSelectionToPasteboard:(NSPasteboard *)pboard type:(NSString *)type { return NO; }
++- (BOOL)writeSelectionToPasteboard:(NSPasteboard *)pboard types:(NSArray *)types { return NO; }
++- (void)copySelection { }
++- (void)copy:(id)sender { NSBeep(); }
++- (void)cut:(id)sender { NSBeep(); }
+++ (BOOL)_allowKillRing { return NO; }
++- (BOOL)dragSelectionWithEvent:(NSEvent *)event offset:(NSSize)offset slideBack:(BOOL)slide { return NO; }
++- (void)startSpeaking:(id)sender { }
++- (void)complete:(id)sender { }
++- (void)setMarkedText:(id)text selectedRange:(NSRange)range
++{
++  if (!NXTSecureTigerActive() || ([self hasMarkedText] && ![text length]))
++    [super setMarkedText:text selectedRange:range];
++}
++- (void)setContinuousSpellCheckingEnabled:(BOOL)flag { [super setContinuousSpellCheckingEnabled:NO]; }
++- (void)checkSpelling:(id)sender { }
++- (void)ignoreSpelling:(id)sender { }
++- (void)changeSpelling:(id)sender { }
++
++- (id)validRequestorForSendType:(NSString *)sendType returnType:(NSString *)returnType
++{
++  return sendType ? nil : [super validRequestorForSendType:sendType returnType:returnType];
++}
++
+++ (NSMenu *)defaultMenu
++{
++  static NSMenu *menu;
++  if (!menu)
++    {
++      menu = [[NSMenu alloc] initWithTitle:@""];
++      [menu addItemWithTitle:_(@"Cut") action:@selector(cut:) keyEquivalent:@""];
++      [menu addItemWithTitle:_(@"Copy") action:@selector(copy:) keyEquivalent:@""];
++      [menu addItemWithTitle:_(@"Paste") action:@selector(paste:) keyEquivalent:@""];
++      [menu addItemWithTitle:_(@"Delete") action:@selector(delete:) keyEquivalent:@""];
++      [menu addItemWithTitle:_(@"Select All") action:@selector(selectAll:) keyEquivalent:@""];
++    }
++  return menu;
++}
++
++- (NSMenu *)menuForEvent:(NSEvent *)event
++{
++  id owner=_editingHost;
++  if (owner)
++    {
++      NSMenu *menu=[_editingCell menu] ?: [owner menu];
++      if (menu) return menu;
++    }
++  return [[self class] defaultMenu];
++}
++
++- (void)rightMouseDown:(NSEvent *)event
++{
++  if ([self isSelectable]) [NSMenu popUpContextMenu:[self menuForEvent:event] withEvent:event forView:self];
++}
++
++- (BOOL)validateUserInterfaceItem:(id<NSValidatedUserInterfaceItem>)item
++{
++  SEL action=[item action];
++  if (sel_isEqual(action,@selector(cut:)) || sel_isEqual(action,@selector(copy:)) ||
++      sel_isEqual(action,@selector(startSpeaking:)) || sel_isEqual(action,@selector(complete:)) ||
++      sel_isEqual(action,@selector(checkSpelling:)) || sel_isEqual(action,@selector(ignoreSpelling:)) ||
++      sel_isEqual(action,@selector(toggleContinuousSpellChecking:))) return NO;
++  return [super validateUserInterfaceItem:item];
++}
++@end
+--- a/Source/GSNibLoading.m
++++ b/Source/GSNibLoading.m
+@@ -59,6 +59,7 @@
+ #import "AppKit/NSNib.h"
+ #import "AppKit/NSNibLoading.h"
+ #import "AppKit/NSScreen.h"
++#import "AppKit/NSSecureTextField.h"
+ #import "AppKit/NSSound.h"
+ #import "AppKit/NSToolbar.h"
+ 
+@@ -1498,6 +1499,11 @@
+     {
+       newClass = [coder replacementClassForClassName: _className];
+     }
++
++  // The secure view has its own decoder for an ordinary archived cell. A
++  // second initialisation from this delegate is too late to recover the
++  // original decoder's key scope, and may substitute unrelated nested cells.
++  if ([newClass isSubclassOfClass:[NSSecureTextField class]]) return obj;
+ 
+   // if this is a class which uses cells, override with the new cellClass, if the
+   // subclass responds to cellClass.
+--- a/Source/NSTextView_actions.m
++++ b/Source/NSTextView_actions.m
+@@ -233,6 +233,8 @@
+ 
+ 
+ @implementation NSTextView (UserActions)
++
+++ (BOOL)_allowKillRing { return YES; }
+ 
+ /* Helpers used with _changeAttribute:inRange:using:. */
+ static NSNumber *int_minus_one(NSNumber *cur)
+@@ -819,7 +821,8 @@
+       return;
+     }
+ 
+-  ASSIGN(killBuffer, [[_textStorage string] substringWithRange: range]);
++  if ([[self class] _allowKillRing])
++    ASSIGN(killBuffer, [[_textStorage string] substringWithRange:range]);
+   attributes = RETAIN([_textStorage attributesAtIndex: range.location
+ 				       effectiveRange: NULL]);
+   [_textStorage beginEditing];
+@@ -871,7 +874,8 @@
+       return;
+     }
+ 
+-  ASSIGN(killBuffer, [[_textStorage string] substringWithRange: range]);
++  if ([[self class] _allowKillRing])
++    ASSIGN(killBuffer, [[_textStorage string] substringWithRange:range]);
+   attributes = RETAIN([_textStorage attributesAtIndex: range.location
+ 				       effectiveRange: NULL]);
+   [_textStorage beginEditing];
+--- a/Source/NSWindow.m
++++ b/Source/NSWindow.m
+@@ -74,6 +74,7 @@
+ #import "AppKit/NSPasteboard.h"
+ #import "AppKit/NSScreen.h"
+ #import "AppKit/NSTextField.h"
++#import "AppKit/NSSecureTextField.h"
+ #import "AppKit/NSTextFieldCell.h"
+ #import "AppKit/NSView.h"
+ #import "AppKit/NSViewController.h"
+@@ -160,6 +161,10 @@
+  * Category for internal methods (for use only within the NSWindow class itself
+  * or with other AppKit classes.
+  */
++@interface NSText (NXTSecureEditingOwner)
++- (NSCell *)nxsEditingCell;
++@end
++
+ @interface NSWindow (GNUstepPrivate)
+ 
+ + (void) _addAutodisplayedWindow: (NSWindow *)w;
+@@ -1582,19 +1587,52 @@
+  */
+ - (void) endEditingFor: (id)anObject
+ {
+-  NSText *t = [self fieldEditor: NO
+-                    forObject: anObject];
++  // A direct secure cell can have an unrelated delegate or a non-text host.
++  // Scope forced teardown to the host that actually owns this edit.
++  if ([anObject isKindOfClass:[NSView class]] &&
++      [_firstResponder isKindOfClass:NSClassFromString(@"NSSecureTextView")] &&
++      [(NSView *)_firstResponder isDescendantOf:anObject])
++    anObject = nil;
++  NSText *t = [anObject isKindOfClass:[NSSecureTextField class]]
++    ? [(NSSecureTextField *)anObject currentEditor]
++    : [self fieldEditor:NO forObject:anObject];
++  if (!anObject && [_firstResponder isKindOfClass:NSClassFromString(@"NSSecureTextView")])
++    t=(NSText *)_firstResponder;
+ 
+   if (t && (_firstResponder == t))
+     {
+-      // Change first responder first to avoid recusion.
++      RETAIN(t);
++      BOOL secure=[t isKindOfClass:NSClassFromString(@"NSSecureTextView")];
++      id previousDelegate=[t delegate];
++      // Change first responder first to avoid recursion.
+       _firstResponder = self;
+       [_firstResponder becomeFirstResponder];
+       [nc postNotificationName: NSTextDidEndEditingNotification
+           object: t];
+-      [t setText: @""];
+-      [t setDelegate: nil];
+-      [t removeFromSuperview];
++      // A target may have synchronously begun another secure edit during
++      // NSTextDidEndEditingNotification. Its thread-local editor then belongs
++      // to the new control and is no longer this teardown's receiver.
++      BOOL reused=secure && [t superview] && ([[t window] firstResponder]==t ||
++        ([t delegate] && [t delegate]!=previousDelegate));
++      if (!reused)
++        {
++          // A cell owns the entire editor attachment. Removing only the
++          // text view leaves a clip that can detach a later host's editor.
++          NSCell *owner = secure && [t respondsToSelector:@selector(nxsEditingCell)]
++            ? [t nxsEditingCell] : nil;
++          if (owner)
++            [owner endEditing:t];
++          else
++            {
++              [t setText:@""];
++              [t setDelegate:nil];
++              [t removeFromSuperview];
++            }
++        }
++      RELEASE(t);
++      GSDisplayServer *server = GSCurrentServer();
++      if ([server respondsToSelector:@selector(textInputClientDidChange)])
++        [server performSelector:@selector(textInputClientDidChange)];
+     }
+ }
+ 
+--- a/Source/NSTextFieldCell.m
++++ b/Source/NSTextFieldCell.m
+@@ -59,6 +59,7 @@
+ 
+ @interface NSTextFieldCell (NXTFieldEditorAppearance)
+ - (BOOL)nxsUsesTigerFieldEditor;
++- (void)nxsDrawInteriorAfterThemedField:(NSRect)frame inView:(NSView *)view;
+ - (void)nxsConfigureTigerFieldEditor:(NSText *)textObject active:(BOOL)themed;
+ @end
+ 
+@@ -240,10 +241,15 @@
+     NSText *editing=[(NSTextField *)view currentEditor];
+     [self nxsConfigureTigerFieldEditor:editing active:theme!=nil];
+     if(theme&&[theme drawField:self frame:frame view:view]){
+-      [self drawInteriorWithFrame:frame inView:view];return;
++      [self nxsDrawInteriorAfterThemedField:frame inView:view];return;
+     }
+   }
+   [super drawWithFrame:frame inView:view];
++}
++
++- (void)nxsDrawInteriorAfterThemedField:(NSRect)frame inView:(NSView *)view
++{
++  [self drawInteriorWithFrame:frame inView:view];
+ }
+ 
+ - (BOOL)nxsUsesTigerFieldEditor
+--- a/Source/NSTextField.m
++++ b/Source/NSTextField.m
+@@ -43,6 +43,7 @@
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSGraphics.h"
+ #import "AppKit/NSTextField.h"
++#import "AppKit/NSSecureTextField.h"
+ #import "AppKit/NSTextFieldCell.h"
+ #import "AppKit/NSWindow.h"
+ #import "AppKit/NSKeyValueBinding.h"
+@@ -55,6 +56,10 @@
+  */
+ static Class usedCellClass;
+ static Class textFieldCellClass;
++
++@interface NSSecureTextFieldCell (NXTSecureHost)
+++ (NSText *)_sharedSecureFieldEditorCreate;
++@end
+ 
+ @interface NSTextFieldCell (NXTSquareField)
+ - (BOOL)nxsFieldBounds:(NSRect)bounds;
+@@ -194,6 +199,15 @@
+ 
+ /**<p>Selects all the text of the NSTextField if it's selectable.</p>
+  */
++/* Ordinary controls still use the window's configured native field editor.
++ * Secure text fields provide their own thread-local editor through this hook. */
++- (NSText *)_fieldEditor
++{
++  if ([_cell isKindOfClass:[NSSecureTextFieldCell class]])
++    return [NSSecureTextFieldCell _sharedSecureFieldEditorCreate];
++  return [_window fieldEditor:YES forObject:self];
++}
++
+ - (void) selectText: (id)sender
+ {
+   if ([self isSelectable] && (_super_view != nil))
+@@ -202,7 +216,7 @@
+         [_text_object selectAll: self];
+       else
+         {
+-          NSText *text = [_window fieldEditor: YES  forObject: self];
++          NSText *text = [self _fieldEditor];
+           int length;
+ 
+           if ([text superview] != nil)
+@@ -442,7 +456,7 @@
+        */
+       if ([_window makeFirstResponder: self])
+         {
+-          NSText *t = [_window fieldEditor: YES forObject: self];
++          NSText *t = [self _fieldEditor];
+           
+           if ([t superview] != nil)
+             {
+@@ -501,8 +515,9 @@
+ {
+   if (_text_object)
+     {
+-      [_cell endEditing: _text_object];
++      NSText *editor = _text_object;
+       _text_object = nil;
++      [_cell endEditing: editor];
+       if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+       return YES;
+     }
+--- a/Source/NSControl.m
++++ b/Source/NSControl.m
+@@ -40,6 +40,7 @@
+ #import "AppKit/NSApplication.h"
+ #import "AppKit/NSCell.h"
+ #import "AppKit/NSControl.h"
++#import "AppKit/NSSecureTextField.h"
+ #import "AppKit/NSColor.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSFont.h"
+@@ -62,6 +63,10 @@
+ 
+ /**<p>TODO Description</p>
+  */
++
++@interface NSSecureTextFieldCell (NXTSecureControl)
++- (NSText *)nxsSecureEditorInView:(NSView *)host;
++@end
+ 
+ @implementation NSControl
+ 
+@@ -144,6 +149,8 @@
+     [NSException raise: NSInvalidArgumentException
+ 		format: @"attempt to set non-cell object for control cell"];
+ 
++  if (aCell!=_cell && [_cell isKindOfClass:[NSSecureTextFieldCell class]])
++    [self abortEditing];
+   ASSIGN(_cell, aCell);
+ }
+ 
+@@ -543,6 +550,12 @@
+     {
+       NSText *text;
+ 
++      NSCell *cell = [self selectedCell];
++      if ([cell isKindOfClass:[NSSecureTextFieldCell class]])
++        {
++          text = [(NSSecureTextFieldCell *)cell nxsSecureEditorInView:self];
++          return (text && [_window firstResponder]==text) ? text : nil;
++        }
+       text = [_window fieldEditor: NO forObject: self];
+       if (([text delegate] == self) && ([_window firstResponder] == text))
+         {
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -202,6 +202,8 @@
+ 
+ @interface NSView (NXTTigerFieldEditor)
+ - (BOOL)nxsThemedSquareField;
++- (NSView *)nxsEditingHost;
++- (id)nxsEditingCell;
+ - (BOOL)nxsThemedSearchField;
+ - (BOOL)nxsThemedTextArea;
+ @end
+@@ -216,6 +218,8 @@
+ static NSView *NXTSquareFieldOwner(NSTextView *view)
+ {
+   NSView *owner=NXTFieldEditorOwner(view);
++  if ([view respondsToSelector:@selector(nxsEditingHost)] && [view nxsEditingHost]==owner &&
++      [[view nxsEditingCell] nxsThemedSquareField]) return owner;
+   return [owner respondsToSelector:@selector(nxsThemedSquareField)]&&[owner nxsThemedSquareField]?owner:nil;
+ }
+ 

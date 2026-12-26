@@ -128,13 +128,19 @@ def use_packaged_library_resources(stage, runtime, env):
     native = Path(stage) / 'native-ui'
     bundle = native / 'StandardPicker.bundle'
     bindings = native / 'DefaultKeyBindings.dict'
-    theme = native / 'NextSpace.theme'
+    themes = [native / name for name in ('NextSpace.theme', 'Tiger.theme') if (native / name).is_dir()]
     if bundle.is_dir():
-        replacements['ColorPickers'] = bundle
+        replacements['ColorPickers'] = [bundle]
     if bindings.is_file():
-        replacements['KeyBindings'] = bindings
-    if theme.is_dir():
-        replacements['Themes'] = theme
+        replacements['KeyBindings'] = [bindings]
+    if themes:
+        replacements['Themes'] = themes
+    spell = native / 'GSspell.service'
+    if spell.is_dir():
+        replacements['Services'] = [spell]
+    printing = native / 'GSPrinting'
+    if printing.is_dir():
+        replacements['Bundles'] = [printing]
     if not replacements:
         return
     library = Path(subprocess.check_output(
@@ -146,15 +152,16 @@ def use_packaged_library_resources(stage, runtime, env):
     for entry in library.iterdir():
         if entry.name not in replacements:
             (overlay / entry.name).symlink_to(entry)
-    for directory, resource in replacements.items():
+    for directory, resources in replacements.items():
         destination = overlay / directory
         destination.mkdir()
         installed = library / directory
         if installed.is_dir():
             for entry in installed.iterdir():
-                if entry.name != resource.name:
+                if entry.name not in {resource.name for resource in resources}:
                     (destination / entry.name).symlink_to(entry)
-        (destination / resource.name).symlink_to(resource)
+        for resource in resources:
+            (destination / resource.name).symlink_to(resource)
     with Path(env['GNUSTEP_CONFIG_FILE']).open('a') as config:
         config.write(f'\nGNUSTEP_LOCAL_LIBRARY={overlay}\n')
 

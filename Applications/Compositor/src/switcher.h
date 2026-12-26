@@ -35,8 +35,9 @@ struct switcher_departure {
 };
 
 enum {
-  SWITCHER_INSET = 18,
-  SWITCHER_CAPTION_HEIGHT = 22,
+  SWITCHER_INSET = 19,
+  SWITCHER_CAPTION_HEIGHT = 19,
+  SWITCHER_CAPTION_PADDING = 24,
   SWITCHER_REVEAL_DELAY_MS = 85,
   SWITCHER_QUIT_MS = 180,
   SWITCHER_QUIT_GRACE_MS = 350,
@@ -50,7 +51,7 @@ struct nextspace_switcher {
   int background_height, background_scale, selection_width, selection_height, selection_scale;
   bool background_solid;
   char *label_text;
-  int label_width, label_scale, thumbnail_step, thumbnail_height;
+  int label_width, label_content_width, label_scale, thumbnail_step, thumbnail_height;
   unsigned thumbnail_first, thumbnail_visible;
   GArray *apps, *windows, *departures;
   unsigned app, window;
@@ -463,18 +464,10 @@ static bool switcher_background(struct nextspace_switcher *sw, int width, int he
     cairo_t *cr;
     cairo_surface_t *image = switcher_surface(tile, height, scale, &cr);
     switcher_round_rect(cr, .5, .5, tile - 1, height - 1, cap - 1);
-    cairo_pattern_t *shade = cairo_pattern_create_linear(0, 0, 0, height);
-    if (solid) {
-      cairo_pattern_add_color_stop_rgb(shade, 0, .90, .90, .90);
-      cairo_pattern_add_color_stop_rgb(shade, 1, .73, .73, .73);
-    } else {
-      cairo_pattern_add_color_stop_rgba(shade, 0, .91, .92, .94, .84);
-      cairo_pattern_add_color_stop_rgba(shade, 1, .76, .78, .81, .80);
-    }
-    cairo_set_source(cr, shade);
+    if (solid) cairo_set_source_rgb(cr, .32, .33, .35);
+    else cairo_set_source_rgba(cr, 0, 0, 0, .29);
     cairo_fill_preserve(cr);
-    cairo_pattern_destroy(shade);
-    cairo_set_source_rgba(cr, 1, 1, 1, .75);
+    cairo_set_source_rgba(cr, .94, .96, 1, .36);
     cairo_set_line_width(cr, 1);
     cairo_stroke(cr);
     cairo_destroy(cr);
@@ -507,10 +500,10 @@ static bool switcher_selection_image(struct nextspace_switcher *sw, int width, i
   cairo_t *cr;
   cairo_surface_t *image = switcher_surface(width, height, scale, &cr);
   switcher_round_rect(cr, 2, 2, width - 4, height - 4, 12);
-  cairo_set_source_rgba(cr, 1, 1, 1, .37);
+  cairo_set_source_rgba(cr, 0, 0, 0, .40);
   cairo_fill_preserve(cr);
-  cairo_set_source_rgba(cr, .17, .20, .25, .88);
-  cairo_set_line_width(cr, 2);
+  cairo_set_source_rgba(cr, .94, .97, 1, .96);
+  cairo_set_line_width(cr, 3);
   cairo_stroke(cr);
   cairo_destroy(cr);
   bool ok = switcher_scene_image(sw->selection, image);
@@ -530,16 +523,24 @@ static bool switcher_caption_image(struct nextspace_switcher *sw, const char *la
   cairo_t *cr;
   cairo_surface_t *image = switcher_surface(width, SWITCHER_CAPTION_HEIGHT, scale, &cr);
   g_autoptr(PangoLayout) layout = pango_cairo_create_layout(cr);
-  PangoFontDescription *font = pango_font_description_from_string("Sans Bold 10");
+  PangoFontDescription *font = pango_font_description_from_string("Sans Bold");
+  pango_font_description_set_absolute_size(font, 13 * PANGO_SCALE);
   pango_layout_set_font_description(layout, font);
   pango_font_description_free(font);
   pango_layout_set_single_paragraph_mode(layout, true);
   pango_layout_set_text(layout, label, -1);
-  pango_layout_set_width(layout, MAX(1, width - 22) * PANGO_SCALE);
+  int natural;
+  pango_layout_get_pixel_size(layout, &natural, NULL);
+  int caption_width = MIN(width, natural + SWITCHER_CAPTION_PADDING);
+  int left = (width - caption_width) / 2;
+  pango_layout_set_width(layout, MAX(1, caption_width - SWITCHER_CAPTION_PADDING) * PANGO_SCALE);
   pango_layout_set_alignment(layout, PANGO_ALIGN_CENTER);
   pango_layout_set_ellipsize(layout, PANGO_ELLIPSIZE_END);
-  cairo_set_source_rgb(cr, .10, .12, .15);
-  cairo_move_to(cr, 11, 2);
+  switcher_round_rect(cr, left, 0, caption_width, SWITCHER_CAPTION_HEIGHT, SWITCHER_CAPTION_HEIGHT / 2.0);
+  cairo_set_source_rgba(cr, 0, 0, 0, .40);
+  cairo_fill(cr);
+  cairo_set_source_rgb(cr, 1, 1, 1);
+  cairo_move_to(cr, left + SWITCHER_CAPTION_PADDING / 2, 2);
   pango_cairo_show_layout(cr, layout);
   cairo_destroy(cr);
   bool ok = switcher_scene_image(sw->label, image);
@@ -548,6 +549,7 @@ static bool switcher_caption_image(struct nextspace_switcher *sw, const char *la
   g_free(sw->label_text);
   sw->label_text = g_strdup(label);
   sw->label_width = width;
+  sw->label_content_width = caption_width;
   sw->label_scale = scale;
   wlr_scene_buffer_set_dest_size(sw->label, width, SWITCHER_CAPTION_HEIGHT);
   return true;
@@ -658,7 +660,7 @@ static void switcher_render(struct nextspace_server *server)
   GArray *entries = sw->windows ?: sw->apps;
   unsigned selected = sw->windows ? sw->window : sw->app;
   int inset = SWITCHER_INSET;
-  int preferred = sw->windows ? 218 : 114;
+  int preferred = sw->windows ? 218 : 134;
   if (sw->enlarged) preferred = MIN(540, bounds.width - 4 * inset);
   sw->step = MIN(preferred, bounds.width - 4 * inset);
   sw->visible = sw->enlarged ? 1 : MIN(entries->len, (unsigned)((bounds.width - 4 * inset) / sw->step));
@@ -672,7 +674,7 @@ static void switcher_render(struct nextspace_server *server)
   int target_width = MAX(1, sw->visible) * sw->step + 2 * inset;
   int width = target_width;
   if (reflowing) width += lround((sw->reflow_width - target_width) * remaining);
-  int height = MIN(bounds.height - 24, sw->enlarged ? 362 : sw->windows ? 198 : 154);
+  int height = MIN(bounds.height - 24, sw->enlarged ? 362 : sw->windows ? 198 : 186);
   sw->panel = (struct wlr_box){bounds.x + (bounds.width - width) / 2,
     bounds.y + (bounds.height - height) / 2, width, height};
   int scale = lroundf(output->wlr_output->scale * 120);
@@ -680,16 +682,17 @@ static void switcher_render(struct nextspace_server *server)
     switcher_cancel(server); return;
   }
   wlr_scene_node_set_position(&sw->tree->node, sw->panel.x, sw->panel.y);
-  int content_top = sw->windows ? 9 : 12;
-  int caption_top = height - (sw->windows ? 29 : 27);
-  int content_height = caption_top - content_top - 6;
+  int content_top = sw->windows ? 9 : 24;
+  int caption_top = height - (sw->windows ? 29 : 23);
+  int content_height = caption_top - content_top - (sw->windows ? 6 : 3);
+  int selection_width = sw->step + (sw->windows ? -8 : 2);
   int target_left = bounds.x + (bounds.width - target_width) / 2;
-  sw->icon_size = MIN(MIN(96, content_height - 12), sw->step - 16);
+  sw->icon_size = MIN(MIN(128, content_height - 8), sw->step - 6);
   sw->icon_center_y = content_top + content_height * .5;
   sw->caption = (struct wlr_box){.y = sw->panel.y + caption_top};
   wlr_scene_node_set_enabled(&sw->selection->node, entries->len != 0);
   wlr_scene_node_set_enabled(&sw->label->node, entries->len != 0);
-  if (entries->len && !switcher_selection_image(sw, sw->step - 8, content_height, scale)) {
+  if (entries->len && !switcher_selection_image(sw, selection_width, content_height, scale)) {
     switcher_cancel(server); return;
   }
   for (unsigned i = 0; i < sw->apps->len; ++i) {
@@ -739,15 +742,17 @@ static void switcher_render(struct nextspace_server *server)
       center = app->center - sw->panel.x;
       label = app->application->name;
     }
-    wlr_scene_node_set_position(&sw->selection->node, lround(center - (sw->step - 8) * .5), content_top);
-    int label_width = MIN(210, target_width - 12);
+    wlr_scene_node_set_position(&sw->selection->node, lround(center - selection_width * .5), content_top);
+    int label_width = MIN(210, width - 12);
     g_autofree char *valid = g_utf8_make_valid(label ?: "", -1);
     if (!switcher_caption_image(sw, valid, label_width, scale)) { switcher_cancel(server); return; }
-    /* The application name occupies a fixed centered row, as in Aqua. */
-    sw->caption.x = sw->panel.x + (width - label_width) / 2;
-    sw->caption.width = label_width;
+    int caption_left = CLAMP(lround(center - sw->label_content_width * .5),
+      6, width - sw->label_content_width - 6);
+    sw->caption.x = sw->panel.x + caption_left;
+    sw->caption.width = sw->label_content_width;
     sw->caption.height = SWITCHER_CAPTION_HEIGHT;
-    wlr_scene_node_set_position(&sw->label->node, sw->caption.x - sw->panel.x, caption_top);
+    wlr_scene_node_set_position(&sw->label->node,
+      caption_left - (label_width - sw->label_content_width) / 2, caption_top);
   }
   if (sw->departures) for (unsigned i = 0; i < sw->departures->len; ++i) {
     const struct switcher_departure *departure = &g_array_index(sw->departures, struct switcher_departure, i);
@@ -848,9 +853,9 @@ static int switcher_recent_first(const void *left, const void *right)
     (b->application->last_active < a->application->last_active);
 }
 
-static void switcher_begin(struct nextspace_keyboard *keyboard, uint32_t modifiers, bool reverse)
+static void switcher_begin(struct nextspace_server *server, struct nextspace_keyboard *keyboard,
+    uint32_t modifiers, bool reverse)
 {
-  struct nextspace_server *server = keyboard->server;
   if (server->cursor_mode != NEXTSPACE_CURSOR_PASSTHROUGH) return;
   struct nextspace_toplevel *view;
   wl_list_for_each(view, &server->toplevels, link)
@@ -883,6 +888,11 @@ static void switcher_begin(struct nextspace_keyboard *keyboard, uint32_t modifie
   wl_list_for_each(output, &server->outputs, link)
     if (output->wlr_output == under_cursor) { sw->output = output->id; break; }
   server->switcher = sw;
+  if (!keyboard) {
+    sw->commit_on_release = false;
+    switcher_render(server);
+    return;
+  }
   if (!sw->command) {
     switcher_activate(server, false);
     return;

@@ -43,7 +43,7 @@ int WSConsumeShellDescriptor(void);
   uint32_t _outputRevision, _pendingOutputRevision;
   NSUInteger _outputResultSequence, _outputBatchSequence;
   BOOL _outputsChanged, _outputResultChanged, _inputsChanged;
-  NSDictionary *_inputs, *_inputResult;
+  NSDictionary *_inputs, *_inputResult, *_trackpadSettings;
   NSUInteger _inputBatchSequence, _inputResultSequence;
   uint32_t _inputSerial;
   NSDictionary *_gammaResult;
@@ -102,6 +102,7 @@ int WSConsumeShellDescriptor(void);
 - (void)cancelMove:(NSNumber *)identifier;
 - (BOOL)setMaximizedDragMode:(NSUInteger)mode;
 - (BOOL)setDoubleClickTime:(NSUInteger)milliseconds;
+- (BOOL)setMouseWheelSpeed:(NSUInteger)speed primaryButtonOnRight:(BOOL)right;
 - (BOOL)setTitleAppearance:(NSDictionary *)appearance;
 /* Output layouts use the compositor dictionaries and current revision. Calls
    return a bounded test/apply result; notifications report asynchronous rollback.
@@ -121,7 +122,9 @@ int WSConsumeShellDescriptor(void);
 - (NSDictionary *)inputSettings;
 - (NSDictionary *)setKeyboardSettings:(NSDictionary *)settings;
 - (NSDictionary *)setPointerSettings:(NSDictionary *)settings;
+- (NSDictionary *)setTrackpadSettings:(NSDictionary *)settings;
 - (NSDictionary *)setShortcuts:(NSArray *)accelerators;
+- (BOOL)supportsCaptureShortcuts;
 - (BOOL)setWallpaperForOutput:(NSNumber *)output fileDescriptor:(int)fd width:(int)width height:(int)height;
 - (NSDictionary *)backgroundColor;
 - (NSDictionary *)setBackgroundColor:(NSDictionary *)color;

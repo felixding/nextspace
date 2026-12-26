@@ -1,0 +1,325 @@
+{
+  "name": "regular-idle-cancel",
+  "cell_size": [
+    96,
+    34
+  ],
+  "caption": "Cancel",
+  "font": {
+    "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+  },
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+    "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+    "Libraries/NativeUI/Tiger/Fitted/held_parameters.h": "c53f7f8a4349d7a108a7cb98804a559fd90df527d4a521884b57d19ad817a91e",
+    "Libraries/NativeUI/Tiger/Fitted/held_visual_parameters.h": "1ac117002e63567dc8b3d72497c1563b4aa32d56426e1a9dfc2f6f7b0ef2aa75",
+    "Libraries/NativeUI/Tiger/Fitted/disabled_parameters.h": "61018ffbc8817cc82df1d6504c12096cad58c27118c4108b7e4649dfcd88101a",
+    "Libraries/NativeUI/Tiger/Fitted/focus_parameters.h": "0efa92a9eddd6483b8a837814a71bad8b2d73ae9bd955f82871b81429c583e2e",
+    "Libraries/NativeUI/Tiger/Fitted/focus_visual_parameters.h": "a40cf8e2137a23df991d1c8134befa8a711acc2ac5e28baabb90eb042e32cbba",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/SharpGeometry.inc": "b5e2d24f8cb77207d00bdbadc4f586cf4f2863d9d908774b806b40cc7425a044",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_geometry_parameters.h": "22266bb9f03bf34c07dd77500a131f940ff57c425bfc34b4616f97351625d7c1",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/sharpness/sharp_hint_profile.h": "d8e969173c640fefac9ec0c414492aeb11e9badeea8055613227432f2c002465",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Tests/Tiger/Fitting/ColorButton.c": "a7d70b40df91372e5c03d90492c531351295770b4e854e2f899adc2476f0b225",
+    "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+    "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b"
+  },
+  "fill_probe_x": 25,
+  "renderer_directory": "Libraries/NativeUI/Tiger/Fitted",
+  "source_relocations": {
+    "Libraries/NativeUI/Tiger": "Libraries/NativeUI/Aqua",
+    "Libraries/gnustep/tiger-theme": "Libraries/gnustep/aqua-theme"
+  },
+  "caption_fit": {
+    "preferred_contour_spacing": [
+      0.75,
+      0.75,
+      0.75,
+      0.75,
+      0.75,
+      0.75
+    ]
+  },
+  "reference": {
+    "role": "regular-cancel",
+    "state": "idle",
+    "capture": "aqua-released",
+    "tint": 1,
+    "focused": false,
+    "sha256": "483c8c80fc5e8b8631e824942f3d3aa9905220e3366116188c0ec815627281ff",
+    "face_sha256": "9b97810c55052f2017e4885ac5541645949f9ccf92c27fa8f3057745fa638c14",
+    "ink_sha256": "31e85a15b908fe44358bb6d54afbe36307adbb9d2eee3a2412f2a541e14292d5",
+    "glyph_ink_sha256": "9c68818d85822d3bb0a71bd10bad2fbda69a4b8f0e67fe19c40359266fe196bd",
+    "backdrop_sha256": "ab944ac333ea5f820e276ea911d009d577cb1d3a24bd28b880ae1a172c867efc"
+  },
+  "model": "rounded-button",
+  "installed_recipe": "Tests/Tiger/Fitting/fixtures/regular-cancel/installed-recipe.json",
+  "expected_native_sha256": {
+    "100": "483c8c80fc5e8b8631e824942f3d3aa9905220e3366116188c0ec815627281ff",
+    "125": "c410a13a747a5aec3f225618f156adfe8d7b7efac523fb363d7282eb34ae1a4e",
+    "150": "554c091cdbb2b096b26adec58b5d1db2aa2987f48b19a6f4db7430fc840ab774",
+    "175": "dd2a19513d0f6e977bb02952c93f04f80ed947b1f9f38872a5ab43d6ca483643",
+    "200": "8baf1e87d9123d8798a586367ad30d59587ffc1bd4f222e29da0de9c85b61873"
+  },
+  "reference_adapter": "Fitting.rounded_reference",
+  "model_adapter": "Fitting.color",
+  "parameter_seeds": {
+    "caption": {
+      "path": "Tests/Tiger/Fitting/fixtures/regular-cancel/rounded-caption-seed.json",
+      "sha256": "0f79c68ad14d771f73d895587b8796944d8c94630ff474c2f299a79cfef7ce20"
+    }
+  },
+  "qualification": {
+    "original_replays": [
+      "ordinary-push-button-intel",
+      "ordinary-push-button-reference",
+      "ordinary-push-button-layout",
+      "ordinary-push-button-hit-geometry",
+      "ordinary-push-button-services-reference",
+      "shared-appkit-small-button-layout",
+      "default-button-intel-timing",
+      "shared-caption-scale"
+    ],
+    "original_contracts": {
+      "ordinary-push-button-services-reference": {
+        "AX_role": "AXButton",
+        "AX_attributes": [
+          "AXEnabled",
+          "AXTitle"
+        ],
+        "AX_actions": [
+          "AXPress"
+        ],
+        "click_paths": {
+          "accessibility/True": [
+            "draw",
+            "state-update",
+            "flush",
+            "binding",
+            "application-dispatch",
+            "wait",
+            "draw"
+          ],
+          "programmatic/True": [
+            "draw",
+            "state-update",
+            "flush",
+            "binding",
+            "application-dispatch",
+            "wait",
+            "draw"
+          ],
+          "accessibility/False": [],
+          "programmatic/False": []
+        },
+        "key_traversal": {
+          "enabled_full": true,
+          "enabled_restricted": false,
+          "disabled_full": false
+        },
+        "menu": [
+          "empty by default",
+          "app view menu",
+          "app cell menu takes precedence"
+        ],
+        "tooltip": "inherited NSView tooltip manager, set/get/clear",
+        "default_equivalents_after_promotion_and_demotion": [
+          "\r",
+          ""
+        ],
+        "ordinary_command_validation": "accepts the application action selector",
+        "cell_constructor_type_bezel_enabled_bordered_state": [
+          7,
+          0,
+          1,
+          0,
+          1
+        ],
+        "button_constructor_initial_setters": {
+          "setAction:": 0,
+          "setEnabled:": 1,
+          "setTarget:": 0
+        },
+        "value_sets": [
+          [
+            "setState:",
+            1,
+            [
+              "state-update"
+            ]
+          ],
+          [
+            "setIntValue:",
+            1,
+            []
+          ],
+          [
+            "setIntValue:",
+            0,
+            [
+              "state-update"
+            ]
+          ],
+          [
+            "setObjectValue:",
+            0,
+            []
+          ],
+          [
+            "setState:",
+            1,
+            [
+              "state-update"
+            ]
+          ]
+        ],
+        "ordinary_focus_default_eligible": true
+      }
+    },
+    "host_probes": [
+      {
+        "name": "push-button-metrics",
+        "sources": [
+          "Tests/Tiger/push-button-metrics.c",
+          "Libraries/NativeUI/Tiger/TigerPushButton.c"
+        ]
+      },
+      {
+        "name": "push-button-raster",
+        "sources": [
+          "Tests/Tiger/push-button-raster.c",
+          "Libraries/NativeUI/Tiger/TigerPushButton.c"
+        ]
+      }
+    ],
+    "toolkits": [
+      "GNUstep",
+      "GTK 2",
+      "GTK 3",
+      "GTK 4",
+      "Qt Widgets"
+    ],
+    "operations": [
+      {
+        "name": "construction"
+      },
+      {
+        "name": "pointer",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "focus_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "programmatic",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "tooltip",
+        "all_scales": true
+      },
+      {
+        "name": "default_return",
+        "all_scales": true
+      },
+      {
+        "name": "lifetime",
+        "all_scales": true
+      },
+      {
+        "name": "appearance_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "appkit_ownership"
+      },
+      {
+        "name": "exact_installed_pixels"
+      },
+      {
+        "name": "installed_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_held_pixels"
+      },
+      {
+        "name": "installed_held_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_disabled_pixels"
+      },
+      {
+        "name": "installed_disabled_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "exact_installed_focused_pixels"
+      },
+      {
+        "name": "installed_focused_density_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_notifications",
+        "all_scales": true
+      },
+      {
+        "name": "external_accessibility",
+        "all_scales": true,
+        "toolkits": [
+          "GNUstep"
+        ]
+      },
+      {
+        "name": "external_accessibility_notifications",
+        "all_scales": true,
+        "toolkits": [
+          "GNUstep"
+        ]
+      },
+      {
+        "name": "real_application",
+        "toolkits": [
+          "GNUstep",
+          "GTK 3"
+        ]
+      }
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "evidenced_absences": [
+      {
+        "operation": "editing_services",
+        "reason": "The original momentary AXButton exposes Press, title and enabled state with no writable AXValue or editor. App-owned adjacent text is tested for preservation."
+      }
+    ]
+  }
+}

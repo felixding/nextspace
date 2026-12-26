@@ -1,0 +1,164 @@
+--- a/Source/NSMenuView.m
++++ b/Source/NSMenuView.m
+@@ -55,7 +55,27 @@
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GNUstepGUI/GSTitleView.h"
+ 
++@interface GSTheme (NXTOpenMenu)
++- (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell;
++- (CGFloat)popupMenuTitleWidth:(NSMenuItem *)item;
++- (BOOL)drawPopupMenu:(NSMenuView *)view;
++@end
+ 
++/* The panel geometry excludes the exterior shadow from the row and grab
++ * regions. The Wayland popup uses the same logical margins. */
++enum { NXTPopupShadowX=16, NXTPopupShadowTop=8, NXTPopupShadowBottom=24,
++       NXTPopupInset=4, NXTPopupRow=19, NXTPopupSeparator=12 };
++
++/* Preserve the visible panel exactly. Transparent right/bottom padding
++ * makes every supported quarter-density surface an integer device extent. */
++static NSSize nxsPopupSurfaceSize(NSSize panel)
++{
++  return NSMakeSize(4*ceil((panel.width+2*NXTPopupShadowX)/4),
++    4*ceil((panel.height+NXTPopupShadowTop+NXTPopupShadowBottom)/4));
++}
++
++
++
+ typedef struct _GSCellRect {
+   NSRect rect;
+ } GSCellRect;
+@@ -740,10 +760,29 @@
+ - (BOOL) needsSizing
+ {
+   return _needsSizing;
++}
++
++- (GSTheme *) _nxsOpenPopupTheme
++{
++  return [_attachedMenu _ownedByPopUp] && !_horizontal ?
++    [[GSTheme theme] selectedPopupThemeForCell:[_attachedMenu _owningPopUp]] : nil;
+ }
+ 
++- (BOOL) nxsAquaPopupMenu
++{
++  return [self _nxsOpenPopupTheme] != nil;
++}
++
++- (NSSize) nxsAquaPopupPanelSize
++{
++  return NSMakeSize(_cellSize.width,[self totalHeight]+2*NXTPopupInset);
++}
++
+ - (CGFloat) heightForItem: (NSInteger)idx
+ {
++  if ([self nxsAquaPopupMenu])
++    return [[[self menuItemCellForItemAtIndex:idx] menuItem] isSeparatorItem] ?
++      NXTPopupSeparator : NXTPopupRow;
+   NSMenuItemCell *cell = [self menuItemCellForItemAtIndex: idx];
+ 
+   if (cell != nil)
+@@ -788,6 +827,21 @@
+ 
+ - (void) sizeToFit
+ {
++  GSTheme *popupTheme=[self _nxsOpenPopupTheme];
++  if (popupTheme)
++    {
++      if (_needsSizing)
++        {
++          CGFloat minimum=40;
++          for (NSMenuItem *item in [_attachedMenu itemArray])
++            if (![item isSeparatorItem]) minimum=MAX(minimum,[popupTheme popupMenuTitleWidth:item]);
++          _cellSize.width=ceil(minimum);
++        }
++      _cellSize.height=NXTPopupRow;
++      [self setFrameSize:nxsPopupSurfaceSize([self nxsAquaPopupPanelSize])];
++      _needsSizing=NO;
++      return;
++    }
+   BOOL isPullDown =
+     [_attachedMenu _ownedByPopUp] && [[_attachedMenu _owningPopUp] pullsDown];
+ 
+@@ -1083,6 +1137,12 @@
+       [self sizeToFit];
+     } 
+ 
++  if ([self nxsAquaPopupMenu])
++    {
++      CGFloat bottom=NSHeight([self bounds])-[self nxsAquaPopupPanelSize].height-NXTPopupShadowTop;
++      return NSMakeRect(NXTPopupShadowX,bottom+NXTPopupInset+[self yOriginForItem:index],
++                        _cellSize.width,[self heightForItem:index]);
++    }
+   if (_horizontal == YES)
+     {
+       GSCellRect aRect;
+@@ -1118,8 +1178,11 @@
+       NSRect aRect = [self rectOfItemAtIndex: i];
+       
+       //NSLog(@"indexOfItemAtPoint called for %@ %@ %d %@", self, NSStringFromPoint(point), i, NSStringFromRect(aRect));
+-      aRect.origin.x -= _leftBorderOffset;
+-      aRect.size.width +=  _leftBorderOffset;
++      if (![self nxsAquaPopupMenu])
++        {
++          aRect.origin.x -= _leftBorderOffset;
++          aRect.size.width += _leftBorderOffset;
++        }
+ 
+       // For horizontal menus, clicking in the left padding should be treated
+       // as hitting the first menu item.
+@@ -1138,6 +1201,7 @@
+ 
+ - (void) setNeedsDisplayForItemAtIndex: (NSInteger)index
+ {
++  if ([self nxsAquaPopupMenu]) { [self setNeedsDisplay:YES]; return; }
+   NSRect aRect;
+ 
+   aRect = [self rectOfItemAtIndex: index];
+@@ -1230,6 +1294,37 @@
+   BOOL growHeight = YES;
+   BOOL resizeCell = NO;
+   CGFloat borderOffsetInBaseCoords;
++
++  if ([self nxsAquaPopupMenu])
++    {
++      [self update];
++      _needsSizing=YES;
++      [self sizeToFit];
++      _cellSize.width=MAX(NSWidth(screenRect),_cellSize.width);
++      CGFloat height=[self totalHeight]+2*NXTPopupInset;
++      CGFloat preceding=0;
++      for (NSInteger i=0;i<selectedItemIndex&&i<items;i++)preceding+=[self heightForItem:i];
++      CGFloat panelTop=NSMaxY(screenRect)-3+NXTPopupInset+preceding;
++      NSRect panel=NSMakeRect(NSMinX(screenRect)-10,panelTop-height,_cellSize.width,height);
++      NSRect work=[screen?:[NSScreen mainScreen] visibleFrame];
++      if(NSWidth(panel)<=NSWidth(work))
++        panel.origin.x=MAX(NSMinX(work),MIN(NSMaxX(work)-NSWidth(panel),panel.origin.x));
++      if(NSHeight(panel)<=NSHeight(work))
++        panel.origin.y=MAX(NSMinY(work),MIN(NSMaxY(work)-NSHeight(panel),panel.origin.y));
++      NSSize surfaceSize=nxsPopupSurfaceSize(panel.size);
++      NSRect surface=NSMakeRect(NSMinX(panel)-NXTPopupShadowX,
++        NSMaxY(panel)+NXTPopupShadowTop-surfaceSize.height,surfaceSize.width,surfaceSize.height);
++      [_window setOpaque:NO];
++      [_window setBackgroundColor:[NSColor clearColor]];
++      [_window setFrame:surface display:NO];
++      [self setFrameSize:surface.size];
++      return;
++    }
++  if ([_attachedMenu _ownedByPopUp])
++    {
++      [_window setOpaque:YES];
++      [_window setBackgroundColor:[NSColor windowBackgroundColor]];
++    }
+ 
+   // Our window needs to have a nonzero size for the
+   // -convertRect:fromView: and relatead methods to work.
+@@ -1456,6 +1551,8 @@
+ 
+ - (void) drawRect: (NSRect)rect
+ {
++  GSTheme *popupTheme=[self _nxsOpenPopupTheme];
++  if(popupTheme && [popupTheme drawPopupMenu:self])return;
+   NSTimer *timer = NSMapGet(shortcutHighlights, self);
+   NSMenuItemCell *flashCell = [[timer userInfo] objectAtIndex: 1];
+   NSMenuItemCell *trackedCell = nil;

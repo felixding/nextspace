@@ -38,7 +38,6 @@
 {
   [super initWithFrame:frameRect];
   [self setDate:[NSCalendarDate now]];
-  NSLog(@"First weekday: %lu", [[NSCalendar currentCalendar] firstWeekday]);
   return self;
 }
 
@@ -51,17 +50,9 @@
                                                     minute:0
                                                     second:1
                                                   timeZone:[NSTimeZone localTimeZone]];
-  NSInteger dayOfWeek = [monthDate dayOfWeek] + 1;
-
-  if ([[NSCalendar currentCalendar] firstWeekday] == 2) { // Monday
-    if (dayOfWeek == 1) {
-      dayOfWeek = 7;
-    } else {
-      dayOfWeek -= 1;
-    }
-  }
-
-  return dayOfWeek;
+  NSInteger first = [[NSCalendar currentCalendar] firstWeekday];
+  if (first < 1 || first > 7) first = 1;
+  return ([monthDate dayOfWeek] + 8 - first) % 7 + 1;
 }
 
 - (void)drawRect:(NSRect)rect
@@ -92,11 +83,17 @@
     CGFloat yDest = 82;
 
     [imageWeeks compositeToPoint:NSMakePoint(0, 0) operation:NSCompositeSourceOver];
-    if ([[NSCalendar currentCalendar] firstWeekday] == 2) {
-      xDest = ((startDayOfWeek - 1) * dayDestOffset) + 1;
-      [imageWeeksMonday
-          compositeToPoint:NSMakePoint(0, imageWeeks.size.height - imageWeeksMonday.size.height)
-                 operation:NSCompositeSourceOver];
+    NSUInteger first = [[NSCalendar currentCalendar] firstWeekday];
+    CGFloat headerY = imageWeeks.size.height - imageWeeksMonday.size.height;
+    if (first == 2) {
+      [imageWeeksMonday compositeToPoint:NSMakePoint(0, headerY) operation:NSCompositeSourceOver];
+    } else if (first >= 3 && first <= 7) {
+      for (NSUInteger day=0; day<7; day++) {
+        NSUInteger source = (day + first - 1) % 7;
+        [imageWeeks drawAtPoint:NSMakePoint(1 + day * dayDestOffset, headerY)
+                       fromRect:NSMakeRect(1 + source * dayDestOffset, headerY, dayDestOffset, imageWeeksMonday.size.height)
+                      operation:NSCompositeCopy fraction:1.0];
+      }
     }
 
     // for (unsigned dom = 0; dom < numberOfDaysInMonth; dom += 7) {

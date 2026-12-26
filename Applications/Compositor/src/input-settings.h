@@ -24,20 +24,98 @@ static bool input_numlock(struct nextspace_server *server)
   return index != XKB_MOD_INVALID && index < 32 && (keyboard->modifiers.locked & (1u << index));
 }
 
+#define TP(name) NEXTSPACE_SHELL_V1_TRACKPAD_OPTION_##name
+#define TRACKPAD_OPTIONS ((TP(IGNORE_TYPING) << 1) - 1)
+
+static struct libinput_device *input_device(struct nextspace_pointer *pointer)
+{
+  return wlr_input_device_is_libinput(pointer->device) ?
+    wlr_libinput_get_device_handle(pointer->device) : NULL;
+}
+
+static bool input_is_trackpad(struct libinput_device *device)
+{
+  return device && (libinput_device_config_tap_get_finger_count(device) > 0 ||
+    (libinput_device_config_scroll_get_methods(device) & LIBINPUT_CONFIG_SCROLL_2FG) ||
+    libinput_device_config_dwt_is_available(device));
+}
+
 static struct libinput_device *input_pointer_device(struct nextspace_pointer *pointer)
 {
-  if (!wlr_input_device_is_libinput(pointer->device)) return NULL;
-  struct libinput_device *device = wlr_libinput_get_device_handle(pointer->device);
-  return libinput_device_config_accel_is_available(device) ? device : NULL;
+  struct libinput_device *device = input_device(pointer);
+  return device && !input_is_trackpad(device) && libinput_device_config_accel_is_available(device) ? device : NULL;
+}
+
+static uint32_t input_trackpad_capabilities(struct libinput_device *device)
+{
+  uint32_t capabilities = 0;
+  if (libinput_device_config_tap_get_finger_count(device) > 0)
+    capabilities |= TP(TAP) | TP(DRAG) | TP(DRAG_LOCK);
+  if (libinput_device_config_scroll_get_methods(device) & LIBINPUT_CONFIG_SCROLL_2FG)
+    capabilities |= TP(SCROLL) | TP(HORIZONTAL);
+  uint32_t methods = libinput_device_config_click_get_methods(device);
+  if ((methods & LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER) &&
+      (methods & LIBINPUT_CONFIG_CLICK_METHOD_BUTTON_AREAS)) capabilities |= TP(CLICKFINGER);
+  if (libinput_device_has_capability(device, LIBINPUT_DEVICE_CAP_GESTURE))
+    capabilities |= TP(PINCH) | TP(ROTATE) | TP(NAVIGATE) | TP(SWITCH_APPS);
+  if (libinput_device_config_dwt_is_available(device)) capabilities |= TP(IGNORE_TYPING);
+  return capabilities;
+}
+
+static bool input_apply_trackpad(struct libinput_device *device, struct trackpad_settings settings)
+{
+  uint32_t caps = input_trackpad_capabilities(device), options = settings.options;
+  bool ok = true;
+  if (libinput_device_config_accel_is_available(device))
+    ok &= libinput_device_config_accel_set_speed(device, 2.0 * settings.tracking / 9 - 1) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+  if (caps & TP(TAP)) {
+    ok &= libinput_device_config_tap_set_enabled(device,
+      options & TP(TAP) ? LIBINPUT_CONFIG_TAP_ENABLED : LIBINPUT_CONFIG_TAP_DISABLED) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+    ok &= libinput_device_config_tap_set_drag_enabled(device,
+      options & TP(DRAG) ? LIBINPUT_CONFIG_DRAG_ENABLED : LIBINPUT_CONFIG_DRAG_DISABLED) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+    ok &= libinput_device_config_tap_set_drag_lock_enabled(device,
+      options & TP(DRAG_LOCK) ? LIBINPUT_CONFIG_DRAG_LOCK_ENABLED_STICKY : LIBINPUT_CONFIG_DRAG_LOCK_DISABLED) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+  }
+  if (caps & TP(SCROLL))
+    ok &= libinput_device_config_scroll_set_method(device, options & TP(SCROLL) ?
+      LIBINPUT_CONFIG_SCROLL_2FG : LIBINPUT_CONFIG_SCROLL_NO_SCROLL) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+  if (caps & TP(CLICKFINGER))
+    ok &= libinput_device_config_click_set_method(device, options & TP(CLICKFINGER) ?
+      LIBINPUT_CONFIG_CLICK_METHOD_CLICKFINGER : LIBINPUT_CONFIG_CLICK_METHOD_BUTTON_AREAS) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+  if (caps & TP(IGNORE_TYPING))
+    ok &= libinput_device_config_dwt_set_enabled(device, options & TP(IGNORE_TYPING) ?
+      LIBINPUT_CONFIG_DWT_ENABLED : LIBINPUT_CONFIG_DWT_DISABLED) == LIBINPUT_CONFIG_STATUS_SUCCESS;
+  return ok;
+}
+
+static void input_cancel_gesture(struct nextspace_server *server)
+{
+  if (!server->gesture_pointer) return;
+  uint32_t time = g_get_monotonic_time() / 1000;
+  if (server->gesture_surface == server->seat->pointer_state.focused_surface && server->gesture_pinch)
+    wlr_pointer_gestures_v1_send_pinch_end(server->pointer_gestures, server->seat, time, true);
+  else if (server->gesture_surface == server->seat->pointer_state.focused_surface && server->gesture_fingers == 3)
+    wlr_pointer_gestures_v1_send_swipe_end(server->pointer_gestures, server->seat, time, true);
+  server->gesture_pointer = NULL;
 }
 
 static void input_snapshot(struct nextspace_server *server)
 {
   struct wl_resource *resource = server->shell_resource;
   if (!resource || wl_resource_get_version(resource) < 8) return;
-  unsigned count = 0;
+  unsigned count = 0, trackpads = 0;
+  uint32_t capabilities = 0;
   struct nextspace_pointer *pointer;
-  wl_list_for_each(pointer, &server->pointers, link) count += input_pointer_device(pointer) != NULL;
+  wl_list_for_each(pointer, &server->pointers, link) {
+    struct libinput_device *device = input_device(pointer);
+    if (input_is_trackpad(device)) {
+      trackpads++;
+      capabilities |= input_trackpad_capabilities(device);
+    } else count += input_pointer_device(pointer) != NULL;
+  }
+  if (wl_resource_get_version(resource) >= NEXTSPACE_SHELL_V1_TRACKPAD_SETTINGS_SINCE_VERSION)
+    nextspace_shell_v1_send_trackpad_settings(resource, server->trackpad.tracking,
+      server->trackpad.scrolling, server->trackpad.options, capabilities, trackpads);
   nextspace_shell_v1_send_input_settings(resource, server->input_model, server->input_layout,
     server->input_variant, server->input_options, server->input_delay, server->input_rate,
     input_numlock(server), wl_fixed_from_double(server->pointer_speed), server->pointer_profile, count);
@@ -56,6 +134,8 @@ static void input_pointer_destroy(struct wl_listener *listener, void *data)
 {
   struct nextspace_pointer *pointer = wl_container_of(listener, pointer, destroy);
   struct nextspace_server *server = pointer->server;
+  if (server->gesture_pointer && &server->gesture_pointer->base == pointer->device)
+    input_cancel_gesture(server);
   wl_list_remove(&pointer->link); wl_list_remove(&pointer->destroy.link);
   free(pointer);
   input_snapshot(server);
@@ -72,6 +152,9 @@ static void input_attach_pointer(struct nextspace_server *server, struct wlr_inp
   struct libinput_device *physical = input_pointer_device(pointer);
   if (physical && !input_set_pointer_device(physical, server->pointer_speed, server->pointer_profile))
     wlr_log(WLR_ERROR, "Pointer %s cannot apply the requested acceleration profile", device->name);
+  struct libinput_device *trackpad = input_device(pointer);
+  if (input_is_trackpad(trackpad) && !input_apply_trackpad(trackpad, server->trackpad))
+    wlr_log(WLR_ERROR, "Trackpad %s cannot apply the requested settings", device->name);
   input_snapshot(server);
 }
 
@@ -84,6 +167,29 @@ static void input_result(struct nextspace_server *server, uint32_t serial, bool 
 
 static void shell_input_snapshot(struct wl_client *client, struct wl_resource *resource)
 { input_snapshot(wl_resource_get_user_data(resource)); }
+
+static void shell_set_trackpad(struct wl_client *client, struct wl_resource *resource,
+    uint32_t serial, uint32_t tracking, uint32_t scrolling, uint32_t options)
+{
+  struct nextspace_server *server = wl_resource_get_user_data(resource);
+  if (tracking > 9 || scrolling > 9 || options & ~TRACKPAD_OPTIONS) {
+    input_result(server, serial, false);
+    return;
+  }
+  struct trackpad_settings settings = {tracking, scrolling, options};
+  struct nextspace_pointer *pointer;
+  bool ok = true;
+  wl_list_for_each(pointer, &server->pointers, link) {
+    struct libinput_device *device = input_device(pointer);
+    if (input_is_trackpad(device)) ok &= input_apply_trackpad(device, settings);
+  }
+  if (ok) server->trackpad = settings;
+  else wl_list_for_each(pointer, &server->pointers, link) {
+    struct libinput_device *device = input_device(pointer);
+    if (input_is_trackpad(device)) input_apply_trackpad(device, server->trackpad);
+  }
+  input_result(server, serial, ok);
+}
 
 static void shell_set_pointer(struct wl_client *client, struct wl_resource *resource,
     uint32_t serial, wl_fixed_t fixed, uint32_t profile)
@@ -215,11 +321,15 @@ static void shell_set_shortcuts(struct wl_client *client, struct wl_resource *re
     uint32_t serial, struct wl_array *bindings)
 {
   struct nextspace_server *server = wl_resource_get_user_data(resource);
-  uint32_t values[18][2];
-  bool ok = bindings->size == sizeof(values);
+  uint32_t values[sizeof(server->shortcuts) / sizeof(server->shortcuts[0])][2];
+  size_t desktop_size = NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN * sizeof(values[0]);
+  bool ok = bindings->size == desktop_size ||
+    (wl_resource_get_version(resource) >= NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN_SINCE_VERSION &&
+      bindings->size == sizeof(values));
   if (ok) {
-    memcpy(values, bindings->data, sizeof(values));
-    for (unsigned i = 0; ok && i < 18; i++) {
+    memcpy(values, server->shortcuts, sizeof(values));
+    memcpy(values, bindings->data, bindings->size);
+    for (unsigned i = 0; ok && i < sizeof(values) / sizeof(values[0]); i++) {
       if (values[i][1] & ~(1u | 4u | 8u | 64u) || (!values[i][0] && values[i][1])) ok = false;
       for (unsigned j = 0; values[i][0] && j < i; j++)
         if (values[i][0] == values[j][0] && values[i][1] == values[j][1]) ok = false;
@@ -239,6 +349,9 @@ static void input_default_shortcuts(struct nextspace_server *server)
     server->shortcuts[i + 8][0] = i == 9 ? XKB_KEY_0 : XKB_KEY_1 + i;
     server->shortcuts[i + 8][1] = 4;
   }
+  const uint32_t captures[][2] = {{XKB_KEY_3, 9}, {XKB_KEY_3, 13}, {XKB_KEY_4, 9},
+    {XKB_KEY_4, 13}, {XKB_KEY_5, 9}};
+  memcpy(&server->shortcuts[NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN], captures, sizeof(captures));
 }
 
 static char *input_environment(const char *name, const char *fallback)
@@ -247,6 +360,9 @@ static bool input_settings_init(struct nextspace_server *server)
 {
   input_default_shortcuts(server);
   wl_list_init(&server->pointers);
+  server->trackpad = (struct trackpad_settings){5, 5,
+    TP(SCROLL) | TP(HORIZONTAL) | TP(CLICKFINGER) | TP(PINCH) | TP(ROTATE) |
+    TP(NAVIGATE) | TP(SWITCH_APPS) | TP(IGNORE_TYPING)};
   server->input_model = input_environment("XKB_DEFAULT_MODEL", "pc105");
   server->input_layout = input_environment("XKB_DEFAULT_LAYOUT", "us");
   server->input_variant = input_environment("XKB_DEFAULT_VARIANT", "");

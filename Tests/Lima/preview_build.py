@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import tempfile
 from xml.etree import ElementTree
@@ -200,6 +201,24 @@ def compositor_build(source, work, runtime, logs):
         shutil.copy2(path, libraries / name)
 
 
+def stage_xwayland(runtime):
+    """Keep the X11 server and GTK2 modules in the same private preview."""
+    multiarch = sysconfig.get_config_var('MULTIARCH')
+    libraries = Path('/usr/lib') / multiarch
+    destination = runtime / 'xwayland'
+    files = {
+        'bin/Xwayland': Path('/usr/bin/Xwayland'),
+        'lib/libgailutil.so.18': libraries / 'libgailutil.so.18',
+        'lib/gtk-2.0/modules/libgail.so': libraries / 'gtk-2.0/modules/libgail.so',
+        'lib/gtk-2.0/modules/libatk-bridge.so': libraries / 'gtk-2.0/modules/libatk-bridge.so',
+        'lib/gtk-2.0/2.10.0/engines/libpixmap.so': libraries / 'gtk-2.0/2.10.0/engines/libpixmap.so',
+    }
+    for name, source in files.items():
+        replace(source.resolve(strict=True), destination / name)
+    subprocess.run(['patchelf', '--force-rpath', '--set-rpath', '$ORIGIN/../..',
+                    str(destination / 'lib/gtk-2.0/modules/libgail.so')], check=True)
+
+
 def shared_libraries(source, destination, pattern='*.so*'):
     for library in sorted(source.glob(pattern)):
         if library.is_file():
@@ -227,11 +246,20 @@ def desktop_build(source, work, runtime, logs):
     wayland = build / 'stage-wayland/Library'
     replace(wayland / 'Bundles/libgnustep-wayland-032.bundle', native / 'libgnustep-wayland-032.bundle', copy_links=False)
     replace(wayland / 'bin/gpbs-wayland', native / 'gpbs-wayland')
-    replace(stage / 'Library/Themes/NextSpace.theme', native / 'NextSpace.theme', copy_links=False)
-    for category, name in (('KeyBindings', 'DefaultKeyBindings.dict'), ('ColorPickers', 'StandardPicker.bundle')):
+    for theme in ('NextSpace.theme', 'Tiger.theme'):
+        replace(stage / 'Library/Themes' / theme, native / theme, copy_links=False)
+    legacy_theme = native / 'Aqua.theme'
+    if legacy_theme.is_symlink():
+        legacy_theme.unlink()
+    elif legacy_theme.is_dir():
+        shutil.rmtree(legacy_theme)
+    for category, name in (('KeyBindings', 'DefaultKeyBindings.dict'), ('ColorPickers', 'StandardPicker.bundle'), ('Services', 'GSspell.service')):
         resource = stage / 'Library' / category / name
         if resource.exists():
             replace(resource, native / name, copy_links=False)
+    printing = stage / 'Library/Bundles/GSPrinting'
+    if printing.is_dir():
+        replace(printing, native / 'GSPrinting', copy_links=False)
     (runtime / 'complete-applications').touch()
     build_adapters(source, work, runtime, logs)
 
@@ -243,7 +271,7 @@ def build_adapters(source, work, runtime, logs):
     logged(['cmake', '-GNinja', '-S', str(source / 'Libraries/ForeignScrollers'), '-B', str(build),
             '-DCMAKE_OBJC_COMPILER=clang', '-DNXS_BUILD_WAYLAND_GEOMETRY=ON'],
            logs / 'adapters-setup.log', env=env)
-    targets = ('nextspace-native-scroller', 'nextspace-gtk-bootstrap', 'nextspace-gtk3-scrollbars',
+    targets = ('nextspace-native-scroller', 'nextspace-gtk-bootstrap', 'nextspace-gtk2-scrollbars', 'nextspace-gtk3-scrollbars',
                'nextspace-gtk4-scrollbars', 'nextspace-qt-scrollbars', 'nextspace-gtk3-geometry')
     logged(['cmake', '--build', str(build), '-j', '4', '--target', *targets], logs / 'adapters-build.log', env=env)
     shared_libraries(build, runtime, 'libnextspace-native-scroller.so*')
@@ -356,8 +384,13 @@ def stage_archive(revision):
             loader = 'Tests/Lima/preview_runtime.py'
             if loader not in changed:
                 replace(Path(__file__).with_name('preview_runtime.py'), project / loader)
+        if compositor or desktop:
+            stage_xwayland(runtime)
         build_engine_adapters(source, runtime, changed, output)
         stage_icons(source, project, work)
+        rime = source / 'Packaging/Sources/stage-rime-ice.py'
+        if rime.is_file():
+            subprocess.run([sys.executable, str(rime), str(runtime / 'rime-ice.zip')], check=True)
         for name in ICON_THEME_PACKAGES:
             deb = Path(f'/{name}.deb')
             replace(deb, runtime / 'toolkit-ui' / deb.name)

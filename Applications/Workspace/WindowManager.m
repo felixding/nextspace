@@ -8,14 +8,17 @@ NSArray *WSDesktopShortcutNames(void)
   return [NSArray arrayWithObjects:@"RaiseKey", @"LowerKey", @"GroupNextKey", @"GroupPrevKey",
     @"FocusNextKey", @"FocusPrevKey", @"NextWorkspaceKey", @"PrevWorkspaceKey",
     @"Desktop1Key", @"Desktop2Key", @"Desktop3Key", @"Desktop4Key", @"Desktop5Key",
-    @"Desktop6Key", @"Desktop7Key", @"Desktop8Key", @"Desktop9Key", @"Desktop10Key", nil];
+    @"Desktop6Key", @"Desktop7Key", @"Desktop8Key", @"Desktop9Key", @"Desktop10Key",
+    @"CaptureScreenKey", @"CopyScreenKey", @"CaptureAreaKey", @"CopyAreaKey", @"CaptureToolbarKey", nil];
 }
 NSDictionary *WSDefaultDesktopShortcuts(void)
 {
   NSArray *values = [NSArray arrayWithObjects:@"Command+Up", @"Command+Down", @"Command+Tab", @"Command+Shift+Tab",
     @"Command+grave", @"Command+Shift+grave", @"Control+Right", @"Control+Left",
     @"Control+1", @"Control+2", @"Control+3", @"Control+4", @"Control+5", @"Control+6",
-    @"Control+7", @"Control+8", @"Control+9", @"Control+0", nil];
+    @"Control+7", @"Control+8", @"Control+9", @"Control+0",
+    @"Command+Shift+3", @"Control+Command+Shift+3", @"Command+Shift+4",
+    @"Control+Command+Shift+4", @"Command+Shift+5", nil];
   return [NSDictionary dictionaryWithObjects:values forKeys:WSDesktopShortcutNames()];
 }
 

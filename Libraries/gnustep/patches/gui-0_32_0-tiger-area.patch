@@ -1,0 +1,337 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedTextAreaThemeForView:(NSScrollView *)view
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(textAreaThemeForView:)]&&
++    [theme performSelector:@selector(textAreaThemeForView:) withObject:view]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSScrollView.m
++++ b/Source/NSScrollView.m
+@@ -108,7 +108,29 @@
+ - (void) _themeDidActivate: (NSNotification*)notification;
+ @end
+ 
++@interface GSTheme (NXTTigerTextArea)
++- (GSTheme *)selectedTextAreaThemeForView:(NSScrollView *)view;
++- (BOOL)drawTextArea:(NSScrollView *)view;
++@end
++
+ @implementation NSScrollView
++
++- (BOOL)nxsThemedTextArea
++{
++  return [[GSTheme theme] selectedTextAreaThemeForView:self]!=nil;
++}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedTextArea]?NO:[super wantsDefaultClipping];
++}
++
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedTextArea]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-1,-1) toView:[self superview]]];
++}
+ 
+ /*
+  * Class variables
+@@ -1104,12 +1126,15 @@
+   CGFloat innerBorderWidth = [[NSUserDefaults standardUserDefaults]
+ 			      boolForKey: @"GSScrollViewNoInnerBorder"] ? 0.0 : 1.0;
+ 
++  BOOL aqua=[self nxsThemedTextArea];
++  CGFloat scrollerExtent=aqua?15.:scrollerWidth;
++  if(aqua){border=NSMakeSize(1,1);innerBorderWidth=0;}
+   const BOOL useBottomCorner = [[GSTheme theme] scrollViewUseBottomCorner];
+-  const BOOL overlapBorders = [[GSTheme theme] scrollViewScrollersOverlapBorders];
++  const BOOL overlapBorders = !aqua && [[GSTheme theme] scrollViewScrollersOverlapBorders];
+ 
+   style = NSInterfaceStyleForKey(@"NSScrollViewInterfaceStyle", nil);
+ 
+-  if (style == NSMacintoshInterfaceStyle
++  if (aqua || style == NSMacintoshInterfaceStyle
+     || style == NSWindows95InterfaceStyle)
+     {
+       verticalScrollerEdge = NSMaxXEdge;
+@@ -1200,7 +1225,7 @@
+       NSRect vertScrollerRect;
+ 
+       NSDivideRect (contentRect, &vertScrollerRect, &contentRect, 
+-        scrollerWidth, verticalScrollerEdge);
++        scrollerExtent, verticalScrollerEdge);
+ 
+       /* If the theme requests it, leave a square gap in the bottom-
+        * left (or bottom-right) corner where the horizontal and vertical
+@@ -1208,7 +1233,7 @@
+       if (_hasHorizScroller && !useBottomCorner)
+ 	{
+ 	  NSDivideRect (vertScrollerRect, NULL, &vertScrollerRect,
+-			scrollerWidth, bottomEdge);
++			scrollerExtent, bottomEdge);
+ 	}
+ 
+       /** Vertically expand the scroller by 1pt on each end */
+@@ -1237,7 +1262,7 @@
+       NSRect horizScrollerRect;
+       
+       NSDivideRect (contentRect, &horizScrollerRect, &contentRect, 
+-        scrollerWidth, bottomEdge);
++        scrollerExtent, bottomEdge);
+ 
+       /** Horizontall expand the scroller by 1pt on each end */
+       if (overlapBorders)
+@@ -1306,6 +1331,8 @@
+ 
+ - (void) drawRect: (NSRect)rect
+ {
++   GSTheme *aqua=[[GSTheme theme] selectedTextAreaThemeForView:self];
++   if(aqua&&[aqua drawTextArea:self])return;
+    [[GSTheme theme] drawScrollViewRect: rect
+ 		    inView: self];
+ }
+@@ -1378,6 +1405,7 @@
+ 
+ - (BOOL) isOpaque
+ {
++  if([self nxsThemedTextArea])return YES;
+   // FIXME: Only needs to be NO in a corner case,
+   // when [[GSTheme theme] scrollViewUseBottomCorner] is NO
+   // and the theme tile for the bottom corner is transparent.
+--- a/Source/NSClipView.m
++++ b/Source/NSClipView.m
+@@ -74,6 +74,16 @@
+    subview array. Deallocation, coding, etc of the view is then
+    handled by NSView
+ */
++@interface NSView (NXTTigerTextAreaOwner)
++- (BOOL)nxsThemedTextArea;
++@end
++
++static BOOL NXTTextAreaChild(NSView *view)
++{
++  NSView *owner=[view superview];
++  return [owner respondsToSelector:@selector(nxsThemedTextArea)]&&[owner nxsThemedTextArea];
++}
++
+ @implementation NSClipView
+ 
+ - (id) initWithFrame: (NSRect)frameRect
+@@ -254,7 +264,7 @@
+      scales. Redraw instead of mixing these with retained content. */
+   BOOL integralScale = fabs(scale - round(scale)) < 1e-7;
+ 
+-  if (_copiesOnScroll && _window && [_window gState] && integralMove && integralScale)
++  if (_copiesOnScroll && !NXTTextAreaChild(self) && _window && [_window gState] && integralMove && integralScale)
+     {
+       /* Copy the portion of the view that is common before and after
+          scrolling.  Then, document view needs to redraw the remaining
+@@ -458,6 +468,7 @@
+ 
+ - (void) drawRect: (NSRect)rect
+ {
++  if(NXTTextAreaChild(self))return;
+   if (_drawsBackground)
+     {
+       [_backgroundColor set];
+@@ -681,7 +692,7 @@
+ 
+ - (BOOL) isOpaque
+ {
+-  return _isOpaque;
++  return !NXTTextAreaChild(self)&&_isOpaque;
+ }
+ 
+ - (BOOL) isFlipped
+--- a/Source/NSScroller.m
++++ b/Source/NSScroller.m
+@@ -54,6 +54,16 @@
+ 
+ /**<p>TODO Description</p>
+  */
++@interface NSView (NXTTigerTextAreaOwner)
++- (BOOL)nxsThemedTextArea;
++@end
++
++static BOOL NXTTextAreaChild(NSView *view)
++{
++  NSView *owner=[view superview];
++  return [owner respondsToSelector:@selector(nxsThemedTextArea)]&&[owner nxsThemedTextArea];
++}
++
+ @implementation NSScroller
+ 
+ /*
+@@ -384,7 +394,7 @@
+ 
+ - (BOOL) isOpaque
+ {
+-  return YES;
++  return _scFlags.isEnabled||!NXTTextAreaChild(self);
+ }
+ 
+ - (id) initWithFrame: (NSRect)frameRect
+@@ -547,6 +557,11 @@
+     }
+ }
+ 
++- (BOOL) isEnabled
++{
++  return _scFlags.isEnabled;
++}
++
+ - (void) setEnabled: (BOOL)flag
+ {
+   if (_scFlags.isEnabled == flag)
+@@ -673,7 +688,7 @@
+   else
+     {
+       _scFlags.isHorizontal = NO;
+-      frameRect.size.width = [[self class] scrollerWidth];
++      frameRect.size.width = NXTTextAreaChild(self)?15.:[[self class] scrollerWidth];
+     }
+ 
+   [super setFrame: frameRect];
+@@ -1080,6 +1095,7 @@
+ {
+   if (!_scFlags.isEnabled)
+     {
++      if(NXTTextAreaChild(self))return;
+       NSRect rect1 = NSIntersectionRect(rect, NSInsetRect(_bounds,
+                                                   buttonsOffset, buttonsOffset));
+       [self drawKnobSlotInRect: rect1
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -202,6 +202,7 @@
+ 
+ @interface NSView (NXTTigerFieldEditor)
+ - (BOOL)nxsThemedSquareField;
++- (BOOL)nxsThemedTextArea;
+ @end
+ 
+ static NSView *NXTSquareFieldOwner(NSTextView *view)
+@@ -214,6 +215,20 @@
+ static BOOL NXTSquareFieldEditor(NSTextView *view)
+ {
+   return NXTSquareFieldOwner(view)!=nil;
++}
++
++static NSView *NXTTextAreaOwner(NSTextView *view)
++{
++  NSView *clip=[view superview];
++  NSView *owner=[clip superview];
++  if(![clip isKindOfClass:[NSClipView class]])return nil;
++  return [owner respondsToSelector:@selector(nxsThemedTextArea)]&&[owner nxsThemedTextArea]?owner:nil;
++}
++
++static NSView *NXTComposedTextOwner(NSTextView *view)
++{
++  NSView *field=NXTSquareFieldOwner(view);
++  return field?:NXTTextAreaOwner(view);
+ }
+ 
+ @implementation NSTextViewSharedData
+@@ -1667,6 +1682,7 @@
+ 
+ - (BOOL) isOpaque
+ {
++  if(NXTTextAreaOwner(self))return NO;
+   if (_tf.draws_background == NO
+       || _backgroundColor == nil
+       || [_backgroundColor alphaComponent] < 1.0)
+@@ -1856,6 +1872,13 @@
+ 
+ - (NSDictionary *) selectedTextAttributes
+ {
++  if(NXTTextAreaOwner(self)){
++    NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:_selectedTextAttributes?:@{}];
++    NSColor *color=[_window isKeyWindow]?[NSColor colorWithDeviceRed:181./255 green:213./255 blue:1 alpha:1]:
++      [NSColor colorWithDeviceWhite:212./255 alpha:1];
++    [attributes setObject:color forKey:NSBackgroundColorAttributeName];
++    return attributes;
++  }
+   if(NXTSquareFieldEditor(self)&&![_window isKeyWindow]){
+     NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:_selectedTextAttributes?:@{}];
+     [attributes setObject:[NSColor colorWithDeviceWhite:212./255 alpha:1] forKey:NSBackgroundColorAttributeName];
+@@ -4060,7 +4083,7 @@
+   /* TODO: This is here until the layout manager is working */
+   /* This is very important */
+   [super setNeedsDisplayInRect: rect];
+-  NSView *field=NXTSquareFieldOwner(self);
++  NSView *field=NXTComposedTextOwner(self);
+   if(field&&!NSIsEmptyRect(rect))[field setNeedsDisplay:YES];
+ }
+ 
+@@ -4096,6 +4119,15 @@
+  * the screen immediately.  This could only be needed to implement
+  * blinking insertion point - but even there, it could probably be
+  * done without. */
++- (NSRect)nxsTigerCaretRectInTextArea:(NSView *)area
++{
++  if(!NXTTextAreaOwner(self)||!_drawInsertionPointNow||![self shouldDrawInsertionPoint])return NSZeroRect;
++  NSRect caret=[self convertRect:_insertionPointRect toView:area];
++  NSRect visible=[self convertRect:[self visibleRect] toView:area];
++  if(!NSIntersectsRect(visible,caret))return NSZeroRect;
++  return caret;
++}
++
+ - (NSInteger)nxsTigerCaretXInField:(NSView *)field
+ {
+   if(!NXTSquareFieldEditor(self)||!_drawInsertionPointNow||![self shouldDrawInsertionPoint])return -1;
+@@ -4109,7 +4141,7 @@
+ 			    color: (NSColor *)color
+ 			 turnedOn: (BOOL)flag
+ {
+-  if (_window == nil || NXTSquareFieldEditor(self))
++  if (_window == nil || NXTComposedTextOwner(self))
+     {
+       return;
+     }
+@@ -4133,6 +4165,7 @@
+ 
+ - (void) drawViewBackgroundInRect: (NSRect)rect
+ {
++  if(NXTTextAreaOwner(self))return;
+   if (_tf.draws_background)
+     {
+       [_backgroundColor set];
+@@ -4379,7 +4412,10 @@
+ 	}
+     }
+ 
+-  if(!NSIsEmptyRect(new)&&NXTSquareFieldEditor(self))new.size.height=17.;
++  if(!NSIsEmptyRect(new)){
++    if(NXTSquareFieldEditor(self))new.size.height=17.;
++    else if(NXTTextAreaOwner(self))new.size.height=16.;
++  }
+ 
+   /* Handle hijacked insertion point (either set above when entering this
+      method or during the previous call to this method) */
+@@ -6443,7 +6479,7 @@
+   /* Because we are called by a timer which is independent of any
+      event processing in the gui runloop, we need to manually update
+      the window.  */
+-  NSView *field=NXTSquareFieldOwner(self);
++  NSView *field=NXTComposedTextOwner(self);
+   if(field)[[field window] displayIfNeeded];
+   else [self displayIfNeeded];
+ }
+@@ -6464,7 +6500,7 @@
+       NSWarnMLog(@"Starting insertion timer with existing one running");
+       [self _stopInsertionTimer];
+     }
+-  BOOL aqua=NXTSquareFieldEditor(self);
++  BOOL aqua=NXTComposedTextOwner(self)!=nil;
+   _insertionPointTimer = [NSTimer scheduledTimerWithTimeInterval: aqua?.56:.5
+                                                           target: self
+                                                         selector: @selector(_blink:)

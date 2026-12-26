@@ -1,0 +1,322 @@
+--- a/Source/NSDatePicker.m
++++ b/Source/NSDatePicker.m
+@@ -30,6 +30,7 @@
+ */
+ 
+ #import <Foundation/NSDate.h>
++#import <Foundation/NSCalendar.h>
+ #import <Foundation/NSString.h>
+ 
+ #import "AppKit/NSApplication.h"
+@@ -46,6 +47,10 @@
+ - (BOOL) _stepSelectedFieldBy: (NSInteger)delta;
+ - (void) _setHighlightedStepper: (NSInteger)direction;
+ - (BOOL) _showsCalendar;
++- (BOOL) _showsClock;
++- (BOOL) _selectMonthAtPoint: (NSPoint)point inRect: (NSRect)frame ofView: (NSView *)view;
++- (NSCalendarUnit) _clockHandAtPoint: (NSPoint)point inRect: (NSRect)frame;
++- (BOOL) _moveClockHand: (NSCalendarUnit)unit toPoint: (NSPoint)point inRect: (NSRect)frame;
+ - (BOOL) _selectDayAtPoint: (NSPoint)point
+                     inRect: (NSRect)frame
+                     ofView: (NSView *)view;
+@@ -111,6 +116,34 @@
+ 
+   point = [self convertPoint: [theEvent locationInWindow] fromView: nil];
+   before = AUTORELEASE(RETAIN([cell dateValue]));
++  if ([cell _showsCalendar] && [cell _selectMonthAtPoint:point inRect:_bounds ofView:self])
++    {
++      [[self window] makeFirstResponder:self];
++      [self setNeedsDisplay:YES];
++      [self sendAction:[self action] to:[self target]];
++      return;
++    }
++  NSCalendarUnit hand = [cell _showsClock] ? [cell _clockHandAtPoint:point inRect:_bounds] : 0;
++  if (hand)
++    {
++      [[self window] makeFirstResponder:self];
++      NSEvent *event = theEvent;
++      do
++        {
++          point = [self convertPoint:[event locationInWindow] fromView:nil];
++          if ([cell _moveClockHand:hand toPoint:point inRect:_bounds])
++            {
++              [self setNeedsDisplay:YES];
++              [self sendAction:[self action] to:[self target]];
++              [self displayIfNeeded];
++            }
++          if ([event type] == NSLeftMouseUp) break;
++          event = [NSApp nextEventMatchingMask:NSLeftMouseDraggedMask | NSLeftMouseUpMask
++              untilDate:[NSDate distantFuture] inMode:NSEventTrackingRunLoopMode dequeue:YES];
++        }
++      while (event);
++      return;
++    }
+   if ([cell _showsCalendar])
+     {
+       if (![cell _selectDayAtPoint: point inRect: _bounds ofView: self])
+--- a/Source/NSDatePickerCell.m
++++ b/Source/NSDatePickerCell.m
+@@ -58,6 +58,7 @@
+ - (void) _updateDateFormat;
+ - (NSArray *) _editableFields;
+ - (NSCalendar *) _pickerCalendar;
++- (NSArray *) _weekdayInitials;
+ - (NSRange) _rangeOfFieldAtIndex: (NSInteger)wanted
+                         inString: (NSString *)text;
+ - (void) _setSelectedFieldIndex: (NSInteger)index;
+@@ -824,7 +825,12 @@
+   NSSize size = [@"88" sizeWithAttributes:
+     [NSDictionary dictionaryWithObject: font forKey: NSFontAttributeName]];
+ 
+-  size.width = ceil(size.width) + 8.0;
++  for (NSString *weekday in [self _weekdayInitials])
++    {
++      size.width = MAX(size.width, [weekday sizeWithAttributes:
++        [NSDictionary dictionaryWithObject: font forKey: NSFontAttributeName]].width);
++    }
++  size.width = ceil(size.width) + 6.0;
+   size.height = ceil([font boundingRectForFont].size.height) + 2.0;
+ 
+   return size;
+@@ -844,11 +850,9 @@
+ {
+   NSRect calendar = frame;
+ 
+-  if ([self _showsClock])
+-    {
+-      calendar.size.width = [self _calendarSize].width;
+-    }
+-
++  CGFloat width = MIN(NSWidth(frame), [self _calendarSize].width);
++  if (![self _showsClock]) calendar.origin.x += (NSWidth(frame) - width) / 2;
++  calendar.size.width = width;
+   return calendar;
+ }
+ 
+@@ -1033,21 +1037,52 @@
+   [text drawAtPoint: at withAttributes: attributes];
+ }
+ 
++- (NSRect) _monthHeaderInFrame: (NSRect)frame ofView: (NSView *)view
++{
++  NSRect header = [self _calendarFrameForFrame: frame];
++  header.size.height = [self _dayCellSize].height;
++  if (![view isFlipped]) header.origin.y = NSMaxY(frame) - NSHeight(header);
++  return header;
++}
++
++- (BOOL) _selectMonthAtPoint: (NSPoint)point inRect: (NSRect)frame ofView: (NSView *)view
++{
++  NSRect header = [self _monthHeaderInFrame: frame ofView: view];
++  if (!NSMouseInRect(point, header, [view isFlipped])) return NO;
++  CGFloat width = NSHeight(header);
++  NSInteger direction = point.x < NSMinX(header) + width ? -1 :
++      point.x >= NSMaxX(header) - width ? 1 : 0;
++  if (!direction || ![self dateValue]) return NO;
++  NSDateComponents *step = AUTORELEASE([[NSDateComponents alloc] init]);
++  [step setMonth: direction];
++  NSDate *next = [[self _pickerCalendar] dateByAddingComponents: step toDate: [self dateValue] options: 0];
++  if (next) [self setDateValue: next];
++  return next != nil;
++}
++
+ - (void) _drawCalendarInFrame: (NSRect)frame ofView: (NSView *)view
+ {
+   NSDictionary *attributes = [self _dayAttributes];
+-  NSRect calendar = [self _calendarFrameForFrame: frame];
+-  NSSize day = [self _dayCellSize];
+   NSArray *initials = [self _weekdayInitials];
+   NSCalendar *cal = [self _pickerCalendar];
+   NSInteger first = (NSInteger)[cal firstWeekday];
+   NSRect row;
+   NSInteger index;
+ 
+-  row = NSMakeRect(NSMinX(calendar), 0.0, NSWidth(calendar), day.height);
+-  row.origin.y = [view isFlipped] ? NSMinY(calendar)
+-    : NSMaxY(calendar) - day.height;
+-  drawCentred([self _monthTitle], row, attributes);
++  row = [self _monthHeaderInFrame: frame ofView: view];
++  NSRect title = NSInsetRect(row, NSHeight(row), 0);
++  drawCentred([self _monthTitle], title, attributes);
++  [[self isEnabled] ? [NSColor controlTextColor] : [NSColor disabledControlTextColor] set];
++  for (NSInteger direction = -1; direction <= 1; direction += 2)
++    {
++      CGFloat x = direction < 0 ? NSMinX(row) + NSHeight(row) / 2 : NSMaxX(row) - NSHeight(row) / 2;
++      CGFloat y = NSMidY(row);
++      NSBezierPath *arrow = [NSBezierPath bezierPath];
++      [arrow moveToPoint: NSMakePoint(x + direction * 3, y)];
++      [arrow lineToPoint: NSMakePoint(x - direction * 3, y + 4)];
++      [arrow lineToPoint: NSMakePoint(x - direction * 3, y - 4)];
++      [arrow closePath]; [arrow fill];
++    }
+ 
+   for (index = 0; index < 7; index++)
+     {
+@@ -1088,53 +1123,96 @@
+     }
+ }
+ 
++static NSPoint clockPoint(NSRect clock, double angle, CGFloat length, BOOL flipped)
++{
++  return NSMakePoint(NSMidX(clock) + sin(angle) * length,
++      NSMidY(clock) + (flipped ? -1 : 1) * cos(angle) * length);
++}
++
+ - (void) _drawClockInFrame: (NSRect)frame
+ {
+   NSRect clock = [self _clockFrameForFrame: frame];
+-  CGFloat size = MIN(NSWidth(clock), NSHeight(clock)) - 4.0;
++  CGFloat radius = (MIN(NSWidth(clock), NSHeight(clock)) - 6) / 2;
++  if (radius <= 0 || ![self dateValue]) return;
++  BOOL flipped = [[self controlView] isFlipped];
+   NSPoint centre = NSMakePoint(NSMidX(clock), NSMidY(clock));
++  NSBezierPath *face = [NSBezierPath bezierPathWithOvalInRect:
++      NSMakeRect(centre.x - radius, centre.y - radius, radius * 2, radius * 2)];
++  [[NSColor textBackgroundColor] set]; [face fill];
++  [[NSColor controlDarkShadowColor] set]; [face stroke];
++  NSDictionary *attributes = @{NSFontAttributeName: [NSFont systemFontOfSize: MAX(7, radius * .19)],
++      NSForegroundColorAttributeName: [NSColor textColor]};
++  for (NSInteger i = 0; i < 60; i++)
++    {
++      double angle = i * M_PI / 30;
++      CGFloat innerRadius = radius * (i % 5 ? .91 : .86);
++      [[NSColor controlDarkShadowColor] set];
++      [NSBezierPath strokeLineFromPoint: clockPoint(clock, angle, radius * .96, flipped)
++          toPoint: clockPoint(clock, angle, innerRadius, flipped)];
++      if (i % 5 == 0 && radius >= 32)
++        {
++          NSPoint numeral = clockPoint(clock, angle, radius * .73, flipped);
++          NSString *value = [NSString stringWithFormat: @"%ld", (long)(i ? i / 5 : 12)];
++          NSSize size = [value sizeWithAttributes: attributes];
++          [value drawAtPoint: NSMakePoint(numeral.x - size.width / 2, numeral.y - size.height / 2)
++              withAttributes: attributes];
++        }
++    }
++  NSDateComponents *parts = [[self _pickerCalendar] components:
++      NSCalendarUnitHour | NSCalendarUnitMinute | NSCalendarUnitSecond fromDate: [self dateValue]];
++  double minute = ([parts minute] + [parts second] / 60.0) * M_PI / 30;
++  double hour = ([parts hour] % 12) * M_PI / 6 + minute / 12;
++  NSBezierPath *hands = [NSBezierPath bezierPath];
++  [hands setLineCapStyle: NSRoundLineCapStyle];
++  [hands setLineWidth: MAX(2, radius * .045)];
++  [hands moveToPoint: centre]; [hands lineToPoint: clockPoint(clock, hour, radius * .49, flipped)];
++  [hands moveToPoint: centre]; [hands lineToPoint: clockPoint(clock, minute, radius * .78, flipped)];
++  [[NSColor textColor] set]; [hands stroke];
++  if ((_datePickerElements & NSHourMinuteSecondDatePickerElementFlag) == NSHourMinuteSecondDatePickerElementFlag)
++    {
++      [[NSColor redColor] set];
++      [NSBezierPath strokeLineFromPoint: centre toPoint: clockPoint(clock, [parts second] * M_PI / 30, radius * .83, flipped)];
++    }
++  [[NSColor textColor] set];
++  [[NSBezierPath bezierPathWithOvalInRect: NSMakeRect(centre.x - 2, centre.y - 2, 4, 4)] fill];
++}
++
++- (NSCalendarUnit) _clockHandAtPoint: (NSPoint)point inRect: (NSRect)frame
++{
++  NSRect clock = [self _clockFrameForFrame: frame];
++  CGFloat radius = (MIN(NSWidth(clock), NSHeight(clock)) - 6) / 2;
++  CGFloat distance = hypot(point.x - NSMidX(clock), point.y - NSMidY(clock));
++  if (radius <= 0 || distance < 3 || distance > radius) return 0;
++  if (distance < radius * .57) return NSCalendarUnitHour;
++  // The tip of the second hand is distinct from the minute hand.
++  if ((_datePickerElements & NSHourMinuteSecondDatePickerElementFlag) == NSHourMinuteSecondDatePickerElementFlag)
++    {
++      NSDateComponents *parts = [[self _pickerCalendar] components:NSCalendarUnitSecond fromDate:[self dateValue]];
++      NSPoint tip = clockPoint(clock, [parts second] * M_PI / 30, radius * .83, [[self controlView] isFlipped]);
++      if (hypot(point.x - tip.x, point.y - tip.y) < 5) return NSCalendarUnitSecond;
++    }
++  return NSCalendarUnitMinute;
++}
++
++- (BOOL) _moveClockHand: (NSCalendarUnit)unit toPoint: (NSPoint)point inRect: (NSRect)frame
++{
++  NSRect clock = [self _clockFrameForFrame: frame];
++  CGFloat dx = point.x - NSMidX(clock), dy = point.y - NSMidY(clock);
++  if (hypot(dx, dy) < 3 || ![self dateValue]) return NO;
++  if ([[self controlView] isFlipped]) dy = -dy;
++  CGFloat angle = atan2(dx, dy);
+   NSCalendar *calendar = [self _pickerCalendar];
+-  NSDateComponents *parts;
+-  NSBezierPath *face;
+-  CGFloat hour;
+-  CGFloat minute;
+-  NSInteger index;
+-
+-  if (size <= 0.0 || [self dateValue] == nil)
+-    {
+-      return;
+-    }
+-
+-  face = [NSBezierPath bezierPathWithOvalInRect:
+-    NSMakeRect(centre.x - size / 2.0, centre.y - size / 2.0, size, size)];
+-  [[NSColor controlBackgroundColor] set];
+-  [face fill];
+-  [[NSColor controlDarkShadowColor] set];
+-  [face stroke];
+-
+-  for (index = 0; index < 12; index++)
+-    {
+-      CGFloat angle = index * M_PI / 6.0;
+-      NSPoint from = NSMakePoint(centre.x + sin(angle) * size * 0.45,
+-                                 centre.y + cos(angle) * size * 0.45);
+-      NSPoint to = NSMakePoint(centre.x + sin(angle) * size * 0.40,
+-                               centre.y + cos(angle) * size * 0.40);
+-
+-      [NSBezierPath strokeLineFromPoint: from toPoint: to];
+-    }
+-
+-  parts = [calendar components: NSCalendarUnitHour | NSCalendarUnitMinute
+-                      fromDate: [self dateValue]];
+-  minute = [parts minute] * M_PI / 30.0;
+-  hour = ([parts hour] % 12) * M_PI / 6.0 + minute / 12.0;
+-  [NSBezierPath strokeLineFromPoint: centre
+-                            toPoint: NSMakePoint(
+-                              centre.x + sin(hour) * size * 0.25,
+-                              centre.y + cos(hour) * size * 0.25)];
+-  [NSBezierPath strokeLineFromPoint: centre
+-                            toPoint: NSMakePoint(
+-                              centre.x + sin(minute) * size * 0.38,
+-                              centre.y + cos(minute) * size * 0.38)];
++  NSDateComponents *components = [calendar components:unit fromDate:[self dateValue]];
++  NSInteger period = unit == NSCalendarUnitHour ? 12 : 60;
++  NSInteger target = ((NSInteger)round(angle * period / (2 * M_PI)) + period) % period;
++  NSInteger current = [components valueForComponent:unit] % period;
++  NSInteger delta = (target - current + period + period / 2) % period - period / 2;
++  if (!delta) return NO;
++  NSDateComponents *step = AUTORELEASE([[NSDateComponents alloc] init]);
++  [step setValue:delta forComponent:unit];
++  NSDate *changed = [calendar dateByAddingComponents:step toDate:[self dateValue] options:0];
++  if (changed) [self setDateValue:changed];
++  return changed != nil;
+ }
+ 
+ /* The day of the month the point falls on, keeping the time of day the
+--- a/Source/NSComboBoxCell.m
++++ b/Source/NSComboBoxCell.m
+@@ -193,9 +193,11 @@
+   return self;
+ }
+ 
+-- (BOOL) canBecomeKeyWindow 
+-{ 
+-  return YES; 
++- (BOOL) canBecomeKeyWindow
++{
++  // The list belongs to the editing control; its nested event loop handles
++  // selection and cancellation without interrupting the field editor.
++  return NO;
+ }
+ 
+ - (void)dealloc
+@@ -455,7 +457,10 @@
+ - (void) reloadData
+ {
+   [_tableView reloadData];
+-  [self selectItemAtIndex: [_cell indexOfSelectedItem]];
++  NSInteger selected = [_cell indexOfSelectedItem];
++  [self selectItemAtIndex: selected];
++  if (selected >= 0 && selected < [_tableView numberOfRows])
++    [_tableView scrollRowToVisible: selected];
+ }
+ 
+ - (void) noteNumberOfItemsChanged

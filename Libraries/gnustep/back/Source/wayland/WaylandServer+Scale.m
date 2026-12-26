@@ -1,6 +1,7 @@
 /* Fractional backing density and logical output geometry. LGPL-2.0-or-later. */
 #include "wayland/WaylandServer.h"
 #include <AppKit/AppKit.h>
+#include <math.h>
 
 @interface NSWindow (WaylandBacking)
 - (void)_backendBackingScaleDidChange:(CGFloat)oldScale;
@@ -38,6 +39,28 @@ static void enter(void *data, struct wl_surface *surface, struct wl_output *obje
 static void leave(void *data, struct wl_surface *surface, struct wl_output *output) {}
 static const struct wl_surface_listener surface_listener = {.enter = enter, .leave = leave};
 
+/* Native window opacity is double-buffered Wayland surface state. The
+ * compositor handles it without rewriting retained or in-flight pixels. */
+void WaylandApplyWindowAlpha(struct window *w, double alpha, BOOL commit)
+{
+  if (!w->surface || !w->wlconfig->alpha_manager) return;
+  if (!isfinite(alpha)) alpha = 1;
+  uint32_t multiplier = (uint32_t)llround(fmin(1, fmax(0, alpha)) * UINT32_MAX);
+  if (!w->alpha_modifier) {
+    if (multiplier == UINT32_MAX) return;
+    w->alpha_modifier = wp_alpha_modifier_v1_get_surface(w->wlconfig->alpha_manager, w->surface);
+    if (!w->alpha_modifier) return;
+    w->alpha_multiplier = UINT32_MAX;
+  }
+  if (multiplier == w->alpha_multiplier) return;
+  wp_alpha_modifier_surface_v1_set_multiplier(w->alpha_modifier, multiplier);
+  w->alpha_multiplier = multiplier;
+  if (commit && w->configured) {
+    wl_surface_commit(w->surface);
+    wl_display_flush(w->wlconfig->display);
+  }
+}
+
 void WaylandSetupSurface(struct window *w)
 {
   wl_surface_set_user_data(w->surface, w);
@@ -50,10 +73,16 @@ void WaylandSetupSurface(struct window *w)
     wp_fractional_scale_v1_add_listener(w->fractional_scale, &fractional_listener, w);
   }
   if (!w->viewport) WaylandSetScale(w, w->scale120);
+  NSWindow *native = GSWindowWithNumber(w->window_id);
+  if (native) WaylandApplyWindowAlpha(w, [native alphaValue], NO);
 }
 
 void WaylandDestroySurface(struct window *w)
 {
+  if (w->shortcut_inhibitor) {
+    zwp_keyboard_shortcuts_inhibitor_v1_destroy(w->shortcut_inhibitor);
+    w->shortcut_inhibitor = NULL;
+  }
   WaylandAbandonColorPick(w->wlconfig, w->window_id);
   if (w->activation_token) {
     xdg_activation_token_v1_destroy(w->activation_token); w->activation_token = NULL;
@@ -70,6 +99,8 @@ void WaylandDestroySurface(struct window *w)
   free(w->preferred_output_name); w->preferred_output_name = NULL;
   if (w->fractional_scale) wp_fractional_scale_v1_destroy(w->fractional_scale);
   if (w->viewport) wp_viewport_destroy(w->viewport);
+  if (w->alpha_modifier) wp_alpha_modifier_surface_v1_destroy(w->alpha_modifier);
+  w->alpha_modifier = NULL;
   if (w->surface) wl_surface_destroy(w->surface);
   w->fractional_scale = NULL; w->viewport = NULL; w->surface = NULL;
   w->server_frame = w->wants_server_frame = NO;

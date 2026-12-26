@@ -1,0 +1,226 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedStepperThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(stepperThemeForCell:)]&&
++    [theme performSelector:@selector(stepperThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedScrollerTheme
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSStepperCell.m
++++ b/Source/NSStepperCell.m
+@@ -37,6 +37,16 @@
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GSGuiPrivate.h"
+ 
++@interface GSTheme (NXTTigerStepper)
++- (GSTheme *)selectedStepperThemeForCell:(NSCell *)cell;
++- (NSSize)stepperSizeForCell:(NSCell *)cell;
++- (BOOL)drawStepper:(NSStepperCell *)cell frame:(NSRect)frame view:(NSView *)view
++            pressed:(int)pressed;
++@end
++@interface NSCell (NXTTigerStepperAction)
++- (BOOL)_sendActionFrom:(id)sender;
++@end
++
+ @interface NSStepperCell (Private)
+ - (void) _increment;
+ - (void) _decrement;
+@@ -162,9 +172,31 @@
+   _valueWraps = valueWraps;
+ }
+ 
++- (BOOL)_nxsDrawStepper:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[[GSTheme theme] selectedStepperThemeForCell:self];
++  if(!theme)return NO;
++  [self setControlView:view];
++  return [theme drawStepper:self frame:frame view:view
++                    pressed:highlightUp?1:highlightDown?2:0];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if(![self _nxsDrawStepper:frame inView:view])
++    [super drawWithFrame:frame inView:view];
++}
++
++- (NSSize)cellSizeForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[[GSTheme theme] selectedStepperThemeForCell:self];
++  return theme?[theme stepperSizeForCell:self]:[super cellSizeForBounds:bounds];
++}
++
+ - (void) drawInteriorWithFrame: (NSRect)cellFrame
+ 			inView: (NSView*)controlView
+ {
++  if([self _nxsDrawStepper:cellFrame inView:controlView])return;
+   [[GSTheme theme] drawStepperCell: self
+                    withFrame: cellFrame
+                    inView: controlView
+@@ -175,7 +207,70 @@
+ - (void) getPeriodicDelay: (float*)delay interval: (float*)interval
+ {
+   *delay = 0.5;
+-  *interval = 0.025;
++  *interval = [[GSTheme theme] selectedStepperThemeForCell:self]?0.1:0.025;
++}
++
++static int nxsStepperDirection(NSView *view,NSRect frame,NSPoint point)
++{
++  if(![view mouse:point inRect:frame])return 0;
++  BOOL up=[view isFlipped]?point.y<=NSMidY(frame):point.y>=NSMidY(frame);
++  return up?1:-1;
++}
++
++- (void)nxsStepInDirection:(int)direction
++{
++  if(!direction)return;
++  double value=[self doubleValue]+direction*[self increment];
++  if(value>[self maxValue])value=[self valueWraps]?[self minValue]:[self maxValue];
++  if(value<[self minValue])value=[self valueWraps]?[self maxValue]:[self minValue];
++  [self setDoubleValue:value];
++}
++
++- (void)nxsStepperHighlight:(int)direction view:(NSView *)view
++{
++  highlightUp=direction>0;highlightDown=direction<0;
++  [self setHighlighted:direction!=0];
++  [view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++}
++
++- (BOOL)_nxsTrackStepper:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view
++{
++  if(![self isEnabled]||[event type]!=NSLeftMouseDown)return NO;
++  NSPoint point=[view convertPoint:[event locationInWindow] fromView:nil];
++  int direction=nxsStepperDirection(view,frame,point);
++  if(!direction)return NO;
++  BOOL repeat=[self autorepeat],inside=YES,up=NO;
++  unsigned int mask=NSLeftMouseDraggedMask|NSLeftMouseUpMask;
++  RETAIN(self);RETAIN(view);
++  @try {
++    [self nxsStepperHighlight:direction view:view];
++    if(repeat){
++      [NSEvent startPeriodicEventsAfterDelay:.5 withPeriod:.1];mask|=NSPeriodicMask;
++      [self nxsStepInDirection:direction];[self _sendActionFrom:view];
++    }
++    for(;;){
++      NSEvent *next=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++                             inMode:NSEventTrackingRunLoopMode dequeue:YES];
++      if(!next||![self isEnabled]||![view window])break;
++      if([next type]!=NSPeriodic)
++        point=[view convertPoint:[next locationInWindow] fromView:nil];
++      BOOL now=nxsStepperDirection(view,frame,point)==direction;
++      if(now!=inside){inside=now;[self nxsStepperHighlight:inside?direction:0 view:view];}
++      if([next type]==NSLeftMouseUp){up=YES;break;}
++      if(repeat&&[next type]==NSPeriodic){
++        if(inside)[self nxsStepInDirection:direction];
++        [self _sendActionFrom:view];
++      }
++    }
++    if(!repeat&&up&&inside&&[self isEnabled]){
++      [self nxsStepInDirection:direction];[self _sendActionFrom:view];
++    }
++  } @finally {
++    if(repeat)[NSEvent stopPeriodicEvents];
++    [self nxsStepperHighlight:0 view:view];
++    RELEASE(view);RELEASE(self);
++  }
++  return up;
+ }
+ 
+ - (BOOL) trackMouse: (NSEvent*)theEvent
+@@ -183,6 +278,8 @@
+ 	     ofView: (NSView*)controlView
+        untilMouseUp: (BOOL)flag
+ {
++  if([[GSTheme theme] selectedStepperThemeForCell:self])
++    return [self _nxsTrackStepper:theEvent frame:cellFrame view:controlView];
+   NSPoint location = [theEvent locationInWindow];
+   NSPoint point = [controlView convertPoint: location fromView: nil];
+   NSPoint last_point = point;
+@@ -349,6 +446,8 @@
+ 
+ - (NSSize) cellSize
+ {
++  GSTheme *theme=[[GSTheme theme] selectedStepperThemeForCell:self];
++  if(theme)return [theme stepperSizeForCell:self];
+   NSRect upRect = [[GSTheme theme]
+                     stepperUpButtonRectWithFrame: [_control_view bounds]];
+   NSRect downRect = [[GSTheme theme]
+--- a/Source/NSStepper.m
++++ b/Source/NSStepper.m
+@@ -29,6 +29,17 @@
+ #import "AppKit/NSStepper.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSStepperCell.h"
++#import "GNUstepGUI/GSTheme.h"
++#import "AppKit/NSWindow.h"
++#import <math.h>
++
++@interface GSTheme (NXTTigerStepperControl)
++- (GSTheme *)selectedStepperThemeForCell:(NSCell *)cell;
++@end
++@interface NSStepperCell (NXTTigerStepperControl)
++- (void)nxsStepInDirection:(int)direction;
++- (BOOL)_sendActionFrom:(id)sender;
++@end
+ 
+ //
+ // class variables
+@@ -91,6 +102,48 @@
+   return NO;
+ }
+ 
++- (BOOL)nxsThemedStepper
++{
++  return [[GSTheme theme] selectedStepperThemeForCell:_cell]!=nil;
++}
++
++- (BOOL)isOpaque
++{
++  return [self nxsThemedStepper]?NO:[super isOpaque];
++}
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedStepper]?NO:[super wantsDefaultClipping];
++}
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedStepper]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:
++     [self convertRect:NSInsetRect([self bounds],-1,-1) toView:[self superview]]];
++}
++
++- (BOOL)nxsAccessibilityStep:(BOOL)increment
++{
++  if(![self isEnabled]||![self nxsThemedStepper])return NO;
++  [(NSStepperCell *)_cell nxsStepInDirection:increment?1:-1];
++  [_cell _sendActionFrom:self];return YES;
++}
++
++- (BOOL)nxsAccessibilitySetValue:(double)value
++{
++  if(![self isEnabled]||![self nxsThemedStepper]||!isfinite(value)||
++     value<[self minValue]||value>[self maxValue])return NO;
++  [self setDoubleValue:value];[_cell _sendActionFrom:self];return YES;
++}
++
++- (NSRect)nxsStepperPart:(BOOL)increment
++{
++  NSRect r=[self bounds];r.size.height/=2;
++  if(increment!=[self isFlipped])r.origin.y+=r.size.height;
++  return r;
++}
++
+ - (BOOL) acceptsFirstMouse: (NSEvent *)theEvent
+ {
+   return YES;

@@ -1,0 +1,39 @@
+--- a/Source/NSProgressIndicator.m
++++ b/Source/NSProgressIndicator.m
+@@ -143,11 +143,34 @@
+ - (BOOL)accessibilityIsAttributeSettable:(NSString *)name {return NO;}
+ - (NSArray *)accessibilityActionNames {return @[];}
+ 
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedProgress]?NO:[super wantsDefaultClipping];
++}
++
++- (void)_nxsInvalidateProgressBacking
++{
++  if([self nxsThemedProgress]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect:NSInsetRect([self bounds],-1,-1) toView:[self superview]]];
++}
++
+ - (void)setNeedsDisplay:(BOOL)flag
+ {
+   [super setNeedsDisplay:flag];
+-  if(flag&&[self nxsThemedProgress]&&[self superview])
+-    [[self superview] setNeedsDisplayInRect:[self convertRect:[self bounds] toView:[self superview]]];
++  if(flag)[self _nxsInvalidateProgressBacking];
++}
++
++- (void)setHidden:(BOOL)flag
++{
++  if(flag!=[self isHidden])[self _nxsInvalidateProgressBacking];
++  [super setHidden:flag];
++}
++
++- (void)setFrameSize:(NSSize)size
++{
++  if(!NSEqualSizes(size,[self frame].size))[self _nxsInvalidateProgressBacking];
++  [super setFrameSize:size];
+ }
+ 
+ - (void)_nxsProgressIdler:(NSTimer *)timer

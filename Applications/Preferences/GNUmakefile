@@ -13,43 +13,14 @@ PACKAGE_NAME = Preferences
 APP_NAME = Preferences
 $(APP_NAME)_APPLICATION_ICON = Mask.tiff
 
-SUBPROJECTS = \
-	Modules/Localization \
-	Modules/Date \
-	Modules/Font \
-	Modules/Display \
-	Modules/Screen \
-	Modules/Keyboard \
-	Modules/Mouse \
-	Modules/Network \
-	Modules/Sharing \
-	Modules/Sound \
-	Modules/Services \
-	Modules/Expert
-#	Modules/Menu \
-#	Modules/Password \
-#	Modules/Power
+PANES = Localization Date Font Display Screen Keyboard Mouse Trackpad Printers \
+	Network Bluetooth Sharing Accounts Sound Services Expert
+SUBPROJECTS = $(addprefix Modules/,$(PANES))
 
 #
 # Resource files
 #
-$(APP_NAME)_RESOURCE_FILES = \
-	PaneIcons \
-	Modules/Localization/Localization.preferences \
-	Modules/Date/Date.preferences \
-	Modules/Font/Font.preferences \
-	Modules/Display/Display.preferences \
-	Modules/Screen/Screen.preferences \
-	Modules/Keyboard/Keyboard.preferences \
-	Modules/Mouse/Mouse.preferences \
-	Modules/Network/Network.preferences \
-	Modules/Sharing/Sharing.preferences \
-	Modules/Sound/Sound.preferences \
-	Modules/Services/Services.preferences \
-	Modules/Expert/Expert.preferences
-#	Modules/Menu/Menu.preferences \
-#	Modules/Password/Password.preferences \
-#	Modules/Power/Power.preferences
+$(APP_NAME)_RESOURCE_FILES = PaneIcons $(foreach pane,$(PANES),Modules/$(pane)/$(pane).preferences)
 
 #
 # Localization
@@ -66,21 +37,13 @@ $(APP_NAME)_LOCALIZED_RESOURCE_FILES = \
 #
 # Header files
 #
-$(APP_NAME)_HEADER_FILES = Prefernces.h
+$(APP_NAME)_HEADER_FILES = Preferences.h
 $(APP_NAME)_HEADER_FILES_INSTALL_DIR = $(GNUSTEP_SYSTEM_HEADERS)/apps
 
 #
 # Class files
 #
-$(APP_NAME)_OBJC_FILES = \
-AppController.m \
-PrefsController.m
-
-#
-# Other sources
-#
-$(APP_NAME)_OBJC_FILES += \
-Preferences_main.m 
+$(APP_NAME)_OBJC_FILES = AppController.m PrefsController.m PrefsControls.m Preferences_main.m
 
 #
 # Makefiles

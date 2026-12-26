@@ -1,0 +1,5110 @@
+{
+  "name": "image-well",
+  "model": "native-raster",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.image_well_reference",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "stock_defaults": {
+    "style": 0,
+    "scaling": 0,
+    "alignment": 0,
+    "editable": 0,
+    "enabled": 1,
+    "allows": 1,
+    "focusable": 1,
+    "animates": 1
+  },
+  "stock_defaults_original": {
+    "path": ".aqua-tab-input/stock-image-well/defaults-blue.png",
+    "animates": 1
+  },
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/ImageWellRenderer.c": "ef58f769704a34e96fce32989e0f84c3c53248514fb630c818b35a073d316cb0",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c": "11e27c320333badb5ad4ff8bcef9ea7cffd91e2394a309f88faad749a0202717",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/ImageWellRenderer.h": "f17f4f6670e8e8905486b90de6efa7347d10fffa2d2747f1d6a1f31709a1afc7",
+    "Libraries/NativeUI/Tiger/Fitted/image_well_cap_parameters.h": "0f65ffd14c8b0562d6ce26ff002e486e4c720518fe5c91f2843dcefdd84ecf5a",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.h": "c25e87db6081ba06742f4e49ead7777ddd361ad5e9d65433af51b21e8b82802d",
+    "Libraries/NativeUI/Tiger/Fitted/level_marks_cap_parameters.h": "ce4777625a7c161dec1f3e49df526415e7a3bc59721a177a9522b9d81e037123",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/image_well_reference.py": "181b6179f44d663bab2f525de77073e09dcbdc718b6de7f43a1ea6c80b89b9fa",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/image-well-materials.json": "0806850815fbb9a5cbcd25121598f9efc9285185b6a80040355dd15ceb24908b",
+    "Tests/Tiger/Fitting/guest_image_well.py": "dd555374e699c4b7b8cc3a9c85fa8a08598a1a221d9d43d0e56739e2e4d47853",
+    "Tests/Tiger/Fitting/probes/image-well-native.m": "58967295985686a94cbcc206575607723f624d217d769734b729e550e4b8611e",
+    "Tests/Tiger/Fitting/probes/image-well-original.m": "9a70cabffc65a10b878afc6f72baca1c4cba36af04d8cb5220f02a9b10e402a8",
+    "Tests/Tiger/image-well-metrics.c": "ef6f4b6a645cb4b753076e5d69fea85cf7496dc53b6e0d670bc8ae72a7425f25",
+    "Libraries/gnustep/patches/gui-0_32_0-tiger-image-well.patch": "9cda11827919d6ba07a3dd1ab0dac4149b8cd1ea915a8965677159b2e05d9c65",
+    "Tests/Tiger/Fitting/registered_layer_installed.py": "42fecc8fd5d6fc7be141358593afb268c0688288da31e35a51f6c74350dfd156",
+    "Applications/Review/ImageWindow.m": "3ac8ee6150e032b10df44602424b4dbe0ff2e3c87d600c22cc275165cda939dc"
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-image-well-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_none_normal_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_highlighted_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_disabled_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_compact_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_minimum_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_cramped_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_normal_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_highlighted_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_disabled_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_compact_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_minimum_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_cramped_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_normal_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_highlighted_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_disabled_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_normal_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_highlighted_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_disabled_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_normal_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_highlighted_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_disabled_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_normal_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_highlighted_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_disabled_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_compact_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_minimum_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_cramped_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_normal_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_highlighted_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_disabled_black_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_normal_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_highlighted_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_disabled_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_normal_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_highlighted_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_disabled_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_minimum_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_cramped_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_minimum_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_cramped_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_normal_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_highlighted_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_disabled_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_compact_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_minimum_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_cramped_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_normal_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_highlighted_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_disabled_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_compact_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_minimum_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_cramped_neutral_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_focused_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_focused_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_normal_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_highlighted_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_disabled_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_none_compact_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_normal_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_highlighted_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_disabled_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_photo_compact_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_normal_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_highlighted_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_disabled_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_gray_compact_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_normal_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_highlighted_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_disabled_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_groove_compact_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_normal_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_highlighted_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_disabled_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_button_compact_image_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_focus",
+        "all_scales": true
+      },
+      {
+        "name": "clipboard_keyboard",
+        "all_scales": true
+      },
+      {
+        "name": "drag_drop",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "image_accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "user_image_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "original_user_image",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      },
+      {
+        "name": "real_image_viewer",
+        "all_scales": true
+      },
+      {
+        "name": "fixture_state_restored",
+        "all_scales": false
+      },
+      {
+        "name": "animated_bitmap",
+        "all_scales": false
+      },
+      {
+        "name": "animated_playback",
+        "all_scales": true
+      },
+      {
+        "name": "real_animated_image_viewer",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caller_gif_frame_6_pixels",
+        "all_scales": true
+      }
+    ],
+    "host_probes": [
+      {
+        "name": "image-well-metrics",
+        "sources": [
+          "Tests/Tiger/image-well-metrics.c",
+          "Libraries/NativeUI/Tiger/Fitted/ImageWellRenderer.c",
+          "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c",
+          "Libraries/NativeUI/Tiger/Fitted/CapLayer.c",
+          "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c",
+          "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c",
+          "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c"
+        ]
+      }
+    ],
+    "evidenced_absences": [
+      {
+        "operation": "default_context_menu",
+        "reason": "The original image well only opens an application-supplied menu."
+      },
+      {
+        "operation": "accessibility_value",
+        "reason": "The original AXImage exposes a read-only image title and conditional AXShowMenu."
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterImageWell",
+    "sources": [
+      "ImageWellRenderer.c",
+      "RectangleEffect.c",
+      "CapLayer.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "guest_adapter": "guest_image_well.py",
+    "arguments": [
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "style",
+        "type": "int"
+      },
+      {
+        "field": "enabled",
+        "type": "bool"
+      },
+      {
+        "field": "highlighted",
+        "type": "bool"
+      },
+      {
+        "field": "focused",
+        "type": "bool"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      },
+      {
+        "field": "flipped",
+        "type": "bool"
+      },
+      {
+        "field": "windowY",
+        "type": "int"
+      }
+    ],
+    "states": [
+      {
+        "id": "none_normal_neutral",
+        "case": "none_normal_neutral",
+        "operation": "installed_none_normal_neutral_pixels"
+      },
+      {
+        "id": "none_highlighted_neutral",
+        "case": "none_highlighted_neutral",
+        "operation": "installed_none_highlighted_neutral_pixels"
+      },
+      {
+        "id": "none_disabled_neutral",
+        "case": "none_disabled_neutral",
+        "operation": "installed_none_disabled_neutral_pixels"
+      },
+      {
+        "id": "none_compact_neutral",
+        "case": "none_compact_neutral",
+        "operation": "installed_none_compact_neutral_pixels"
+      },
+      {
+        "id": "none_minimum_neutral",
+        "case": "none_minimum_neutral",
+        "operation": "installed_none_minimum_neutral_pixels"
+      },
+      {
+        "id": "none_cramped_neutral",
+        "case": "none_cramped_neutral",
+        "operation": "installed_none_cramped_neutral_pixels"
+      },
+      {
+        "id": "none_focused_blue",
+        "case": "none_focused_blue",
+        "operation": "installed_none_focused_blue_pixels"
+      },
+      {
+        "id": "none_focused_graphite",
+        "case": "none_focused_graphite",
+        "operation": "installed_none_focused_graphite_pixels"
+      },
+      {
+        "id": "photo_normal_neutral",
+        "case": "photo_normal_neutral",
+        "operation": "installed_photo_normal_neutral_pixels"
+      },
+      {
+        "id": "photo_highlighted_neutral",
+        "case": "photo_highlighted_neutral",
+        "operation": "installed_photo_highlighted_neutral_pixels"
+      },
+      {
+        "id": "photo_disabled_neutral",
+        "case": "photo_disabled_neutral",
+        "operation": "installed_photo_disabled_neutral_pixels"
+      },
+      {
+        "id": "photo_compact_neutral",
+        "case": "photo_compact_neutral",
+        "operation": "installed_photo_compact_neutral_pixels"
+      },
+      {
+        "id": "photo_minimum_neutral",
+        "case": "photo_minimum_neutral",
+        "operation": "installed_photo_minimum_neutral_pixels"
+      },
+      {
+        "id": "photo_cramped_neutral",
+        "case": "photo_cramped_neutral",
+        "operation": "installed_photo_cramped_neutral_pixels"
+      },
+      {
+        "id": "photo_normal_black",
+        "case": "photo_normal_black",
+        "operation": "installed_photo_normal_black_pixels"
+      },
+      {
+        "id": "photo_highlighted_black",
+        "case": "photo_highlighted_black",
+        "operation": "installed_photo_highlighted_black_pixels"
+      },
+      {
+        "id": "photo_disabled_black",
+        "case": "photo_disabled_black",
+        "operation": "installed_photo_disabled_black_pixels"
+      },
+      {
+        "id": "photo_normal_white",
+        "case": "photo_normal_white",
+        "operation": "installed_photo_normal_white_pixels"
+      },
+      {
+        "id": "photo_highlighted_white",
+        "case": "photo_highlighted_white",
+        "operation": "installed_photo_highlighted_white_pixels"
+      },
+      {
+        "id": "photo_disabled_white",
+        "case": "photo_disabled_white",
+        "operation": "installed_photo_disabled_white_pixels"
+      },
+      {
+        "id": "photo_normal_color",
+        "case": "photo_normal_color",
+        "operation": "installed_photo_normal_color_pixels"
+      },
+      {
+        "id": "photo_highlighted_color",
+        "case": "photo_highlighted_color",
+        "operation": "installed_photo_highlighted_color_pixels"
+      },
+      {
+        "id": "photo_disabled_color",
+        "case": "photo_disabled_color",
+        "operation": "installed_photo_disabled_color_pixels"
+      },
+      {
+        "id": "photo_focused_blue",
+        "case": "photo_focused_blue",
+        "operation": "installed_photo_focused_blue_pixels"
+      },
+      {
+        "id": "photo_focused_graphite",
+        "case": "photo_focused_graphite",
+        "operation": "installed_photo_focused_graphite_pixels"
+      },
+      {
+        "id": "gray_normal_neutral",
+        "case": "gray_normal_neutral",
+        "operation": "installed_gray_normal_neutral_pixels"
+      },
+      {
+        "id": "gray_highlighted_neutral",
+        "case": "gray_highlighted_neutral",
+        "operation": "installed_gray_highlighted_neutral_pixels"
+      },
+      {
+        "id": "gray_disabled_neutral",
+        "case": "gray_disabled_neutral",
+        "operation": "installed_gray_disabled_neutral_pixels"
+      },
+      {
+        "id": "gray_compact_neutral",
+        "case": "gray_compact_neutral",
+        "operation": "installed_gray_compact_neutral_pixels"
+      },
+      {
+        "id": "gray_minimum_neutral",
+        "case": "gray_minimum_neutral",
+        "operation": "installed_gray_minimum_neutral_pixels"
+      },
+      {
+        "id": "gray_cramped_neutral",
+        "case": "gray_cramped_neutral",
+        "operation": "installed_gray_cramped_neutral_pixels"
+      },
+      {
+        "id": "gray_normal_black",
+        "case": "gray_normal_black",
+        "operation": "installed_gray_normal_black_pixels"
+      },
+      {
+        "id": "gray_highlighted_black",
+        "case": "gray_highlighted_black",
+        "operation": "installed_gray_highlighted_black_pixels"
+      },
+      {
+        "id": "gray_disabled_black",
+        "case": "gray_disabled_black",
+        "operation": "installed_gray_disabled_black_pixels"
+      },
+      {
+        "id": "gray_normal_white",
+        "case": "gray_normal_white",
+        "operation": "installed_gray_normal_white_pixels"
+      },
+      {
+        "id": "gray_highlighted_white",
+        "case": "gray_highlighted_white",
+        "operation": "installed_gray_highlighted_white_pixels"
+      },
+      {
+        "id": "gray_disabled_white",
+        "case": "gray_disabled_white",
+        "operation": "installed_gray_disabled_white_pixels"
+      },
+      {
+        "id": "gray_normal_color",
+        "case": "gray_normal_color",
+        "operation": "installed_gray_normal_color_pixels"
+      },
+      {
+        "id": "gray_highlighted_color",
+        "case": "gray_highlighted_color",
+        "operation": "installed_gray_highlighted_color_pixels"
+      },
+      {
+        "id": "gray_disabled_color",
+        "case": "gray_disabled_color",
+        "operation": "installed_gray_disabled_color_pixels"
+      },
+      {
+        "id": "gray_focused_blue",
+        "case": "gray_focused_blue",
+        "operation": "installed_gray_focused_blue_pixels"
+      },
+      {
+        "id": "gray_minimum_focused_blue",
+        "case": "gray_minimum_focused_blue",
+        "operation": "installed_gray_minimum_focused_blue_pixels"
+      },
+      {
+        "id": "gray_cramped_focused_blue",
+        "case": "gray_cramped_focused_blue",
+        "operation": "installed_gray_cramped_focused_blue_pixels"
+      },
+      {
+        "id": "gray_focused_graphite",
+        "case": "gray_focused_graphite",
+        "operation": "installed_gray_focused_graphite_pixels"
+      },
+      {
+        "id": "gray_minimum_focused_graphite",
+        "case": "gray_minimum_focused_graphite",
+        "operation": "installed_gray_minimum_focused_graphite_pixels"
+      },
+      {
+        "id": "gray_cramped_focused_graphite",
+        "case": "gray_cramped_focused_graphite",
+        "operation": "installed_gray_cramped_focused_graphite_pixels"
+      },
+      {
+        "id": "groove_normal_neutral",
+        "case": "groove_normal_neutral",
+        "operation": "installed_groove_normal_neutral_pixels"
+      },
+      {
+        "id": "groove_highlighted_neutral",
+        "case": "groove_highlighted_neutral",
+        "operation": "installed_groove_highlighted_neutral_pixels"
+      },
+      {
+        "id": "groove_disabled_neutral",
+        "case": "groove_disabled_neutral",
+        "operation": "installed_groove_disabled_neutral_pixels"
+      },
+      {
+        "id": "groove_compact_neutral",
+        "case": "groove_compact_neutral",
+        "operation": "installed_groove_compact_neutral_pixels"
+      },
+      {
+        "id": "groove_minimum_neutral",
+        "case": "groove_minimum_neutral",
+        "operation": "installed_groove_minimum_neutral_pixels"
+      },
+      {
+        "id": "groove_cramped_neutral",
+        "case": "groove_cramped_neutral",
+        "operation": "installed_groove_cramped_neutral_pixels"
+      },
+      {
+        "id": "groove_focused_blue",
+        "case": "groove_focused_blue",
+        "operation": "installed_groove_focused_blue_pixels"
+      },
+      {
+        "id": "groove_focused_graphite",
+        "case": "groove_focused_graphite",
+        "operation": "installed_groove_focused_graphite_pixels"
+      },
+      {
+        "id": "button_normal_neutral",
+        "case": "button_normal_neutral",
+        "operation": "installed_button_normal_neutral_pixels"
+      },
+      {
+        "id": "button_highlighted_neutral",
+        "case": "button_highlighted_neutral",
+        "operation": "installed_button_highlighted_neutral_pixels"
+      },
+      {
+        "id": "button_disabled_neutral",
+        "case": "button_disabled_neutral",
+        "operation": "installed_button_disabled_neutral_pixels"
+      },
+      {
+        "id": "button_compact_neutral",
+        "case": "button_compact_neutral",
+        "operation": "installed_button_compact_neutral_pixels"
+      },
+      {
+        "id": "button_minimum_neutral",
+        "case": "button_minimum_neutral",
+        "operation": "installed_button_minimum_neutral_pixels"
+      },
+      {
+        "id": "button_cramped_neutral",
+        "case": "button_cramped_neutral",
+        "operation": "installed_button_cramped_neutral_pixels"
+      },
+      {
+        "id": "button_focused_blue",
+        "case": "button_focused_blue",
+        "operation": "installed_button_focused_blue_pixels"
+      },
+      {
+        "id": "button_focused_graphite",
+        "case": "button_focused_graphite",
+        "operation": "installed_button_focused_graphite_pixels"
+      }
+    ],
+    "image_observation_adapter": "Fitting.image_well_reference"
+  },
+  "image_observations": [
+    {
+      "id": "none_normal_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 1,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          202,
+          153,
+          72,
+          52
+        ],
+        "sha256": "888f2fd566e03fcd2a2552b78b4ef0254c06ebd7b4a19136682da9f7765d6cfe",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          25,
+          17,
+          48,
+          34
+        ]
+      },
+      "frame_case": "none_normal_neutral",
+      "operation": "installed_none_normal_image_pixels",
+      "image_size": [
+        23,
+        17
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "none_highlighted_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 2,
+        "scaling": 1,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          202,
+          220,
+          72,
+          52
+        ],
+        "sha256": "48c2aba250a2bddc725c95a294d4c96469f70a3570a7541552c0013161571bd7",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          0,
+          0,
+          72,
+          52
+        ]
+      },
+      "frame_case": "none_highlighted_neutral",
+      "operation": "installed_none_highlighted_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "none_disabled_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 7,
+        "scaling": 2,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          202,
+          287,
+          72,
+          52
+        ],
+        "sha256": "48c2aba250a2bddc725c95a294d4c96469f70a3570a7541552c0013161571bd7",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          0,
+          0,
+          72,
+          52
+        ]
+      },
+      "frame_case": "none_disabled_neutral",
+      "operation": "installed_none_disabled_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "none_compact_image",
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 0,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 2,
+        "alignment": 4,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          202,
+          354,
+          51,
+          37
+        ],
+        "sha256": "75dbd55756c03a748d94b559f9ae4aebd933af32b7e1bd393fe360dda42ebbd2",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "original_image_bounds": [
+          0,
+          1,
+          51,
+          35
+        ]
+      },
+      "frame_case": "none_compact_neutral",
+      "operation": "installed_none_compact_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "photo_normal_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 1,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          320,
+          153,
+          72,
+          52
+        ],
+        "sha256": "b5a1de31bb718d33fd0683072ecfda4b42cffcd36ebc50b662249dd2ce44d5c6",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          24,
+          17,
+          47,
+          34
+        ]
+      },
+      "frame_case": "photo_normal_neutral",
+      "operation": "installed_photo_normal_image_pixels",
+      "image_size": [
+        23,
+        17
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "photo_highlighted_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 2,
+        "scaling": 1,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          320,
+          220,
+          72,
+          52
+        ],
+        "sha256": "4cf10aa5d12edbe2be6b6bf7ffd474a7fd54970eef577f82868fad016496a91f",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          1,
+          1,
+          70,
+          50
+        ]
+      },
+      "frame_case": "photo_highlighted_neutral",
+      "operation": "installed_photo_highlighted_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "photo_disabled_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 7,
+        "scaling": 2,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          320,
+          287,
+          72,
+          52
+        ],
+        "sha256": "51deeb46d1a72397e28f8d0da1d108631c5f8ab067e4827ff3a31046b524abff",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          1,
+          1,
+          70,
+          50
+        ]
+      },
+      "frame_case": "photo_disabled_neutral",
+      "operation": "installed_photo_disabled_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "photo_compact_image",
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 2,
+        "alignment": 4,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          320,
+          354,
+          51,
+          37
+        ],
+        "sha256": "d2015c680d0ce5b549dd6bc463c9fa08f11276a7877a93c8079deaba344dc766",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "original_image_bounds": [
+          1,
+          2,
+          49,
+          34
+        ]
+      },
+      "frame_case": "photo_compact_neutral",
+      "operation": "installed_photo_compact_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "gray_normal_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 1,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          438,
+          153,
+          72,
+          52
+        ],
+        "sha256": "2fc0b3fb1a631d6895fbac09a29473b963b2b58edd9ee6107bcf2f97f2eba9b8",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          25,
+          17,
+          48,
+          34
+        ]
+      },
+      "frame_case": "gray_normal_neutral",
+      "operation": "installed_gray_normal_image_pixels",
+      "image_size": [
+        23,
+        17
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "gray_highlighted_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 2,
+        "scaling": 1,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          438,
+          220,
+          72,
+          52
+        ],
+        "sha256": "5b33ed3ccad30fb715fce78c641d1344b881ac780db75979816db1126e18a3f1",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          8,
+          8,
+          64,
+          44
+        ]
+      },
+      "frame_case": "gray_highlighted_neutral",
+      "operation": "installed_gray_highlighted_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "gray_disabled_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 7,
+        "scaling": 2,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          438,
+          287,
+          72,
+          52
+        ],
+        "sha256": "2735a8d51d155a90a49d92387e5046f1dffe5d17789322e104b3df8469ff3f88",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          8,
+          8,
+          64,
+          44
+        ]
+      },
+      "frame_case": "gray_disabled_neutral",
+      "operation": "installed_gray_disabled_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "gray_compact_image",
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 2,
+        "alignment": 4,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          438,
+          354,
+          51,
+          37
+        ],
+        "sha256": "3c0584fd58f4e08871b605db5288983e48b38bd10b3aca8b3c8f5816e9e77053",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "original_image_bounds": [
+          8,
+          8,
+          41,
+          29
+        ]
+      },
+      "frame_case": "gray_compact_neutral",
+      "operation": "installed_gray_compact_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "groove_normal_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 1,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          556,
+          153,
+          72,
+          52
+        ],
+        "sha256": "53dd80bfd624b0e0276d59b130c812247e02eebbafde3a8b72320c07b3c8c564",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          25,
+          17,
+          48,
+          34
+        ]
+      },
+      "frame_case": "groove_normal_neutral",
+      "operation": "installed_groove_normal_image_pixels",
+      "image_size": [
+        23,
+        17
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "groove_highlighted_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 2,
+        "scaling": 1,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          556,
+          220,
+          72,
+          52
+        ],
+        "sha256": "bd282f1faf21c03acc9b3e74ac7f877df57e00ff8b35ce7a22b3ced70f32b61b",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          2,
+          2,
+          70,
+          50
+        ]
+      },
+      "frame_case": "groove_highlighted_neutral",
+      "operation": "installed_groove_highlighted_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "groove_disabled_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 7,
+        "scaling": 2,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          556,
+          287,
+          72,
+          52
+        ],
+        "sha256": "bd282f1faf21c03acc9b3e74ac7f877df57e00ff8b35ce7a22b3ced70f32b61b",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          2,
+          2,
+          70,
+          50
+        ]
+      },
+      "frame_case": "groove_disabled_neutral",
+      "operation": "installed_groove_disabled_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "groove_compact_image",
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 3,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 2,
+        "alignment": 4,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          556,
+          354,
+          51,
+          37
+        ],
+        "sha256": "56d799d8dc8ca6dc93588980ee4a67affca55bae559b938f29c56c912595226f",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "original_image_bounds": [
+          2,
+          3,
+          49,
+          34
+        ]
+      },
+      "frame_case": "groove_compact_neutral",
+      "operation": "installed_groove_compact_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "button_normal_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 1,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          674,
+          153,
+          72,
+          52
+        ],
+        "sha256": "9d543bb5e12b584c61fd91afb83c5789ad09d1173b9e3629ca233a4bd66b5f59",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          25,
+          17,
+          48,
+          34
+        ]
+      },
+      "frame_case": "button_normal_neutral",
+      "operation": "installed_button_normal_image_pixels",
+      "image_size": [
+        23,
+        17
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "button_highlighted_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 2,
+        "scaling": 1,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          674,
+          220,
+          72,
+          52
+        ],
+        "sha256": "1ce719e54f71b1223b61fbad1ff434caa6948a8fc313c2a78710d2936aaefcbb",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          2,
+          2,
+          70,
+          50
+        ]
+      },
+      "frame_case": "button_highlighted_neutral",
+      "operation": "installed_button_highlighted_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "button_disabled_image",
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 2,
+        "alignment": 7,
+        "scaling": 2,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          674,
+          287,
+          72,
+          52
+        ],
+        "sha256": "1ce719e54f71b1223b61fbad1ff434caa6948a8fc313c2a78710d2936aaefcbb",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "original_image_bounds": [
+          2,
+          2,
+          70,
+          50
+        ]
+      },
+      "frame_case": "button_disabled_neutral",
+      "operation": "installed_button_disabled_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    },
+    {
+      "id": "button_compact_image",
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 4,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 2,
+        "alignment": 4,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/images-neutral.png",
+        "crop": [
+          674,
+          354,
+          51,
+          37
+        ],
+        "sha256": "c7b69b3d26a5cfffdb3aef2a798ce6cbc04b21aec806b1c36ec50d9bca92b251",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "original_image_bounds": [
+          2,
+          3,
+          49,
+          34
+        ]
+      },
+      "frame_case": "button_compact_neutral",
+      "operation": "installed_button_compact_image_pixels",
+      "image_size": [
+        103,
+        67
+      ],
+      "image_color": [
+        255,
+        0,
+        255
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "none_normal_neutral",
+      "name": "none_normal_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          153,
+          72,
+          52
+        ],
+        "sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "125": "caa90b610a66f6239f913877d2a64d4018805be7b8c59cd2e435a05407819c18",
+        "150": "b3cf6dd672d2af2e1491fa97f6fc3db73faa720a876422dd6d57d7eb445c9c8e",
+        "175": "ab34c46f8e8a510be74a4af471045fe097901374a4f652a90202807991f32960",
+        "200": "2b2b6726d297b253b36cc381989c5f97c986198555a373eda5a00cc5fa782577"
+      }
+    },
+    {
+      "id": "none_highlighted_neutral",
+      "name": "none_highlighted_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          220,
+          72,
+          52
+        ],
+        "sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "125": "caa90b610a66f6239f913877d2a64d4018805be7b8c59cd2e435a05407819c18",
+        "150": "b3cf6dd672d2af2e1491fa97f6fc3db73faa720a876422dd6d57d7eb445c9c8e",
+        "175": "ab34c46f8e8a510be74a4af471045fe097901374a4f652a90202807991f32960",
+        "200": "2b2b6726d297b253b36cc381989c5f97c986198555a373eda5a00cc5fa782577"
+      }
+    },
+    {
+      "id": "none_disabled_neutral",
+      "name": "none_disabled_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          287,
+          72,
+          52
+        ],
+        "sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6",
+        "125": "caa90b610a66f6239f913877d2a64d4018805be7b8c59cd2e435a05407819c18",
+        "150": "b3cf6dd672d2af2e1491fa97f6fc3db73faa720a876422dd6d57d7eb445c9c8e",
+        "175": "ab34c46f8e8a510be74a4af471045fe097901374a4f652a90202807991f32960",
+        "200": "2b2b6726d297b253b36cc381989c5f97c986198555a373eda5a00cc5fa782577"
+      }
+    },
+    {
+      "id": "none_compact_neutral",
+      "name": "none_compact_neutral",
+      "cell_size": [
+        51,
+        37
+      ],
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 0,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          354,
+          51,
+          37
+        ],
+        "sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25"
+      },
+      "expected_native_sha256": {
+        "100": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25",
+        "125": "fd89c982222835ec068fd59ee35063e319853c6378978d133f79d45438f166df",
+        "150": "13ac36bc3812e972f4e94acd9f4a6e39a5eca88b05e43ae702a990a8913a00ab",
+        "175": "caa90b610a66f6239f913877d2a64d4018805be7b8c59cd2e435a05407819c18",
+        "200": "ee10f329702a0b1dcf4eb183f96fd75041d4d634e332bbef970630ffb8759837"
+      }
+    },
+    {
+      "id": "none_minimum_neutral",
+      "name": "none_minimum_neutral",
+      "cell_size": [
+        20,
+        20
+      ],
+      "reference": {
+        "width": 20,
+        "height": 20,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          421,
+          20,
+          20
+        ],
+        "sha256": "f222b7fdca3bd5cbd125fb9935b94edeba6db5f76f5e471c5a2d46a4dec079cc",
+        "backdrop_sha256": "f222b7fdca3bd5cbd125fb9935b94edeba6db5f76f5e471c5a2d46a4dec079cc"
+      },
+      "expected_native_sha256": {
+        "100": "f222b7fdca3bd5cbd125fb9935b94edeba6db5f76f5e471c5a2d46a4dec079cc",
+        "125": "4ec2f5d1aac882cd13deaae57ab45cb723e4e755288537df0efd402a70545809",
+        "150": "15927df5629270e9392d8bd6c65e52ae6d33da2f46f60634307bd07a4bfd8bae",
+        "175": "cfa4ea9a7070af405d905e9a7d1c0532aa84660d9055d1ed118fd080022c2fb6",
+        "200": "964151cd8f1f7d0aa6f28bbe57d5e4471d9cc9251b5112523c6bffc9f9047d5e"
+      }
+    },
+    {
+      "id": "none_cramped_neutral",
+      "name": "none_cramped_neutral",
+      "cell_size": [
+        13,
+        17
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          202,
+          488,
+          13,
+          17
+        ],
+        "sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879",
+        "backdrop_sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879"
+      },
+      "expected_native_sha256": {
+        "100": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879",
+        "125": "d95b974cf582315425de0261e681c989379108daa1177fe7d0024ce4531adfa8",
+        "150": "cc7d78c767562a8947411c5978118fdb29bb1e86ec35f8e7f91ec3479c29544d",
+        "175": "e961a0ffe55fdd66781198b95b219eebb42eda62dcd287e722dc6d0588999555",
+        "200": "fe4ebe944b768def2bb72940c6ca9a3bd99e5b77a2d5614395bd5b90088bcf0a"
+      }
+    },
+    {
+      "id": "none_focused_blue",
+      "name": "none_focused_blue",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-0.png",
+        "crop": [
+          198,
+          149,
+          80,
+          60
+        ],
+        "sha256": "85a49d2789ee142ddbca248c063d2797133bc9f68eb6f972f65320d1d5357386",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "85a49d2789ee142ddbca248c063d2797133bc9f68eb6f972f65320d1d5357386",
+        "125": "d041942b7c5685670427015f798e123cd45e609c26fc585d4029fe655ed3afe1",
+        "150": "f76ecb6db171b1bca513afab24896c2f314244969ebcf2e75f76d3b118a20b28",
+        "175": "5ced4e61436befbd58be1e2cd8664adf9db492b1ef08de91055a35741b441385",
+        "200": "7fb4164839f3e2659721db893dc9f87507ef454ef4eafe2010e32eb305b2f727"
+      }
+    },
+    {
+      "id": "none_focused_graphite",
+      "name": "none_focused_graphite",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 0,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-0.png",
+        "crop": [
+          198,
+          149,
+          80,
+          60
+        ],
+        "sha256": "66311cb9c8b1eb50b456a9a838b962bffd7bc61a3392de45235b5f7a539f8865",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "66311cb9c8b1eb50b456a9a838b962bffd7bc61a3392de45235b5f7a539f8865",
+        "125": "36e3d8294382e6020fa7934ee537db6f04b5e7c716d440655fee195c5e9303c3",
+        "150": "f874ac428a3508eafa79e928ba1c4e49bc56890a1995a30f9fab2f8caea2f22e",
+        "175": "d772e51ebbc8feaa5bbef26a59ef1f29e378f56d354c8e1916884d77f5b3e0dd",
+        "200": "2b9c555abb53ab116e4f1644171d9c3d57375fcd52750a20fdd9b1f7cbacc80c"
+      }
+    },
+    {
+      "id": "photo_normal_neutral",
+      "name": "photo_normal_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          153,
+          72,
+          52
+        ],
+        "sha256": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "125": "b73cf21d73cbc3072d4e8fb9b1f97b5fc3d1edbff11fc3bfc0cf4b92e6d14116",
+        "150": "f63ec37cd282fc90ae30dba64bc967bf902cd1a867b294935f0e6d530307297f",
+        "175": "bd436aed3c1222e2c8a87c10ade9da0fd5b2dff5a4735abf6b1b9da4f470db9e",
+        "200": "96b23f222740b486cf74bf401bec2a4a304edfca5df17e50193831977dc99a3b"
+      }
+    },
+    {
+      "id": "photo_highlighted_neutral",
+      "name": "photo_highlighted_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          220,
+          72,
+          52
+        ],
+        "sha256": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "125": "43567469de64840c0e1ed72027692ef149a2dbfed1c74b0e9fe969b307c0d469",
+        "150": "3fde0a29b7eda1cb28b77b4177eed98bca8dd62ce88d41589fdc80712e516700",
+        "175": "fcff845e786b6a076083183ecd99d281dd738bc642d36fd0707d5f6a20e9ccf8",
+        "200": "74051377245910a73520faabd5a3fae0e39a1ce21df73672e22b0923e3ef3f63"
+      }
+    },
+    {
+      "id": "photo_disabled_neutral",
+      "name": "photo_disabled_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          287,
+          72,
+          52
+        ],
+        "sha256": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "125": "5b2abb6a08768c7e8a2bd8a595deca2743c14b02d4e45fe27e20f4e633bc7613",
+        "150": "e9b053a686c76adb42787fc4229edac55b749bcdf8c915f6489ec6e5ad2393fd",
+        "175": "e98e87f88e6318e6966c9af7db860519f0a8d30090629e1a5a5afc60b32cadf7",
+        "200": "14b27d8781df2cec888cbbe4f83eaa0cf6cc8f763998634274f1a7f7210a02e2"
+      }
+    },
+    {
+      "id": "photo_compact_neutral",
+      "name": "photo_compact_neutral",
+      "cell_size": [
+        51,
+        37
+      ],
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          354,
+          51,
+          37
+        ],
+        "sha256": "ba76501b6d1d216f241bc9fca2495b61eb0e4a632e790ab5bae86c1efb3ba8f5",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25"
+      },
+      "expected_native_sha256": {
+        "100": "ba76501b6d1d216f241bc9fca2495b61eb0e4a632e790ab5bae86c1efb3ba8f5",
+        "125": "b3de3b0163b3190dc41e28ded06bf3352620bb98efc5f9eff335e211b25a9abf",
+        "150": "2f1c45d4f8747fedaf5ad9c8ac81bad8c6af3ad5d44846347bbd3dc245db31fc",
+        "175": "30c030bd60fb46c9d2b83086fec54698385b72ba628b179f92490eab9afa2243",
+        "200": "57734f5ae2b3cfa2b7a270e0dcd324db8097d218c195d8f46aa82e2c26e4aa32"
+      }
+    },
+    {
+      "id": "photo_minimum_neutral",
+      "name": "photo_minimum_neutral",
+      "cell_size": [
+        6,
+        6
+      ],
+      "reference": {
+        "width": 6,
+        "height": 6,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          421,
+          6,
+          6
+        ],
+        "sha256": "1f7c8e3b3ed5eda0f6c5dd2dcfbb3cea982550fdbfd186aeabf93b9e0f0e0b32",
+        "backdrop_sha256": "f6623ff27db84a5d9cccd085e1b9951ea2e4a2831d198d859d54ba90d60ead1b"
+      },
+      "expected_native_sha256": {
+        "100": "1f7c8e3b3ed5eda0f6c5dd2dcfbb3cea982550fdbfd186aeabf93b9e0f0e0b32",
+        "125": "8927e085411c8f471832ff560a84827f8940c03e7df7f3a7fd3d0e47ce446f48",
+        "150": "4283a7b09adba5a97fd9179f1e8aff653b8eb972541e2e5c51c77cf40301408b",
+        "175": "6247a562ca6fefb2bc515f3ddfa2dccdf1abb044ac4a7d5839cb729b2b0e6144",
+        "200": "af45b7fd7e03d51a579c9094185b9286179d0aab856d7045eda8a851c6088dc3"
+      }
+    },
+    {
+      "id": "photo_cramped_neutral",
+      "name": "photo_cramped_neutral",
+      "cell_size": [
+        13,
+        17
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          320,
+          488,
+          13,
+          17
+        ],
+        "sha256": "df9a8eb6d978d93772a8203b753b1439edd4e684511770de4028c1fa6bfaa409",
+        "backdrop_sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879"
+      },
+      "expected_native_sha256": {
+        "100": "df9a8eb6d978d93772a8203b753b1439edd4e684511770de4028c1fa6bfaa409",
+        "125": "756d365f7de8f91cb6b458425ee8d3d8b663c6819fa4c0470fb5508fdfc26553",
+        "150": "c904585e8544fc4a0ca48ac6d2fb494ed4d6ecb304a7635290b38674bc91226e",
+        "175": "db228adae298385016dcb1d3270322121bb13c3d5708638d3eaf3f132df88875",
+        "200": "d34866dbca91d787d2fe2bb1a7f100321175deef41612b18ad1b5d69ee34e230"
+      }
+    },
+    {
+      "id": "photo_normal_black",
+      "name": "photo_normal_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          320,
+          153,
+          72,
+          52
+        ],
+        "sha256": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "125": "b73cf21d73cbc3072d4e8fb9b1f97b5fc3d1edbff11fc3bfc0cf4b92e6d14116",
+        "150": "f63ec37cd282fc90ae30dba64bc967bf902cd1a867b294935f0e6d530307297f",
+        "175": "bd436aed3c1222e2c8a87c10ade9da0fd5b2dff5a4735abf6b1b9da4f470db9e",
+        "200": "96b23f222740b486cf74bf401bec2a4a304edfca5df17e50193831977dc99a3b"
+      }
+    },
+    {
+      "id": "photo_highlighted_black",
+      "name": "photo_highlighted_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          320,
+          220,
+          72,
+          52
+        ],
+        "sha256": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "125": "43567469de64840c0e1ed72027692ef149a2dbfed1c74b0e9fe969b307c0d469",
+        "150": "3fde0a29b7eda1cb28b77b4177eed98bca8dd62ce88d41589fdc80712e516700",
+        "175": "fcff845e786b6a076083183ecd99d281dd738bc642d36fd0707d5f6a20e9ccf8",
+        "200": "74051377245910a73520faabd5a3fae0e39a1ce21df73672e22b0923e3ef3f63"
+      }
+    },
+    {
+      "id": "photo_disabled_black",
+      "name": "photo_disabled_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          320,
+          287,
+          72,
+          52
+        ],
+        "sha256": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "125": "5b2abb6a08768c7e8a2bd8a595deca2743c14b02d4e45fe27e20f4e633bc7613",
+        "150": "e9b053a686c76adb42787fc4229edac55b749bcdf8c915f6489ec6e5ad2393fd",
+        "175": "e98e87f88e6318e6966c9af7db860519f0a8d30090629e1a5a5afc60b32cadf7",
+        "200": "14b27d8781df2cec888cbbe4f83eaa0cf6cc8f763998634274f1a7f7210a02e2"
+      }
+    },
+    {
+      "id": "photo_normal_white",
+      "name": "photo_normal_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          320,
+          153,
+          72,
+          52
+        ],
+        "sha256": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "125": "b73cf21d73cbc3072d4e8fb9b1f97b5fc3d1edbff11fc3bfc0cf4b92e6d14116",
+        "150": "f63ec37cd282fc90ae30dba64bc967bf902cd1a867b294935f0e6d530307297f",
+        "175": "bd436aed3c1222e2c8a87c10ade9da0fd5b2dff5a4735abf6b1b9da4f470db9e",
+        "200": "96b23f222740b486cf74bf401bec2a4a304edfca5df17e50193831977dc99a3b"
+      }
+    },
+    {
+      "id": "photo_highlighted_white",
+      "name": "photo_highlighted_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          320,
+          220,
+          72,
+          52
+        ],
+        "sha256": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "125": "43567469de64840c0e1ed72027692ef149a2dbfed1c74b0e9fe969b307c0d469",
+        "150": "3fde0a29b7eda1cb28b77b4177eed98bca8dd62ce88d41589fdc80712e516700",
+        "175": "fcff845e786b6a076083183ecd99d281dd738bc642d36fd0707d5f6a20e9ccf8",
+        "200": "74051377245910a73520faabd5a3fae0e39a1ce21df73672e22b0923e3ef3f63"
+      }
+    },
+    {
+      "id": "photo_disabled_white",
+      "name": "photo_disabled_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          320,
+          287,
+          72,
+          52
+        ],
+        "sha256": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "125": "5b2abb6a08768c7e8a2bd8a595deca2743c14b02d4e45fe27e20f4e633bc7613",
+        "150": "e9b053a686c76adb42787fc4229edac55b749bcdf8c915f6489ec6e5ad2393fd",
+        "175": "e98e87f88e6318e6966c9af7db860519f0a8d30090629e1a5a5afc60b32cadf7",
+        "200": "14b27d8781df2cec888cbbe4f83eaa0cf6cc8f763998634274f1a7f7210a02e2"
+      }
+    },
+    {
+      "id": "photo_normal_color",
+      "name": "photo_normal_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          320,
+          153,
+          72,
+          52
+        ],
+        "sha256": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "a25ec807d7c24a5804b9aaca807bf61f4943ce41b133f6356a379fb4d83501ea",
+        "125": "b73cf21d73cbc3072d4e8fb9b1f97b5fc3d1edbff11fc3bfc0cf4b92e6d14116",
+        "150": "f63ec37cd282fc90ae30dba64bc967bf902cd1a867b294935f0e6d530307297f",
+        "175": "bd436aed3c1222e2c8a87c10ade9da0fd5b2dff5a4735abf6b1b9da4f470db9e",
+        "200": "96b23f222740b486cf74bf401bec2a4a304edfca5df17e50193831977dc99a3b"
+      }
+    },
+    {
+      "id": "photo_highlighted_color",
+      "name": "photo_highlighted_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          320,
+          220,
+          72,
+          52
+        ],
+        "sha256": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "71f5085e1f14cb8f682d5d019ec0578cddfe4b5501a3102b8fc94ce8dc439306",
+        "125": "43567469de64840c0e1ed72027692ef149a2dbfed1c74b0e9fe969b307c0d469",
+        "150": "3fde0a29b7eda1cb28b77b4177eed98bca8dd62ce88d41589fdc80712e516700",
+        "175": "fcff845e786b6a076083183ecd99d281dd738bc642d36fd0707d5f6a20e9ccf8",
+        "200": "74051377245910a73520faabd5a3fae0e39a1ce21df73672e22b0923e3ef3f63"
+      }
+    },
+    {
+      "id": "photo_disabled_color",
+      "name": "photo_disabled_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          320,
+          287,
+          72,
+          52
+        ],
+        "sha256": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "8702e70cae596e32b15595d62b255b42d226d90a302047248840c578f0f5a2cf",
+        "125": "5b2abb6a08768c7e8a2bd8a595deca2743c14b02d4e45fe27e20f4e633bc7613",
+        "150": "e9b053a686c76adb42787fc4229edac55b749bcdf8c915f6489ec6e5ad2393fd",
+        "175": "e98e87f88e6318e6966c9af7db860519f0a8d30090629e1a5a5afc60b32cadf7",
+        "200": "14b27d8781df2cec888cbbe4f83eaa0cf6cc8f763998634274f1a7f7210a02e2"
+      }
+    },
+    {
+      "id": "photo_focused_blue",
+      "name": "photo_focused_blue",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-1.png",
+        "crop": [
+          316,
+          149,
+          80,
+          60
+        ],
+        "sha256": "d2c953a955c11fd0f066e2c59bd268cd7c4e69d44a66e00aea76ce6c0eb85406",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "d2c953a955c11fd0f066e2c59bd268cd7c4e69d44a66e00aea76ce6c0eb85406",
+        "125": "b3b8a284f26f82fb87d1804f59039dd80d487435b1d2bdb6d9c9e5083c45ffc5",
+        "150": "6c9f3acb00e4a7aa72fa8ca4e38951a96769c3ee1f3754d1bb3089998b79833d",
+        "175": "95c0e94c0bb4f54ded56e74e07e68c3a41fd3e54c4127ab874c83c75ec6b4840",
+        "200": "cc469f8adc8bfd6faaaea233b98cb02a80e265d4e5590bb0541efd143453e9c4"
+      }
+    },
+    {
+      "id": "photo_focused_graphite",
+      "name": "photo_focused_graphite",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 1,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-1.png",
+        "crop": [
+          316,
+          149,
+          80,
+          60
+        ],
+        "sha256": "c0755334748ee5a82201b95d10032ef63248b7979aa8c4c585867f2e3fbfd69e",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "c0755334748ee5a82201b95d10032ef63248b7979aa8c4c585867f2e3fbfd69e",
+        "125": "2549b1c7c24321fc899dc3bfcf7be0667b942d8f912a3dc77eb51eec253b9104",
+        "150": "f02fde51fe430374bf9a295082586754006fc959a104863e5dca23846749947f",
+        "175": "eb554e4bb463d5164b08943c57a12cc4ca3896ff60e390df91fe5a398027b0b3",
+        "200": "df5feca14a7b119ee7469e376e22a388293c361bb772564bc6e2ec6db869081c"
+      }
+    },
+    {
+      "id": "gray_normal_neutral",
+      "name": "gray_normal_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          153,
+          72,
+          52
+        ],
+        "sha256": "6e8029b1fa878813cef91588519756b62f344e87028a8bee9aee6a54288f8a12",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "6e8029b1fa878813cef91588519756b62f344e87028a8bee9aee6a54288f8a12",
+        "125": "0caa6e384f98df31bc70d99ba58ef14bde2b431b997ab1bafcf8ea4e20b2c6c7",
+        "150": "d9c386ad51dc632fd640f489c91b56f8bd9971ab76b741380115a934e28cc31e",
+        "175": "67da8635427ca4d5d9268489cf6dc69436e19115bf6976a1bbc11aec9f224c7c",
+        "200": "43372fa96f5cf0ed199570bd8a43aa93dd0915427178bb22eaed69ac905d585f"
+      }
+    },
+    {
+      "id": "gray_highlighted_neutral",
+      "name": "gray_highlighted_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          220,
+          72,
+          52
+        ],
+        "sha256": "53c738507fc3b4c9538c0072b2c51029492d376a18f27e8537419a6f284f9885",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "53c738507fc3b4c9538c0072b2c51029492d376a18f27e8537419a6f284f9885",
+        "125": "77da6b8ec55ce95ac34b3b743e00fbf48392873eb8694e97bdb7cc2b80a87aca",
+        "150": "53e03e8b03b215b44928833480c6989d61c0510d3a25a43c239895505f18214b",
+        "175": "79d91553e5412d89e5701263b2503986d983cba1bb2eaf4b7831a9a816687090",
+        "200": "eaf7c8db6c8ad8a448b13eef33257cebb7b443d65acd5b0c40880f8e865acff8"
+      }
+    },
+    {
+      "id": "gray_disabled_neutral",
+      "name": "gray_disabled_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          287,
+          72,
+          52
+        ],
+        "sha256": "5f536e8b1fb7eacb05eff782407bc13cc0a729a8a94e4df787e4fcce7e27138e",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "5f536e8b1fb7eacb05eff782407bc13cc0a729a8a94e4df787e4fcce7e27138e",
+        "125": "06d84ef08af2d21395f9ec27d24d30abd13e89d12a370b455c34387fe18ce113",
+        "150": "e192b87c8bf79132677cbc1d7f29815917d9cbde49388f8771b497d2ce12d994",
+        "175": "016d2d1169a9e7ecdc229d6fa03c8fbec2d85d849381a620693353006a705858",
+        "200": "f0dd2cee22f6e66492d4203b64def581195f8d8ee604347e00db93b937022e9e"
+      }
+    },
+    {
+      "id": "gray_compact_neutral",
+      "name": "gray_compact_neutral",
+      "cell_size": [
+        51,
+        37
+      ],
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          354,
+          51,
+          37
+        ],
+        "sha256": "28367fb36e7270987171ed454a74d0920412d9b6a41ea1ab9a0ccbc53ed63da3",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25"
+      },
+      "expected_native_sha256": {
+        "100": "28367fb36e7270987171ed454a74d0920412d9b6a41ea1ab9a0ccbc53ed63da3",
+        "125": "05521b1b18c2ccc69d64e2770cff0a4a25dd5a382d827f838f862555d9fd95e0",
+        "150": "6a9989de40735a08590a71412de8a9e1844c6223ed4c8addb61bd16384656a18",
+        "175": "7b69c574592d8ce59449913e1567103e0b69fe69f8f0f82a4d5b7a40826f80fa",
+        "200": "ebcaebbf5a83885ebd9ba99177995203c0a3375bef4fe2feb5b22f7405fbbc50"
+      }
+    },
+    {
+      "id": "gray_minimum_neutral",
+      "name": "gray_minimum_neutral",
+      "cell_size": [
+        18,
+        21
+      ],
+      "reference": {
+        "width": 18,
+        "height": 21,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          421,
+          18,
+          21
+        ],
+        "sha256": "b6991dc7564a4558d9c2330a45e61aaaf0a4888aef8047d6fcd1b25ebf512bc2",
+        "backdrop_sha256": "93be4a3a8c16af7e80836e0928916866269efd6c2dcd8d2c59fce999f9e11434"
+      },
+      "expected_native_sha256": {
+        "100": "b6991dc7564a4558d9c2330a45e61aaaf0a4888aef8047d6fcd1b25ebf512bc2",
+        "125": "68f4620d1b64abc72e20dfcc6af208801ede236746fa032121ec7b35083b64d6",
+        "150": "5a06ad163fbdbb47caefd39d6c64e348d65ed152c9f6b6369eee6ba755e90ef9",
+        "175": "c61802efde8bb2f1f8e8127dc51a8739a2005d7092644351c6b624071caa2bd8",
+        "200": "df932cda440aee47fc9cc6be37ecbdd51379ce8906ac9f462a5247923fcf668c"
+      }
+    },
+    {
+      "id": "gray_cramped_neutral",
+      "name": "gray_cramped_neutral",
+      "cell_size": [
+        13,
+        17
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          438,
+          488,
+          13,
+          17
+        ],
+        "sha256": "84f1f1210e0075725eb1b53120fb914fc5046be5c0cd306125e1998e48ad864a",
+        "backdrop_sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879"
+      },
+      "expected_native_sha256": {
+        "100": "84f1f1210e0075725eb1b53120fb914fc5046be5c0cd306125e1998e48ad864a",
+        "125": "1a95ffe62f9134742ad37371162b515f31ca610fd1c4e6ff3936a68f7156b22c",
+        "150": "3a0c16759f6380ed00aec9e3d31c6718f011824d4111a04fd504d96f54ece465",
+        "175": "14670bdcbc176aa71c27e2a5f0c6af3de625ab7388979723361a269c41f24eb8",
+        "200": "28796ab2e88034ff6848a87ca805aca726eca590e5088034f560a159963ad792"
+      }
+    },
+    {
+      "id": "gray_normal_black",
+      "name": "gray_normal_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          438,
+          153,
+          72,
+          52
+        ],
+        "sha256": "f07236d2618d8d44ff73a0fdf8e9740eff5659bdf8fa4266b71dfbc8004771ee",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "f07236d2618d8d44ff73a0fdf8e9740eff5659bdf8fa4266b71dfbc8004771ee",
+        "125": "17df53c5673bdadec90e1f0d8bb8befc0ca0977b6d2af5e3d0bced083fb1bd31",
+        "150": "1760754b0d2c7852ed96787cc76580a00aebff07b2fe165fb483ffe2ac545e2c",
+        "175": "0360c695d99d521683e387668c794ab052bc19db2cb4d18e9da6344d02118543",
+        "200": "71fa9de7bfd5533ff6c8b7a90de515000626eaa13968cc36fbcd80db2e63eb56"
+      }
+    },
+    {
+      "id": "gray_highlighted_black",
+      "name": "gray_highlighted_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          438,
+          220,
+          72,
+          52
+        ],
+        "sha256": "ef8b210c6135141bd121603f951fac00092d2a9e717a62fadb494c4360cdeaa2",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "ef8b210c6135141bd121603f951fac00092d2a9e717a62fadb494c4360cdeaa2",
+        "125": "0a62c2d39e8e0d379ee1a0e605cc4a2a33feaa2da771977485187db08bf74c42",
+        "150": "5855223808abfe5c9b0e218ceb23a07a28687beaf1bb5fcc046c3ae1a0784e6a",
+        "175": "f70403bc23cd7d02bb5b495ee256a2e89d29f9d776ae09beb2f65a06c92d75a4",
+        "200": "88d4f59ed1ef8a6334dfe484e5cff26f1bcbe3f8d2fd91b96b70ea4a354ea60c"
+      }
+    },
+    {
+      "id": "gray_disabled_black",
+      "name": "gray_disabled_black",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-black.png",
+        "crop": [
+          438,
+          287,
+          72,
+          52
+        ],
+        "sha256": "e887ac7098cbd6bc6025e1e8f6fe53ab4fb96a997f5e4e9fe44d996afa42065c",
+        "backdrop_sha256": "42e92f74cddfbb1f958fe81b0f8d56a22e9312bb10ae2db844c59e76322a63a2"
+      },
+      "expected_native_sha256": {
+        "100": "e887ac7098cbd6bc6025e1e8f6fe53ab4fb96a997f5e4e9fe44d996afa42065c",
+        "125": "b4502c802491ea3a7659cf31bb31262923678348a833a9d83000cf0b1e4ba530",
+        "150": "d7752fb4d0e3e706fbf1667fb1b9c817d43e14db71af04d9206006a0a11e24ff",
+        "175": "4c930e766807eeba9f20b8be93bae1bcb3775a17c324efe16abf3095abdf766b",
+        "200": "53578ede70ec2d5b498d42d25f6dbe26a423826ea8e1d618f88ad567e3857246"
+      }
+    },
+    {
+      "id": "gray_normal_white",
+      "name": "gray_normal_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          438,
+          153,
+          72,
+          52
+        ],
+        "sha256": "9cabd5c2396bdad336c5c0201055b8253181f63558d879381804ef919f21076f",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "9cabd5c2396bdad336c5c0201055b8253181f63558d879381804ef919f21076f",
+        "125": "c80293ab086cb5e26bb0a3b31a026106d43f599d35f889cd3155e9c23a42f3dd",
+        "150": "c4660c13141eba577a03343e7051927196ae9e26e7a0bfef44e09c8524f751eb",
+        "175": "1025eede0a6b5ab4b6c18443abe0a2ee7528e7c347fbbe653c727cc88afb2655",
+        "200": "9926e67f7aca0b0d4c6886499a6ef41bb94dc14e9c60b9883ab7a11d1ac4c237"
+      }
+    },
+    {
+      "id": "gray_highlighted_white",
+      "name": "gray_highlighted_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          438,
+          220,
+          72,
+          52
+        ],
+        "sha256": "21804b019debd614136cc3746455a09d68270e8b03ec102cddeb9797d6c21662",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "21804b019debd614136cc3746455a09d68270e8b03ec102cddeb9797d6c21662",
+        "125": "c7bf83ed8447a2781a67c47def1295c058d8afbd378996e7c1b380f786e71e56",
+        "150": "204afc7a2f7914752f94441742b6c695fbd80bc9fbb847fe27562a53e9ea9955",
+        "175": "ed1bb2f622e0cc2428f6afe71599cc539f8d6f9b31b1ec6b4f8d917ebef67a6d",
+        "200": "77c4e3c23ca57adca1028d6bd7fb180f4c6de16b49ada89e280a98cd66d36e0a"
+      }
+    },
+    {
+      "id": "gray_disabled_white",
+      "name": "gray_disabled_white",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-white.png",
+        "crop": [
+          438,
+          287,
+          72,
+          52
+        ],
+        "sha256": "f7f3f94af477615652f85e0710572acbf31117df80821e124767dc70ab873ae0",
+        "backdrop_sha256": "d5bb8f1ab2fa46a7590eb92eca360c63ffe15c5874c8766e7245697fc8337b91"
+      },
+      "expected_native_sha256": {
+        "100": "f7f3f94af477615652f85e0710572acbf31117df80821e124767dc70ab873ae0",
+        "125": "ca2dd08f4b8fc3ce94cce9a367057554d0cc581542e5eecd160980a9ff1bc9db",
+        "150": "458f3a0a9a5cea7249f4eec1b55e2478670be10447b3a2074536fbd8567ba955",
+        "175": "49a058ea432fc10e2d636e24ef71bb4672df145fee1de74730ffd6e7517d771f",
+        "200": "751fa6c1d7f5a44e022cdf72f01786ed80751a7be2c28e0f7241a0955784c244"
+      }
+    },
+    {
+      "id": "gray_normal_color",
+      "name": "gray_normal_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          438,
+          153,
+          72,
+          52
+        ],
+        "sha256": "5d98ed02659f098d09878b1c9918de9a8049320e02524b7debe4ca814e647c77",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "5d98ed02659f098d09878b1c9918de9a8049320e02524b7debe4ca814e647c77",
+        "125": "ae2b295e4fd157a9be382154b533705ab46ed9266b8701038a547b5de65ee359",
+        "150": "b5c80806de79e17e6fd85467b63cf631e655ef42416c127d34e6f2e59ac09f51",
+        "175": "d9a20d17f98aa06369e491a11d3aa8e4861fc5a834d7fb722ec593f54180b5ef",
+        "200": "7ebdbbeac89d3bf4ff3655c9fd8eb2e0a3aec1312a5b1c5cf0602611f1ae6e14"
+      }
+    },
+    {
+      "id": "gray_highlighted_color",
+      "name": "gray_highlighted_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          438,
+          220,
+          72,
+          52
+        ],
+        "sha256": "994e27d954a0dc7afb63e89c4ce341ef4c15bde408809b4a13e62954a9ef027b",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "994e27d954a0dc7afb63e89c4ce341ef4c15bde408809b4a13e62954a9ef027b",
+        "125": "b4e1062b88c00b9862e975a1775df1b9a894233067c35205f66d6ed18a2e8665",
+        "150": "6e4b3739c2b52154705f835ebfbb5cc0a668fe9bf5a61cad98ac2d2855a7cc40",
+        "175": "707e513db0f028cfdb165933e0e87e4674f33c98af79799fc75778e962d2ebaa",
+        "200": "523cef187d9fa85c9dd023b24b0bd88de50da3df726c06feff8caf1bf7051748"
+      }
+    },
+    {
+      "id": "gray_disabled_color",
+      "name": "gray_disabled_color",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-color.png",
+        "crop": [
+          438,
+          287,
+          72,
+          52
+        ],
+        "sha256": "f39fb5c977ae0506cf4cbae1cc727b44ad5045dd56ba32d5f7c16521b23013f6",
+        "backdrop_sha256": "ea383154489dae46a76010c8c298a202655a16873907848a6c15041a6e69750e"
+      },
+      "expected_native_sha256": {
+        "100": "f39fb5c977ae0506cf4cbae1cc727b44ad5045dd56ba32d5f7c16521b23013f6",
+        "125": "95d1ec146c442e0cfce33e36b8b3dcc3dd4197c559922bc708152b38bee48cde",
+        "150": "b354c69518338f07b504e318b391de9f75e9780402808167370ec17ad4e144cd",
+        "175": "60f971754919d33572d55e3f11e449d2c34879168baa39d654ae0bc6b9ce4d89",
+        "200": "7863c2b43fad78bf8a3cd63d5995ad36c6b2ed0b6fb9c7b01a98bde3bab7837c"
+      }
+    },
+    {
+      "id": "gray_focused_blue",
+      "name": "gray_focused_blue",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-2.png",
+        "crop": [
+          434,
+          149,
+          80,
+          60
+        ],
+        "sha256": "d853a84d307ab6a1145f5eb9da9f770a7dc5dd66dd5bf20a2a39d1d85375f5e4",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "d853a84d307ab6a1145f5eb9da9f770a7dc5dd66dd5bf20a2a39d1d85375f5e4",
+        "125": "1085b729fff8663584b3954122685f8cb449b4bcb17cd2dcbd81630f259a7ae7",
+        "150": "06b3ddd49775efadd962248197618789ebfa98bbcb2ba8f56f8ca4e710081b06",
+        "175": "6c6de6c9b21fe010ecce273186b9252e9d24f2c212ba5f6ed7e1dddd9077fbcf",
+        "200": "1490feaaded632c718ce5a572f153cf91b16d2174abc6087276944c69afa40a7"
+      }
+    },
+    {
+      "id": "gray_minimum_focused_blue",
+      "name": "gray_minimum_focused_blue",
+      "cell_size": [
+        26,
+        29
+      ],
+      "reference": {
+        "width": 18,
+        "height": 21,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-gray-minimum.png",
+        "crop": [
+          434,
+          417,
+          26,
+          29
+        ],
+        "sha256": "ff5383f78652cf789581de262585a41ab0d92c1f7b318039096391f7c6248e67",
+        "backdrop_sha256": "861446cef1fc42ed6261007a77f036c9c71a2de5b2b20efc2ab6cf82177fe6c6"
+      },
+      "expected_native_sha256": {
+        "100": "ff5383f78652cf789581de262585a41ab0d92c1f7b318039096391f7c6248e67",
+        "125": "306871f45796b9124381995f820c707a10067dc12330d63dc0bdff873c2de4ff",
+        "150": "907b34702b603b5d84f0474b9a930ca7e4222a5c8a425162b1d8aa8c9560074e",
+        "175": "41b80f8332ff188e7004a167bee98fbd273ad086246fa08430951e46fd12ca2c",
+        "200": "4b54025e77ab3b35076756e46437ff8b75968eeb676cf41e8287b3cb7e769fe5"
+      }
+    },
+    {
+      "id": "gray_cramped_focused_blue",
+      "name": "gray_cramped_focused_blue",
+      "cell_size": [
+        21,
+        25
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-gray-cramped.png",
+        "crop": [
+          434,
+          484,
+          21,
+          25
+        ],
+        "sha256": "6ae184abb7375b9729a46c91c307ff1b7bcf615d2bbb1fa68a7b1642a303d06f",
+        "backdrop_sha256": "f663508349bb0979b9e42d3545747141ba86f280215c05d29dedf9b97259db34"
+      },
+      "expected_native_sha256": {
+        "100": "6ae184abb7375b9729a46c91c307ff1b7bcf615d2bbb1fa68a7b1642a303d06f",
+        "125": "1f7689cff5e22f73c8433b6fc83689c74e6c33d2003f085e9a09ddcbc57e7e2a",
+        "150": "9029a72bb3f6954fdbb4d312588eb8f500f42afa6248921d1d53b9b2ee29aefc",
+        "175": "55ed153220a8763f1c0d73114ef40c4801c9a32ab178e2bcf19a34a495059616",
+        "200": "4e38696dce215bcd7688a6a42c48dab8224478fce7a691c6d337140c505cdd57"
+      }
+    },
+    {
+      "id": "gray_focused_graphite",
+      "name": "gray_focused_graphite",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-2.png",
+        "crop": [
+          434,
+          149,
+          80,
+          60
+        ],
+        "sha256": "18f99c4d386f1b33a6cbbfec588fceb4d068fb57a3bab8554211869d79c82ec3",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "18f99c4d386f1b33a6cbbfec588fceb4d068fb57a3bab8554211869d79c82ec3",
+        "125": "e9223c215f0b7b7382543774dfb9451dced63c27157456708cd91ef9910246c8",
+        "150": "a52fdaf8ff8ee6b75931ebb3063672f7f5a7051919fa9be54d03cad2d27435f2",
+        "175": "43b9a0de8cf003ef4f65b21159a0c4a335e7affa49fda376c8b8a0ab6cbda7fb",
+        "200": "8d362a7e66ed675569b71cb1056379a228c915ce3800af88adc91185888eb453"
+      }
+    },
+    {
+      "id": "gray_minimum_focused_graphite",
+      "name": "gray_minimum_focused_graphite",
+      "cell_size": [
+        26,
+        29
+      ],
+      "reference": {
+        "width": 18,
+        "height": 21,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-gray-minimum.png",
+        "crop": [
+          434,
+          417,
+          26,
+          29
+        ],
+        "sha256": "582485b21f11a0b441d92924e33cf334827058182fb98f3963367c41ffe4d128",
+        "backdrop_sha256": "861446cef1fc42ed6261007a77f036c9c71a2de5b2b20efc2ab6cf82177fe6c6"
+      },
+      "expected_native_sha256": {
+        "100": "582485b21f11a0b441d92924e33cf334827058182fb98f3963367c41ffe4d128",
+        "125": "569e52d963f4d3026747665ec93ec7287f39e50ba34346b37a8925d3901cf9ce",
+        "150": "d7ca556a5216721c6a22259f5ed0d2dfe70fcaf0b98d699ed025b1cc437ab7eb",
+        "175": "ed3aae401376411d9583b7939acf8db9400e91c7c1dd1def6b0841e419a34f4b",
+        "200": "9d5ed6afdd11ceaffebeed20007a27fdb9e3e34fa115cc852591a0fad2e8f0b9"
+      }
+    },
+    {
+      "id": "gray_cramped_focused_graphite",
+      "name": "gray_cramped_focused_graphite",
+      "cell_size": [
+        21,
+        25
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 2,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-gray-cramped.png",
+        "crop": [
+          434,
+          484,
+          21,
+          25
+        ],
+        "sha256": "73d607fa3b29dcf82fd32d518c1ef4dde4222f87871dd84b3e5af4016444a391",
+        "backdrop_sha256": "f663508349bb0979b9e42d3545747141ba86f280215c05d29dedf9b97259db34"
+      },
+      "expected_native_sha256": {
+        "100": "73d607fa3b29dcf82fd32d518c1ef4dde4222f87871dd84b3e5af4016444a391",
+        "125": "f5bcc1198a32289044f8dcf507ae4fe1c23e88b28991fadd07a9dcb267d6a10f",
+        "150": "4803ded7655da935f78cb45293527940acab9a7bc2e708347ae3af736b4e7f9e",
+        "175": "96e2e7dc7635cb425e5d832e9bf00f1714430697068fe766e2e26f2cdd685a69",
+        "200": "4a55c1b4800f0325fe1918cdae0f56087e6acfb0f2ae3ea8f48169e3dcfb89f4"
+      }
+    },
+    {
+      "id": "groove_normal_neutral",
+      "name": "groove_normal_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          153,
+          72,
+          52
+        ],
+        "sha256": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "125": "126fac538f4426ecc47318a08eb80a0deed28fbeb781925d622e7343bec209a3",
+        "150": "bf00fdc6578a12876cf491ce5158b8137e35d935d3609949721646f0fa182eaf",
+        "175": "536ce43d795279714d23d42a18923d523b9ab3d6d54df2a3fc7678fa7f6e5e9d",
+        "200": "3102be6254e2b2d50de5854f57a47a63289d885cba3d3dd87a06adeecdf781f2"
+      }
+    },
+    {
+      "id": "groove_highlighted_neutral",
+      "name": "groove_highlighted_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          220,
+          72,
+          52
+        ],
+        "sha256": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "125": "126fac538f4426ecc47318a08eb80a0deed28fbeb781925d622e7343bec209a3",
+        "150": "bf00fdc6578a12876cf491ce5158b8137e35d935d3609949721646f0fa182eaf",
+        "175": "536ce43d795279714d23d42a18923d523b9ab3d6d54df2a3fc7678fa7f6e5e9d",
+        "200": "3102be6254e2b2d50de5854f57a47a63289d885cba3d3dd87a06adeecdf781f2"
+      }
+    },
+    {
+      "id": "groove_disabled_neutral",
+      "name": "groove_disabled_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          287,
+          72,
+          52
+        ],
+        "sha256": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "1bf52227b2a721dc50e0210e6ef42e827e92b9b9f5ed8908ab0a46bef0e5a21e",
+        "125": "126fac538f4426ecc47318a08eb80a0deed28fbeb781925d622e7343bec209a3",
+        "150": "bf00fdc6578a12876cf491ce5158b8137e35d935d3609949721646f0fa182eaf",
+        "175": "536ce43d795279714d23d42a18923d523b9ab3d6d54df2a3fc7678fa7f6e5e9d",
+        "200": "3102be6254e2b2d50de5854f57a47a63289d885cba3d3dd87a06adeecdf781f2"
+      }
+    },
+    {
+      "id": "groove_compact_neutral",
+      "name": "groove_compact_neutral",
+      "cell_size": [
+        51,
+        37
+      ],
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 3,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          354,
+          51,
+          37
+        ],
+        "sha256": "8b0ffc6597c1d20c138abeb4977618ecbc45197d3cfffec2ab971d6d8bc8e494",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25"
+      },
+      "expected_native_sha256": {
+        "100": "8b0ffc6597c1d20c138abeb4977618ecbc45197d3cfffec2ab971d6d8bc8e494",
+        "125": "e764e1162d1a4db53eea43aad4d2a83441b5d3742483a713fd983cb84decaa2b",
+        "150": "b294df576a8b6c716ec55c161b11939e66b53d921bc4ed5c9bc1103557d04fc9",
+        "175": "73acbdad5abb9aec859f1763af921207b586aca5448928baf404a84c472a4604",
+        "200": "5e5f4d840984aad6b13ce8be81b0c6050bb2009c8ba134b373dd01210077edaf"
+      }
+    },
+    {
+      "id": "groove_minimum_neutral",
+      "name": "groove_minimum_neutral",
+      "cell_size": [
+        4,
+        4
+      ],
+      "reference": {
+        "width": 4,
+        "height": 4,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          421,
+          4,
+          4
+        ],
+        "sha256": "a235bdd0a341f216f083079fef575c746557b12a7afe782c0d8a573860862832",
+        "backdrop_sha256": "445b987953052fc7311b62781c03491194209cd212b414f18d305b9258b959f8"
+      },
+      "expected_native_sha256": {
+        "100": "a235bdd0a341f216f083079fef575c746557b12a7afe782c0d8a573860862832",
+        "125": "4a692e9b872690d8b38d7dd24a42e107b8dde3a1d9d9b60219f2f90e3c5084ab",
+        "150": "9858c48eb423913bf4dfca570c27c8212c15186c3b2a14d2acc96ee3329e3121",
+        "175": "bb886be5c433113704d5554d24ec96f926c8377b17c852938ec72c22a7033b24",
+        "200": "ca9a291c9eacd22035f11e1a322c9fbb3d153fb5a302377ae3b6810bc382402b"
+      }
+    },
+    {
+      "id": "groove_cramped_neutral",
+      "name": "groove_cramped_neutral",
+      "cell_size": [
+        13,
+        17
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          556,
+          488,
+          13,
+          17
+        ],
+        "sha256": "f7512b2171d5aa5c3b17f0e03550806df103fd2605f4fc1e38e41bbd79b21a8d",
+        "backdrop_sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879"
+      },
+      "expected_native_sha256": {
+        "100": "f7512b2171d5aa5c3b17f0e03550806df103fd2605f4fc1e38e41bbd79b21a8d",
+        "125": "f456a2eef6966bd21cea5a0a854cec76bd49e521f80f7f61289dc12e7e82ae4a",
+        "150": "9f7b0ca17cc8df3c6b9faf535ecf43058ef9bc4bd218db77f72373c746aa39da",
+        "175": "35b99c6f683aa51a149a578da42a3d9aece33226077686fd4204eb50822acb65",
+        "200": "b64504a6b83d8c4fd9479b04f15d7d25f6f2985ae048370f438d4df10b2f3984"
+      }
+    },
+    {
+      "id": "groove_focused_blue",
+      "name": "groove_focused_blue",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-3.png",
+        "crop": [
+          552,
+          149,
+          80,
+          60
+        ],
+        "sha256": "70af8ac8b4ecaceaff56810818c45d83d78f20df2cf9dbb0548bbc94036d67e9",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "70af8ac8b4ecaceaff56810818c45d83d78f20df2cf9dbb0548bbc94036d67e9",
+        "125": "1586601cde6e0de9efad746d04d694d1411ca5d3d15bdb582dc130c23ee1b0b3",
+        "150": "30e09493273e7bd5352dbba25cc112721aa60a15823a93a8257a2e2b17ec225e",
+        "175": "6ade123c8ff0bdd29e4817207bcdbcac0ba2d543f10cc31aed82d25af4b3e46d",
+        "200": "1a9a3e7cd0d7af136e17357b851e3a5cc4081581b16efcf90612151e59993728"
+      }
+    },
+    {
+      "id": "groove_focused_graphite",
+      "name": "groove_focused_graphite",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 3,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-3.png",
+        "crop": [
+          552,
+          149,
+          80,
+          60
+        ],
+        "sha256": "36da598ab61257d28ce5d4bb7316dbe8bea1efe787a4a8d0f68c8c4b9530f51c",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "36da598ab61257d28ce5d4bb7316dbe8bea1efe787a4a8d0f68c8c4b9530f51c",
+        "125": "76ba5d3001508d2458a18aa19ba20d448be175283aacd504094ffb1ac3a5bb05",
+        "150": "4773e76ce46dd2f839c1d2aa9fe32841b751dbcc800bf8c77c035b5b221b022e",
+        "175": "76d604fa2604392b3be17eb947d83d9fe6a041d7f382752f68aa5a466d769ff7",
+        "200": "ab793bb67ed297e915e59057637d5862c47269ff117fed91e8ab3269655fbcbe"
+      }
+    },
+    {
+      "id": "button_normal_neutral",
+      "name": "button_normal_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          153,
+          72,
+          52
+        ],
+        "sha256": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "125": "46c781eb3ffd0707bb4b327d06051b6c3c62675f8cc12426368579f53026dfb9",
+        "150": "23b891d57b1e1cdd4da22660d3f6da50614457d5a3e50e7acb654162ab44c46e",
+        "175": "821d103f8813b37856ca0520b7a60bc7e3f937d22e8268f1aab8657b0821fef1",
+        "200": "470ddb432105950ba4923628eee5d27009fed53e2aef29be8d50a63e5176f3f5"
+      }
+    },
+    {
+      "id": "button_highlighted_neutral",
+      "name": "button_highlighted_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": false,
+        "enabled": true,
+        "highlighted": true,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 437,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          220,
+          72,
+          52
+        ],
+        "sha256": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "125": "46c781eb3ffd0707bb4b327d06051b6c3c62675f8cc12426368579f53026dfb9",
+        "150": "23b891d57b1e1cdd4da22660d3f6da50614457d5a3e50e7acb654162ab44c46e",
+        "175": "821d103f8813b37856ca0520b7a60bc7e3f937d22e8268f1aab8657b0821fef1",
+        "200": "470ddb432105950ba4923628eee5d27009fed53e2aef29be8d50a63e5176f3f5"
+      }
+    },
+    {
+      "id": "button_disabled_neutral",
+      "name": "button_disabled_neutral",
+      "cell_size": [
+        72,
+        52
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": false,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 370,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          287,
+          72,
+          52
+        ],
+        "sha256": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "backdrop_sha256": "69b80872779e7a693b8d5769d024be387c3607b4c67a5735aeff6da0cfbfddc6"
+      },
+      "expected_native_sha256": {
+        "100": "c9fe7ef96c51ab6c3aaafeb0722dd544d464a12aa084fe188109883b5f82f04b",
+        "125": "46c781eb3ffd0707bb4b327d06051b6c3c62675f8cc12426368579f53026dfb9",
+        "150": "23b891d57b1e1cdd4da22660d3f6da50614457d5a3e50e7acb654162ab44c46e",
+        "175": "821d103f8813b37856ca0520b7a60bc7e3f937d22e8268f1aab8657b0821fef1",
+        "200": "470ddb432105950ba4923628eee5d27009fed53e2aef29be8d50a63e5176f3f5"
+      }
+    },
+    {
+      "id": "button_compact_neutral",
+      "name": "button_compact_neutral",
+      "cell_size": [
+        51,
+        37
+      ],
+      "reference": {
+        "width": 51,
+        "height": 37,
+        "style": 4,
+        "editable": false,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": true,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 303,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          354,
+          51,
+          37
+        ],
+        "sha256": "e8279753a920504503de8291f1d226d8eae161adca40bcb714a3121e2018c5f7",
+        "backdrop_sha256": "faecd85d046fc9a25ab8c45f9855527b28ad482bb2e749a3d60b6297a6810d25"
+      },
+      "expected_native_sha256": {
+        "100": "e8279753a920504503de8291f1d226d8eae161adca40bcb714a3121e2018c5f7",
+        "125": "c35493c1af120e6fde0783337c9f5a583fdb83e262e81e9d67b2bc6376d9b30d",
+        "150": "f47088828289c64d94d918c0e4b66d3ca62cc8148a6ea216c602ac6439602828",
+        "175": "14ac648e01c2cfc8cea67f150f88320e3d3f51eddf3b8253916dbb1e48f4b023",
+        "200": "f85bebefd44fbd19a73934e6b6a515770227408046132de8b59e42da0319d984"
+      }
+    },
+    {
+      "id": "button_minimum_neutral",
+      "name": "button_minimum_neutral",
+      "cell_size": [
+        4,
+        4
+      ],
+      "reference": {
+        "width": 4,
+        "height": 4,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 236,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          421,
+          4,
+          4
+        ],
+        "sha256": "7186420ac5c7fe48ae2326462edbd3b4fbd505f73a59dfbadae719813dd0b101",
+        "backdrop_sha256": "445b987953052fc7311b62781c03491194209cd212b414f18d305b9258b959f8"
+      },
+      "expected_native_sha256": {
+        "100": "7186420ac5c7fe48ae2326462edbd3b4fbd505f73a59dfbadae719813dd0b101",
+        "125": "ba957a12cc22d87dbbe4ec1b4512fbdc35a3cbef03e2934531af096fa6c6f774",
+        "150": "53c93baceaa73dc33cf5752a0f2a1b935095be874efb322b9056cee32cfcf3a2",
+        "175": "97f7a42cf88cae50214009ad76177a92bf7d1e7722fd2e8d07daf4ad123cc382",
+        "200": "95aaa270002d87a21e0c1902972742f2eb91ac1ea3e3e7ff7a746bf7d1cea19b"
+      }
+    },
+    {
+      "id": "button_cramped_neutral",
+      "name": "button_cramped_neutral",
+      "cell_size": [
+        13,
+        17
+      ],
+      "reference": {
+        "width": 13,
+        "height": 17,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": false,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 169,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/grid-neutral.png",
+        "crop": [
+          674,
+          488,
+          13,
+          17
+        ],
+        "sha256": "f527f2b0ba6a6bffa172c9c33b66b35a97e657eef3b70bd8e9f0d8cf1d24a331",
+        "backdrop_sha256": "9a760894f4dee4da8f1b89d8fcb634d6e9b74cc76cd11b1d05e2eba76e458879"
+      },
+      "expected_native_sha256": {
+        "100": "f527f2b0ba6a6bffa172c9c33b66b35a97e657eef3b70bd8e9f0d8cf1d24a331",
+        "125": "535c84822614cc92c0933fdd47931badbaa30035acd129706e43cbdb832b3f60",
+        "150": "e5b7d39a35b295bcff0dcf9a852a081184332dcf1a6aa3e0fbc1b5b41d50232f",
+        "175": "982a47fb5b26dab978059f13337ea9db1bc5fd14543299352629f6a23a02414e",
+        "200": "43028a06b6d86eb6c9a57e634176ccf73ca72e891331c269268618a151a007ff"
+      }
+    },
+    {
+      "id": "button_focused_blue",
+      "name": "button_focused_blue",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": false,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-blue-4.png",
+        "crop": [
+          670,
+          149,
+          80,
+          60
+        ],
+        "sha256": "8d70f038bc773e8c600ae0b9f0523546b6d87d0a53f2b010298a88816f32c328",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "8d70f038bc773e8c600ae0b9f0523546b6d87d0a53f2b010298a88816f32c328",
+        "125": "a710c2664dcf6e17913a413c41fa466e4096da964266a1aefdd91e6b69ef883d",
+        "150": "115d17c58427cb72c1a96a0583eee7c80500204eb28f57fe1494b4c8403f6a39",
+        "175": "41ebf2ae4b484e73bab8d9b7a226db32ae3a48db7bc430ee6fe660b381329da3",
+        "200": "5724156d78b82c42ca2c96a32e488af641141d35d6c9aeee0b6c2f653304fd49"
+      }
+    },
+    {
+      "id": "button_focused_graphite",
+      "name": "button_focused_graphite",
+      "cell_size": [
+        80,
+        60
+      ],
+      "reference": {
+        "width": 72,
+        "height": 52,
+        "style": 4,
+        "editable": true,
+        "enabled": true,
+        "highlighted": false,
+        "allows": true,
+        "focused": true,
+        "graphite": true,
+        "flipped": false,
+        "image": 0,
+        "alignment": 0,
+        "scaling": 0,
+        "windowY": 504,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-image-well/focus-graphite-4.png",
+        "crop": [
+          670,
+          149,
+          80,
+          60
+        ],
+        "sha256": "0beae582054e60c5f9de58c10658a42c68111d28754ab09cac97f84d6f71f4cc",
+        "backdrop_sha256": "15a4ed5f3413fe3a85eaaf2d2c017dc5aa5a151ce8924b722ba5c58812c5bfb8"
+      },
+      "expected_native_sha256": {
+        "100": "0beae582054e60c5f9de58c10658a42c68111d28754ab09cac97f84d6f71f4cc",
+        "125": "e350586bfc8d9676e5d1ab1fe69f191c0a7e90af2eaa38763b72b2a0b166be4a",
+        "150": "c44c175567bb925810db42c33172634d731fa9f6202604b5e12805a609e8c022",
+        "175": "a6510c61fe80aacb5bd8ae7c5b54662285b96746db9ac317b285b3a68dd1fa0f",
+        "200": "e2b96b6a139ea9321f4a1a4a46a41419ee1b22d25e353b71bbadc5687e9c6802"
+      }
+    }
+  ],
+  "caller_animation": {
+    "palette": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        187,
+        43,
+        70
+      ],
+      [
+        27,
+        111,
+        194
+      ],
+      [
+        41,
+        167,
+        92
+      ]
+    ],
+    "playback": [
+      {
+        "index": 1,
+        "delay": 32,
+        "disposal": 1
+      },
+      {
+        "index": 2,
+        "delay": 70,
+        "disposal": 1
+      },
+      {
+        "index": 3,
+        "delay": 48,
+        "disposal": 1
+      }
+    ],
+    "composite": [
+      {
+        "index": 1,
+        "delay": 8,
+        "disposal": 1,
+        "transparent": 0
+      },
+      {
+        "index": 2,
+        "delay": 22,
+        "disposal": 3,
+        "rect": [
+          1,
+          2,
+          4,
+          6
+        ],
+        "transparent": 0,
+        "holes": true,
+        "interlace": true
+      },
+      {
+        "index": 3,
+        "delay": 15,
+        "disposal": 2,
+        "rect": [
+          2,
+          1,
+          4,
+          4
+        ],
+        "transparent": 0
+      },
+      {
+        "index": 1,
+        "delay": 9,
+        "disposal": 1,
+        "rect": [
+          6,
+          0,
+          2,
+          5
+        ],
+        "palette": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            232,
+            211,
+            42
+          ],
+          [
+            20,
+            21,
+            22
+          ],
+          [
+            151,
+            4,
+            255
+          ]
+        ],
+        "transparent": 0
+      }
+    ],
+    "metadata": [
+      {
+        "index": 2,
+        "delay": 0,
+        "disposal": 1,
+        "transparent": 0,
+        "rect": [
+          2,
+          1,
+          4,
+          2
+        ]
+      },
+      {
+        "index": 3
+      }
+    ],
+    "patches": [
+      {
+        "index": 1,
+        "delay": 18,
+        "disposal": 1,
+        "transparent": 0
+      },
+      {
+        "index": 2,
+        "delay": 9,
+        "disposal": 3,
+        "rect": [
+          8,
+          12,
+          24,
+          32
+        ],
+        "interlace": true,
+        "transparent": 0
+      },
+      {
+        "index": 3,
+        "delay": 28,
+        "disposal": 2,
+        "rect": [
+          16,
+          4,
+          28,
+          36
+        ],
+        "transparent": 0
+      },
+      {
+        "index": 1,
+        "delay": 15,
+        "disposal": 1,
+        "rect": [
+          48,
+          8,
+          20,
+          20
+        ],
+        "palette": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            232,
+            211,
+            42
+          ],
+          [
+            20,
+            21,
+            22
+          ],
+          [
+            151,
+            4,
+            255
+          ]
+        ],
+        "transparent": 0
+      }
+    ],
+    "observations": [
+      {
+        "id": "caller_gif_frame_0",
+        "operation": "installed_caller_gif_frame_0_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "418be7aebc6087a02bcc399090a1176b88ac9454af39000ab22081aaa4b49d94",
+          "125": "39e417462d60807d1a848f2d746d3663bfb471711f4b998b1fefb237f7bab413",
+          "150": "e80f09ff6ff7068705235d09d0a6ab6be1f6fcbcfef6282d64e9e2773fa78814",
+          "175": "06f241d53631efb750da37b4014fb520c57a8691a70eb15f122f999e30efa85a",
+          "200": "dce5a748d99e0b4d7ab3ba7a9f20e2886010be13e8409ae35000017962c9c590"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              187,
+              43,
+              70
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_1",
+        "operation": "installed_caller_gif_frame_1_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "288209c18485ac77b5c6b0d43d96cc3f3f79abdfd4c20434429d1bb7897f8236",
+          "125": "4c7e7d9c087003437f3307331272a7b474dc7d3045047c4fc5f637a03e486ae7",
+          "150": "7c74df5330bd1acf64b8b7850a55e328821b0f40d8ed16d62fc9c79a077b7db6",
+          "175": "9e09f4ec746ade904d38f04e5317684f35fca154f3e21be67a726f45fdab7ca5",
+          "200": "96619dc6fa224d79530e1e8a0c0e2326f2eb4a67bff249d949d3a9ff8b532d64"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              27,
+              111,
+              194
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_2",
+        "operation": "installed_caller_gif_frame_2_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "831103eaae3eed68f818e84211d838a419ee4db8e158130f00754d2cb1b7d6d4",
+          "125": "cacd0c3288375b2441a62c7cac16cc31df5568a377f74c44734f8366fc35caf1",
+          "150": "a64bcb97bc40e8a09768820bd273732aa27de3497794304d6d10cfcd0a9254ad",
+          "175": "14edc4bf65a13118a596f106838a80dc5135f89b9c3e800867642e7085d4da82",
+          "200": "396c9d38cf3034f1bdf2d0bc744ce9477db3e1ee84f4cff778c6941e4dfdd8ac"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              41,
+              167,
+              92
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_3",
+        "operation": "installed_caller_gif_frame_3_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "418be7aebc6087a02bcc399090a1176b88ac9454af39000ab22081aaa4b49d94",
+          "125": "39e417462d60807d1a848f2d746d3663bfb471711f4b998b1fefb237f7bab413",
+          "150": "e80f09ff6ff7068705235d09d0a6ab6be1f6fcbcfef6282d64e9e2773fa78814",
+          "175": "06f241d53631efb750da37b4014fb520c57a8691a70eb15f122f999e30efa85a",
+          "200": "dce5a748d99e0b4d7ab3ba7a9f20e2886010be13e8409ae35000017962c9c590"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              187,
+              43,
+              70
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_4",
+        "operation": "installed_caller_gif_frame_4_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "d29545d42a109bce4676d85548296dfd6433a79e9a93bd9ee76f8aecaaeedb4a",
+          "125": "f858bf04ab3e5a9f8b2d5171635e848ee2c615d92ed7ab1ed27cea4b263f0213",
+          "150": "e129e7456a6618b7e5aa02199b9b6a4d8314d007e880ef5019763704935b1ef5",
+          "175": "be826a0a37b17d1017bfc1c6d5de95c309e27723f1ccd389c2093329247eeb01",
+          "200": "1c9eb528cd5f55247187a4b77e799b3a81bce5b7fac4d45986367650daf5add4"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              187,
+              43,
+              70
+            ]
+          ],
+          [
+            8,
+            12,
+            24,
+            32,
+            [
+              27,
+              111,
+              194
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_5",
+        "operation": "installed_caller_gif_frame_5_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "c3d798825f61c78735d89ea5f68028be48a3f6eb9f658f9d59ee045b7db77214",
+          "125": "2afe8c36c19c5098f7d1aba577a508be85b9cde8a517e8b2d2931deb0ce921f8",
+          "150": "1b209435e00cfc401c719bc38f83e8b62f29a7eca319dceacb3da30aeff36e8e",
+          "175": "ce18b4636f098fcdc9f2bb8648037f1ec0f1bbb57dac72a125c0770e7906fcf9",
+          "200": "05531ee0f889f9f428c2dcc56a0ed57101bf364042843a0d0a5935a4d023820a"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              187,
+              43,
+              70
+            ]
+          ],
+          [
+            16,
+            4,
+            28,
+            36,
+            [
+              41,
+              167,
+              92
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "caller_gif_frame_6",
+        "operation": "installed_caller_gif_frame_6_pixels",
+        "logical_size": [
+          72,
+          52
+        ],
+        "expected_native_sha256": {
+          "100": "79d706fa073a1443a394cf6761871a8a8d16a882062becf073b1d861d74eee32",
+          "125": "e5c6649c428f34b31398de75677127433f68f9c7b9a0c96df6739c22693ea8e3",
+          "150": "2421ca72d951a08950f3bb3b59bc2a60faaf76f4fd440241048af732ced4f8ae",
+          "175": "c9a2bd914c26f85d8d4a23e76b2ec8ce2eb3cb60f55702a5b9c004c1b627b2cc",
+          "200": "70927dbcbdd3be5e9eea973f7172e997f5ac388d40f2ec685062969cb4700235"
+        },
+        "fills": [
+          [
+            0,
+            0,
+            72,
+            52,
+            [
+              187,
+              43,
+              70
+            ]
+          ],
+          [
+            16,
+            4,
+            28,
+            36,
+            [
+              237,
+              237,
+              237
+            ]
+          ],
+          [
+            48,
+            8,
+            20,
+            20,
+            [
+              232,
+              211,
+              42
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+}

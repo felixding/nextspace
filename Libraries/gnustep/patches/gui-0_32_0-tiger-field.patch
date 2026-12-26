@@ -1,0 +1,311 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -584,6 +584,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(fieldThemeForCell:)]&&
++    [theme performSelector:@selector(fieldThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedSegmentThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme = [self tigerPushButtonTheme];
+--- a/Source/NSTextFieldCell.m
++++ b/Source/NSTextFieldCell.m
+@@ -41,8 +41,21 @@
+ #import "AppKit/NSTextField.h"
+ #import "AppKit/NSTextFieldCell.h"
+ #import "AppKit/NSText.h"
++#import "AppKit/NSTextView.h"
++#import "AppKit/NSTextContainer.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSClipView.h"
++#import "GNUstepGUI/GSTheme.h"
++#import <objc/runtime.h>
+ 
+ #import "GSBindingHelpers.h"
++
++@interface GSTheme (NXTSquareField)
++- (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell;
++- (BOOL)drawField:(NSTextFieldCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++
++static char nxsFieldEditorDefaults;
+ 
+ @implementation NSTextFieldCell
+ 
+@@ -194,13 +207,87 @@
+   _textfieldcell_placeholder_is_attributed_string = NO;
+ }
+ 
++- (BOOL)nxsThemedSquareField
++{
++  return [[GSTheme theme] selectedFieldThemeForCell:self]!=nil;
++}
++
++- (BOOL)nxsFieldBounds:(NSRect)bounds
++{
++  return [self nxsThemedSquareField]&&NSHeight(bounds)>=21&&NSHeight(bounds)<=26&&NSWidth(bounds)>=12;
++}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  if(![self nxsFieldBounds:bounds])return [super drawingRectForBounds:bounds];
++  return NSMakeRect(NSMinX(bounds)+2,NSMidY(bounds)-8,NSWidth(bounds)-4,17);
++}
++
++- (NSRect)titleRectForBounds:(NSRect)bounds
++{
++  return [self nxsFieldBounds:bounds]?[self drawingRectForBounds:bounds]:[super titleRectForBounds:bounds];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[self nxsFieldBounds:frame]?[[GSTheme theme] selectedFieldThemeForCell:self]:nil;
++  if([view isKindOfClass:[NSTextField class]]){
++    NSText *editing=[(NSTextField *)view currentEditor];
++    if(editing&&theme){
++      if([editing drawsBackground])[editing setDrawsBackground:NO];
++      NSView *clip=[editing superview];
++      if([clip isKindOfClass:[NSClipView class]]&&[(NSClipView *)clip drawsBackground])
++        [(NSClipView *)clip setDrawsBackground:NO];
++    }else if(editing&&objc_getAssociatedObject(editing,&nxsFieldEditorDefaults)){
++      if(![editing drawsBackground])[editing setDrawsBackground:[self drawsBackground]];
++      NSView *clip=[editing superview];
++      if([clip isKindOfClass:[NSClipView class]]&&![(NSClipView *)clip drawsBackground])
++        [(NSClipView *)clip setDrawsBackground:YES];
++    }
++    if(theme&&[theme drawField:self frame:frame view:view]){
++      [self drawInteriorWithFrame:frame inView:view];return;
++    }
++  }
++  [super drawWithFrame:frame inView:view];
++}
++
+ - (NSText *) setUpFieldEditorAttributes: (NSText *)textObject
+ {
+   textObject = [super setUpFieldEditorAttributes: textObject];
+   [textObject setDrawsBackground: _textfieldcell_draws_background];
+   [textObject setBackgroundColor: _background_color];
+   [textObject setTextColor: _text_color];
++  if([self nxsThemedSquareField]&&[textObject isKindOfClass:[NSTextView class]]){
++    NSTextView *editor=(NSTextView *)textObject;
++    NSTextContainer *container=[editor textContainer];
++    if(!objc_getAssociatedObject(editor,&nxsFieldEditorDefaults)){
++      NSDictionary *defaults=@{@"padding":@([container lineFragmentPadding]),
++        @"inset":[NSValue valueWithSize:[editor textContainerInset]],
++        @"selection":[editor selectedTextAttributes]?:@{},@"caret":[editor insertionPointColor]?:[NSColor textColor]};
++      objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,defaults,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    }
++    [container setLineFragmentPadding:2];[editor setTextContainerInset:NSZeroSize];
++    [editor setDrawsBackground:NO];
++    [editor setInsertionPointColor:[NSColor blackColor]];
++    NSMutableDictionary *selected=[NSMutableDictionary dictionaryWithDictionary:[editor selectedTextAttributes]?:@{}];
++    [selected setObject:[NSColor colorWithDeviceRed:181./255 green:213./255 blue:1 alpha:1] forKey:NSBackgroundColorAttributeName];
++    [editor setSelectedTextAttributes:selected];
++  }
+   return textObject;
++}
++
++- (void)endEditing:(NSText *)textObject
++{
++  NSDictionary *defaults=objc_getAssociatedObject(textObject,&nxsFieldEditorDefaults);
++  if(defaults&&[textObject isKindOfClass:[NSTextView class]]){
++    NSTextView *editor=(NSTextView *)textObject;
++    [editor setDrawsBackground:[self drawsBackground]];
++    [[editor textContainer] setLineFragmentPadding:[defaults[@"padding"] doubleValue]];
++    [editor setTextContainerInset:[defaults[@"inset"] sizeValue]];
++    [editor setSelectedTextAttributes:defaults[@"selection"]];[editor setInsertionPointColor:defaults[@"caret"]];
++    objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
++  [super endEditing:textObject];
+ }
+ 
+ - (void) _drawBackgroundWithFrame: (NSRect)cellFrame
+@@ -242,6 +329,7 @@
+ 	 well). */
+       _cell.type = NSTextCellType;
+       titleRect = [self titleRectForBounds: cellFrame];
++      if([self nxsFieldBounds:cellFrame])titleRect=NSInsetRect(titleRect,2,0);
+       [[self _drawAttributedString] drawInRect: titleRect];
+     }
+ }
+@@ -292,6 +380,7 @@
+ 
+ - (BOOL) isOpaque
+ {
++  if([self nxsThemedSquareField])return NO;
+   if (_textfieldcell_draws_background == NO
+       || _background_color == nil
+       || [_background_color alphaComponent] < 1.0)
+--- a/Source/NSTextField.m
++++ b/Source/NSTextField.m
+@@ -56,6 +56,10 @@
+ static Class usedCellClass;
+ static Class textFieldCellClass;
+ 
++@interface NSTextFieldCell (NXTSquareField)
++- (BOOL)nxsFieldBounds:(NSRect)bounds;
++@end
++
+ @implementation NSTextField
+ //
+ // Class methods
+@@ -113,6 +117,15 @@
+     }
+ 
+   [super dealloc];
++}
++
++- (BOOL)nxsThemedSquareField {return [(NSTextFieldCell *)_cell nxsFieldBounds:[self bounds]];}
++- (BOOL)wantsDefaultClipping {return [self nxsThemedSquareField]?NO:[super wantsDefaultClipping];}
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedSquareField]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-4,-4) toView:[self superview]]];
+ }
+ 
+ - (BOOL) isFlipped
+@@ -225,6 +238,7 @@
+                  delegate: self
+                  start: 0
+                  length: length];
++          if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+         }
+     }
+ }
+@@ -442,6 +456,7 @@
+                  editor: _text_object
+                  delegate: self
+                  event: theEvent];
++          if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+         }
+     }
+ }
+@@ -488,6 +503,7 @@
+     {
+       [_cell endEditing: _text_object];
+       _text_object = nil;
++      if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+       return YES;
+     }
+   else 
+@@ -552,6 +568,7 @@
+ - (void) textDidBeginEditing: (NSNotification *)aNotification
+ {
+   [super textDidBeginEditing: aNotification];
++  if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+ }
+ 
+ - (void) textDidChange: (NSNotification *)aNotification
+@@ -612,6 +629,7 @@
+   int movement;
+ 
+   [super textDidEndEditing: aNotification];
++  if([self nxsThemedSquareField])[self setNeedsDisplay:YES];
+ 
+   textMovement = [[aNotification userInfo] objectForKey: @"NSTextMovement"];
+ 
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -199,6 +199,22 @@
+ - (NSDictionary *) selectedAttributes;
+ - (NSTextView *) textView;
+ @end
++
++@interface NSView (NXTTigerFieldEditor)
++- (BOOL)nxsThemedSquareField;
++@end
++
++static NSView *NXTSquareFieldOwner(NSTextView *view)
++{
++  NSView *owner=[view superview];
++  if([owner isKindOfClass:[NSClipView class]])owner=[owner superview];
++  return [owner respondsToSelector:@selector(nxsThemedSquareField)]&&[owner nxsThemedSquareField]?owner:nil;
++}
++
++static BOOL NXTSquareFieldEditor(NSTextView *view)
++{
++  return NXTSquareFieldOwner(view)!=nil;
++}
+ 
+ @implementation NSTextViewSharedData
+ 
+@@ -1840,6 +1856,11 @@
+ 
+ - (NSDictionary *) selectedTextAttributes
+ {
++  if(NXTSquareFieldEditor(self)&&![_window isKeyWindow]){
++    NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:_selectedTextAttributes?:@{}];
++    [attributes setObject:[NSColor colorWithDeviceWhite:212./255 alpha:1] forKey:NSBackgroundColorAttributeName];
++    return attributes;
++  }
+   return _selectedTextAttributes;
+ }
+ 
+@@ -4039,6 +4060,8 @@
+   /* TODO: This is here until the layout manager is working */
+   /* This is very important */
+   [super setNeedsDisplayInRect: rect];
++  NSView *field=NXTSquareFieldOwner(self);
++  if(field&&!NSIsEmptyRect(rect))[field setNeedsDisplay:YES];
+ }
+ 
+ /* We override NSView's setNeedsDisplayInRect: */
+@@ -4073,11 +4096,20 @@
+  * the screen immediately.  This could only be needed to implement
+  * blinking insertion point - but even there, it could probably be
+  * done without. */
++- (NSInteger)nxsTigerCaretXInField:(NSView *)field
++{
++  if(!NXTSquareFieldEditor(self)||!_drawInsertionPointNow||![self shouldDrawInsertionPoint])return -1;
++  NSRect caret=[self convertRect:_insertionPointRect toView:field];
++  NSRect visible=[self convertRect:[self visibleRect] toView:field];
++  if(NSMinX(caret)<NSMinX(visible)||NSMinX(caret)>=NSMaxX(visible))return -1;
++  return (NSInteger)round(NSMinX(caret)-NSMinX([field bounds]))+3;
++}
++
+ - (void) drawInsertionPointInRect: (NSRect)rect
+ 			    color: (NSColor *)color
+ 			 turnedOn: (BOOL)flag
+ {
+-  if (_window == nil)
++  if (_window == nil || NXTSquareFieldEditor(self))
+     {
+       return;
+     }
+@@ -4347,6 +4379,8 @@
+ 	}
+     }
+ 
++  if(!NSIsEmptyRect(new)&&NXTSquareFieldEditor(self))new.size.height=17.;
++
+   /* Handle hijacked insertion point (either set above when entering this
+      method or during the previous call to this method) */
+   if (_tf.drag_target_hijacks_insertion_point)
+@@ -6409,7 +6443,9 @@
+   /* Because we are called by a timer which is independent of any
+      event processing in the gui runloop, we need to manually update
+      the window.  */
+-  [self displayIfNeeded];
++  NSView *field=NXTSquareFieldOwner(self);
++  if(field)[[field window] displayIfNeeded];
++  else [self displayIfNeeded];
+ }
+ 
+ - (void) _stopInsertionTimer
+@@ -6428,7 +6464,8 @@
+       NSWarnMLog(@"Starting insertion timer with existing one running");
+       [self _stopInsertionTimer];
+     }
+-  _insertionPointTimer = [NSTimer scheduledTimerWithTimeInterval: 0.5
++  BOOL aqua=NXTSquareFieldEditor(self);
++  _insertionPointTimer = [NSTimer scheduledTimerWithTimeInterval: aqua?.56:.5
+                                                           target: self
+                                                         selector: @selector(_blink:)
+                                                         userInfo: nil

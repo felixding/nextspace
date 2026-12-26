@@ -20,7 +20,7 @@ PREFIX = 'usr/NextSpace'
 LIBDIR = 'lib/nextspace-wayland'
 MENU_PATH = 'etc/xdg/menus/nextspace-applications.menu'
 LAUNCHERS = ('nextspace-wayland-session', 'nextspace-wayland-greeter', 'nextspace-wayland-locker',
-    'nextspace-wayland-capture')
+    'nextspace-wayland-capture', 'nextspace-input-method')
 SOURCE_DIRS = ('Applications/Compositor', 'Applications/Session', 'Protocols',
     'Libraries/gnustep/back/Source/wayland/protocols',
     'Libraries/gnustep/nextspace-theme/Resources/ThemeImages',
@@ -34,7 +34,7 @@ def source_files(repo):
          'Libraries/gnustep/back/Source/cairo/WaylandCapture.h',
          'Libraries/gnustep/gnustep-gui-images.tar.gz',
          'Applications/Artwork/CheckGlyphs.svg',
-         'Packaging/Sources/vector_art.py',
+         'Packaging/Sources/vector_art.py', 'Packaging/Sources/stage-rime-ice.py',
          'Libraries/gnustep/Artwork.svg',
          'Libraries/gnustep/SliderKnobs.svg',
          'Libraries/gnustep/PageOrientation.svg',
@@ -105,6 +105,8 @@ def build(repo, work, output, version, maintainer, dependency):
         private_libraries.mkdir(parents=True)
         for name, library in metadata['runtime'].items():
             shutil.copy2(library, private_libraries / name)
+        subprocess.run([sys.executable, str(source / 'Packaging/Sources/stage-rime-ice.py'),
+                        str(package / PREFIX / 'share/nextspace-input-method/rime-ice.zip')], check=True)
         menu = package / MENU_PATH
         menu.parent.mkdir(parents=True)
         shutil.copy2(stage / MENU_PATH, menu)
@@ -138,7 +140,7 @@ def build(repo, work, output, version, maintainer, dependency):
             *['-e' + str(private_libraries / name) for name in metadata['runtime']]],
             cwd=temporary, text=True, stderr=subprocess.PIPE).strip()
         assert dependencies.startswith('shlibs:Depends='), dependencies
-        dependencies = dependencies.split('=', 1)[1] + ', dbus-daemon, swaylock (>= 1.8.2), ffmpeg, wf-recorder (>= 0.5), wf-recorder (<< 0.6)'
+        dependencies = dependencies.split('=', 1)[1] + ', dbus-daemon, xwayland, fcitx5, fcitx5-rime, librime-plugin-lua, fcitx5-mozc, unzip, swaylock (>= 1.8.2), ffmpeg, wf-recorder (>= 0.5), wf-recorder (<< 0.6)'
         built = write_binary(package, binary_package, dict(Package=PACKAGE, Version=version, Architecture=architecture,
             Section='x11', Priority='optional', Maintainer=maintainer, Depends=dependencies,
             Recommends='mate-polkit'),

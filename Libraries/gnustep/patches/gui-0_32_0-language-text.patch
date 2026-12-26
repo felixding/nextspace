@@ -1,0 +1,233 @@
+--- a/Headers/AppKit/NSSpellChecker.h
++++ b/Headers/AppKit/NSSpellChecker.h
+@@ -81,6 +81,7 @@
+   id _correctButton;
+ }
+ 
+++ (NSArray *)defaultTextReplacementItems;
+ + (BOOL)isAutomaticTextReplacementEnabled;
+ + (BOOL)isAutomaticDashSubstitutionEnabled;
+ + (BOOL)isAutomaticQuoteSubstitutionEnabled;
+@@ -124,6 +125,7 @@
+ //
+ // Setting the Language 
+ //
++- (NSArray *)availableLanguages;
+ - (NSString *)language;
+ - (BOOL)setLanguage:(NSString *)aLanguage;
+ 
+--- a/Source/NSSpellChecker.m
++++ b/Source/NSSpellChecker.m
+@@ -169,19 +169,29 @@
+     }
+ }
+ 
+++ (NSArray *)defaultTextReplacementItems
++{
++  return @[@{@"on": @YES, @"replace": @"(c)", @"with": @"©"},
++           @{@"on": @YES, @"replace": @"(r)", @"with": @"®"},
++           @{@"on": @YES, @"replace": @"(tm)", @"with": @"™"},
++           @{@"on": @YES, @"replace": @"...", @"with": @"…"}];
++}
++
+ + (BOOL)isAutomaticTextReplacementEnabled
+ {
++  id value = [[NSUserDefaults standardUserDefaults] objectForKey: @"NSAutomaticTextReplacementEnabled"];
++  return value == nil || [value boolValue];
++}
++
+++ (BOOL)isAutomaticDashSubstitutionEnabled
++{
+   return NO;
+ }
+ 
+-+ (BOOL)isAutomaticDashSubstitutionEnabled
+-{
+-  return NO;
+-}
+-
+ + (BOOL)isAutomaticQuoteSubstitutionEnabled
+ {
+-  return NO;
++  id value = [[NSUserDefaults standardUserDefaults] objectForKey: @"NSAutomaticQuoteSubstitutionEnabled"];
++  return value == nil || [value boolValue];
+ }
+ 
+ //
+@@ -292,8 +302,18 @@
+ 
+   languages = [[NSUserDefaults standardUserDefaults]
+     stringArrayForKey: @"NSLanguages"];
+-  // Set the language to the default for the user.
+-  _language = RETAIN([languages objectAtIndex: 0]);
++  // Use the preferred installed spelling dictionary, falling back through
++  // the user's language order when automatic spelling is selected.
++  NSArray *available = [self availableLanguages];
++  NSString *preferred = [[NSUserDefaults standardUserDefaults] stringForKey: @"NSPreferredSpellLanguage"];
++  if (![available containsObject: preferred ?: @""])
++    {
++      preferred = nil;
++      for (NSString *language in languages)
++        if ([available containsObject: language]) { preferred = language; break; }
++      if (preferred == nil) preferred = [available firstObject] ?: @"English";
++    }
++  _language = [preferred copy];
+   _wrapFlag = NO;
+   _position = 0;
+   _spellPanel = nil;
+@@ -479,6 +499,12 @@
+ //
+ // Setting the Language 
+ //
++- (NSArray *)availableLanguages
++{
++  return [[[NSApp _listener] _languagesForPopUpButton]
++    sortedArrayUsingSelector: @selector(localizedCaseInsensitiveCompare:)];
++}
++
+ - (NSString *)language
+ {
+   return _language;
+@@ -493,6 +519,11 @@
+   if (index != -1)
+     {
+       [_dictionaryPulldown selectItemAtIndex: index];
++      if (![_language isEqual: aLanguage])
++        {
++          ASSIGN(_language, aLanguage);
++          DESTROY(_serverProxy);
++        }
+       result = YES;
+     }
+ 
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -2191,6 +2191,68 @@
+     }
+ }
+ 
++/* Text substitutions operate on the original editing transaction, so Undo,
++   delegates and typing attributes see the entire replaced range. */
++static NSString *GSUserTextSubstitution(NSString *input, NSString *document, NSRange *range)
++{
++  if ([input length] != 1 || range->location > [document length]) return input;
++  unichar ch = [input characterAtIndex: 0];
++  NSUInteger location = range->location;
++  NSCharacterSet *words = [NSCharacterSet alphanumericCharacterSet];
++  if ([NSSpellChecker isAutomaticTextReplacementEnabled])
++    {
++      NSArray *items = [[NSUserDefaults standardUserDefaults] arrayForKey: @"NSUserReplacementItems"];
++      if (items == nil) items = [NSSpellChecker defaultTextReplacementItems];
++      NSDictionary *match = nil;
++      NSUInteger matchLength = 0;
++      BOOL append = NO;
++      for (NSDictionary *item in items)
++        {
++          NSString *from = [item objectForKey: @"replace"];
++          NSString *to = [item objectForKey: @"with"];
++          NSUInteger length = [from length];
++          if (![[item objectForKey: @"on"] boolValue] || ![to length] || !length) continue;
++          BOOL delimiter = [[NSCharacterSet whitespaceAndNewlineCharacterSet] characterIsMember: ch]
++            || [@"!?,.;:)]}" rangeOfString: input].location != NSNotFound;
++          // A punctuation-ending replacement can complete on its last key;
++          // a word-ending replacement completes with the following delimiter.
++          BOOL complete = ![words characterIsMember: [from characterAtIndex: length - 1]]
++            && ch == [from characterAtIndex: length - 1];
++          NSUInteger preceding = complete ? length - 1 : length;
++          if ((!complete && !delimiter) || preceding > location || length <= matchLength) continue;
++          NSUInteger start = location - preceding;
++          if (start && [words characterIsMember: [from characterAtIndex: 0]]
++              && [words characterIsMember: [document characterAtIndex: start-1]]) continue;
++          if (![[document substringWithRange: NSMakeRange(start, preceding)]
++                isEqual: [from substringToIndex: preceding]]) continue;
++          match = item; matchLength = length; append = !complete;
++        }
++      if (match != nil)
++        {
++          NSUInteger preceding = append ? matchLength : matchLength - 1;
++          range->location -= preceding; range->length += preceding;
++          NSString *replacement = [match objectForKey: @"with"];
++          return append ? [replacement stringByAppendingString: input] : replacement;
++        }
++    }
++  if ((ch == '\'' || ch == '"') && [NSSpellChecker isAutomaticQuoteSubstitutionEnabled])
++    {
++      NSString *example = [[NSUserDefaults standardUserDefaults] stringForKey: ch == '\''
++        ? @"NSPreferredSingleQuote" : @"NSPreferredDoubleQuote"];
++      if (example == nil) example = ch == '\'' ? @"‘abc’" : @"“abc”";
++      NSRange marker = [example rangeOfString: @"abc"];
++      if (marker.location != NSNotFound)
++        {
++          unichar previous = location ? [document characterAtIndex: location-1] : ' ';
++          BOOL opening = !location || [[NSCharacterSet whitespaceAndNewlineCharacterSet] characterIsMember: previous]
++            || previous == '(' || previous == '[' || previous == '{';
++          return opening ? [example substringToIndex: marker.location]
++                         : [example substringFromIndex: NSMaxRange(marker)];
++        }
++    }
++  return input;
++}
++
+ /* insertString may actually be an NSAttributedString. If it is, and the
+ text view isn't rich-text, we ignore the attributes and use the typing
+ attributes.
+@@ -2220,6 +2280,9 @@
+     string = [(NSAttributedString *)insertString string];
+   else
+     string = insertString;
++
++  if (!isAttributed && _tf.is_rich_text && ![self isFieldEditor] && ![self hasMarkedText])
++    string = insertString = GSUserTextSubstitution(string, [_textStorage string], &insertRange);
+ 
+   if (![self shouldChangeTextInRange: insertRange
+ 		   replacementString: string])
+--- a/Source/NSAttributedString.m
++++ b/Source/NSAttributedString.m
+@@ -44,6 +44,7 @@
+ #import <Foundation/NSValue.h>
+ 
+ #import "AppKit/NSAttributedString.h"
++#import "Foundation/NSUserDefaults.h"
+ #import "AppKit/NSDocumentController.h"
+ #import "AppKit/NSParagraphStyle.h"
+ #import "AppKit/NSPasteboard.h"
+@@ -474,6 +475,19 @@
+ 		  format: @"RangeError in method -doubleClickAtIndex: "];
+     }
+ 
++  if (location == length) return NSMakeRange(location, 0);
++  if ([[[NSUserDefaults standardUserDefaults] stringForKey: @"AppleTextBreakLocale"] length])
++    {
++      __block NSRange word = NSMakeRange(NSNotFound, 0);
++      [str enumerateSubstringsInRange: NSMakeRange(0, length)
++        options: NSStringEnumerationByWords | NSStringEnumerationLocalized | NSStringEnumerationSubstringNotRequired
++        usingBlock: ^(NSString *substring, NSRange range, NSRange enclosingRange, BOOL *stop) {
++          if (NSLocationInRange(location, range)) { word = range; *stop = YES; }
++          else if (range.location > location) *stop = YES;
++        }];
++      if (word.location != NSNotFound) return word;
++    }
++
+   /*
+    * Double clicking on a white space character selects all surrounding
+    * white space. Otherwise, if the location lies between words, a double
+@@ -574,6 +588,19 @@
+     {
+       [NSException raise: NSRangeException
+ 	format: @"RangeError in method -nextWordFromIndex: forward: "];
++    }
++
++  if ([[[NSUserDefaults standardUserDefaults] stringForKey: @"AppleTextBreakLocale"] length])
++    {
++      __block NSUInteger next = isForward ? length : 0;
++      [str enumerateSubstringsInRange: NSMakeRange(0, length)
++        options: NSStringEnumerationByWords | NSStringEnumerationLocalized | NSStringEnumerationSubstringNotRequired
++        usingBlock: ^(NSString *substring, NSRange word, NSRange enclosingRange, BOOL *stop) {
++          if (isForward && NSMaxRange(word) > location) { next = NSMaxRange(word); *stop = YES; }
++          else if (!isForward && word.location < location) next = word.location;
++          else if (!isForward) *stop = YES;
++        }];
++      return next;
+     }
+ 
+   /* Please note that we consider ' a valid word separator.  This is

@@ -1,0 +1,1323 @@
+--- a/Source/NSImageCell.m
++++ b/Source/NSImageCell.m
+@@ -33,8 +33,17 @@
+ #import "AppKit/NSGraphics.h"
+ #import "AppKit/NSImageCell.h"
+ #import "AppKit/NSImage.h"
++#import "AppKit/NSImageView.h"
++#import "AppKit/NSBitmapImageRep.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
++#include <math.h>
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GSGuiPrivate.h"
++
++@interface NSImageView (GSImagePlayback)
++- (NSImage *)_presentationImageForCell:(NSImageCell *)cell;
++@end
+ 
+ @interface NSCell (Private)
+ - (NSSize) _scaleImageWithSize: (NSSize)imageSize
+@@ -42,7 +51,81 @@
+                    scalingType: (NSImageScaling)scalingType;
+ @end
+ 
++@interface GSTheme (NXTTigerImageWell)
++- (GSTheme *)selectedImageWellThemeForCell:(NSCell *)cell;
++- (NSSize)imageWellMinimumSize:(NSImageCell *)cell;
++- (NSRect)imageWellContentRect:(NSImageCell *)cell bounds:(NSRect)bounds flipped:(BOOL)flipped;
++- (NSRect)imageWellImageRect:(NSImageCell *)cell content:(NSRect)content flipped:(BOOL)flipped;
++- (BOOL)drawImageWell:(NSImageCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++@interface NSImage (NXTImageAccessibilityTitle)
++- (NSString *)nxsAccessibilityImageTitle;
++@end
++
+ @implementation NSImageCell
++
++- (GSTheme *)_nxsImageWellTheme
++{
++  return [[GSTheme theme] selectedImageWellThemeForCell:self];
++}
++
++- (void)setEditable:(BOOL)flag
++{
++  [super setEditable:flag];
++  if([self class]==[NSImageCell class])[self setRefusesFirstResponder:!flag];
++}
++
++- (BOOL)isOpaque
++{
++  if([self _nxsImageWellTheme])return _frameStyle==NSImageFrameGroove||_frameStyle==NSImageFrameButton;
++  return [super isOpaque];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[self _nxsImageWellTheme];
++  if(theme&&[theme drawImageWell:self frame:frame view:view]){
++    [self drawInteriorWithFrame:frame inView:view];
++    return;
++  }
++  [super drawWithFrame:frame inView:view];
++}
++
++- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)frame ofView:(NSView *)view untilMouseUp:(BOOL)untilMouseUp
++{
++  if([self _nxsImageWellTheme])return NO;
++  return [super trackMouse:event inRect:frame ofView:view untilMouseUp:untilMouseUp];
++}
++
++- (void)setHighlighted:(BOOL)flag
++{
++  BOOL changed=[self isHighlighted]!=flag;
++  [super setHighlighted:flag];
++  if(changed&&[self _nxsImageWellTheme]&&_frameStyle==NSImageFrameGrayBezel)
++    [[self controlView] setNeedsDisplay:YES];
++}
++
++- (void)highlight:(BOOL)flag withFrame:(NSRect)frame inView:(NSView *)view
++{
++  if([self _nxsImageWellTheme]){
++    if(_frameStyle==NSImageFrameGrayBezel){[self setHighlighted:flag];[view setNeedsDisplay:YES];}
++  }else [super highlight:flag withFrame:frame inView:view];
++}
++
++- (NSRect)imageRectForBounds:(NSRect)bounds
++{
++  return [self _nxsImageWellTheme]?bounds:[super imageRectForBounds:bounds];
++}
++
++- (NSRect)titleRectForBounds:(NSRect)bounds
++{
++  return [self _nxsImageWellTheme]?bounds:[super titleRectForBounds:bounds];
++}
++
++- (NSString *)accessibilityRoleAttribute {return NSAccessibilityImageRole;}
++- (NSString *)accessibilityTitleAttribute {return [[self image] nxsAccessibilityImageTitle];}
++- (BOOL)accessibilityIsTitleAttributeSettable {return NO;}
++
+ 
+ //
+ // Class methods
+@@ -68,7 +151,8 @@
+   self = [super initImageCell: anImage];
+   if (self != nil)
+     {
+-      [self setRefusesFirstResponder: YES];
++      // Original Tiger begins with a noneditable, focusable stock image cell.
++      [self setRefusesFirstResponder:[self class]!=[NSImageCell class]];
+     }
+   return self;
+ }
+@@ -199,6 +283,55 @@
+   if (!_cell_image)
+     return;
+ 
++  NSImage *displayImage = [controlView isKindOfClass:[NSImageView class]]
++    ? [(NSImageView *)controlView _presentationImageForCell:self] : _cell_image;
++  GSTheme *theme=[self _nxsImageWellTheme];
++  if(theme){
++    NSRect content=[theme imageWellContentRect:self bounds:cellFrame flipped:is_flipped];
++    if(NSIsEmptyRect(content))return;
++    NSRect imageRect=[theme imageWellImageRect:self content:content flipped:is_flipped];
++    if(NSIsEmptyRect(imageRect))return;
++    // Tiger's bitmap compositing fills every intersected destination pixel.
++    // Preserve the measured logical geometry and enclose it only in the
++    // actual backing grid, where the image is rasterized.
++    CGFloat density=[[controlView window] backingScaleFactor];
++    if(isfinite(density)&&density>0){
++      NSRect aligned=[controlView centerScanRect:imageRect];
++      NSSize pixel=[controlView convertSize:NSMakeSize(1/density,1/density) fromView:nil];
++      CGFloat dx=fabs(pixel.width),dy=fabs(pixel.height);
++      if(isfinite(dx)&&isfinite(dy)&&dx>0&&dy>0){
++        const CGFloat tolerance=1./4096;
++        NSImageRep *rep=[displayImage bestRepresentationForDevice:nil];
++        // A caller can provide exactly one bitmap sample per backing
++        // pixel. Align that allocation as a unit; enclosing its two ends
++        // independently would resample it into an extra column or row.
++        if ([rep isKindOfClass:[NSBitmapImageRep class]]
++            && fabs(NSWidth(imageRect)/dx-[rep pixelsWide]) < tolerance
++            && fabs(NSHeight(imageRect)/dy-[rep pixelsHigh]) < tolerance)
++          imageRect=aligned;
++        else
++          {
++            CGFloat left=NSMinX(aligned)+dx*floor((NSMinX(imageRect)-NSMinX(aligned))/dx+tolerance);
++            CGFloat right=NSMaxX(aligned)+dx*ceil((NSMaxX(imageRect)-NSMaxX(aligned))/dx-tolerance);
++            CGFloat bottom=NSMinY(aligned)+dy*floor((NSMinY(imageRect)-NSMinY(aligned))/dy+tolerance);
++            CGFloat top=NSMaxY(aligned)+dy*ceil((NSMaxY(imageRect)-NSMaxY(aligned))/dy-tolerance);
++            imageRect=NSMakeRect(left,bottom,right-left,top-bottom);
++          }
++      }
++    }
++    // The view permits its focus ring to extend beyond its bounds. The
++    // caller image, including a scroll view's document image, may only paint
++    // through the actual visible content aperture.
++    NSRect clip=[controlView superview]?NSIntersectionRect(content,[controlView visibleRect]):content;
++    if(NSIsEmptyRect(clip))return;
++    [NSGraphicsContext saveGraphicsState];
++    NSRectClip(clip);
++    [displayImage drawInRect:imageRect fromRect:NSZeroRect operation:NSCompositeSourceOver
++      fraction:1 respectFlipped:YES hints:nil];
++    [NSGraphicsContext restoreGraphicsState];
++    return;
++  }
++
+   // leave room for the frame
+   cellFrame = [self drawingRectForBounds: cellFrame];
+ 
+@@ -265,7 +398,7 @@
+     }
+ 
+   // draw!
+-  [_cell_image drawInRect: rect
++  [displayImage drawInRect: rect
+                fromRect: NSMakeRect(0, 0, realImageSize.width,
+                                     realImageSize.height)
+                operation: NSCompositeSourceOver
+@@ -279,6 +412,9 @@
+ {
+   NSSize borderSize, s;
+   
++  GSTheme *theme=[self _nxsImageWellTheme];
++  if(theme)return [theme imageWellMinimumSize:self];
++
+   // Get border size
+   borderSize = [[GSTheme theme] sizeForImageFrameStyle: _frameStyle];
+   
+@@ -295,6 +431,9 @@
+ - (NSRect) drawingRectForBounds: (NSRect)theRect
+ {
+   NSSize borderSize;
++
++  GSTheme *theme=[self _nxsImageWellTheme];
++  if(theme)return [theme imageWellContentRect:self bounds:theRect flipped:NO];
+ 
+   // Get border size
+   borderSize = [[GSTheme theme] sizeForImageFrameStyle: _frameStyle];
+--- a/Source/NSImageView.m
++++ b/Source/NSImageView.m
+@@ -26,11 +26,19 @@
+    Boston, MA 02110-1301, USA.
+ */
+ 
++#import <Foundation/NSNotification.h>
++#import <Foundation/NSRunLoop.h>
++#import <Foundation/NSTimer.h>
++#import "AppKit/NSBitmapImageRep.h"
+ #import "AppKit/NSDragging.h"
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSImage.h"
+ #import "AppKit/NSImageCell.h"
+ #import "AppKit/NSImageView.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
++#import "GNUstepGUI/GSTheme.h"
+ #import "AppKit/NSMenuItem.h"
+ #import "AppKit/NSPasteboard.h"
+ #import "AppKit/NSWindow.h"
+@@ -41,7 +49,327 @@
+ static Class usedCellClass;
+ static Class imageCellClass;
+ 
++@interface NSImageCell (NXTTigerImageWellView)
++- (GSTheme *)_nxsImageWellTheme;
++- (NSString *)accessibilityTitleAttribute;
++@end
++
++/* The cell keeps the application's image for pasteboard, bindings and AX.
++   Each playing view has a separate cursor and writable bitmap. The immutable
++   frame data in NSBitmapImageRep is shared between copies. */
++@interface GSImagePlayback : NSObject
++{
++  NSImageView *view;             /* non-owning; the view invalidates us */
++  NSBitmapImageRep *source;
++  NSBitmapImageRep *frame;
++  NSImage *presentation;
++  NSTimer *timer;
++  NSUInteger passes;
++  BOOL finished;
++}
++- (id)initWithView:(NSImageView *)owner bitmap:(NSBitmapImageRep *)bitmap;
++- (NSImage *)image;
++- (void)pause;
++- (void)restartIfFinished;
++- (void)invalidate;
++@end
++
++@implementation GSImagePlayback
++- (id)initWithView:(NSImageView *)owner bitmap:(NSBitmapImageRep *)bitmap
++{
++  if ((self = [super init]))
++    {
++      view = owner;
++      source = RETAIN(bitmap);
++      frame = [source copy];
++      presentation = [[NSImage alloc] initWithSize:[[view image] size]];
++      [presentation addRepresentation:frame];
++      [presentation setCacheMode:NSImageCacheNever];
++      [[NSNotificationCenter defaultCenter] addObserver:self
++        selector:@selector(frameSelected:) name:@"GSBitmapImageFrameChanged" object:source];
++    }
++  return self;
++}
++
++- (void)pause
++{
++  [timer invalidate];
++  timer = nil;
++}
++
++- (void)restartIfFinished
++{
++  if (finished)
++    {
++      passes = 0;
++      finished = NO;
++      [frame setProperty:NSImageCurrentFrame withValue:[NSNumber numberWithInt:0]];
++    }
++}
++
++- (void)invalidate
++{
++  [self pause];
++  [[NSNotificationCenter defaultCenter] removeObserver:self];
++  view = nil;
++}
++
++- (void)dealloc
++{
++  RELEASE(source);
++  RELEASE(frame);
++  RELEASE(presentation);
++  [super dealloc];
++}
++
++- (void)frameSelected:(NSNotification *)note
++{
++  [self pause];
++  passes = 0;
++  finished = NO;
++  [frame setProperty:NSImageCurrentFrame withValue:[source valueForProperty:NSImageCurrentFrame]];
++  [view setNeedsDisplay:YES];
++}
++
++- (void)advance:(NSTimer *)sender
++{
++  timer = nil;
++  if (![[view window] isVisible] || [[view window] isMiniaturized]
++      || [view isHiddenOrHasHiddenAncestor] || NSIsEmptyRect([view visibleRect]))
++    {
++      [view setNeedsDisplay:YES];
++      return;
++    }
++  NSUInteger index = [[frame valueForProperty:NSImageCurrentFrame] unsignedIntegerValue] + 1;
++  if (index == [[frame valueForProperty:NSImageFrameCount] unsignedIntegerValue])
++    {
++      NSUInteger loops = [[frame valueForProperty:NSImageLoopCount] unsignedIntegerValue];
++      if (loops && ++passes >= loops)
++        {
++          finished = YES;
++          return;
++        }
++      index = 0;
++    }
++  [frame setProperty:NSImageCurrentFrame withValue:[NSNumber numberWithUnsignedInteger:index]];
++  [view setNeedsDisplay:YES];
++}
++
++- (NSImage *)image
++{
++  NSSize size = [[view image] size];
++  if (!NSEqualSizes([presentation size], size))
++    [presentation setSize:size];
++
++  /* A one-shot timer follows the displayed frame's delay. Start on paint,
++     so an obscured or detached control cannot queue missed frames. */
++  if (!timer && !finished && [view animates] && [[view window] isVisible]
++      && ![view isHiddenOrHasHiddenAncestor] && !NSIsEmptyRect([view visibleRect]))
++    {
++      NSTimeInterval delay = [[frame valueForProperty:NSImageCurrentFrameDuration] doubleValue];
++      if (delay <= 0)
++        delay = 0.1;
++      timer = [NSTimer scheduledTimerWithTimeInterval:delay target:self
++                       selector:@selector(advance:) userInfo:nil repeats:NO];
++      NSRunLoop *loop = [NSRunLoop currentRunLoop];
++      [loop addTimer:timer forMode:NSEventTrackingRunLoopMode];
++      [loop addTimer:timer forMode:NSModalPanelRunLoopMode];
++    }
++  return presentation;
++}
++@end
++
+ @implementation NSImageView
++
++- (void)_endImagePlayback
++{
++  [_animation invalidate];
++  DESTROY(_animation);
++}
++
++- (void)dealloc
++{
++  [self _endImagePlayback];
++  [super dealloc];
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  [_animation pause];
++  [super viewWillMoveToWindow:window];
++  if (window)
++    [self setNeedsDisplay:YES];
++}
++
++- (NSImage *)_presentationImageForCell:(NSImageCell *)cell
++{
++  NSImage *image = [cell image];
++  if (_cell != cell)
++    return image;
++  if (!_animation)
++    {
++      NSImageRep *rep = [image bestRepresentationForDevice:nil];
++      if (![rep isKindOfClass:[NSBitmapImageRep class]]
++          || [[(NSBitmapImageRep *)rep valueForProperty:NSImageFrameCount] integerValue] < 2)
++        return image;
++      _animation = [[GSImagePlayback alloc] initWithView:self bitmap:(NSBitmapImageRep *)rep];
++    }
++  return [_animation image];
++}
++
++- (BOOL)nxsThemedImageWell
++{
++  return [_cell isKindOfClass:[NSImageCell class]]&&[(NSImageCell *)_cell _nxsImageWellTheme]!=nil;
++}
++
++- (BOOL)_nxsImageWellNeedsOutset
++{
++  return [self nxsThemedImageWell]&&([self imageFrameStyle]!=NSImageFrameNone||
++    [_cell isSelectable]||[[self window] firstResponder]==self);
++}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self _nxsImageWellNeedsOutset]?NO:[super wantsDefaultClipping];
++}
++
++- (void)_nxsInvalidateImageWell
++{
++  if([self _nxsImageWellNeedsOutset]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-5,-5) toView:[self superview]]];
++}
++
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag)[self _nxsInvalidateImageWell];
++}
++
++- (void)setFrame:(NSRect)frame
++{
++  if(NSEqualRects([self frame],frame)){[super setFrame:frame];return;}
++  [self _nxsInvalidateImageWell];[super setFrame:frame];[self _nxsInvalidateImageWell];
++}
++
++- (void)setHidden:(BOOL)flag
++{
++  if(flag==[self isHidden]){[super setHidden:flag];return;}
++  if (flag) [_animation pause];
++  [self _nxsInvalidateImageWell];[super setHidden:flag];[self _nxsInvalidateImageWell];
++}
++
++- (BOOL)becomeFirstResponder
++{
++  if(![self nxsThemedImageWell])return [super becomeFirstResponder];
++  if(![self acceptsFirstResponder])return NO;
++  [_cell setShowsFirstResponder:YES];
++  [self setNeedsDisplay:YES];
++  NSAccessibilityPostNotification(self,NSAccessibilityFocusedUIElementChangedNotification);
++  return YES;
++}
++
++- (BOOL)resignFirstResponder
++{
++  if(![self nxsThemedImageWell])return [super resignFirstResponder];
++  [_cell setShowsFirstResponder:NO];[self setNeedsDisplay:YES];return YES;
++}
++
++- (void)becomeKeyWindow {[self setNeedsDisplay:YES];}
++- (void)resignKeyWindow {[self setNeedsDisplay:YES];}
++
++- (BOOL)respondsToSelector:(SEL)selector
++{
++  if([self nxsThemedImageWell]&&![self allowsCutCopyPaste]&&
++     (sel_isEqual(selector,@selector(copy:))||sel_isEqual(selector,@selector(cut:))||
++      sel_isEqual(selector,@selector(paste:))||sel_isEqual(selector,@selector(delete:))))return NO;
++  return [super respondsToSelector:selector];
++}
++
++- (void)keyDown:(NSEvent *)event
++{
++  if([self nxsThemedImageWell]&&[self allowsCutCopyPaste]&&[self isEditable]){
++    NSString *characters=[event charactersIgnoringModifiers];
++    if([characters length]==1){
++      unichar key=[characters characterAtIndex:0];
++      if(key==8||key==0x7f||key==NSDeleteFunctionKey){[self delete:nil];return;}
++    }
++  }
++  [super keyDown:event];
++}
++
++- (void)rightMouseDown:(NSEvent *)event
++{
++  if(![self nxsThemedImageWell]){[super rightMouseDown:event];return;}
++  NSMenu *menu=[self menuForEvent:event];
++  if(menu)[NSMenu popUpContextMenu:menu withEvent:event forView:self];
++}
++
++- (BOOL)isAccessibilityElement {return [self nxsThemedImageWell];}
++- (NSString *)accessibilityRole {return NSAccessibilityImageRole;}
++- (NSString *)accessibilityLabel {return [(NSImageCell *)_cell accessibilityTitleAttribute];}
++- (BOOL)isAccessibilityFocused {return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;}
++- (BOOL)isAccessibilityEnabled {return [self isEnabled];}
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityRoleDescriptionAttribute,NSAccessibilityTitleAttribute,
++    NSAccessibilityHelpAttribute,NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,
++    NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute,
++    NSAccessibilityWindowAttribute,NSAccessibilityTopLevelUIElementAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if([attribute isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([attribute isEqual:NSAccessibilityRoleDescriptionAttribute])return @"image";
++  if([attribute isEqual:NSAccessibilityTitleAttribute])return [self accessibilityLabel];
++  if([attribute isEqual:NSAccessibilityHelpAttribute])return [self toolTip];
++  if([attribute isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([attribute isEqual:NSAccessibilityFocusedAttribute])return @([self isAccessibilityFocused]);
++  if([attribute isEqual:NSAccessibilityParentAttribute])return [self superview];
++  if([attribute isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([attribute isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  if([attribute isEqual:NSAccessibilityWindowAttribute]||[attribute isEqual:NSAccessibilityTopLevelUIElementAttribute])return [self window];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{
++  return [attribute isEqual:NSAccessibilityFocusedAttribute]&&[self acceptsFirstResponder];
++}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute
++{
++  if([self accessibilityIsAttributeSettable:attribute]){
++    if([value boolValue])[[self window] makeFirstResponder:self];
++    else if([[self window] firstResponder]==self)[[self window] makeFirstResponder:nil];
++  }
++}
++- (NSArray *)accessibilityActionNames
++{
++  return [self menu]?@[NSAccessibilityShowMenuAction]:@[];
++}
++- (BOOL)accessibilityPerformShowMenu
++{
++  NSMenu *menu=[self menu];
++  if(!menu)return NO;
++  [self performSelector:@selector(_nxsImageWellShowMenu:) withObject:menu afterDelay:0];
++  return YES;
++}
++- (void)_nxsImageWellShowMenu:(NSMenu *)menu
++{
++  if([self isHiddenOrHasHiddenAncestor]||[self menu]!=menu)return;
++  NSRect bounds=[self bounds];
++  NSPoint point=[self convertPoint:NSMakePoint(NSMidX(bounds),NSMidY(bounds)) toView:nil];
++  NSEvent *event=[NSEvent mouseEventWithType:NSRightMouseDown location:point modifierFlags:0
++    timestamp:[NSDate timeIntervalSinceReferenceDate] windowNumber:[[self window] windowNumber]
++    context:nil eventNumber:0 clickCount:1 pressure:1];
++  [NSMenu popUpContextMenu:menu withEvent:event forView:self];
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  if([action isEqual:NSAccessibilityShowMenuAction])[self accessibilityPerformShowMenu];
++}
+ 
+ //
+ // Class methods
+@@ -93,6 +421,7 @@
+   [self setImageFrameStyle: NSImageFrameNone];
+   [self setImageScaling: NSScaleProportionally];
+   [self setEditable: NO];
++  if([_cell class]==[NSImageCell class])[_cell setRefusesFirstResponder:NO];
+   [self setAllowsCutCopyPaste: YES];
+ 
+   return self;
+@@ -100,8 +429,15 @@
+ 
+ - (void) setImage: (NSImage *)image
+ {
++  BOOL changed=[_cell image]!=image;
++  if (changed)
++    [self _endImagePlayback];
+   [_cell setImage: image];
+   [self updateCell: _cell];
++  if(changed&&[self nxsThemedImageWell]){
++    [self setNeedsDisplay:YES];
++    NSAccessibilityPostNotification(self,NSAccessibilityTitleChangedNotification);
++  }
+ }
+ 
+ - (void) setImageAlignment: (NSImageAlignment)align
+@@ -127,7 +463,7 @@
+   [_cell setEditable: flag];
+   if (flag)
+     {
+-      [self registerForDraggedTypes: [NSImage imagePasteboardTypes]];
++      [self registerForDraggedTypes:[@[NSFilenamesPboardType] arrayByAddingObjectsFromArray:[NSImage imagePasteboardTypes]]];
+     }
+   else
+     {
+@@ -162,13 +498,19 @@
+ 
+ - (BOOL) animates
+ {
+-  // FIXME: Should be passed on to cell.
+-  return NO;
++  return !_ivflags.animationDisabled;
+ }
+ 
+ - (void) setAnimates: (BOOL) flag
+ {
+-  // FIXME: Should be passed on to cell.
++  if ([self animates] == !!flag)
++    return;
++  _ivflags.animationDisabled = !flag;
++  if (flag)
++    [_animation restartIfFinished];
++  else
++    [_animation pause];
++  [self setNeedsDisplay:YES];
+ }
+ 
+ - (BOOL) allowsCutCopyPaste
+@@ -178,23 +520,60 @@
+ 
+ - (void) setAllowsCutCopyPaste: (BOOL)flag
+ {
++  BOOL changed=_ivflags.allowsCutCopyPaste!=flag;
+   _ivflags.allowsCutCopyPaste = flag;
++  if(changed&&[self nxsThemedImageWell])[self setNeedsDisplay:YES];
++}
++
++/* User-initiated changes notify the existing target once. Programmatic
++ * setImage: keeps its ordinary, non-action contract. */
++- (void)_nxsImageWellSetImageAndNotify:(NSImage *)image
++{
++  if([self image]==image)return;
++  [self setImage:image];
++  [self sendAction:[self action] to:[self target]];
++}
++
++- (BOOL)_nxsImageWellCopy
++{
++  NSData *data=[[self image] TIFFRepresentation];
++  if(!data)return NO;
++  NSPasteboard *board=[NSPasteboard generalPasteboard];
++  [board declareTypes:@[NSTIFFPboardType] owner:self];
++  return [board setData:data forType:NSTIFFPboardType];
++}
++
++- (BOOL)_nxsImageWellCanRead:(NSPasteboard *)board
++{
++  if([NSImage canInitWithPasteboard:board])return YES;
++  if(![board availableTypeFromArray:@[NSFilenamesPboardType]])return NO;
++  NSImage *image=[[[NSImage alloc] initWithPasteboard:board] autorelease];
++  return [image isValid];
+ }
+ 
+ - (void) delete: (id)sender
+ {
++  if([self nxsThemedImageWell]){
++    if([self allowsCutCopyPaste]&&[self isEditable])[self _nxsImageWellSetImageAndNotify:nil];
++    return;
++  }
+   if ([self allowsCutCopyPaste])
+     [self setImage: nil];
+ }
+ 
+ - (void) deleteBackward: (id)sender
+ {
++  if([self nxsThemedImageWell]){[self delete:sender];return;}
+   if ([self allowsCutCopyPaste])
+     [self setImage: nil];
+ }
+ 
+ - (void) copy: (id)sender
+ {
++  if([self nxsThemedImageWell]){
++    if([self allowsCutCopyPaste])[self _nxsImageWellCopy];
++    return;
++  }
+   if ([self allowsCutCopyPaste])
+     {
+       NSImage *anImage = [self image];
+@@ -214,6 +593,11 @@
+ 
+ - (void) cut: (id)sender
+ {
++  if([self nxsThemedImageWell]){
++    if([self isEditable]&&[self allowsCutCopyPaste]&&[self _nxsImageWellCopy])
++      [self _nxsImageWellSetImageAndNotify:nil];
++    return;
++  }
+   if ([self allowsCutCopyPaste])
+     {
+       [self copy: sender];
+@@ -223,6 +607,14 @@
+ 
+ - (void) paste: (id)sender
+ {
++  if([self nxsThemedImageWell]){
++    if([self isEditable]&&[self allowsCutCopyPaste]){
++      NSImage *image=[[NSImage alloc] initWithPasteboard:[NSPasteboard generalPasteboard]];
++      if([image isValid])[self _nxsImageWellSetImageAndNotify:image];
++      [image release];
++    }
++    return;
++  }
+   if ([self allowsCutCopyPaste])
+     {
+       // paste from pasteboard
+@@ -240,6 +632,15 @@
+ - (BOOL) validateUserInterfaceItem: (id <NSValidatedUserInterfaceItem>)anItem
+ {
+   SEL action = [anItem action];
++
++  if([self nxsThemedImageWell]){
++    if(sel_isEqual(action,@selector(copy:)))return [self allowsCutCopyPaste]&&[self image]!=nil;
++    if(sel_isEqual(action,@selector(cut:))||sel_isEqual(action,@selector(delete:))||
++       sel_isEqual(action,@selector(deleteBackward:)))return [self allowsCutCopyPaste]&&[self isEditable]&&[self image]!=nil;
++    if(sel_isEqual(action,@selector(paste:)))return [self allowsCutCopyPaste]&&[self isEditable]&&
++      [self _nxsImageWellCanRead:[NSPasteboard generalPasteboard]];
++    return YES;
++  }
+ 
+   if ([self allowsCutCopyPaste])
+     {
+@@ -264,6 +665,12 @@
+ 
+ - (NSDragOperation) draggingEntered: (id <NSDraggingInfo>)sender
+ {
++  if([self nxsThemedImageWell]){
++    BOOL accepted=[self isEditable]&&([sender draggingSourceOperationMask]&(NSDragOperationCopy|NSDragOperationGeneric))&&
++      [self _nxsImageWellCanRead:[sender draggingPasteboard]];
++    if([self imageFrameStyle]==NSImageFrameGrayBezel){[_cell setHighlighted:accepted];[self setNeedsDisplay:YES];}
++    return accepted?NSDragOperationCopy:NSDragOperationNone;
++  }
+   if (([sender draggingSource] != self) && ([self isEditable])
+     && ([NSImage canInitWithPasteboard: [sender draggingPasteboard]]))
+     {
+@@ -281,10 +688,13 @@
+ - (void) draggingExited: (id <NSDraggingInfo>)sender
+ {
+   [_cell setHighlighted: NO];
++  if([self nxsThemedImageWell])[self setNeedsDisplay:YES];
+ }
+ 
+ - (BOOL) prepareForDragOperation: (id <NSDraggingInfo>)sender
+ {
++  if([self nxsThemedImageWell])return [self isEditable]&&
++    ([sender draggingSourceOperationMask]&(NSDragOperationCopy|NSDragOperationGeneric))!=0;
+   if (([sender draggingSource] != self) && ([self isEditable]))
+     {
+       return YES;
+@@ -299,6 +709,7 @@
+ {
+   NSImage *image;
+ 
++  if([self nxsThemedImageWell])return ([sender draggingSourceOperationMask]&(NSDragOperationCopy|NSDragOperationGeneric))!=0;
+   image = [[NSImage alloc] initWithPasteboard: [sender draggingPasteboard]];
+   if (image == nil)
+     {
+@@ -315,11 +726,28 @@
+ 
+ - (void) concludeDragOperation: (id <NSDraggingInfo>)sender
+ {
++  // An application-owned subclass may deliver its own custom drop.
++  if([self nxsThemedImageWell]&&[self methodForSelector:@selector(performDragOperation:)]==
++      [NSImageView instanceMethodForSelector:@selector(performDragOperation:)]){
++    NSImage *image=nil;
++    if([sender draggingSourceOperationMask]&(NSDragOperationCopy|NSDragOperationGeneric)){
++      image=[[NSImage alloc] initWithPasteboard:[sender draggingPasteboard]];
++      [image setDataRetained:YES];
++    }
++    [_cell setHighlighted:NO];[self setNeedsDisplay:YES];
++    if([image isValid])[self _nxsImageWellSetImageAndNotify:image];
++    [image release];
++    return;
++  }
+   [_cell setHighlighted: NO];
+ }
+ 
+ - (void) mouseDown: (NSEvent*)theEvent
+ {
++  if([self nxsThemedImageWell]){
++    if(![self isEnabled]){[super mouseDown:theEvent];return;}
++    if([self acceptsFirstResponder])[[self window] makeFirstResponder:self];
++  }
+   if ([self initiatesDrag])
+     {
+       NSPasteboard *pboard;
+--- a/Source/NSImage.m
++++ b/Source/NSImage.m
+@@ -38,6 +38,7 @@
+ #import <Foundation/NSLock.h>
+ #import <Foundation/NSNotification.h>
+ #import <Foundation/NSString.h>
++#import <Foundation/NSURL.h>
+ #import <Foundation/NSValue.h>
+ 
+ #import "AppKit/NSImage.h"
+@@ -447,6 +448,19 @@
+ 
+ @implementation NSImage
+ 
++- (NSString *)nxsAccessibilityImageTitle
++{
++  if([self name])return [self name];
++  if(!_fileName)return nil;
++  // Keep the existing retained source path and copy semantics of NSImage.
++  NSURL *source=[NSURL URLWithString:_fileName];
++  NSString *title;
++  if(![_fileName isAbsolutePath]&&[source scheme])
++    title=[source isFileURL]?[[NSFileManager defaultManager] displayNameAtPath:[source path]]:[[source path] lastPathComponent];
++  else title=[[NSFileManager defaultManager] displayNameAtPath:_fileName];
++  return [title stringByDeletingPathExtension];
++}
++
+ + (void) initialize
+ {
+   if (imageLock == nil)
+@@ -657,6 +671,7 @@
+ 
+   _flags.dataRetained = YES;
+   [self addRepresentations: array];
++  ASSIGN(_fileName,[anURL isFileURL]?[anURL path]:[anURL absoluteString]);
+   return self;
+ }
+ 
+@@ -1192,7 +1207,9 @@
+    * original representations directly on higher-density screen contexts.
+    */
+   if (_cacheMode != NSImageCacheNever &&
+-      [ctxt supportsDrawGState] && GSImageBackingScale(ctxt) == 1.0)
++      [ctxt supportsDrawGState] && GSImageBackingScale(ctxt) == 1.0 &&
++      !([rep isKindOfClass:bitmapClass] &&
++        [[(NSBitmapImageRep *)rep valueForProperty:NSImageFrameCount] integerValue] > 1))
+     {
+       NSCachedImageRep *cache = [self _doImageCache: rep];
+       if (cache != nil)
+@@ -2363,6 +2380,12 @@
+   array = [NSImageRep imageRepsWithContentsOfFile: fileName];
+   if (array)
+     [self addRepresentations: array];
++  if([array count]>0)
++    {
++      NSString *path=[fileName isAbsolutePath]?fileName:
++        [[[NSFileManager defaultManager] currentDirectoryPath] stringByAppendingPathComponent:fileName];
++      ASSIGN(_fileName,path);
++    }
+ 
+   return (array && ([array count] > 0)) ? YES : NO;
+ }
+--- a/Headers/AppKit/NSImageView.h
++++ b/Headers/AppKit/NSImageView.h
+@@ -38,10 +38,12 @@
+   id _target;
+   SEL _action;
+   struct GSImageViewFlagsType { 
+-    // total 32 bits.  30 bits left.
++    // total 32 bits.  29 bits left.
+     unsigned allowsCutCopyPaste: 1;
+     unsigned initiatesDrag: 1;
++    unsigned animationDisabled: 1;
+   } _ivflags;
++  id _animation;
+ }
+ 
+ - (NSImage *)image;
+--- a/Source/NSBitmapImageRep.m
++++ b/Source/NSBitmapImageRep.m
+@@ -33,6 +33,7 @@
+ #include <tiff.h>
+ 
+ #import <Foundation/NSArray.h>
++#import <Foundation/NSNotification.h>
+ #import <Foundation/NSAutoreleasePool.h>
+ #import <Foundation/NSData.h>
+ #import <Foundation/NSDebug.h>
+@@ -1789,10 +1790,9 @@
+     <term> NSImageRGBColorTable </term>
+     <desc> NSData; automatically set when reading GIF data; writing GIF data </desc>
+     <term> NSImageFrameCount </term>
+-    <desc> NSNumber integer; automatically set when reading animated GIF data.
+-    Not currently implemented. </desc>
++    <desc> NSNumber integer; automatically set when reading animated GIF data. </desc>
+     <term> NSImageCurrentFrame </term>
+-    <desc> NSNumber integer; only for animated GIF files. Not currently implemented. </desc>
++    <desc> NSNumber integer; selects the composited frame of an animated GIF. </desc>
+     <term> NSImageCurrentFrameDuration </term>
+     <desc> NSNumber float; automatically set when reading animated GIF data </desc>
+     <term> NSImageLoopCount </term>
+@@ -1803,6 +1803,27 @@
+ */
+ - (void)setProperty:(NSString *)property withValue:(id)value
+ {
++  if ([property isEqual:NSImageCurrentFrame])
++    {
++      NSArray *frames = [_properties objectForKey:@"GSBitmapGIFFrames"];
++      if (!frames && [_properties objectForKey:NSImageFrameCount]
++          && (!value || [value integerValue] != 0))
++        return;
++      if (frames != nil)
++        {
++          NSUInteger index = [value unsignedIntegerValue];
++          if (!value || index >= [frames count])
++            return;
++          NSData *frame = [frames objectAtIndex:index];
++          memcpy([self bitmapData], [frame bytes], [frame length]);
++          [_properties setObject:[[_properties objectForKey:@"GSBitmapGIFDurations"]
++                                   objectAtIndex:index] forKey:NSImageCurrentFrameDuration];
++          [_properties setObject:value forKey:NSImageCurrentFrame];
++          [[NSNotificationCenter defaultCenter]
++            postNotificationName:@"GSBitmapImageFrameChanged" object:self];
++          return;
++        }
++    }
+   if (value)
+   {
+     [_properties setObject: value forKey: property];
+--- a/Source/NSBitmapImageRep+GIF.m
++++ b/Source/NSBitmapImageRep+GIF.m
+@@ -31,6 +31,7 @@
+ 
+ #import "config.h"
+ #import <Foundation/NSData.h>
++#import <Foundation/NSArray.h>
+ #import <Foundation/NSDictionary.h>
+ #import <Foundation/NSException.h>
+ #import <Foundation/NSString.h>
+@@ -87,8 +88,8 @@
+ typedef struct gs_gif_input_src
+ {
+   const void *data;
+-  unsigned    length;
+-  unsigned    pos;
++  NSUInteger  length;
++  NSUInteger  pos;
+ } gs_gif_input_src;
+ 
+ /* Provides data for the gif library.  */
+@@ -191,6 +192,7 @@
+      }
+ 
+ #define GIF_CREATE_ERROR(msg) \
++   RELEASE(previous); \
+    SET_ERROR_MSG(msg); \
+    if (file != NULL) \
+      {\
+@@ -212,198 +214,199 @@
+        GIF_CREATE_ERROR(msg);\
+      }
+ 
+-/* Read a gif image. Assume it is from a gif file. */
++/* Read GIF records incrementally. A frame rectangle is a change to the
++   logical screen. Save its displayed result before applying its disposal. */
+ - (id) _initBitmapFromGIF: (NSData *)imageData
+-	     errorMessage: (NSString **)errorMsg
++             errorMessage: (NSString **)errorMsg
+ {
+   struct gs_gif_input_src src;
+-  GifFileType            *file = NULL;
+-  GifRecordType           recordType;
+-  GifByteType            *extension;
+-  GifPixelType           *imgBuffer = NULL;
+-  GifPixelType           *imgBufferPos;  /* a position inside imgBuffer */
+-  unsigned char          *rgbBuffer; /* image converted to rgb */
+-  unsigned                rgbBufferPos;
+-  unsigned                rgbBufferSize;
+-  ColorMapObject         *colorMap;
+-  GifColorType           *color;
+-  unsigned char           colorIndex;
+-  unsigned                pixelSize, rowSize;
+-  int                     extCode;
+-  int                     gifrc; /* required by CALL_CHECKED */
+-  int                     i, j;  /* counters */
+-  int                     imgHeight = 0, imgWidth = 0, imgRow = 0, imgCol = 0;
+-  BOOL                    hasAlpha = NO;
+-  unsigned char           transparentColor = 0;
+-  int                     sPP = 3;	/* samples per pixel */
+-  unsigned short          duration = 0;
+-
+-  /* open the image */
++  GifFileType *file;
++  GifRecordType record;
++  GifByteType *extension;
++  GifPixelType *imgBuffer = NULL;
++  int gifrc, code, delay = 0, transparent = -1, disposal = 0, loops = 1;
++  NSUInteger width, height, bytes;
++  NSMutableArray *frames = [NSMutableArray array];
++  NSMutableArray *durations = [NSMutableArray array];
++  NSMutableData *canvas;
++  unsigned char *pixels;
++  NSData *table = nil;
++  NSData *previous = nil;
++  BOOL alpha = NO;
++  unsigned char background[4] = {0, 0, 0, 0};
++
+   gs_gif_init_input_source(&src, imageData);
+   file = DGifOpen(&src, gs_gif_input);
+   if (file == NULL)
+     {
+-      /* we do not use giferror here because it doesn't
+-         seem to be thread-safe (the error code is a global
+-         variable, so we might get the wrong error here.  */
+       GIF_CREATE_ERROR(@"unable to open gif from data");
+-      /* Not reached. */
+-    }
+-
+-
+-  /* allocate a buffer for the decoded image */
+-  pixelSize = sizeof(GifPixelType);
+-  rowSize   = file->SWidth * pixelSize;
+-  imgBuffer = NSZoneMalloc([self zone], file->SHeight * rowSize);
+-  if (imgBuffer == NULL)
+-    {
+-      GIF_CREATE_ERROR(@"could not allocate input buffer");
+-      /* Not reached. */
+-    }
+-
+-
+-  /* set the background color */
+-  memset(imgBuffer, file->SBackGroundColor, file->SHeight * rowSize);
+-
+-
+-  /* read the image 
+-   * this delivers the first image in a multi-image gif
+-   */
+-  do
+-    {
+-      CALL_CHECKED(DGifGetRecordType(file, &recordType), @"GetRecordType");
+-      switch (recordType)
+-	{
+-	  case IMAGE_DESC_RECORD_TYPE:
+-	    {
+-	      CALL_CHECKED(DGifGetImageDesc(file), @"GetImageDesc");
+-	     
+-	      imgWidth  = file->Image.Width;
+-	      imgHeight = file->Image.Height;
+-	      imgRow    = file->Image.Top;
+-	      imgCol    = file->Image.Left;
+-
+-	      if ((file->Image.Left + file->Image.Width > file->SWidth)
+-		  || (file->Image.Top + file->Image.Height > file->SHeight))
+-		{
+-		   GIF_CREATE_ERROR(@"image does not fit into screen dimensions");
+-		}
+-
+-	      if (file->Image.Interlace)
+-		{
+-		  for (i = 0; i < 4; i++)
+-		    {
+-		      for (j = imgRow + InterlaceOffset[i]; j < imgRow + imgHeight;
+-			   j = j + InterlaceJumps[i])
+-			{
+-			  imgBufferPos =
+-			    imgBuffer + (j * rowSize) + (imgCol * pixelSize);
+-			  CALL_CHECKED(DGifGetLine(file, imgBufferPos, imgWidth),
+-				       @"GetLine(Interlaced)");
+-			}      
+-		    }
+-		}
+-	      else
+-		{
+-		  for (i = 0; i < imgHeight; i++)
+-		    {
+-		      imgBufferPos =
+-			imgBuffer + ((imgRow++) * rowSize) + (imgCol * pixelSize);
+-		      CALL_CHECKED(DGifGetLine(file, imgBufferPos, imgWidth),
+-				   @"GetLine(Non-Interlaced)");
+-		    }
+-		}
+-
+-	      break;
+-	    }
+-
+-	  case EXTENSION_RECORD_TYPE:
+-	    {
+-	      /* transparency support */
+-	      CALL_CHECKED(DGifGetExtension(file, &extCode, &extension), @"GetExtension");
+-              if (extCode == GRAPHICS_EXT_FUNC_CODE)
++    }
++  width = file->SWidth;
++  height = file->SHeight;
++  /* Bound both the working canvas and the retained frame store. */
++  const NSUInteger budget = 256 * 1024 * 1024;
++  if (!width || !height || width > budget / 4 / height)
++    {
++      GIF_CREATE_ERROR(@"invalid or excessive GIF canvas");
++    }
++  bytes = width * height * 4;
++  canvas = [NSMutableData dataWithLength:bytes];
++  pixels = [canvas mutableBytes];
++  imgBuffer = NSZoneMalloc([self zone], width);
++  if (!imgBuffer)
++    {
++      GIF_CREATE_ERROR(@"could not allocate GIF scan line");
++    }
++
++  for (;;)
++    {
++      CALL_CHECKED(DGifGetRecordType(file, &record), @"record");
++      if (record == TERMINATE_RECORD_TYPE)
++        break;
++      if (record == EXTENSION_RECORD_TYPE)
++        {
++          CALL_CHECKED(DGifGetExtension(file, &code, &extension), @"extension");
++          BOOL loopBlock = NO;
++          if (extension && code == GRAPHICS_EXT_FUNC_CODE)
++            {
++              if (extension[0] != 4)
+                 {
+-                   hasAlpha = (extension[1] & 0x01);
+-                   transparentColor = extension[4];
+-                   duration = extension[3];
+-                   duration = (duration << 8) + extension[2];
++                  GIF_CREATE_ERROR(@"invalid GIF control block");
+                 }
+-	      while (extension != NULL)
+-		{
+-		  CALL_CHECKED(DGifGetExtensionNext(file, &extension), @"GetExtensionNext");
++              disposal = (extension[1] >> 2) & 7;
++              transparent = (extension[1] & 1) ? extension[4] : -1;
++              delay = extension[2] + 256 * extension[3];
++            }
++          else if (extension && code == APPLICATION_EXT_FUNC_CODE && extension[0] == 11)
++            {
++              loopBlock = !memcmp(extension + 1, "NETSCAPE2.0", 11)
++                       || !memcmp(extension + 1, "ANIMEXTS1.0", 11);
++            }
++          while (extension != NULL)
++            {
++              CALL_CHECKED(DGifGetExtensionNext(file, &extension), @"extension data");
++              if (loopBlock && extension && extension[0] == 3 && extension[1] == 1)
++                loops = extension[2] + 256 * extension[3];
++              loopBlock = NO;
++            }
++          continue;
++        }
++      if (record != IMAGE_DESC_RECORD_TYPE)
++        {
++          GIF_CREATE_ERROR(@"invalid GIF record");
++        }
++      CALL_CHECKED(DGifGetImageDesc(file), @"image descriptor");
++      GifImageDesc rect = file->Image;
++      ColorMapObject *map = rect.ColorMap ? rect.ColorMap : file->SColorMap;
++      if (!map || !rect.Width || !rect.Height || rect.Left + rect.Width > width
++          || rect.Top + rect.Height > height || [frames count] >= budget / (bytes + 128) || [frames count] >= 65535)
++        {
++          GIF_CREATE_ERROR(@"invalid palette, dimensions or excessive GIF frames");
++        }
++      if (table == nil)
++        {
++          table = [NSData dataWithBytes:map->Colors length:sizeof(GifColorType) * map->ColorCount];
++          if (transparent < 0 && file->SColorMap
++              && file->SBackGroundColor < file->SColorMap->ColorCount)
++            {
++              GifColorType bg = file->SColorMap->Colors[file->SBackGroundColor];
++              background[0] = bg.Red;
++              background[1] = bg.Green;
++              background[2] = bg.Blue;
++              background[3] = 255;
++              for (NSUInteger i = 0; i < bytes; i += 4)
++                memcpy(pixels + i, background, 4);
++            }
++        }
++      alpha |= transparent >= 0;
++      /* A previous frame's post-disposal canvas may differ from its
++         displayed snapshot, so capture the actual pre-draw state. */
++      if (disposal == 3)
++        previous = [canvas copy];
++      for (int pass = 0; pass < (rect.Interlace ? 4 : 1); pass++)
++        {
++          int start = rect.Interlace ? InterlaceOffset[pass] : 0;
++          int step = rect.Interlace ? InterlaceJumps[pass] : 1;
++          for (int y = start; y < rect.Height; y += step)
++            {
++              CALL_CHECKED(DGifGetLine(file, imgBuffer, rect.Width), @"scan line");
++              unsigned char *dst = pixels + 4 * ((rect.Top + y) * width + rect.Left);
++              for (int x = 0; x < rect.Width; x++, dst += 4)
++                {
++                  int index = imgBuffer[x];
++                  if (index == transparent)
++                    continue;
++                  if (index >= map->ColorCount)
++                    {
++                      GIF_CREATE_ERROR(@"invalid palette index");
++                    }
++                  GifColorType color = map->Colors[index];
++                  dst[0] = color.Red;
++                  dst[1] = color.Green;
++                  dst[2] = color.Blue;
++                  dst[3] = 255;
+                 }
+-	      break;
+-	    }
+-
+-	  case TERMINATE_RECORD_TYPE:
+-	  default:
+-	    {
+-	      break;
+-	    }
+-	}
+-    } while ((recordType != IMAGE_DESC_RECORD_TYPE)
+-            && (recordType != TERMINATE_RECORD_TYPE));
+-
+-
+-  /* convert the image to rgb */
+-  sPP = hasAlpha? 4 : 3;
+-  rgbBufferSize = file->SHeight * (file->SWidth * sizeof(unsigned char) * sPP);
+-  rgbBuffer = NSZoneMalloc([self zone],  rgbBufferSize);
+-  if (rgbBuffer == NULL)
+-    {
+-      GIF_CREATE_ERROR(@"could not allocate image buffer");
+-      /* Not reached. */
+-    }
+-
+-  colorMap = (file->Image.ColorMap ? file->Image.ColorMap : file->SColorMap);
+-  rgbBufferPos = 0;
+-
+-  for (i = 0; i < file->SHeight; i++)
+-    {
+-      imgBufferPos = imgBuffer + (i * rowSize);
+-      for (j = 0; j < file->SWidth; j++)
+-	{
+-          colorIndex = *(imgBufferPos + j*pixelSize);
+-	  color = &colorMap->Colors[colorIndex];
+-	  rgbBuffer[rgbBufferPos++] = color->Red;
+-	  rgbBuffer[rgbBufferPos++] = color->Green;
+-	  rgbBuffer[rgbBufferPos++] = color->Blue;
+-          if (hasAlpha)
+-            rgbBuffer[rgbBufferPos++] = (transparentColor == colorIndex)? 0 : 255;
+-	}
+-    }
+-
++            }
++        }
++      NSData *frame = [canvas copy];
++      [frames addObject:frame];
++      [frame release];
++      [durations addObject:[NSNumber numberWithDouble:delay / 100.0]];
++      if (disposal == 2)
++        {
++          for (int y = 0; y < rect.Height; y++)
++            {
++              unsigned char *dst = pixels + 4 * ((rect.Top + y) * width + rect.Left);
++              if (transparent >= 0)
++                memset(dst, 0, rect.Width * 4);
++              else
++                for (int x = 0; x < rect.Width; x++, dst += 4)
++                  memcpy(dst, background, 4);
++            }
++        }
++      else if (disposal == 3)
++        {
++          memcpy(pixels, [previous bytes], bytes);
++          DESTROY(previous);
++        }
++      delay = disposal = 0;
++      transparent = -1;
++    }
++  if (![frames count])
++    {
++      GIF_CREATE_ERROR(@"empty GIF");
++    }
+   NSZoneFree([self zone], imgBuffer);
+-
+-
+-  /* initialize self */
+-  [self initWithBitmapDataPlanes: &rgbBuffer
+-	pixelsWide: file->SWidth
+-	pixelsHigh: file->SHeight
+-	bitsPerSample: 8
+-	samplesPerPixel: sPP
+-	hasAlpha: hasAlpha
+-	isPlanar: NO
+-	colorSpaceName: NSCalibratedRGBColorSpace
+-	bytesPerRow: file->SWidth * sPP
+-	bitsPerPixel: 8 * sPP];
+-
+-  _imageData = [[NSData alloc] initWithBytesNoCopy: rgbBuffer
+-			       length: rgbBufferSize];
+-  [self setProperty: NSImageRGBColorTable
+-        withValue: [NSData dataWithBytes: colorMap->Colors
+-                                  length: sizeof(GifColorType)*colorMap->ColorCount]];
+-  if (duration > 0)
+-    {
+-      [self setProperty: NSImageCurrentFrameDuration
+-              withValue: [NSNumber numberWithFloat: (100.0 * duration)]];
+-    }
+-  [self setProperty: NSImageCurrentFrame
+-          withValue: [NSNumber numberWithInt: 0]];
+-
+-  /* don't forget to close the gif */
+   DGifCloseFile(file);
+ 
++  BOOL animated = [frames count] > 1;
++  NSInteger spp = (animated || alpha) ? 4 : 3;
++  self = [self initWithBitmapDataPlanes:NULL pixelsWide:width pixelsHigh:height
++          bitsPerSample:8 samplesPerPixel:spp hasAlpha:(spp == 4)
++          isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace
++          bytesPerRow:width * spp bitsPerPixel:spp * 8];
++  if (!self)
++    return nil;
++  [_properties setObject:table forKey:NSImageRGBColorTable];
++  [_properties setObject:[NSNumber numberWithUnsignedInteger:[frames count]] forKey:NSImageFrameCount];
++  if (animated)
++    {
++      [_properties setObject:AUTORELEASE([frames copy]) forKey:@"GSBitmapGIFFrames"];
++      [_properties setObject:AUTORELEASE([durations copy]) forKey:@"GSBitmapGIFDurations"];
++      [_properties setObject:[NSNumber numberWithInt:loops] forKey:NSImageLoopCount];
++    }
++  else
++    {
++      const unsigned char *src = [[frames objectAtIndex:0] bytes];
++      unsigned char *dst = [self bitmapData];
++      if (alpha)
++        memcpy(dst, src, bytes);
++      else
++        for (NSUInteger i = 0; i < bytes; i += 4, dst += 3)
++          memcpy(dst, src + i, 3);
++      [_properties setObject:[durations objectAtIndex:0] forKey:NSImageCurrentFrameDuration];
++    }
++  [self setProperty:NSImageCurrentFrame withValue:[NSNumber numberWithInt:0]];
+   return self;
+ }
+ 
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -571,6 +571,13 @@
+   return tigerTheme;
+ }
+ 
++- (GSTheme *)selectedImageWellThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(imageWellThemeForCell:)]&&
++    [theme performSelector:@selector(imageWellThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
+ - (BOOL)appearanceThemeAvailable:(NSString *)identifier
+ {
+   return [identifier isEqual: @"nextstep"] ||

@@ -1,0 +1,94 @@
+#!/usr/bin/python3 -I
+"""Apply the administrator-only Date & Time settings via the system owners."""
+
+import ipaddress
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+CONFIG = Path('/etc/systemd/timesyncd.conf.d/90-nextspace.conf')
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def valid_server(value):
+    try:
+        ipaddress.ip_address(value)
+        return True
+    except ValueError:
+        return bool(re.fullmatch(r'(?=.{1,253}\Z)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*'
+                                 r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?', value))
+
+
+def write_config(path, content):
+    if content is None:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        try:
+            temporary.write(content)
+            temporary.flush()
+            os.fchmod(temporary.fileno(), 0o644)
+            os.replace(temporary.name, path)
+        finally:
+            Path(temporary.name).unlink(missing_ok=True)
+
+
+def set_server(value):
+    servers = value.split()
+    if len(servers) > 16 or not all(valid_server(server) for server in servers):
+        raise ValueError('Enter valid network time server names or IP addresses.')
+    if CONFIG.is_symlink():
+        raise ValueError('The network time configuration is a symbolic link.')
+    previous = CONFIG.read_bytes() if CONFIG.exists() else None
+    content = ('[Time]\nNTP=\nNTP=' + ' '.join(servers) + '\n').encode() if servers else None
+    if content == previous:
+        return
+    write_config(CONFIG, content)
+    try:
+        run('/usr/bin/systemctl', 'try-restart', 'systemd-timesyncd.service')
+    except subprocess.CalledProcessError:
+        write_config(CONFIG, previous)
+        subprocess.run(['/usr/bin/systemctl', 'try-restart', 'systemd-timesyncd.service'])
+        raise
+
+
+def main(args):
+    if os.geteuid() != 0:
+        raise ValueError('Administrator authentication is required.')
+    # pkexec may supply a restrictive umask; systemd must be able to read the drop-in.
+    os.umask(0o022)
+    if args == ['unlock']:
+        return
+    if len(args) != 2:
+        raise ValueError('Invalid time settings request.')
+    command, value = args
+    if command == 'ntp' and value in ('on', 'off'):
+        run('/usr/bin/timedatectl', 'set-ntp', value)
+    elif command == 'zone' and re.fullmatch(r'[A-Za-z0-9_+/-]+', value) and not value.startswith('/'):
+        run('/usr/bin/timedatectl', 'set-timezone', value)
+        # Debian has retired this legacy file, but installed applications
+        # (including GNUstep Foundation) still read it on older installations.
+        legacy = Path('/etc/timezone')
+        if legacy.is_file() and not legacy.is_symlink():
+            write_config(legacy, (value + '\n').encode())
+    elif command == 'time' and re.fullmatch(r'-?\d{1,12}', value):
+        run('/usr/bin/timedatectl', 'set-time', '@' + value)
+    elif command == 'server':
+        set_server(value)
+    else:
+        raise ValueError('Invalid time settings request.')
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(error, file=sys.stderr)
+        sys.exit(1)

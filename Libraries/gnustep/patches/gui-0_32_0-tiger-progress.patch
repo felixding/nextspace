@@ -1,0 +1,281 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -51,6 +51,7 @@
+ #import "AppKit/NSMatrix.h"
+ #import "AppKit/NSMenu.h"
+ #import "AppKit/NSPanel.h"
++#import "AppKit/NSProgressIndicator.h"
+ #import "AppKit/NSScrollView.h"
+ #import "AppKit/NSSegmentedControl.h"
+ #import "AppKit/NSTextContainer.h"
+@@ -584,6 +585,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedProgressThemeForView:(NSProgressIndicator *)view
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(progressThemeForView:)]&&
++    [theme performSelector:@selector(progressThemeForView:) withObject:view]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedStepperThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSProgressIndicator.m
++++ b/Source/NSProgressIndicator.m
+@@ -37,6 +37,16 @@
+ #import "AppKit/NSWindow.h"
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GNUstepGUI/GSNibLoading.h"
++#include <math.h>
++#import <Foundation/NSDate.h>
++#import "AppKit/NSAccessibilityConstants.h"
++
++@interface GSTheme (NXTTigerProgress)
++- (GSTheme *)selectedProgressThemeForView:(NSProgressIndicator *)view;
++- (NSSize)progressSizeForView:(NSProgressIndicator *)view;
++- (int)progressPhaseForView:(NSProgressIndicator *)view centiseconds:(unsigned)ticks;
++- (BOOL)drawProgress:(NSProgressIndicator *)view frame:(NSRect)frame phase:(int)phase;
++@end
+ 
+ @implementation NSProgressIndicator
+ 
+@@ -63,7 +73,9 @@
+   _maxValue = 100.0;
+   _controlTint = NSDefaultControlTint;
+   _controlSize = NSRegularControlSize;
+-  [self setStyle: NSProgressIndicatorBarStyle];
++  _style = NSProgressIndicatorBarStyle;
++  if([[GSTheme theme] selectedProgressThemeForView:self])
++    _animationDelay=.03;
+   //_isVertical = NO;
+   //_usesThreadedAnimation = NO;
+ 
+@@ -81,8 +93,88 @@
+   return YES;
+ }
+ 
++- (BOOL)nxsThemedProgress
++{
++  return [[GSTheme theme] selectedProgressThemeForView:self]!=nil;
++}
++
++- (NSInteger)nxsProgressPhase {return _count;}
++- (BOOL)nxsProgressRunning {return _isRunning;}
++
++- (BOOL)isAccessibilityElement {return [self nxsThemedProgress];}
++- (BOOL)isAccessibilityFocused {return NO;}
++- (NSString *)accessibilityRole
++{
++  return _isIndeterminate?NSAccessibilityBusyIndicatorRole:NSAccessibilityProgressIndicatorRole;
++}
++- (NSString *)accessibilityLabel {return [self toolTip]?:@"Progress indicator";}
++- (id)accessibilityValue
++{
++  if(_isIndeterminate)return @(_isRunning);
++  double range=_maxValue-_minValue;
++  return range!=0?@(_doubleValue/range):nil;
++}
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  NSArray *common=@[NSAccessibilityRoleAttribute,NSAccessibilityTitleAttribute,NSAccessibilityValueAttribute,
++    NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,NSAccessibilityParentAttribute,
++    NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute];
++  return _isIndeterminate?common:[common arrayByAddingObjectsFromArray:
++    @[NSAccessibilityMinValueAttribute,NSAccessibilityMaxValueAttribute]];
++}
++- (id)accessibilityAttributeValue:(NSString *)name
++{
++  if([name isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([name isEqual:NSAccessibilityTitleAttribute])return [self accessibilityLabel];
++  if([name isEqual:NSAccessibilityValueAttribute])return [self accessibilityValue];
++  if(!_isIndeterminate&&[name isEqual:NSAccessibilityMinValueAttribute])return @(0.);
++  if(!_isIndeterminate&&[name isEqual:NSAccessibilityMaxValueAttribute])return @(1.);
++  if([name isEqual:NSAccessibilityEnabledAttribute])return @(YES);
++  if([name isEqual:NSAccessibilityFocusedAttribute])return @(NO);
++  if([name isEqual:NSAccessibilityParentAttribute])return [self superview];
++  if([name isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([name isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)name {return NO;}
++- (NSArray *)accessibilityActionNames {return @[];}
++
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedProgress]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:[self bounds] toView:[self superview]]];
++}
++
++- (void)_nxsProgressIdler:(NSTimer *)timer
++{
++  NSTimeInterval elapsed=-[[timer userInfo] timeIntervalSinceNow];
++  unsigned ticks=(unsigned)fmax(0.,floor(elapsed*100.))%50;
++  GSTheme *theme=[[GSTheme theme] selectedProgressThemeForView:self];
++  if(theme)_count=[theme progressPhaseForView:self centiseconds:ticks];
++  else _count=ticks*(_isIndeterminate?32:16)/50;
++  [self setNeedsDisplay:YES];
++}
++
++- (void)_nxsReconfigureProgress
++{
++  if([self nxsThemedProgress]&&!_isIndeterminate){
++    if(_doubleValue>_minValue&&_doubleValue<_maxValue)[self startAnimation:self];
++    else [self stopAnimation:self];
++  }
++}
++
+ - (void) animate: (id)sender
+ {
++  if([self nxsThemedProgress]){
++    _count=(_count+1)%(_isIndeterminate?32:16);
++    [self setNeedsDisplay:YES];
++    return;
++  }
+   if (!_isIndeterminate && (_style == NSProgressIndicatorBarStyle))
+     return;
+ 
+@@ -100,7 +192,7 @@
+ - (void) setAnimationDelay: (NSTimeInterval)delay
+ {
+   _animationDelay = delay;
+-  if (_isRunning && (_isIndeterminate 
++  if (_isRunning && ([self nxsThemedProgress] || _isIndeterminate
+                      || (_style == NSProgressIndicatorSpinningStyle)))
+     {
+       [self stopAnimation: self];
+@@ -122,19 +214,21 @@
+ 
+ - (void) startAnimation: (id)sender
+ {
+-  if (_isRunning || (!_isIndeterminate 
++  BOOL tiger=[self nxsThemedProgress];
++  if (_isRunning || (!tiger&&!_isIndeterminate
+                      && (_style == NSProgressIndicatorBarStyle)))
+     return;
+ 
+   _isRunning = YES;
+   if (!_usesThreadedAnimation)
+     {
+-      ASSIGN(_timer, [NSTimer scheduledTimerWithTimeInterval: _animationDelay 
+-                              target: self 
+-                              selector: @selector(animate:)
+-                              userInfo: nil
++      ASSIGN(_timer, [NSTimer scheduledTimerWithTimeInterval: _animationDelay
++                              target: self
++                              selector: tiger?@selector(_nxsProgressIdler:):@selector(animate:)
++                              userInfo: tiger?[NSDate date]:nil
+                               repeats: YES]);
+       [[NSRunLoop currentRunLoop] addTimer: _timer forMode: NSModalPanelRunLoopMode];
++      if(tiger)[[NSRunLoop currentRunLoop] addTimer:_timer forMode:NSEventTrackingRunLoopMode];
+     }
+   else
+     {
+@@ -146,8 +240,7 @@
+ 
+ - (void) stopAnimation: (id)sender
+ {
+-  if (!_isRunning || (!_isIndeterminate 
+-                      && (_style == NSProgressIndicatorBarStyle)))
++  if (!_isRunning)
+     return;
+ 
+   if (!_usesThreadedAnimation)
+@@ -161,7 +254,7 @@
+     }
+ 
+   _isRunning = NO;
+-  _count = 0;
++  if(![self nxsThemedProgress])_count = 0;
+   [self setNeedsDisplay: YES];
+ }
+ 
+@@ -215,6 +308,7 @@
+   if (_doubleValue != aValue)
+     {
+       _doubleValue = aValue;
++      [self _nxsReconfigureProgress];
+       [self setNeedsDisplay: YES];
+     }
+ }
+@@ -231,6 +325,7 @@
+       _minValue = newMinimum;
+       if (_minValue > _doubleValue)
+         _doubleValue = _minValue;
++      [self _nxsReconfigureProgress];
+       [self setNeedsDisplay: YES];
+     }
+ }
+@@ -247,6 +342,7 @@
+       _maxValue = newMaximum;
+       if (_maxValue < _doubleValue)
+         _doubleValue = _maxValue;
++      [self _nxsReconfigureProgress];
+       [self setNeedsDisplay: YES];
+     }
+ }
+@@ -272,12 +368,14 @@
+ 
+ - (void) setIndeterminate: (BOOL)flag
+ {
++  if([self nxsThemedProgress]&&flag==_isIndeterminate)return;
+   /* Note: We must stop a running animation before setting _isIndeterminate
+      because -stopAnimation: has no effect when _isIndeterminate is NO. */
+   if (flag == NO && _isRunning)
+     [self stopAnimation: self];
+ 
+   _isIndeterminate = flag;
++  [self _nxsReconfigureProgress];
+    // Maybe we need more functionality here when we implement indeterminate
+ 
+   [self setNeedsDisplay: YES];
+@@ -304,7 +402,13 @@
+ 
+ - (void) setStyle: (NSProgressIndicatorStyle)style
+ {
+-  _style = style;
++  BOOL tiger=[self nxsThemedProgress],changed=style!=_style;
++  if(tiger&&changed&&_isRunning)[self stopAnimation:self];
++  _style=style;
++  if(tiger||[self nxsThemedProgress]){
++    if(changed){_count=0;[self setNeedsDisplay:YES];}
++    return;
++  }
+   _count = 0;
+   [self setDisplayedWhenStopped: (style == NSProgressIndicatorBarStyle)];
+   [self setBezeled: (style == NSProgressIndicatorBarStyle)];
+@@ -320,7 +424,7 @@
+ - (void) setControlSize: (NSControlSize)size
+ {
+   _controlSize = size;
+-  [self sizeToFit];
++  if(![self nxsThemedProgress])[self sizeToFit];
+   [self setNeedsDisplay: YES];
+ }
+ 
+@@ -335,13 +439,16 @@
+   [self setNeedsDisplay: YES];
+ }
+ 
+-- (void) sizeToFit  
+-{
+-  // FIXME
++- (void) sizeToFit
++{
++  GSTheme *theme=[[GSTheme theme] selectedProgressThemeForView:self];
++  if(theme)[self setFrameSize:[theme progressSizeForView:self]];
+ }
+ 
+ - (void) drawRect: (NSRect)rect
+ {
++   GSTheme *theme=[[GSTheme theme] selectedProgressThemeForView:self];
++   if(theme&&[theme drawProgress:self frame:_bounds phase:_count])return;
+    double val;
+ 
+    if (_doubleValue < _minValue)

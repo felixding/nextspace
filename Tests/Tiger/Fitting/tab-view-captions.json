@@ -1,0 +1,2708 @@
+{
+  "name": "pane-tab-independent-captions",
+  "model": "ordered-caption",
+  "model_adapter": "Fitting.ordered_caption_model",
+  "reference_adapter": "Fitting.tab_view_reference",
+  "export_adapter": "Fitting.ordered_caption_model",
+  "caption_export_symbol": "tab_view_caption",
+  "font": {
+    "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+    "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+  },
+  "input_sha256": {
+    "Tests/Tiger/Fitting/tab_view_reference.py": "9236c55293e4811ff40771c1cd9c7ca94ec14d404de1343ce5c579cce592e83a",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+    "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+    "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/ordered_caption_model.py": "0e2a680495e056efa7564e2011ee2cf24be488826b422910ce5174858a28e32a",
+    "Libraries/NativeUI/Tiger/Fitted/OrderedCaption.c": "d4a9d88c697146f1779702b95746dc5a15a02f536e07b29178bfa1166d15547b",
+    "Libraries/NativeUI/Tiger/Fitted/OrderedCaption.h": "7f3c3f9dfc6644f5cb1d152a52b673dd04880864ea2f7cb54bad60bcd38f0b01"
+  },
+  "cases": [
+    {
+      "id": "0-00",
+      "name": "regular pane Keyboard",
+      "title": "0:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        64,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-regular-top-fitted",
+        "tab": 0,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Keyboard",
+        "sha256": "8e8b046b2cd50d9ef9ac7dfd366a7c52e269d9b08fcf855e2062655541f139ce",
+        "backdrop_sha256": "769b7cd9026948adacd8471bc117a9a1ebb2cd7ed9c4fbfdfcd71a61c604ff48",
+        "ink_sha256": "ede6b3d83335ef99a1bbb374972570e4c371e7b7179c8b4b1ca43e934db94644",
+        "glyph_ink_sha256": "f1b4e1f6db2420ae976ee9c4ca0a51a5fb36128e359f25c2def5fb9d9bfbb43c"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-00.json",
+          "sha256": "463c588a520b18d1c1a7555a03b10048b933560f558748e4f681a7f4f9c00a21"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8e8b046b2cd50d9ef9ac7dfd366a7c52e269d9b08fcf855e2062655541f139ce",
+        "125": "6b0c6fa928c8ec3ee5cbd83d537173e935d9c755ccd203b4b8300951048a536a",
+        "150": "ccd6feafa261b5dfa47e3e0bceeebe4950c8feea8bafb8910e79f44fc08f2d95",
+        "175": "af49e95c12c50b44276e8fd52868dee4a8dbbf2367962908b2e12f738b3ec289",
+        "200": "25dd33b0012156f08b0c5ff4712a4e3007192aed35f454997c3667de73fbf78e"
+      }
+    },
+    {
+      "id": "0-01",
+      "name": "regular pane Mouse",
+      "title": "0:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-regular-top-fitted",
+        "tab": 1,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Mouse",
+        "sha256": "082a63d64cf5c8632b3611e1515e4af3ba37f61afc391b139124b38022d67d00",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "51cbc208edf0b2505faa788b1b2a0cc18a29729b7f55fea26a0fc779609e5ab9",
+        "glyph_ink_sha256": "3213d7df07f770256c3665ddca44797314aa396e937f1878c24deb641a58cc34"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-01.json",
+          "sha256": "77a47dc422d9ab81afbf693ed93d07be9ff3dbfb07d73c5003b7f88a7be9b89e"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "082a63d64cf5c8632b3611e1515e4af3ba37f61afc391b139124b38022d67d00",
+        "125": "07716ec975d8a4c7e2fb038e8326677e2a696c4069703c5798a61a8e00fbc814",
+        "150": "cd60d58dc7c0205914eeddbc7ef6b36e6c431536474428479b4cf5561841441a",
+        "175": "88a8d44b9845fe2a0d89ae05ddac15fa4edd78d8516fdae81831867b07f0d223",
+        "200": "526eb424a759f8a83e227943a2d4d7a29e6b98235e9981c1bca94e5b2fdf5ed7"
+      }
+    },
+    {
+      "id": "0-02",
+      "name": "regular pane Keyboard Shortcuts",
+      "title": "0:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        127,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-regular-top-fitted",
+        "tab": 2,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Keyboard Shortcuts",
+        "sha256": "fdec4e2dae0e641bb5f63ffbf2d13ccb360edbc07f44e0d540d4ff55469c7816",
+        "backdrop_sha256": "4f871f1da943e54edee0b25583d9ce6f725947cc6d634eb5e08c259da0f3b4c8",
+        "ink_sha256": "7e63dee5b4d125773ccaf0d38b29ea2048021221262ee5f3fd8bfbf7dd471ae3",
+        "glyph_ink_sha256": "5cc512982a5ed76e01188484226510bb543002ec05aa5ed090bd781596fb3424"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-02.json",
+          "sha256": "6464417356b4784b732b20e3b9660bf86f990440a38f5f0329d964cce0c4c964"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "fdec4e2dae0e641bb5f63ffbf2d13ccb360edbc07f44e0d540d4ff55469c7816",
+        "125": "deeaff39e3a77f4a8dbcf614aaccb1685c953a6c4a2711aef385a7d8ffac4ccd",
+        "150": "c4d9b76f48ab06c6b0f9fcb134f5d8d30a897f6e04e6c6138c388a3581e467cf",
+        "175": "900d6de15832c046dfb076206b3a55cd2a0d9ea9328f90f3408fa9bb34af32a8",
+        "200": "33e9ae5d0184281437dc518608044f7e6a238775a10bb904b362d4a35c56da5a"
+      }
+    },
+    {
+      "id": "0-03",
+      "name": "regular pane Keyb...",
+      "title": "0:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        48,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-regular-top-narrow",
+        "tab": 0,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Keyb...",
+        "sha256": "a68b1a61a12eb672dc6c960c801a6f51fc29c566231d5f8415e39fb685637c44",
+        "backdrop_sha256": "70a354d5077fa2144095952f480c029327011358901aa86393f13d3117840139",
+        "ink_sha256": "3e58cfaeb66cc35c32f02db9c8d9eb8052e8a7d465dc7bb3dee213487ac46036",
+        "glyph_ink_sha256": "4bba983a166193f16a5373be9a6909cc7b6dead14bbf77da793eb1a29fe04dd3"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-03.json",
+          "sha256": "0c308c2a4cf1706aacd2f5e9c9b2154eb7122d0512ae227eca9f33ee944a4054"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "a68b1a61a12eb672dc6c960c801a6f51fc29c566231d5f8415e39fb685637c44",
+        "125": "261e9cabb93deb147ebb46fb139a44c6aca5e360ca651728fb2c20c75c67d0ee",
+        "150": "b51f6a37e32b760cad51730cf207bbdd5f88f876ac608296e488a8ca7488023b",
+        "175": "c747df6a0b83551e368ae9ac0e1696af54058b296a1df5b79c83948e5f24b9d7",
+        "200": "9316a2b252556ca57de134fcdc5e2a939dc58fa0a166052ecce10927ae7ea48b"
+      }
+    },
+    {
+      "id": "1-04",
+      "name": "small pane Keyboard",
+      "title": "1:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        55,
+        14
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-small-top-fitted",
+        "tab": 0,
+        "points": 11,
+        "baseline": 11,
+        "displayed": "Keyboard",
+        "sha256": "b4d76bd815bb3c94e36dc6442706f27ea973be6cef7685cebc3cbf167a2f68a5",
+        "backdrop_sha256": "d7118094f3912ca63c81a2e0360367f4d60c2c1ff2a12585ae3b57d1f6fdf542",
+        "ink_sha256": "a3744b945574fb1ec9948e43907e08772b817a1484f8dd6347b25f42990182bd",
+        "glyph_ink_sha256": "669bada3ebe11ee98254e040b9ee7b9e9bef3f42b0f242ec53b23bf4a9dbceff"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/1-04.json",
+          "sha256": "40b7732c6557bc0674b41b56857597c8734795dab9908f68eb2ad614f10cb246"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "b4d76bd815bb3c94e36dc6442706f27ea973be6cef7685cebc3cbf167a2f68a5",
+        "125": "293c4f5662381961b506ca1c1cbdb701acc2a3ce35be0aa878089c69a1b5f776",
+        "150": "5809d64bc2bc838c7f33e3925dba5477ff309597810b108c8988d07f6d765f39",
+        "175": "894b24a3c19eb0ca7540608860e296e627816cb80218c8678216953814c2d92a",
+        "200": "350326c6aeec6b6d35cd528de3796c55a078464aba334460fa4e529a5388a2b6"
+      }
+    },
+    {
+      "id": "1-05",
+      "name": "small pane Mouse",
+      "title": "1:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        39,
+        14
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-small-top-fitted",
+        "tab": 1,
+        "points": 11,
+        "baseline": 11,
+        "displayed": "Mouse",
+        "sha256": "698243e4cfbf3f7d1447e16986114c1d8d88fb7e8772d0667517631aadeedd8d",
+        "backdrop_sha256": "2b0d54e7125bded183800471e69d4ab982c8a40ea54b7e0dc06d0af578264798",
+        "ink_sha256": "61e65b3e2810f185539815010ac4a7e0e44b17d3fd71f1466e04319711ee1cb3",
+        "glyph_ink_sha256": "50ebb2113a75b51402a672b162ffd4811669941373a63cfa94d502b5caef8814"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/1-05.json",
+          "sha256": "a5311552081edb4a6c585b17122465066c57702aae5931f37ec5069ae05e56a5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "698243e4cfbf3f7d1447e16986114c1d8d88fb7e8772d0667517631aadeedd8d",
+        "125": "a5136b573d7525f4c2b5dfa0e3304eec3f1443fd384026fbeaaad1bd4962dc9a",
+        "150": "2c163f8512ca40d118cb0e31e3f84276acd5ea6de19cb1a3364a806ecacbae0c",
+        "175": "9f293028a643d743060d4988735e541d0433e82d345c9d83b3079d1d35f95492",
+        "200": "107d3133b285ec042cc8560575ecc16442eb8f278917e5f0e570514d533929e0"
+      }
+    },
+    {
+      "id": "1-06",
+      "name": "small pane Keyboard Shortcuts",
+      "title": "1:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        109,
+        14
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-small-top-fitted",
+        "tab": 2,
+        "points": 11,
+        "baseline": 11,
+        "displayed": "Keyboard Shortcuts",
+        "sha256": "9eb5bee238055c83d6892489981c4f985fdb048b35abd798262cb90b6d385b2f",
+        "backdrop_sha256": "444ea9d5505dcde15b4267fdd2c8b9c2c7185196d13038dd85c301f2d01d972c",
+        "ink_sha256": "4a85348517ae8f2a31191392c03b09e4d8c5b260c959bad28e40f5218b10cb09",
+        "glyph_ink_sha256": "7b3c9a060d9be2445f5bb644a08fbca75d17c74d283489bb78fe5e7f909af6f4"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/1-06.json",
+          "sha256": "ee5ea0b7e4c9c51eb80dc371e10ced8a2e6b3b887d2a5bc3af8414173f02e435"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "9eb5bee238055c83d6892489981c4f985fdb048b35abd798262cb90b6d385b2f",
+        "125": "b7ec6a6bbf5392b0881e47030eb9b9508edf169be038d6c2573caa26f3bb2c70",
+        "150": "2ae4a7b839a38204e14e1e9dd221b038edbb2cf5766d852dd32209d41e369ff1",
+        "175": "30f19eca0f7947cfbcbd221ea151e14f62ba432f79d1ff49834646826835ac2c",
+        "200": "8208be27d8ad2775171f9cbc05b6ddea3792da63c12a892398d3d1e714137c3d"
+      }
+    },
+    {
+      "id": "1-07",
+      "name": "small pane Keyb...",
+      "title": "1:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        41,
+        14
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-small-top-narrow",
+        "tab": 0,
+        "points": 11,
+        "baseline": 11,
+        "displayed": "Keyb...",
+        "sha256": "d4919d20f1428639cdb8db7fecf35c456e8a94c8358cf13ad8cbc1a3691129eb",
+        "backdrop_sha256": "ce3a04e900de18628147ab555724f6a84c41b732cc28cd1b64d8030d6687d327",
+        "ink_sha256": "678508f2c125f3d10015130dac98f574929da1db3ef59a6bd74e6ef4c989cb9c",
+        "glyph_ink_sha256": "c260a660438cc669098a28407cde304347ee03c2c51a0fe7f8f0e32145ca6a5a"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/1-07.json",
+          "sha256": "3cb25fc66caf5a08c2ea5214cc7d027766a56ce3d24521a87b22b03b82d80a19"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "d4919d20f1428639cdb8db7fecf35c456e8a94c8358cf13ad8cbc1a3691129eb",
+        "125": "579705d5962884fa25f9fc1433b5931a87339cea98ab5355a46d14d2d2850e7e",
+        "150": "cecd8c6dbba179d02acf1e393f458edd89b745c04cf1f67704733b4f27528752",
+        "175": "b09f0ec7e271b55f5f273e2978000e59082d5d0a4097d5d840655985670f9051",
+        "200": "71b7896655eb8ad465b423909b59e17dad47cc3f6089e090c8dc08bc8a7497fe"
+      }
+    },
+    {
+      "id": "2-08",
+      "name": "mini pane Keyboard",
+      "title": "2:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        46,
+        12
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-mini-top-fitted",
+        "tab": 0,
+        "points": 9,
+        "baseline": 9,
+        "displayed": "Keyboard",
+        "sha256": "1183a1b89b569a05a09d7f005da97dc3486f399712014c7381eb49d6d099b607",
+        "backdrop_sha256": "b25bad142c08f590f0a02a9fc1e5eed1738a3acce0e9a2fc0e57d15185c9598f",
+        "ink_sha256": "19037af2c573c5ac57118fa723c86bdba6cce26aa57f82b2487b80f1a3a31255",
+        "glyph_ink_sha256": "1efa34f6f9a5b680e96e68e0a8ca4c44f22150795071a25557e587bc37e8d96f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/2-08.json",
+          "sha256": "1e100873c74ce3abeccc6324afa2a7c7c23863680757486d1edee0aeb28049e4"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "1183a1b89b569a05a09d7f005da97dc3486f399712014c7381eb49d6d099b607",
+        "125": "29376f625e1db417c1d0c6f7bfd615de9df0f126f14444f584ae5dc87287fd7c",
+        "150": "14ce01bd8d4553db49afc8fbf090bb0584c2ab3a0c9b8c9fe32a26e82d949b5e",
+        "175": "7c2256a615e346d512639ecb2485e050125d89402b81cfae67efb2b18b7e9952",
+        "200": "3ffe0de26de7bb09edcfeeceea2dae7def3e801c91f5b139e56ff3fc7b03e0b6"
+      }
+    },
+    {
+      "id": "2-09",
+      "name": "mini pane Mouse",
+      "title": "2:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        33,
+        12
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-mini-top-fitted",
+        "tab": 1,
+        "points": 9,
+        "baseline": 9,
+        "displayed": "Mouse",
+        "sha256": "38561713ca9a6864afb825d50a1760ab5c4fd54ebab20ab38c80090bb04c0cad",
+        "backdrop_sha256": "481ac674a6d701121f3a00411c9d9d4ce20a5fb1a0c7fcccc22d020493dc261a",
+        "ink_sha256": "125fdc8846e35d070e6c300ef0e3c5f7d07ea4094895704070c1f2512d37f8db",
+        "glyph_ink_sha256": "59733b8768a872d8b37a7272113def19664bfdb6ba58fcc68cb915882da72bf0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/2-09.json",
+          "sha256": "10ae20495a1d925f2ec90156717db7d583f5499aa60813caac05952492ee2d35"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "38561713ca9a6864afb825d50a1760ab5c4fd54ebab20ab38c80090bb04c0cad",
+        "125": "ae67466a32c1d7a341bcc632b7d5c3a0b4d212b4ab8c1207c01cfd9d4ed25542",
+        "150": "7e7f58600f87d0c5601f171d1568f048c1fb73a1ac410cbbcf013e59a1131575",
+        "175": "0a2577448654a3658a09e1562a601424e4759b84b0fc0c3edfb7c904eb65affa",
+        "200": "eac0a8ec3abec42cfed3679fe40b98777a91918ff57da2ea00b04502d0db3792"
+      }
+    },
+    {
+      "id": "2-10",
+      "name": "mini pane Keyboard Shortcuts",
+      "title": "2:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        90,
+        12
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-mini-top-fitted",
+        "tab": 2,
+        "points": 9,
+        "baseline": 9,
+        "displayed": "Keyboard Shortcuts",
+        "sha256": "f110c75b71ed752cd50afdd00900dcef90e77c0b43cf456a2d836d9aa1ce86c8",
+        "backdrop_sha256": "e36b7adeb5c3972447343908ba42fe8d2781d38963a0b44fa76fa1c816064055",
+        "ink_sha256": "f3da015cf37f726ffcef016e5201eb1b006eee813d4f82871a3cda2b8cb92a83",
+        "glyph_ink_sha256": "4f11df82d10e4bba4f818e8dcb86621d2affe9ac53fde74c083bec70a0299a8c"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/2-10.json",
+          "sha256": "448a8a2031144311213d38c297b95748619c896bef78f77753cd4bde7a3a4dd4"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f110c75b71ed752cd50afdd00900dcef90e77c0b43cf456a2d836d9aa1ce86c8",
+        "125": "54685510bd762b524779dcb8bff82440281eacc9251e7369325b0fca0557ffa8",
+        "150": "656510ecc9d1d25705d1297cedf292146433f3e16f6fe6afeaa7ac1beb718020",
+        "175": "b3ccbc2888f92e02e0ecfc7c688618bfda510b44797d787824e9db539e35fe9b",
+        "200": "98c5238ed2cbd1348de982b5d0525808ea3674a69ee780ccf134316bc90f26d5"
+      }
+    },
+    {
+      "id": "2-11",
+      "name": "mini pane Keybo...",
+      "title": "2:Keybo...",
+      "caption": "Keybo...",
+      "cell_size": [
+        40,
+        12
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-pane-tabs/reference.json",
+        "frame": "en-mini-top-narrow",
+        "tab": 0,
+        "points": 9,
+        "baseline": 9,
+        "displayed": "Keybo...",
+        "sha256": "2a9a237032950c4e667ac6f389c445e1b9880079880ba2b7bf8b54aa77a9494f",
+        "backdrop_sha256": "bf9b62d4418d862aa0826a28a846948151da66b8042967382ca6bfd6d7d1cdb2",
+        "ink_sha256": "ad2abf3752c80f6dcf553fa43190afd10a0a1678cf8bf78ee443c87f98b40cb8",
+        "glyph_ink_sha256": "650dcaf83fe45b4e57de82346024496b45631369c4c594392ba88cea8983538b"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/2-11.json",
+          "sha256": "34704bbcf1d03dc535f976d2d76a0e0adf438ac751fe20e72e51d8b28c9844e2"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "2a9a237032950c4e667ac6f389c445e1b9880079880ba2b7bf8b54aa77a9494f",
+        "125": "17f4d3d5513630a4bfca6b293a3fcc0c16274c7f11e26677ffefa1fd8c697a9c",
+        "150": "096f8537e8814b8e31225b8c9f4b36d1cbf2f6b1c49c467a0c09117449f23e47",
+        "175": "3c88b09fee0b7250aea06d39109b778865872dac8e626205af6da5f40706ca28",
+        "200": "05bd31c68feab3789d02dafebb0c7f0df7e747cfe2f173c101f1f807fd385bac"
+      }
+    },
+    {
+      "id": "0-12",
+      "name": "regular pane Sound",
+      "title": "0:Sound",
+      "caption": "Sound",
+      "cell_size": [
+        44,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-tab-view/cases.json",
+        "frame": "regular-two",
+        "tab": 0,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Sound",
+        "sha256": "f59b6fa4388479e81dc7025fdda64ae19306b317632965fad7567aff05e681d2",
+        "backdrop_sha256": "557f6ae7d848327edca5df66c4642f7a4d3a13535c790ac46f1e315e0e71b76f",
+        "ink_sha256": "a19f9e90d8f5588e6b34f16971b3e94149df08e0cca342a5f7a157d84a4b7699",
+        "glyph_ink_sha256": "51f8454bd240a367e4f47684a57142df742a1f28233dd2251e99c2342c3e331c"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-12.json",
+          "sha256": "aaf447529b028865e881eb791ee11d7e87b2ec2f6678588f7a1a6bafd4f64c6f"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f59b6fa4388479e81dc7025fdda64ae19306b317632965fad7567aff05e681d2",
+        "125": "001c1b2417e551b03d5bfa892e79fb377480f13b7c841e1e9998e3188c6e5052",
+        "150": "7982e3a585ca023129c9b7f7aa402e5a1d45ea1d38fde3618407351376a06adf",
+        "175": "7d2e27d515b4fd29e88e06e44b906230b6c966f7100751384febc2f8a29538f1",
+        "200": "a3cee7547a297c7ddea8dbc1420a96c5a4e3a3686891fae567e3a4b02ed244b0"
+      }
+    },
+    {
+      "id": "0-13",
+      "name": "regular pane Connection",
+      "title": "0:Connection",
+      "caption": "Connection",
+      "cell_size": [
+        76,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-tab-view/cases.json",
+        "frame": "regular-two",
+        "tab": 1,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Connection",
+        "sha256": "f28750a8d86bbf6201b58137a6ce7c1f183662bed39aedb13eff647b51bbd790",
+        "backdrop_sha256": "2744d3f9bf7f7638f30e5b35c8f647ed561f31de36e00d7223253000d7a79249",
+        "ink_sha256": "d41127d7984f054da81a34f3eb78443e41b2dc91decaebd428672d73b0ed5838",
+        "glyph_ink_sha256": "adf186a84033ecd567659562d744b273fc8578066093a62b6265f09267a4fdef"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-13.json",
+          "sha256": "3e8b15ff2605978ee12898cc013aeb045abd456dec0478824a9b66f307b8021f"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f28750a8d86bbf6201b58137a6ce7c1f183662bed39aedb13eff647b51bbd790",
+        "125": "249b5d4f15af9c1031ae228d06e42f75fdacaab52610189df1a2e5784625ac4a",
+        "150": "1c784e401280f48d3c880a9dd420bba004ba8b5c3e9b26a9e193669d6d12f35b",
+        "175": "9f40f724e5536aaa4d8542f2c4a217d56dd970ddf376fe387dcd2f96eaa87afd",
+        "200": "a1c17280c989ef035c7802606bd1d96adcc82cef32ca5d9109074b62c5dfc348"
+      }
+    },
+    {
+      "id": "0-14",
+      "name": "regular pane Conn...",
+      "title": "0:Conn...",
+      "caption": "Conn...",
+      "cell_size": [
+        50,
+        17
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-tab-view/cases.json",
+        "frame": "regular-connection-prefix",
+        "tab": 0,
+        "points": 13,
+        "baseline": 14,
+        "displayed": "Conn...",
+        "sha256": "33e8a5dac4a8ef860bb1bae90fae39e14d454515312686704ad0778b20ff4e07",
+        "backdrop_sha256": "af3c81bc3e433b0711996784afd45c171ce4220d38ed88fbe2e9bae99592da4b",
+        "ink_sha256": "1c2f9cfa76bf7ff04fca69edd3590a5a1f7167f4c9cce70d9373d3b6bc8b90ef",
+        "glyph_ink_sha256": "31151e90b0a972ed2d2fe0542d64ddd3b9b52a805a506cc23294f990f8adf588"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/0-14.json",
+          "sha256": "fd6b29e1e55caef42f017d148adc8752d69b29e2c33657b0e064d5549e544e53"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "33e8a5dac4a8ef860bb1bae90fae39e14d454515312686704ad0778b20ff4e07",
+        "125": "4bb5e5d834548f088cbe4ab44cfb4223099e6d9ebff05598f8501c1667b93e00",
+        "150": "15aad62f6b756a76909959b5b032ea5c9703efc2d2e976071fbd44298ae5f83d",
+        "175": "1bbb3b7e635a3b71373cc507ecd5c6b6be583c687c17fe8756c029b39f722e28",
+        "200": "78210c44701f5d035a6e05a044eeccfebf4cb8a14e9e47108c240662eae28608"
+      }
+    },
+    {
+      "id": "2-15",
+      "name": "mini pane Keyb...",
+      "title": "2:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        34,
+        12
+      ],
+      "reference": {
+        "kind": "caption",
+        "source": "stock-tab-view/cases.json",
+        "frame": "mini-minimum-label",
+        "tab": 0,
+        "points": 9,
+        "baseline": 9,
+        "displayed": "Keyb...",
+        "sha256": "aa20f86f9ae531e1ef5ee5efc05bd280262301846bf9bc421c49e69387f3bd4e",
+        "backdrop_sha256": "90355c2d0a613511985dfe3953a0ac8c28aaf6a4de822db3f2aeae839a584bd9",
+        "ink_sha256": "ccadca9d567ae51604d4a8a73a473f76be0f683d3980b5eebdc2c7277b9d24e5",
+        "glyph_ink_sha256": "a725f01e34a6245726e1103d0e6d1a6ea52e6a44b22e64e25f5b48b607fd8942"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/2-15.json",
+          "sha256": "af2a90ab2d870581c657f23bbd6e5d948d14657db80aa60d1b38249c8b1d4355"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "aa20f86f9ae531e1ef5ee5efc05bd280262301846bf9bc421c49e69387f3bd4e",
+        "125": "caada4d197d3862d33f2bbdd6b331705e666ad3a9ab2a83863c1a5347e55af85",
+        "150": "dfef3e7f5a1719d1800248aaa66064711b56f4acf1a3a53b17704093c0b58409",
+        "175": "c08283828869071aab5cebf478af1738694b8bba8779e59ffcbaccd5edd20636",
+        "200": "63a602f2ed93056bd6b52849b30df3c66868e07823e6beab90f8522bc258f21c"
+      }
+    },
+    {
+      "id": "left-0-00",
+      "name": "regular pane Keyboard left",
+      "title": "left:0:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        64,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-0-00.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-left-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "3b2cbfdb08abbbf1507943ee8a4c77a23ce952110b139740318cf5b75fa9c639",
+        "backdrop_sha256": "769b7cd9026948adacd8471bc117a9a1ebb2cd7ed9c4fbfdfcd71a61c604ff48",
+        "ink_sha256": "3ba4b22ef5617818775a36af16afa9d138e0f40d09b66b72e6eb588a587de737",
+        "glyph_ink_sha256": "b3671246b0d3054eaf85e29abe51a050a4391b074bf72e0d83ade119b81e5e19"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-0-00.json",
+          "sha256": "f74d9dd84263d52f3fb85cdbbc0d84d687c6d7c6e5772f092369dce3794d489a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "3b2cbfdb08abbbf1507943ee8a4c77a23ce952110b139740318cf5b75fa9c639",
+        "125": "bdd76db7d8c938330d2583666bb9ac5fe35b7bceb4e1ffd07af0c8ecc9d1d947",
+        "150": "78d9559fb5510ad854dc74044965ed28772cd56ff39a9ef7a60e3ef762ee1a44",
+        "175": "d4b5c6353750ddf49e4e32cafa6f56abc97fa919af67c18134020b9ff2cedf8e",
+        "200": "fbd6c1743a3e686adb1f3eb4ecec57e953e2afeb491837fb44d78d0b1e54de73"
+      }
+    },
+    {
+      "id": "right-0-00",
+      "name": "regular pane Keyboard right",
+      "title": "right:0:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        64,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-0-00.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "559558ffd2c52f89b134440a53c11cfd117eeafaaca827224d79118b6c8898a4",
+        "backdrop_sha256": "769b7cd9026948adacd8471bc117a9a1ebb2cd7ed9c4fbfdfcd71a61c604ff48",
+        "ink_sha256": "5c9a194bd9351dd94e1f61dd57d99e263c1d205faeb952e1e7c1e58d28512bc8",
+        "glyph_ink_sha256": "3803cf8d9b8360e3905f59ebf1bd4e86088db8a4ec6110b053e1f941ef5ca0d0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-0-00.json",
+          "sha256": "6a964e5ed5de8d6e97bbf68bcdf46ab78ceac3ee8cb949ed676bfc80c6de7c2b"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "559558ffd2c52f89b134440a53c11cfd117eeafaaca827224d79118b6c8898a4",
+        "125": "53678286399daa515b119d57405cc4a08bf930ba2d12aba4497bd24ec13722fe",
+        "150": "b6f08a6e79863ae3c79575fa9ce3737678727560a005350c7b9437c6337d31c8",
+        "175": "4fe12c60260699d61a29ae4afab151a733ab4bf0e8275f6ffa556ec41a412fdb",
+        "200": "0995717398bebb2b75a2f2a5f6578d6624014d8f63759a5d8f9cfda608782b0b"
+      }
+    },
+    {
+      "id": "left-0-01",
+      "name": "regular pane Mouse left",
+      "title": "left:0:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-0-01.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-left-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "f57f137a9fb2b47ef89e8767d3cab56795a9d2811566bf881ca483c7462d12de",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "310016d65dd3d543c373182bbd7cd9974766a9b2773151e6fc5fc0d8b9a97d28",
+        "glyph_ink_sha256": "80dd2c6e8572a0146ea57685c14a1ae9390df966ded803b08d55b54b93d2fe15"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-0-01.json",
+          "sha256": "b41842b0f4f6d228957a99530c5455623a3476e7dc7a07778703aa280b2afa49"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f57f137a9fb2b47ef89e8767d3cab56795a9d2811566bf881ca483c7462d12de",
+        "125": "587be14004d68cc1b6c82d694842e15c9c9a95f259715d9401fd5d82719d08c7",
+        "150": "e911b57008eedeb88621b5c062d571a9bd8ed40dc76b9643d7ea698b426e7a2d",
+        "175": "beb4267bc5023491501c2d33468070c868bc3cc6283cb5edad0160fc8d805918",
+        "200": "0a2b296e422a2be224ed656bead9ddf9640cf031c3ec349a9b5dda21009a3efb"
+      }
+    },
+    {
+      "id": "right-0-01",
+      "name": "regular pane Mouse right",
+      "title": "right:0:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-0-01.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "2fba757cf320f382ab250187d457840e10a6e5b8551af08963cf53e765deaaf8",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "eeaad58eb4e0851371a3c32c1fa776fba4c1cfa6ead09aef40c842e3e2832950",
+        "glyph_ink_sha256": "2abe1b82404e169ca25fc8850facb26dad510edce7ea0f987fbf73d6f52f7ef6"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-0-01.json",
+          "sha256": "037e3d4732d25a5975fd03dfa46f241d8bce332efd4d7287fe9dca18607c548a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "2fba757cf320f382ab250187d457840e10a6e5b8551af08963cf53e765deaaf8",
+        "125": "35d3b6885ed70b0b2f8e124906006d909b506c9363d0c3d89918027209e8bef1",
+        "150": "f56af2beb2df1a1c1f192d0e31cb54ab4517dfd3f2f498cd709e71e6f9896f57",
+        "175": "40948932a64b3c2c4687c42d2329a196656073aa5d45fd1f5622c697f9652245",
+        "200": "b8b7a3901e69df062e5dff8ecfb87520c4962b86f5974c4d6175fc1f02d666e9"
+      }
+    },
+    {
+      "id": "right-tight-0-01",
+      "name": "regular pane Mouse right tight",
+      "title": "right-tight:0:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-0-01.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "891561c3c45be05b8ebe06ad83c0ec9ba38c5fa9b8f7337f541f799210109b03",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "a7510b12ba5a0cc105eb76be860af298ee2378c3146eb434784270d0d013f68b",
+        "glyph_ink_sha256": "68a33b270e73b44c4ed8e9694ac3ea6dc81bc282f1e797f1358a1899ea4cf661"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-0-01.json",
+          "sha256": "e1306ede8d5955f65de1bf176190cba348c1f8493dc4f75862c6eef6e2adb385"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "891561c3c45be05b8ebe06ad83c0ec9ba38c5fa9b8f7337f541f799210109b03",
+        "125": "32719bbc301c47503eb2fef3f1c2c15b7e638bc29658801aece54b69642c97a1",
+        "150": "e2abefcd679ac98a01c89e9758359b9a4e5e8b7bbeb1886feaf1d58309a544ed",
+        "175": "8f3de0b5b95bc504171cb7e9c7467ac3af12e032741ad949c5da1e654f87b6c2",
+        "200": "baad51667fa9a08779dd8ab11458a813f1caea88200aeb7298e69ec905d2fd18"
+      }
+    },
+    {
+      "id": "left-2-10",
+      "name": "mini pane Keyboard Shortcuts left",
+      "title": "left:2:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        90,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-2-10.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-left-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "8180c589ed8080636d82c92946d8bb5c0e01611d3cbc742eb39abe662ac42b58",
+        "backdrop_sha256": "e36b7adeb5c3972447343908ba42fe8d2781d38963a0b44fa76fa1c816064055",
+        "ink_sha256": "93cbc41cf5d277353efde85e6c2f244f6875784187e2957a81e9e731134c00e9",
+        "glyph_ink_sha256": "4188e751d75072873c3a25d40658d8d59d81eda635bb72295787ff61ecc77924"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-2-10.json",
+          "sha256": "8c8914aa8ff4ea0d09c0e73a981818f693e02bf90f14bb40ecc208d0c4bf8c66"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8180c589ed8080636d82c92946d8bb5c0e01611d3cbc742eb39abe662ac42b58",
+        "125": "51f5a3925d3b104f1c48b89650c1816d3d13423c27e3b5ea7a5731401dae2643",
+        "150": "985abc4c39044530774a547b86162243e7e2943b83f913bcc02e0b3ef4c6f0d8",
+        "175": "32b5a75f8437b9668d77773135afb961d9a41ad472197597f55a9ca68efda366",
+        "200": "42370c900d596b0c92fabffc0a7daab89fea7c88c5a5ae8e95658f01941659be"
+      }
+    },
+    {
+      "id": "right-2-10",
+      "name": "mini pane Keyboard Shortcuts right",
+      "title": "right:2:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        90,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-2-10.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "f647811fc534890378d2771c943f530aeaf2c5c8687952ddde46e674c1013d30",
+        "backdrop_sha256": "e36b7adeb5c3972447343908ba42fe8d2781d38963a0b44fa76fa1c816064055",
+        "ink_sha256": "b9a5fb61d4315ed383012160d64212fdf7137cc5f181ef9f1b1bbf27e1afb3cb",
+        "glyph_ink_sha256": "5c1f53c2704374d679979523c7e81e499b65bd72276a39b2c9b39b4717a8743e"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-2-10.json",
+          "sha256": "37d2b5d865fbba6bcfd2ece6b3c9e410490853bc7dcc50a6d543053ecae3cdc3"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f647811fc534890378d2771c943f530aeaf2c5c8687952ddde46e674c1013d30",
+        "125": "645ac3b50fd38b15f145e171c372918b3885a578934197b8cc95f23bcd0845a7",
+        "150": "40403e06f999f818d394bc6f218c2b39d2752321383564ffd53b93112192fb4b",
+        "175": "f04900953206e6a367f0c57d2200cc3a9e710aeebc4818c12e896339e978d6e1",
+        "200": "04778b914e7b236943e917aea308134da9adb2cd69b538c0d28b65f2e7fb3d2d"
+      }
+    },
+    {
+      "id": "left-2-11",
+      "name": "mini pane Keybo... left",
+      "title": "left:2:Keybo...",
+      "caption": "Keybo...",
+      "cell_size": [
+        42,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-2-11.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-left-narrow.png"
+        ],
+        "displayed": "Keybo...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "4f72652ff7a545574e7e98e691f4f7e7c9573dfc81c0796408a5ccdd89f95ec5",
+        "backdrop_sha256": "c00173cde437c86c96c67f70c1a2514bbe571e4c9649e8f4b36277f9a555380f",
+        "ink_sha256": "37a3319ce568d0839e532cadb0ee27c817d1fc09be22210f390441975f95c3a7",
+        "glyph_ink_sha256": "ea471b102506b6138fda47bf3c40ccfc4db5cde8b83772837363159cab0854c1"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-2-11.json",
+          "sha256": "459c9c48499d1d62e7356978d83f2c7cf25dc506578e538dcd239ba8e8ec3066"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "4f72652ff7a545574e7e98e691f4f7e7c9573dfc81c0796408a5ccdd89f95ec5",
+        "125": "55648084e9f5532001da2cbc18e5766517278086e253ab15d1a53d9d108859a3",
+        "150": "fc733756dd484afb25511f076be22ddc576cbb3babaed47dcd6868a5d9bf2ce0",
+        "175": "1eadd84f57f9e41c688554effd9cdaad9bf6031a0418210ff7e8d7bfdf6bbad3",
+        "200": "9d2034ecc2d539e8930d2ade395e55bea9da07fb48d590469b257ccda5b14220"
+      }
+    },
+    {
+      "id": "right-2-11",
+      "name": "mini pane Keybo... right",
+      "title": "right:2:Keybo...",
+      "caption": "Keybo...",
+      "cell_size": [
+        42,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-2-11.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-narrow.png"
+        ],
+        "displayed": "Keybo...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "c2aa0f695c1c782e1e834872eb63915c9ae470e73a7202dc3f350a95dad6dd4f",
+        "backdrop_sha256": "c00173cde437c86c96c67f70c1a2514bbe571e4c9649e8f4b36277f9a555380f",
+        "ink_sha256": "a712894543acf51dadda51a4266e54c348419f4d7a1ae9d991a11a42b891199d",
+        "glyph_ink_sha256": "d7dc90faf4140d23922e944d42190aa5502b87fd9b1b19aa7ac233f9a8e6c0d0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-2-11.json",
+          "sha256": "e50f997746ff8c6490ec39106231c8722457f5b8dc5b44703a89f349b63724ef"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c2aa0f695c1c782e1e834872eb63915c9ae470e73a7202dc3f350a95dad6dd4f",
+        "125": "a8062745656b553a9b10d6640c801a5a0e530616f33629c91efc82d7c0908cd8",
+        "150": "5216d0f7bbde983b9e1ca175ee3462815f206f9e2d98111724af56bf667cfc74",
+        "175": "5e843c3e0f2592873c4adf6cc351a68268ad07ba98d449d3aa208a981f35abc6",
+        "200": "8980342938c8d81bbb212e5ce5d701ffb4cbec109d7c3df02f39f6ad94d4f51c"
+      }
+    },
+    {
+      "id": "right-tight-2-11",
+      "name": "mini pane Keybo... right tight",
+      "title": "right-tight:2:Keybo...",
+      "caption": "Keybo...",
+      "cell_size": [
+        43,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-2-11.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-narrow.png"
+        ],
+        "displayed": "Keybo...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "5814772d8cf8f75df531614493c92345066ff19d36c66d3cfb4057a61797bcb8",
+        "backdrop_sha256": "a2d0b88c0b7a96cd76c52233ceda4687f6ca28cc8fa04d7c3ce09c5002fc2f22",
+        "ink_sha256": "ed0f5a19a99c9a159039c2773856a793a78a7078896e309b2f6427584c916409",
+        "glyph_ink_sha256": "34d577c5942374e0884b0e94178db0ed28866a678fdac63652df1c2da7f7be2d"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-2-11.json",
+          "sha256": "4b5003ab994c8deb156b2a97b707f495faa029316becb9a21d1c663059262096"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "5814772d8cf8f75df531614493c92345066ff19d36c66d3cfb4057a61797bcb8",
+        "125": "6cd88dcd0b03debb50455c01f911d00edf172305aa12ea96c0e4fc281cdc17a8",
+        "150": "6d2c6f837f537372c5a62258d1a80518c64b7d4ddf104a26d9bb58e5b59cae3e",
+        "175": "7196068b91875a5cf0ecbbe5159efe5672ecdc1ba22a65b95e91755160b586c8",
+        "200": "9078551a502d4e2e9413d954f77628e09d8258a16527892c2dc0d807fa61a25d"
+      }
+    },
+    {
+      "id": "left-0-02",
+      "name": "regular pane Keyboard Shortcuts left",
+      "title": "left:0:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        127,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-0-02.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-left-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "5db2c6cad19dd9cb3e2998a52770971f6106a694f2cd011067e020d4318987f5",
+        "backdrop_sha256": "4f871f1da943e54edee0b25583d9ce6f725947cc6d634eb5e08c259da0f3b4c8",
+        "ink_sha256": "d37f30c0213a99535f59813641efbd2bc833134df8960e07da7c83e2be341322",
+        "glyph_ink_sha256": "0022c03f36c24245204f72c18f62fe5028ef797ba8bd2b4100bd475d56ebf7ed"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-0-02.json",
+          "sha256": "432649108942fed7af58f49218268e33fe582bcb0735b2c642cf1302e2d9a0f8"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "5db2c6cad19dd9cb3e2998a52770971f6106a694f2cd011067e020d4318987f5",
+        "125": "01b26c53d964e7713616e765c9ff94c77a33b8cbeb60273928f1013aadad7d08",
+        "150": "f63023c1a2c6fdf4df6bf1c0441e169572f39eaa6a775dc1486d79aa98b74694",
+        "175": "ffe932a22cf574ff48859adec88a0345f368607e4ceed53fb6f60ab0be18d3a6",
+        "200": "3f21ddf6d37a41f97b9c7ebb5a00f56a2b3f61994535d7c59ca2a7299250c62e"
+      }
+    },
+    {
+      "id": "right-0-02",
+      "name": "regular pane Keyboard Shortcuts right",
+      "title": "right:0:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        127,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-0-02.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "0e81e2c66d59468208adf4720bb96edded7281724ebd40d538756090ee116470",
+        "backdrop_sha256": "4f871f1da943e54edee0b25583d9ce6f725947cc6d634eb5e08c259da0f3b4c8",
+        "ink_sha256": "06770e0142e7c773778023dc82c0b446f6f29585b18d4e38991d0c4401251fbb",
+        "glyph_ink_sha256": "08da69750fda2e439253b5ce979a7bf6c5f0059afe18d6ed16d422a994705dc5"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-0-02.json",
+          "sha256": "1543c819a497947529c4dc94b651fb0729e896585cabc7b21216f3733aa9b022"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "0e81e2c66d59468208adf4720bb96edded7281724ebd40d538756090ee116470",
+        "125": "1db1a05972de221c3f4e5ff9f4f286964fb6252c3062a6cd086b078facdbe3c1",
+        "150": "aeffee88861f800cb9962f69dc4855983a27abaf3cdc4be2799966cd514d4aa1",
+        "175": "d761a2f335f72643a376461f887077a8fbe4e268227743d791a84450e2451eed",
+        "200": "01ed50424186707459911a4bebc04353b8908fc06f18eef3e3191dd33ee36220"
+      }
+    },
+    {
+      "id": "left-0-03",
+      "name": "regular pane Keyb... left",
+      "title": "left:0:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        48,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-0-03.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-left-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "e1c591bb37394affeb43302db6cd119b95b5714e7e5f25a791e406b37bcbc3b7",
+        "backdrop_sha256": "70a354d5077fa2144095952f480c029327011358901aa86393f13d3117840139",
+        "ink_sha256": "c2bd2f8388089fc3ef80d6dfa768e1addd54773e016523312021617ced45a421",
+        "glyph_ink_sha256": "3fdae5a80873c3b0bcb6d5eb51c2f5c67300549e1a8cc2a9e777f1e5718eeaa0"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-0-03.json",
+          "sha256": "450feaa289c7bbcd1a6e2e5543586de5cc21fce8cc4f2d8d77c896f7b3bc3643"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e1c591bb37394affeb43302db6cd119b95b5714e7e5f25a791e406b37bcbc3b7",
+        "125": "691c8de9c14ca10ec433912984429d21f38388b025aa7baf43f71f50b3d833b6",
+        "150": "615c50a405b1bda97c79191304a1f0846f7be6155c7fe1df99264ba3186fe9ee",
+        "175": "c92b553f1815395d7278906dd232a8ba3487f52b807a05fcad7aefebb2ad0299",
+        "200": "05dcb6dcffe719a00a0627926fbe17b5f62f4a3f37d32aadb39e1a3c7fa272d1"
+      }
+    },
+    {
+      "id": "right-0-03",
+      "name": "regular pane Keyb... right",
+      "title": "right:0:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        48,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-0-03.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "e66788a0f57615fe574f2bf22d50f36f0f338a343d256016f90294cd9fb1f1cf",
+        "backdrop_sha256": "70a354d5077fa2144095952f480c029327011358901aa86393f13d3117840139",
+        "ink_sha256": "5e0784485254005ee9b83a8e72acd35ddee373886d8636d51d7f5574196c1ce9",
+        "glyph_ink_sha256": "06fc2f3739002652764dc2db9807f873b12b3c402e66f5370e7c1a2d5a16339f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-0-03.json",
+          "sha256": "1671f6b54eb9856e84e783e9bfff3e6230fab584c1e47e53d88cb790ee5e750a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e66788a0f57615fe574f2bf22d50f36f0f338a343d256016f90294cd9fb1f1cf",
+        "125": "97c545a81af7e50b7b68f58736b6934e5a0d8d6c18347b7d13a6941610d58a0a",
+        "150": "bab648354762fdfb18c4813410f2743f5e874eb597ed644d9a1eff669175236c",
+        "175": "c02be93fe3c7985a7e70e7e65b5de0987a576c75a0f76f38a18937796376de10",
+        "200": "99bbbddb686c6fd168aab1030a10c05a4dc04163325c496f9c0f0ae0249880a5"
+      }
+    },
+    {
+      "id": "right-tight-0-03",
+      "name": "regular pane Keyb... right tight",
+      "title": "right-tight:0:Keyb...",
+      "caption": "Keyb",
+      "cell_size": [
+        33,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-0-03.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-regular-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-regular-right-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 13,
+        "sha256": "89d21246ee202dec8f037e7bda54f64ea86403cec747c5b13ac62cdc28df2f15",
+        "backdrop_sha256": "2ed0d9a1c5105f7e6c0af385438fc011a32f8f8e18f885b74a5fa0874e24dc96",
+        "ink_sha256": "e341d950714305d70e2426aff50cccf510eb70787d7bd7865fc68472b2084b95",
+        "glyph_ink_sha256": "30bd4721d4ab4e1ba8222d489abff196763931bd33fda8f774ab6d30e5370a82"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-0-03.json",
+          "sha256": "ee40cee63d68845ea2e9e45ddb5d616a75fc0fc7338f9892e55514e3d24a880d"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "89d21246ee202dec8f037e7bda54f64ea86403cec747c5b13ac62cdc28df2f15",
+        "125": "7af01af47897c6369d3d4143dd4ffbc835bf1969c78cae6247d8edb24196adf5",
+        "150": "37b790b90da303ee38c23c23dc5ee52a79096c147decaa1141e7ce66ba633bbb",
+        "175": "4e99f95c8910379bbc99f06fdc7a564f800bc7125219adff86017c1536d461b1",
+        "200": "f36a1f25ba4d164bbb30b17948fa15efb0f976c1e1eb4bf490e0902485f61773"
+      }
+    },
+    {
+      "id": "left-1-04",
+      "name": "small pane Keyboard left",
+      "title": "left:1:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        55,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-1-04.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-left-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "21bbe2c5b3635f4eacfabb5a2dc5305dbb07eb0cd84aa1d141e6804f7503ced0",
+        "backdrop_sha256": "d7118094f3912ca63c81a2e0360367f4d60c2c1ff2a12585ae3b57d1f6fdf542",
+        "ink_sha256": "40ddef6fcf4cb62afe4f74375bef4b5539fa42e61afd5a6b2d8087f5d2bfe874",
+        "glyph_ink_sha256": "ee5c04e1a70baff26399a3cc43aae96f406726f85f21e8347f48a97beb144112"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-1-04.json",
+          "sha256": "bf559c6dc7fe7d3dd478a8c4e334d67b660d2f453ec0a16ecf2bbf90eb4332a5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "21bbe2c5b3635f4eacfabb5a2dc5305dbb07eb0cd84aa1d141e6804f7503ced0",
+        "125": "02075454600acfc37c4d4c0a957621365e49a46070e60cec80d655c7a84e18e1",
+        "150": "5fea472f6f76f8f59f6371b508d29e62240509cb9dcfb246eca3708ee73d2440",
+        "175": "f7eba0459e0fab0117b0b9179ef458f32d817e63e7aec93793d93a9a48639e1b",
+        "200": "54ff34e6bcdc38b3fb8e8ff1d3c38516589a9640a01030cd37ceb140578d1209"
+      }
+    },
+    {
+      "id": "right-1-04",
+      "name": "small pane Keyboard right",
+      "title": "right:1:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        55,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-1-04.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "ed49042c5fbdb60eb1dedf0e7dd7b8c5cf72c4bc409d283f2c4d3c74623421e1",
+        "backdrop_sha256": "d7118094f3912ca63c81a2e0360367f4d60c2c1ff2a12585ae3b57d1f6fdf542",
+        "ink_sha256": "95898695237a6775cfe7bf184d6aba198d032ab7f05a46ba3e9b72f8fba35480",
+        "glyph_ink_sha256": "e60183d6a9f4035c985ed625c481701de7d68f40466d02a921cefd1acaa84eac"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-1-04.json",
+          "sha256": "868baf6c69841200f3d6ecd727cc1c205f42dfdd70768a961a1bf277a6e6657f"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ed49042c5fbdb60eb1dedf0e7dd7b8c5cf72c4bc409d283f2c4d3c74623421e1",
+        "125": "ef40cbe166e8137941a18728aafe2923f057d18b9bce89fea81878ca51295f22",
+        "150": "24e952962d5c36580f97bee2570b17de82aceeb6232c7aa9c666af27a8e81199",
+        "175": "6b933ef66d57af72efe13d4734257f2a7ee8c941549821258248d2ad898e596a",
+        "200": "1aaee0ad170eb90e91d33d59508768bece2ea1d2eaa82cf14b07f80acaee1360"
+      }
+    },
+    {
+      "id": "left-1-05",
+      "name": "small pane Mouse left",
+      "title": "left:1:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        39,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-1-05.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-left-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "1dfdf2980d5ad4af9f9c91cba868ca64538b5ab9014e4b6fa46643f920bc0b7b",
+        "backdrop_sha256": "2b0d54e7125bded183800471e69d4ab982c8a40ea54b7e0dc06d0af578264798",
+        "ink_sha256": "39ab99dd21459ffc92104534231939b54553308f564f17d24485be71e4e7ba88",
+        "glyph_ink_sha256": "75ac5be556ad41c3fdd3a5f79d528f1ab7b4c421fa6dba8256c5c5e31ad6e9ae"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-1-05.json",
+          "sha256": "c4fc6fa7fa325b43d1a0c422522cfa879962fe7dc8ff5fae952a02a5b4be3517"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "1dfdf2980d5ad4af9f9c91cba868ca64538b5ab9014e4b6fa46643f920bc0b7b",
+        "125": "995ce073dbb06dbf6731845ba4ff69d2a7a346fea02c994c9176249b7c79cc05",
+        "150": "9f1d57052b30f1fc4d7a2a419b1f9fa7970ed3a496dedafe42f5d8a74a9dcfc9",
+        "175": "a7db86bd54c172a57a9d45bfc9b5f0a87f9a39721945e6663dfeac8a72b5fe4e",
+        "200": "498452241ff43b44622ab895c37a1083830deb19a6412cfd624bbb074a36559f"
+      }
+    },
+    {
+      "id": "right-1-05",
+      "name": "small pane Mouse right",
+      "title": "right:1:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        39,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-1-05.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "3c4f3120cf1f3620adfbb70eaafb08cb5a073a8ecb79503badcbf3bf33fec0ff",
+        "backdrop_sha256": "2b0d54e7125bded183800471e69d4ab982c8a40ea54b7e0dc06d0af578264798",
+        "ink_sha256": "37966bd99259385dc65b41f6b23d4e572f2bcbf50c36e1b0f362ecd643500cbb",
+        "glyph_ink_sha256": "e32386b9ef45f0ce48a08731e073c781e204b425f2657059e81d8a96947b0c04"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-1-05.json",
+          "sha256": "9396e3ed2b8d68e00d64c6a9fd29c808e57ef7aa7a83e5a2d650ebe29b33021a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "3c4f3120cf1f3620adfbb70eaafb08cb5a073a8ecb79503badcbf3bf33fec0ff",
+        "125": "bacdc5a40ec6acbe6ef6fde90f3ddea6a1e831f55a754e0f1ab997fc65e79c0f",
+        "150": "12f5ad386b96cb6057781de4b4041777add5fb5281e2c890c2973b9d2c8c1ebb",
+        "175": "77569e7c929bcfe8814b260ccdf5391b01ade61c5db2b3cfe473b4caacf5ea03",
+        "200": "7639d6eb58a311d7906104bfe62d360b14cc7397011368654197c38649e56d69"
+      }
+    },
+    {
+      "id": "right-tight-1-05",
+      "name": "small pane Mouse right tight",
+      "title": "right-tight:1:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        39,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-1-05.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "f6d87e37056759ec89872f469f74845c5a9d167693461f9ba0a911c0d62c0378",
+        "backdrop_sha256": "2b0d54e7125bded183800471e69d4ab982c8a40ea54b7e0dc06d0af578264798",
+        "ink_sha256": "50f372165c01dd01562e4adbde86a9adde21b298ab25e1d0c2971ce4eb5afc42",
+        "glyph_ink_sha256": "ca7fa6e7b322c88e1663faf700b121c6392a1919b1f9a353acc9629773ae23d7"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-1-05.json",
+          "sha256": "c1b1a785cbceda0fbe34952c373724134229c9a43577314091150c1ec22d9528"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f6d87e37056759ec89872f469f74845c5a9d167693461f9ba0a911c0d62c0378",
+        "125": "b252e39c051a4d8bd2d6018bb2769f0d9f20ebff9cb15d2e0a8ca169a4d64578",
+        "150": "ccb94c46e105cb1531b571040d45f1f4dd31b12a1400649e07f394b28be42558",
+        "175": "9c446eec24e3932a029ade1edfb0eca7b393709398c3246c19d6f0e15532fec9",
+        "200": "4608d1f1c96a759f374357d06ebadcf88ac2ab8d3d176bf7864eeaa9149d2b41"
+      }
+    },
+    {
+      "id": "left-1-06",
+      "name": "small pane Keyboard Shortcuts left",
+      "title": "left:1:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        109,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-1-06.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-left-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "745e40ef7d8e03783b733056e058c59b04ced6a5858f5843c71a481ce76041fe",
+        "backdrop_sha256": "444ea9d5505dcde15b4267fdd2c8b9c2c7185196d13038dd85c301f2d01d972c",
+        "ink_sha256": "7e4ec5bfd9e2fe47ce22b6607e35149c755ad01ae8672ede32545b839b1e4806",
+        "glyph_ink_sha256": "24f73dcc13d400217e71821539f461b88255df9c5e252a181cce295e2321d0f7"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-1-06.json",
+          "sha256": "29a32045bec810b8390d6ad476b0e04e99536f26a96b807a82b74960ad6f1b48"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "745e40ef7d8e03783b733056e058c59b04ced6a5858f5843c71a481ce76041fe",
+        "125": "6c664b87902cdeaf6cff736d2c9bbcac43d25e059e28e707fdfa88e21a13cd99",
+        "150": "18219b924442a94113f20274d149878c2177ce048b62e9c44456d027eba13366",
+        "175": "ff9179b5ade41cfe97f46ad80d0545aac739a6ded48815051fdc4f8a81b939df",
+        "200": "9859e130d9af2c56867c64f5048679764bc7762de47e63fe53bceb4341212d9e"
+      }
+    },
+    {
+      "id": "right-1-06",
+      "name": "small pane Keyboard Shortcuts right",
+      "title": "right:1:Keyboard Shortcuts",
+      "caption": "KeyboardShortcuts",
+      "cell_size": [
+        109,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-1-06.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-fitted.png"
+        ],
+        "displayed": "Keyboard Shortcuts",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "e2a320979e59070da111484284e002afc31bbd946b1bcad358f93713f56f7a3c",
+        "backdrop_sha256": "444ea9d5505dcde15b4267fdd2c8b9c2c7185196d13038dd85c301f2d01d972c",
+        "ink_sha256": "ec82061e59936f8b4ec556726e0a88bfbf129ed9983193c605571d6617c539d1",
+        "glyph_ink_sha256": "ad202969e6142fb75947618c6978cca57ac6a355cafdf145fc468073c57eacc2"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-1-06.json",
+          "sha256": "b76ec33b94c64851002b027638e02c7661cad1b9a2bf0e72b441384bc2219f59"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "e2a320979e59070da111484284e002afc31bbd946b1bcad358f93713f56f7a3c",
+        "125": "f75db833b9c69bca498371ff75849d6162d1de340839a2411671053fb38df217",
+        "150": "6e8ce5bab26e61749ace600cc6123b5b5c9384ab0a29ecc82a6b8ad5e1a077e4",
+        "175": "188bf0adb1abb6befcc5bfe13f069732322777a890113439f35f793c4aa97114",
+        "200": "37d903224252ff9c743b4d09d62a38f0b3cc1a4f23499d3aac60471ea7b69185"
+      }
+    },
+    {
+      "id": "left-1-07",
+      "name": "small pane Keyb... left",
+      "title": "left:1:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        41,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-1-07.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-left-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "08eb932e3ca04036c9304ed1b62572ce5c91bb6e5243d06dbfe4fae0f08e60b1",
+        "backdrop_sha256": "ce3a04e900de18628147ab555724f6a84c41b732cc28cd1b64d8030d6687d327",
+        "ink_sha256": "c44334b928b21c03f944484d9af58a5793545fe41d5b32bbb266985ad4572dc7",
+        "glyph_ink_sha256": "5ddf9f1a35d26e0f5e23e269ce6317119c174004b7566655084da73216d6ddbf"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-1-07.json",
+          "sha256": "3f4aeb5d7c29e41bf3afc7d8f9e159abdbf5eb8c94768b7c31a9456bc4165d7e"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "08eb932e3ca04036c9304ed1b62572ce5c91bb6e5243d06dbfe4fae0f08e60b1",
+        "125": "0eb91ce371feddffa0e0cf9b77a50ad2bd3d4d3499cdfd7c6ba594ce556e0a16",
+        "150": "a895d6145ace1b9a3327a46c780e9c54232ae346e7a89aad80db8609562b669d",
+        "175": "023b3716afe09cea1afa6b47e78e20839c0723d483db043da2cff2f74a9ae938",
+        "200": "581d14c10b01a4a100138c5f9e181aa9440fcbbcdef3e3d7496a47476d6cdb76"
+      }
+    },
+    {
+      "id": "right-1-07",
+      "name": "small pane Keyb... right",
+      "title": "right:1:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        41,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-1-07.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "8084ae91f58bd7bc1c50d009197befc96d7e1b00b61f30870cc23d36ca6b841a",
+        "backdrop_sha256": "ce3a04e900de18628147ab555724f6a84c41b732cc28cd1b64d8030d6687d327",
+        "ink_sha256": "ae0337fe60e60bb43c132816d7e6d102d05227edd78e95ac2c6af6e0b388cb1d",
+        "glyph_ink_sha256": "c269b37ff5ddacd6d645177371f72cd7f27677b7c76833dd89d3287474ff6464"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-1-07.json",
+          "sha256": "eace65acd5c3a3484924fe2a6e0d8132fce5009b0cf3e48b0155d7480af5d111"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8084ae91f58bd7bc1c50d009197befc96d7e1b00b61f30870cc23d36ca6b841a",
+        "125": "d77813c4d7a357181fa07ebaa8c0593a31025767dea269666fcac85989477383",
+        "150": "141d494d8c6d73e1752eebe994240a4d32d1ab7a1d8b128bc8ccbf28ce53edc1",
+        "175": "1d694a366074925988ec9cf06b3f5214846aedb0f4ab2dc6a4295460d1a5d2a2",
+        "200": "551a7909b5cfd1260f2f3e1c05c094e9cd5b2fc8392778a9475d740e1d7206d6"
+      }
+    },
+    {
+      "id": "right-tight-1-07",
+      "name": "small pane Keyb... right tight",
+      "title": "right-tight:1:Keyb...",
+      "caption": "Keyb...",
+      "cell_size": [
+        41,
+        14
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-1-07.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-small-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-small-right-narrow.png"
+        ],
+        "displayed": "Keyb...",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 11,
+        "sha256": "d54c16da3e210cb94bb4b84459ef45c7b039632041d1a158f332e95eefe53b48",
+        "backdrop_sha256": "ce3a04e900de18628147ab555724f6a84c41b732cc28cd1b64d8030d6687d327",
+        "ink_sha256": "04d8ff260ba2e6f4454b83fd69acb6c0959dbf2af93f4429c87a303d3c2e747e",
+        "glyph_ink_sha256": "91d854689d6063eb95db7771e15170aa871ef8c0f54c447f6373c74bd8f82b02"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-1-07.json",
+          "sha256": "ab6e96718149c6b46951149f298ba859db78a69ecd4b36b73991450411a55e50"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "d54c16da3e210cb94bb4b84459ef45c7b039632041d1a158f332e95eefe53b48",
+        "125": "48adbda34b6ec903c0f81b22da2f06192e385fdab129837912add2b45eb7d0ae",
+        "150": "7e59ce0ac7574fcd61c6791fafd0eb847f75499bdc52753ae1e53d0b6d2ac630",
+        "175": "b3cf029cd3aab26e365357e149e04de2c878d1db9f08e5e021ae5f0781cac1fe",
+        "200": "9fc0ac14abe176d3f90d2e52d3620c1e4a5af7485e6b0e6fe29f94acbdc12cb4"
+      }
+    },
+    {
+      "id": "left-2-08",
+      "name": "mini pane Keyboard left",
+      "title": "left:2:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        46,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-2-08.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-left-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "70e62fbdf052678d165d3745723205e5b7bcef619bf946d923e792832a5a38f9",
+        "backdrop_sha256": "b25bad142c08f590f0a02a9fc1e5eed1738a3acce0e9a2fc0e57d15185c9598f",
+        "ink_sha256": "c16d4182fadecb4952e3dcc325302cf42f0c5d3c718ceece1d70fd57101ec50d",
+        "glyph_ink_sha256": "687ba14c2d31dbc7c1c548d072b56a2e6c01a207d8b773eaed859d32cc33298a"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-2-08.json",
+          "sha256": "381feff21faa942bd52759d40fb7c8028194470537e763f482d5d4ac3d301ebb"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "70e62fbdf052678d165d3745723205e5b7bcef619bf946d923e792832a5a38f9",
+        "125": "a3bcbbcef26cb28535db25e2a18a6d4ee23500e6c913a04fe4f3492c0d6e1481",
+        "150": "a8ba5fa49c8eb6a75822fb69cf13439edbf5ee683d6165eb6a732b8482b33427",
+        "175": "d78eb11e80aa17ac10d8e1b16b8c16f318fded5bc25f7035698e9f2bb8b770af",
+        "200": "b6951bf3c0043f895e836d2b05f594848432b2c21b4eeac747bf9c882652cc59"
+      }
+    },
+    {
+      "id": "right-2-08",
+      "name": "mini pane Keyboard right",
+      "title": "right:2:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        46,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-2-08.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-fitted.png"
+        ],
+        "displayed": "Keyboard",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "6f4d866b0d6ed31bac47656bde31c5a87348785d24883798887501c87c092b3a",
+        "backdrop_sha256": "b25bad142c08f590f0a02a9fc1e5eed1738a3acce0e9a2fc0e57d15185c9598f",
+        "ink_sha256": "3563b4d00f19fb98b53ef68568897142c0cb70e2760d6f6deb0c4596cd0c31ea",
+        "glyph_ink_sha256": "fc855ca85b230bed20346eeafa93f8b098fa32b5ac93a340e48e887683d3ebb7"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-2-08.json",
+          "sha256": "8601ddab08746f49afb778e68b981a04918d9ebad9fb3b86d6543d023ab51030"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "6f4d866b0d6ed31bac47656bde31c5a87348785d24883798887501c87c092b3a",
+        "125": "ccf3eb9fc6bdb9aa87b204c204ff87bfe4554658261a237a1600139062c0a262",
+        "150": "b76b71fb6a5114fcd794705ac1a0fdbbac86b54db34e1e3a0fcd9c3dc4838fbb",
+        "175": "3eef2f2b098bb096c70caf4a12c2dcba9902f9dfa2ff371fbc159d2451463e67",
+        "200": "988a2e02a8f1b94fe7557232c372b3354c69fcd963c2ee4c9e3732590785f6eb"
+      }
+    },
+    {
+      "id": "left-2-09",
+      "name": "mini pane Mouse left",
+      "title": "left:2:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        33,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/left-2-09.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-left-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-left-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-left-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "left",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "ec33e282be4be592837bddc132d68bcfd473f0555eaf726b59d67b0f487b7d62",
+        "backdrop_sha256": "481ac674a6d701121f3a00411c9d9d4ce20a5fb1a0c7fcccc22d020493dc261a",
+        "ink_sha256": "76d14bf8f3970cf00d7034c492d3f7ec591ba55ce524c61aac74a50b5108bdf7",
+        "glyph_ink_sha256": "c64ecda0baa36a3877d6de80744515b059eecf24536e192135f516ac01204f19"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-2-09.json",
+          "sha256": "7934deda57679d4527003c8d8f99aada1ba1255137a8c54ad658c61681dc1034"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ec33e282be4be592837bddc132d68bcfd473f0555eaf726b59d67b0f487b7d62",
+        "125": "2e05e7ac05d21296f791741098550ace5f97fd20c8d6869f7a35f645e2a9a1ca",
+        "150": "d63d34b73a38ec4a8fecb415520f4b4e7b4e8131800ae81b75d15406dcb49df3",
+        "175": "508423002c32877f681db73293de77c4afffe887255fb3843350cca8ad7858e8",
+        "200": "44c7e32db13ae24dd66f8462cff29978dad64a898dea144cb0d130cf7878d6cd"
+      }
+    },
+    {
+      "id": "right-2-09",
+      "name": "mini pane Mouse right",
+      "title": "right:2:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        33,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-2-09.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "7239f691f85a2a9a21294364f1049bf4e55520aea77d97f59676f1ab6659df84",
+        "backdrop_sha256": "481ac674a6d701121f3a00411c9d9d4ce20a5fb1a0c7fcccc22d020493dc261a",
+        "ink_sha256": "b7779c37352c2f82c7dafeff8698336a7249f45717a6631e44135fe8f37e1e77",
+        "glyph_ink_sha256": "cfe9219476f233eca3d3073b76f16884358ac7d7152b584c2d9e27c952640278"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-2-09.json",
+          "sha256": "f069083a491858cf289bbb7c07325ea07a2d32f02bf29d9ac2caaa224ba20e5c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "7239f691f85a2a9a21294364f1049bf4e55520aea77d97f59676f1ab6659df84",
+        "125": "53b0c06abdbc3fdd90b621d8eb7a771702c4298079c9ba2673b971ebb860b072",
+        "150": "dd50543ac9f1bf5feffd122ec9bded49146039bdaf289eb93b745102c2154f99",
+        "175": "e3345ae8bd087d5a1fa48e622661be6d2ee5788b6d5c22699a9cc8f78bf1c541",
+        "200": "b2bf35b885c6a40e58b9a71ce05a1b7ec5b1e07c1a06d0c27132643eab2ccbaf"
+      }
+    },
+    {
+      "id": "right-tight-2-09",
+      "name": "mini pane Mouse right tight",
+      "title": "right-tight:2:Mouse",
+      "caption": "Mouse",
+      "cell_size": [
+        33,
+        12
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/right-tight-2-09.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-fitted.png",
+          ".aqua-tab-input/stock-tab-view/screen/measured-mini-right-narrow.png",
+          ".aqua-tab-input/stock-tab-view/screen/pane-mini-right-narrow.png"
+        ],
+        "displayed": "Mouse",
+        "method": "Measured white and ordered overprint exposures in rotated stock label coordinates",
+        "edge": "right-tight",
+        "source_font": "Go Regular",
+        "points": 9,
+        "sha256": "002fa01fbb89ee0b767c83ec595a19d271e5d1b498bd9483c1e5dff137c7e6da",
+        "backdrop_sha256": "481ac674a6d701121f3a00411c9d9d4ce20a5fb1a0c7fcccc22d020493dc261a",
+        "ink_sha256": "a0d48086d8608e8af3f0a25f364e3174d7f3d230f39fc053e1e5a42124ead571",
+        "glyph_ink_sha256": "122e08021a8fd3dc9a59f1c8d8a0a1b5194a7b9371d7a29604f2875f075c8eb9"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-tight-2-09.json",
+          "sha256": "9af02dc56ebf321d5e56135242238082c12f9939da07fd39494ef5915f968d3c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "002fa01fbb89ee0b767c83ec595a19d271e5d1b498bd9483c1e5dff137c7e6da",
+        "125": "22e04a8291c744db8d73e3ea8eed3319afcf3e47474a953b1d9e9b8178a08cdf",
+        "150": "248cbfc3c5cf22505b53de5a76222eea3a4cb1ddc7af42790c9e7cd09a2d1dd6",
+        "175": "5ae0921489de691927431b63bf5dd4319fdfebbdf4706879ae8a18a9074abdeb",
+        "200": "04f6cd56cc8ca83320b46478a12c3be9ba0d8286033ed77cb773fa45bf6787ab"
+      }
+    },
+    {
+      "id": "horizontal-regular-verify",
+      "name": "Regular regular pane Verify horizontal",
+      "title": "0:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        41,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-regular-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-1.png"
+        ],
+        "displayed": "Verify",
+        "edge": "horizontal",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "8eff5f4ee3cc3cc6cccdced042442cd2320fdc893e7046571c6b30f5f0d65eb5",
+        "backdrop_sha256": "ec7e3ef5c383cde8b89e8d1423ad34738c2b1b313dd6ef71fe128fa9e1e17de1",
+        "ink_sha256": "2c06c475d62f121df5b622838975b7f657b16672579f04251128d81875179c55",
+        "glyph_ink_sha256": "181d729f4a487f6d20c74a47f36b7a0ffadd1c074502dfaeda1421161d5c9660"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-regular-verify.json",
+          "sha256": "46d78b91245ac8378ba82022cdc9c3c5a072651e74423953ac4186cf63066993"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "8eff5f4ee3cc3cc6cccdced042442cd2320fdc893e7046571c6b30f5f0d65eb5",
+        "125": "2d23ebd072b03af8bb4be518ba26d9dec9eacc707f2f9c24cc4f79528a0208fb",
+        "150": "b68d24dd78320ca438ae3a466a89729bd54c849abb086184c398b7b5c9e95a29",
+        "175": "7a9a0a1c996162016f836d2791bccb3ad03f9875abbbe096182cba58040354a7",
+        "200": "f6335f8389badd26916557e38c378e6c597211d17a594b3c7b17e021a7a183ae"
+      }
+    },
+    {
+      "id": "horizontal-regular-tabs",
+      "name": "Regular regular pane Tabs horizontal",
+      "title": "0:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        35,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-regular-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-1.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "horizontal",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "080c86619139e5721b6e5dd15cbd4ceb0f5abb236ab058264bd0557a042b5946",
+        "backdrop_sha256": "89ec1b087e59e176f9c5a07b176f216a628f7fd9d37cb7cd898587942485f507",
+        "ink_sha256": "092b2cdbc892ca30bbefbf432f6b9374849ef446e109acb885fea49ee3ba3479",
+        "glyph_ink_sha256": "6c12c71c0ad958620d7f2b0c12e9a5b826e1792b6464ca012c8e9274bf3a4c8c"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-regular-tabs.json",
+          "sha256": "cc2fcbcf43793e519b998aacd52f5a70a8ce690331943f06c499d77e29117ac1"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "080c86619139e5721b6e5dd15cbd4ceb0f5abb236ab058264bd0557a042b5946",
+        "125": "761c149f44409be51d4476566fb3139f6905d91e6663eedc7ea4e5dd10660476",
+        "150": "5e4816983c24e57f2f0472c4a1e3f5d6da0376073a7a78d702d08b5aa983c44b",
+        "175": "562437d644f8b259295ec2579ce5d028ed0cf4d207624dd8eaf818d62ee9ba64",
+        "200": "39b5064dd7b20159427059f1cc2856328add4b7192fd6103b8bae5c0b88dfff4"
+      }
+    },
+    {
+      "id": "horizontal-regular-layout",
+      "name": "Regular regular pane Layout horizontal",
+      "title": "0:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-regular-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-1.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-1.png"
+        ],
+        "displayed": "Layout",
+        "edge": "horizontal",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "c24af7c02c57a45ae2589d8d55030e19b2c8345704a641088285916aa84554ee",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "5185fbb7bc3e30a9afff6d548bf28f32538d168d4da0b146fdb9c3f59a38f235",
+        "glyph_ink_sha256": "c4f8b4bc7647f6eeb393c2bbd78c953290cbb8948edeafe25c6bf953a12d7099"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-regular-layout.json",
+          "sha256": "36241f38e48bb7cd17d47818bdeb54f4a607df27f25870e8f8648841455a25cb"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c24af7c02c57a45ae2589d8d55030e19b2c8345704a641088285916aa84554ee",
+        "125": "4419fd9f022a8a26f3484717d2de0353bb08832c6404ad9066c279dc9d39e030",
+        "150": "f66ad5d8c3e00daa0ebc2b37aeef52b13366b221e9a94e70d9ba05825a7148c4",
+        "175": "3e93374aac452af6d82cd34d03f67530e85a0f470322d17f949c8a1719e99f76",
+        "200": "79e756edda0ac82829fab3e7fbb9496e6767f884dd41de546b7bd1e491bf9015"
+      }
+    },
+    {
+      "id": "horizontal-mono-verify",
+      "name": "Regular mono pane Verify horizontal",
+      "title": "mono:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-mono-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-2.png"
+        ],
+        "displayed": "Verify",
+        "edge": "horizontal",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "2beba34abb0ff45fac486938748d9846a12fdee6b7333d6e150d0a880525c062",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "9bba62835459862a0dbf2ad1c4b9a3d1e03a42d485ef73966dfddf389399d49e",
+        "glyph_ink_sha256": "1607d7a4b91666ef3ae07270c71baa526834efbb13ccddfb561705f6e3793c38"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-mono-verify.json",
+          "sha256": "c4e410d409448319fbae96d6138e1952a368f52986c7ddbc8a12583cea2d2e0c"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "2beba34abb0ff45fac486938748d9846a12fdee6b7333d6e150d0a880525c062",
+        "125": "68e5ccf3e7067a683aad4e8d4346fec501d539bd5a0bfe1b776c60b639e7d995",
+        "150": "14260a0539eed998e35a2fa2d4a0b0022c086a93ff67494efcead8dd708f72ef",
+        "175": "d2087e36de4ae9f5961274c9f7f48c13ceeb5cfa341259d834192587a55d7e46",
+        "200": "f8a3e3dd1e7e0ca12d6c00ef354227e8b618b5c6c38c545232b6e1015e7dce59"
+      }
+    },
+    {
+      "id": "horizontal-mono-tabs",
+      "name": "Regular mono pane Tabs horizontal",
+      "title": "mono:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        32,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-mono-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-2.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "horizontal",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "64158fd9294ce6f45dc084d38241e2bd780fc8676303bceaea2b75d39ad516ca",
+        "backdrop_sha256": "af71f904a725ecb2d9bae2414f79a793539f38f39a6bbf14da7be38a8b49f683",
+        "ink_sha256": "15722f74e1f8438ccfe4413ce66f9269ec1fbed3a870fb7c96617a89deb27996",
+        "glyph_ink_sha256": "2782414b88d5310de73ba07c28afac17577c4c64dbb74d49fee68de5553af4df"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-mono-tabs.json",
+          "sha256": "7f7b9897e3955bfea8d0c4554a8fedd8a78c699e90b547ee89bf4f62c2215af0"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "64158fd9294ce6f45dc084d38241e2bd780fc8676303bceaea2b75d39ad516ca",
+        "125": "b629047f6da52037f64c63ba50b0284a139a912ee5894422c6854a088bd79434",
+        "150": "8d7d0c09f46a71cd41641764083759d833475a151ceaa92c7b93a719869e6441",
+        "175": "1bdb8cef0c35c04b64b9b39cc90fd03856686c34f10b6a718fc5db36b708fe7e",
+        "200": "94844c2d2c1279e5408341e8fd4657c7a4dba12e8603ff6c79b47cf3cce61f00"
+      }
+    },
+    {
+      "id": "horizontal-mono-layout",
+      "name": "Regular mono pane Layout horizontal",
+      "title": "mono:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/horizontal-mono-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-top.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-2.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-2.png"
+        ],
+        "displayed": "Layout",
+        "edge": "horizontal",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "5a7efda8b96f231680c842cc6bf7456ec84362e0fae60dcfb6e1d385742da94d",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "3955378db46585f016631790d2203e2d19b5cd318201b26aa39f758915fd0a9a",
+        "glyph_ink_sha256": "7bb07a1d45539dbe2e71b1e4dab373e51edbe1d91899914939d9ec55dcce5e67"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/horizontal-mono-layout.json",
+          "sha256": "5c74511d453a2f88bcab071892e11b5bd32a202a8b68c2069122734b272d2cd6"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "5a7efda8b96f231680c842cc6bf7456ec84362e0fae60dcfb6e1d385742da94d",
+        "125": "afe81894ae179efc0cccc38136fad4fd48a6fc2e29ff9679b6704d47d9e0adb7",
+        "150": "8d31836b32c08ccc9c10f500374fdb99adf145ba8b75f3383ffb9d847af4430c",
+        "175": "c2456c7ad408c554b6abd6dcf3b674ef9b38c39cd2757e35eb67844f3c0fc7b7",
+        "200": "0885a744a659cfd4582f3857a5951feadab3457e37e4037c1951d930921a4fe1"
+      }
+    },
+    {
+      "id": "left-regular-sound",
+      "name": "Regular regular pane Sound left",
+      "title": "left:0:Sound",
+      "caption": "Sound",
+      "cell_size": [
+        44,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-regular-sound.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-extra-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-3.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-3.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-3.png"
+        ],
+        "displayed": "Sound",
+        "edge": "left",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "ec29017ec87c0a5e32c28938ff5b535d569414f0fd44080a75ea569b27e760d4",
+        "backdrop_sha256": "557f6ae7d848327edca5df66c4642f7a4d3a13535c790ac46f1e315e0e71b76f",
+        "ink_sha256": "9ca5d8df37ad955bee40ac4162d1dcb175ce3738e4ad7a4cf189b1e91600a073",
+        "glyph_ink_sha256": "599561f09ffa0086d5e5f200103e666f10249644a3c2be24a4b1a317278a0609"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-regular-sound.json",
+          "sha256": "9a57e2a9a80c19a2cca8776a073df4f4494ea437bdd2c43c9f6cc61b2d93acd8"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ec29017ec87c0a5e32c28938ff5b535d569414f0fd44080a75ea569b27e760d4",
+        "125": "6d3526a009f4e9ea35c8096a2768b9820b168bf17d039952f4d2ba15c1c4dc83",
+        "150": "c5c632b245a56ba09468794245c96e7f9579169558db560fb37996986d2398f9",
+        "175": "fb17912dfacdc9895baee509f28ba8df956d85c88664e5141eafcfd7bcc3e512",
+        "200": "96a27fa4425699e5b8f819280bb7eb198b1afff4749d5b22a89d6d7f9f58908b"
+      }
+    },
+    {
+      "id": "left-regular-verify",
+      "name": "Regular regular pane Verify left",
+      "title": "left:0:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        41,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-regular-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-4.png"
+        ],
+        "displayed": "Verify",
+        "edge": "left",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "c6cfd66d328437fb89fe42ce97197c35e0dc565e4bfd678f05a52856d9fafd96",
+        "backdrop_sha256": "ec7e3ef5c383cde8b89e8d1423ad34738c2b1b313dd6ef71fe128fa9e1e17de1",
+        "ink_sha256": "24b43ab98997d31e50e93e60ab9b6b12593318a969288ba565a316584c5cf755",
+        "glyph_ink_sha256": "ac87956774d1775684d7695ddadace6f811f2391050a7e9bfd9b7611fe9575fc"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-regular-verify.json",
+          "sha256": "08e96a553dad8b20df13a026821fb371074b301b5f99c186ddb41ef97879cb3a"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "c6cfd66d328437fb89fe42ce97197c35e0dc565e4bfd678f05a52856d9fafd96",
+        "125": "1b384705a974333da83f616d973da7b6ef03e41da4b8671f6cfd86e2a7e5b599",
+        "150": "3d62e4260d8d2459812ee47aa59a9f28f841100186e987d76cc116e8c5d232f4",
+        "175": "27d66a55f9699267669d67eff5bd0d5a8ae2f371b913ce4b68751febb24742e0",
+        "200": "805b2c4c746a26e5f4b2b17609306a5b971dce0474a756d00a56be6f35de805e"
+      }
+    },
+    {
+      "id": "left-regular-tabs",
+      "name": "Regular regular pane Tabs left",
+      "title": "left:0:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        35,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-regular-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-4.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "left",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "427cdbcd741f96dc8a3abdbe05e722d6f55279cbe366f4adb224d602e5f1859e",
+        "backdrop_sha256": "89ec1b087e59e176f9c5a07b176f216a628f7fd9d37cb7cd898587942485f507",
+        "ink_sha256": "600c96f4422c0e5b28fb1c4654e856b1973f24e2a1f16ab22da8ef54af9d4ba1",
+        "glyph_ink_sha256": "d4d25faf06cbbca922c6d9fa3d5208a6d5bef759dbe50793e749a4f64c2918a3"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-regular-tabs.json",
+          "sha256": "313171fbc36b6eb10f88ff8d89d18faa7bed06e5331095f3183586df19f41291"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "427cdbcd741f96dc8a3abdbe05e722d6f55279cbe366f4adb224d602e5f1859e",
+        "125": "8631cdc7c50487f81348ad46726511bc8d4ba577144c954a0a856db97d40857e",
+        "150": "2078dd62e81ddafdbd5aaf842f553212f95fcf730e0ede643716bbdc4cfced8b",
+        "175": "cd96437cea7f880892780e57d63b4c89f9810d6f7ee9661bc731cbaed0b4bbc3",
+        "200": "ea7ed1b04a122b51d4719c539d46f51761c2a686b2f423e990b7c2c4b823da4e"
+      }
+    },
+    {
+      "id": "left-regular-layout",
+      "name": "Regular regular pane Layout left",
+      "title": "left:0:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-regular-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-4.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-4.png"
+        ],
+        "displayed": "Layout",
+        "edge": "left",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "f44b12e15dcdd79edf39a256f71d45aba98a6ecd30e8bd7840a07b12ccaccce8",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "ac402e59277c949a31784180169cb65f06c892dee81139f0ebfb0ccd1352bda0",
+        "glyph_ink_sha256": "1c87d487b4f1de5a72aa2b90bae0fc604234fd8ae2c97082b20cd413e9d36813"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-regular-layout.json",
+          "sha256": "307362fce55870b1255b77d023c116318b8111d807088e471196ccd1ccb07044"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "f44b12e15dcdd79edf39a256f71d45aba98a6ecd30e8bd7840a07b12ccaccce8",
+        "125": "862467c92a5ce0c95a6a9d8ed115804c7099025511fb5fa96fdaea295afe1259",
+        "150": "dc5dcc496d1508614faca5bc5ab9aa49406687cbe630fc08b4987fae75bdc425",
+        "175": "b547833d0cb292eabf9514f70575342b202045ae82f5a278e4526ea10c38154e",
+        "200": "5f7b4f5bbf279356d0058227f63d29e847d157bfa99aa5904f4587c1eda7984f"
+      }
+    },
+    {
+      "id": "left-mono-verify",
+      "name": "Regular mono pane Verify left",
+      "title": "left:mono:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-mono-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-5.png"
+        ],
+        "displayed": "Verify",
+        "edge": "left",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "223f7f80a591ae861cba74187535e7aee887074a61f811ed54a3e4bfa9f15415",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "1817a2d103748e959a61de64d5bfea63e13ea1dafe687467865691bec177ab0c",
+        "glyph_ink_sha256": "32313b428f08e7c0c8b341cafdc280c434ea392349feca37d5a87d71e5b82335"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-mono-verify.json",
+          "sha256": "9052910cd7564cf860ce2d870c2f0fb516fc1ca1e2e4ff7f4c85df7a88ce3d61"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "223f7f80a591ae861cba74187535e7aee887074a61f811ed54a3e4bfa9f15415",
+        "125": "3ed7aaf79b6f68040e18d1391c0ba066e1afce459a898e0d5250f73571b996e4",
+        "150": "85bd525a8e0acb28f4de3866500d47cce8829539f8db3b3e478de0e594823c8f",
+        "175": "35501cb1e4ebd8affb32ba2b4c5ae799612273eca51a9c9ef66d06a779cc3ef5",
+        "200": "4b7a218c2f00c24ee3bdbc54e0524742c36c6eb90d61947dc519a386fbfbb803"
+      }
+    },
+    {
+      "id": "left-mono-tabs",
+      "name": "Regular mono pane Tabs left",
+      "title": "left:mono:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        32,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-mono-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-5.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "left",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "02a932d248fbea4d4c5602958ec943bfa8b80eafb219ce457e0abe8b3dae4a09",
+        "backdrop_sha256": "af71f904a725ecb2d9bae2414f79a793539f38f39a6bbf14da7be38a8b49f683",
+        "ink_sha256": "5ab15518b1bf81515265624cbf76c8c0a1548b8d5f038782f881bc0cf3b58ffe",
+        "glyph_ink_sha256": "e8e331ac918baa5d40047e221000250d5ed601d3d95cfb55959cf2cb4965131f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-mono-tabs.json",
+          "sha256": "eb43cde442401c13b63596a6e76817af571f4860c84232d439aaaf1e57e989c9"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "02a932d248fbea4d4c5602958ec943bfa8b80eafb219ce457e0abe8b3dae4a09",
+        "125": "354315e59d10c982dfbf914cc934459278664ea02223734188e4052dc9e708e7",
+        "150": "2c45812cb3edee36ce239a5ee6a5cce1b05224833dc88daec40f405b2a5b7720",
+        "175": "25fe919e9a0f00d126560882e7f04c0f0cc6f31b6042dc28ea2d7e3f81ac701b",
+        "200": "bf0d603a20ad927ad27cfef666ca0c787944d8c6ef7d9a3bafa0ed66d0abfdfa"
+      }
+    },
+    {
+      "id": "left-mono-layout",
+      "name": "Regular mono pane Layout left",
+      "title": "left:mono:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/left-mono-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-left.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-5.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-5.png"
+        ],
+        "displayed": "Layout",
+        "edge": "left",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "ac02ecdeff623a45fc4819e63e1803264ef9e61839d307e4c751f844d4334a3b",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "d5dc81db148afe1fe52b3cead6b2362c39ac6c33fd99f2b0db7558aa4df9d577",
+        "glyph_ink_sha256": "8eba961d8d7194104a01011c5d22adcde2102b2b64f1c53a726080e498fbce2e"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/left-mono-layout.json",
+          "sha256": "774ca754d1457a124a8df0f334915f68c884a16bb87d1b4eca37ab8d566612c5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "ac02ecdeff623a45fc4819e63e1803264ef9e61839d307e4c751f844d4334a3b",
+        "125": "e031bc7ff0e45e75af8c0653aff0c6edd3d63311ba606ef55c929015762adb51",
+        "150": "7fbda6b562f2878db194f47e24d23d77554e4d2ac8b5c0fc4fd4b66762d2c11f",
+        "175": "0ec97616740d95f9708ace391de547573bc58c8fd33dd77dd1f156d2c3259399",
+        "200": "34cc1b1b56b5fcbbc93f4b6111058fc459b206ed95f779c9d0ee0fcef5220ac8"
+      }
+    },
+    {
+      "id": "right-regular-sound",
+      "name": "Regular regular pane Sound right",
+      "title": "right:0:Sound",
+      "caption": "Sound",
+      "cell_size": [
+        44,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-regular-sound.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-extra-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-9.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-9.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-9.png"
+        ],
+        "displayed": "Sound",
+        "edge": "right",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "3d4701210de01069cb7e993d955f0b9b1bbd6e6be809de77b30caee73327a1c7",
+        "backdrop_sha256": "557f6ae7d848327edca5df66c4642f7a4d3a13535c790ac46f1e315e0e71b76f",
+        "ink_sha256": "eb99bbc1f2ae0963fa84e858efd893b211c0c086b4213f483c306b73b3bdbdab",
+        "glyph_ink_sha256": "2c730b69d67d436cc38079b949dbbe4cdb7861c3b26ff89efa0f5af78a7d5997"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-regular-sound.json",
+          "sha256": "79380729de348873e80aa46b5048bd675251a95bf1bbe686a7d9fe884e964359"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "3d4701210de01069cb7e993d955f0b9b1bbd6e6be809de77b30caee73327a1c7",
+        "125": "f659ba500e9f502194d8367680bc912f33f3f21f6b29478a24998248ed8afaf6",
+        "150": "109904ee09e6753bc8692f32534e8ff3d4a4ebace36c29581953f32b890b82c6",
+        "175": "4e917f33ab6e2db0eaa69e3e02cfcc05d8ca1d9274162440af956eaed59fe4ff",
+        "200": "0dd9fb90ebae9868e4a9f832c27d1d4c10d6806d2041104112b3f54aad14daf3"
+      }
+    },
+    {
+      "id": "right-continuation-regular-keyboard",
+      "name": "Regular regular pane Keyboard right-continuation",
+      "title": "right-continuation:0:Keyboard",
+      "caption": "Keyboard",
+      "cell_size": [
+        64,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-continuation-regular-keyboard.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-extra-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-9.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-9.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-9.png"
+        ],
+        "displayed": "Keyboard",
+        "edge": "right-continuation",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "bfc18a9bf816603d12ad0235648fa9d6ec673f813ab8b71fd7943f40ae923555",
+        "backdrop_sha256": "769b7cd9026948adacd8471bc117a9a1ebb2cd7ed9c4fbfdfcd71a61c604ff48",
+        "ink_sha256": "cfd53eca553dd572ad2a4061cadb21c83d05a0f40253905462e2b26bada78671",
+        "glyph_ink_sha256": "666f2ffaf95a62668f9699c763214287e105f5d8b832e7f655380e73e732be1e"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-continuation-regular-keyboard.json",
+          "sha256": "2cd54b9972920f8bd1967049324d96b36821a058c6657726446663113637cec5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "bfc18a9bf816603d12ad0235648fa9d6ec673f813ab8b71fd7943f40ae923555",
+        "125": "f55f041a81e91f32febb460b96b60a677d11b1f9fc27f4b3f0e1ba35868f7115",
+        "150": "8362d7e9474113c43c1f79828cb22125bcefcffd0bf4b18799f9344c65de5115",
+        "175": "6d47ad1e1bf4cdd44cb5f094639c831bbdfa1b0836f66685de2d1eceaa1998cb",
+        "200": "895539ff0d24850872a720a4609556ee1a945b3101834ba39d679ad2c84e70b3"
+      }
+    },
+    {
+      "id": "right-regular-verify",
+      "name": "Regular regular pane Verify right",
+      "title": "right:0:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        41,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-regular-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-10.png"
+        ],
+        "displayed": "Verify",
+        "edge": "right",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "506dca01fea5bd160fe11b65f257401da319524a353d2fb914bb81018ffb3057",
+        "backdrop_sha256": "ec7e3ef5c383cde8b89e8d1423ad34738c2b1b313dd6ef71fe128fa9e1e17de1",
+        "ink_sha256": "38c5e6472811ecab5ac84450ab68d987306515278d9f2f3a4c9b09a1fc0e589b",
+        "glyph_ink_sha256": "89229bc6e115fc343c0e9cb39dc59e3d2888ae58176e22eb1c16439032a74b51"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-regular-verify.json",
+          "sha256": "89206526d294e304a2125f93e34f4c135ffc59240ca8107e6ab8c4821c1d2b3d"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "506dca01fea5bd160fe11b65f257401da319524a353d2fb914bb81018ffb3057",
+        "125": "d09addbe492c6fd3e8c90dc626bcfa81db388e2321939f0a665ee70e568a2a0f",
+        "150": "ef958d0e6931a33af53294f1fe6996cd4a363753a5ccb216d0f4d6ffbdb7575c",
+        "175": "cc2fe68f25b39409b7816b43bb0e707960f2f19895066628ba97e7879ceffc49",
+        "200": "5bfeb21a9c1b2e9efbafb5bc1294f99e2b5b008daaafe18e2af86ec64dd1dd8f"
+      }
+    },
+    {
+      "id": "right-regular-tabs",
+      "name": "Regular regular pane Tabs right",
+      "title": "right:0:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        35,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-regular-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-10.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "right",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "699a73bfec4a8b5c23cd46ea939f8165e3cf64af214405f66c9e512fe4071fbe",
+        "backdrop_sha256": "89ec1b087e59e176f9c5a07b176f216a628f7fd9d37cb7cd898587942485f507",
+        "ink_sha256": "1d5281a55011615b80cb7bc260cc5ba2115141d8d36a37b0f66f95c523855ab7",
+        "glyph_ink_sha256": "5dba4206a55d1cfeb3c511563b3fc810bc8ab844aad576a967f31ad9f2f48067"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-regular-tabs.json",
+          "sha256": "dadf7349fb5158e5b8619d7de945d2ca5942c7eee10e91faf333890ac39c8eb5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "699a73bfec4a8b5c23cd46ea939f8165e3cf64af214405f66c9e512fe4071fbe",
+        "125": "1e1528ab3b7795495440ae13b9811b6dd43219813523851a08dc565df4a5e49f",
+        "150": "22f2efdd80ddebfb7a6519479e43a09776b1630165d770ee43583d36195fd985",
+        "175": "16bf8802922491b9f41b9511a1cb016388a39ea477a47be5c8a95d159d148785",
+        "200": "d8e9952105225b4e8f77498fb25e1a66bba4d3123348dc10b66fb187952753e2"
+      }
+    },
+    {
+      "id": "right-regular-layout",
+      "name": "Regular regular pane Layout right",
+      "title": "right:0:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-regular-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-arbitrary-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-10.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-10.png"
+        ],
+        "displayed": "Layout",
+        "edge": "right",
+        "points": 13,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "46c854f76ab804b741ff3952d57a5df6163186e880edc34b3d1e778fdae923e0",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "d4e18810e81b5b6ae40ec394384e6556ab9253f7a76f9fddb22a4bbc7fbe27d1",
+        "glyph_ink_sha256": "ca55761c4e4c0a41d51dc5c5d64484c9f82a221aa9127c8900a79addf3770103"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-regular-layout.json",
+          "sha256": "839ce5d4a8a372978fb24c44b20196ba0b22f469b8a0c5ae1c608c98948e1d24"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "46c854f76ab804b741ff3952d57a5df6163186e880edc34b3d1e778fdae923e0",
+        "125": "a84c8982f21359145c02d59895e295ffb0ab91c5fdf3d888504d3c11a837194f",
+        "150": "8a98fc568d46810d201a5f0855493d0beaae655fc667b633f0a8dd085ffb9374",
+        "175": "0f76997305375baef246af0618b30d871530a6ae95727ee90dfa117486793ed4",
+        "200": "7cc3271ce5333faa330c578120c330070058a38c3005c2c2e3d0db5f2af6da7d"
+      }
+    },
+    {
+      "id": "right-mono-verify",
+      "name": "Regular mono pane Verify right",
+      "title": "right:mono:Verify",
+      "caption": "Verify",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-mono-verify.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-11.png"
+        ],
+        "displayed": "Verify",
+        "edge": "right",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "6dfe8dd1c55eb7e54ab343b68f1e35476eea19483d4af6f4a9e32481b0f08ad5",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "9e9b5ff14a782ea3a8aa2a0ebbb7c2a230a9e81874a07c5c766994c40518db1a",
+        "glyph_ink_sha256": "7eeee0c9a3b11fee5f8b6eb4984768220d4c2f4bd23b5fd44075c2ae5a329605"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-mono-verify.json",
+          "sha256": "9232cba8a4ea6941966193870824f7178ee86cf57cd23ae95661c5c578f390d5"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "6dfe8dd1c55eb7e54ab343b68f1e35476eea19483d4af6f4a9e32481b0f08ad5",
+        "125": "ff9f3af1dc666199bbff8d774dfb38db2c33b53c3c6919a964e2e5137ed3fc8b",
+        "150": "bf6764907c675a19ecbb125ca7bf04e914b2182618451054fae6f27805870a47",
+        "175": "bdba90f38d60b9aad547c907ded6f7a0c5a8eb79a738e73341f795f1f9daf86c",
+        "200": "b480e564cc131e0afaf963dad62e076775983f37e9c584001085f6f4880dcf73"
+      }
+    },
+    {
+      "id": "right-mono-tabs",
+      "name": "Regular mono pane Tabs right",
+      "title": "right:mono:Tabs",
+      "caption": "Tabs",
+      "cell_size": [
+        32,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-mono-tabs.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-11.png"
+        ],
+        "displayed": "Tabs",
+        "edge": "right",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "b2619c83fd6988990f2dd9dadad6f1e3def77be9c97bba58ce59934a6cb0918c",
+        "backdrop_sha256": "af71f904a725ecb2d9bae2414f79a793539f38f39a6bbf14da7be38a8b49f683",
+        "ink_sha256": "4bdf6965b78d4a3aae82e336f35b152e27544c6f0967c87a3efd92fb52a6cb6e",
+        "glyph_ink_sha256": "70ef965f5fe9e440031b038059554544e9681a7296dccc02c274de59dc1b6eca"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-mono-tabs.json",
+          "sha256": "65b2a8e7ccb2146d40a27e6f881cbb3c5fe9325e8b6a173aca240c5929ec6118"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "b2619c83fd6988990f2dd9dadad6f1e3def77be9c97bba58ce59934a6cb0918c",
+        "125": "1cf84370bf9be84f21b9d9be8a77f32dc26347ff9b8992ff5f85a03ec5e40d1b",
+        "150": "9f0eea5f58c679cd96997fbc2a56cfbd86620b63b386203f9aa1bc05fa73304b",
+        "175": "998c165a5e267566e2f70c7d614751529108425b7681fc1eae953d00e169a900",
+        "200": "bbbe010585fec59bc3991faa2da27006b0c329c1af1b1efe2397dc549258d541"
+      }
+    },
+    {
+      "id": "right-mono-layout",
+      "name": "Regular mono pane Layout right",
+      "title": "right:mono:Layout",
+      "caption": "Layout",
+      "cell_size": [
+        46,
+        17
+      ],
+      "reference": {
+        "kind": "rotated-caption",
+        "measurement": ".aqua-tab-input/stock-tab-view/screen/fidelity/right-mono-layout.npz",
+        "observations": [
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/optics-measure-custom-right.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-substrate-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/key-active-11.png",
+          ".aqua-tab-input/stock-tab-view/screen/fidelity/follow-caption-11.png"
+        ],
+        "displayed": "Layout",
+        "edge": "right",
+        "points": 12,
+        "source_font": "Go Regular",
+        "method": "Independent Go contours fitted to white, clear and composed stock label measurements in logical reading order",
+        "sha256": "bfc3ff0269457fa2de79ae8d9b7913eaaa493513e98c6bb4b23ce8996bcb0926",
+        "backdrop_sha256": "2045e5b417eea2536526a4390c9d09c60cd4c6e25e2c4186362cae48503f981d",
+        "ink_sha256": "c2692bf7ba104c125928731787d28aabce12a9f9bb0a98333da40ba2bd9028fc",
+        "glyph_ink_sha256": "44d87044e375d49f80a53b4705b41a09d5021922d1c8112a4d60d77290b8f91e"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/pane-tabs/captions/right-mono-layout.json",
+          "sha256": "afa9a38797c26a08a72b457e9eec9cc918224e5190a9b8103422ba96c33848e8"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "bfc3ff0269457fa2de79ae8d9b7913eaaa493513e98c6bb4b23ce8996bcb0926",
+        "125": "563baf85796985c9c0ea3db53c04a4f9c705b8d0ce431e9b8826beae9142dd22",
+        "150": "5db33043def42394ea2124d232020020f93fdcb2767eb692f13dd0ab5c960c72",
+        "175": "9c52735639736805c59f1dee0a623d75ce34bc7e5c4f816109f17d16937cfa34",
+        "200": "2eedcf3f7719c8fdd8baf8fdc6f82532677e8c9deffb3bc29014ac81ea0171f6"
+      }
+    }
+  ]
+}

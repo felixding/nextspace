@@ -1,0 +1,3493 @@
+--- a/Headers/AppKit/NSTokenField.h
++++ b/Headers/AppKit/NSTokenField.h
+@@ -40,4 +40,8 @@
+ APPKIT_EXPORT_CLASS
+ @interface NSTokenField : NSTextField
++{
++  NSTrackingRectTag _tokenTrackingRect;
++  BOOL _tokenRequestedMouseMoves;
++}
+ // Style...
+ - (NSTokenStyle)tokenStyle;
+@@ -53,4 +57,22 @@
+ - (void)setTokenizingCharacterSet:(NSCharacterSet *)characterSet;
+ - (NSCharacterSet *)tokenizingCharacterSet;
++@end
++
++@interface NSObject (NSTokenFieldDelegate)
++- (NSArray *) tokenField: (NSTokenField *)field
++  completionsForSubstring: (NSString *)substring
++            indexOfToken: (NSInteger)tokenIndex
++      indexOfSelectedItem: (NSInteger *)selectedIndex;
++- (NSArray *) tokenField: (NSTokenField *)field
++       shouldAddObjects: (NSArray *)objects atIndex: (NSUInteger)index;
++- (NSString *) tokenField: (NSTokenField *)field displayStringForRepresentedObject: (id)object;
++- (NSString *) tokenField: (NSTokenField *)field editingStringForRepresentedObject: (id)object;
++- (id) tokenField: (NSTokenField *)field representedObjectForEditingString: (NSString *)string;
++- (BOOL) tokenField: (NSTokenField *)field
++    writeRepresentedObjects: (NSArray *)objects toPasteboard: (NSPasteboard *)pasteboard;
++- (NSArray *) tokenField: (NSTokenField *)field readFromPasteboard: (NSPasteboard *)pasteboard;
++- (NSMenu *) tokenField: (NSTokenField *)field menuForRepresentedObject: (id)object;
++- (BOOL) tokenField: (NSTokenField *)field hasMenuForRepresentedObject: (id)object;
++- (NSTokenStyle) tokenField: (NSTokenField *)field styleForRepresentedObject: (id)object;
+ @end;
+ 
+--- a/Headers/AppKit/NSTokenFieldCell.h
++++ b/Headers/AppKit/NSTokenFieldCell.h
+@@ -36,4 +36,7 @@
+ 
+ @class NSCharacterSet;
++@class NSMutableDictionary;
++@class NSPasteboard;
++@class NSMenu;
+ 
+ typedef enum _NSTokenStyle
+@@ -51,4 +54,11 @@
+   NSTimeInterval completionDelay;
+   NSCharacterSet *tokenizingCharacterSet;
++  id _tokenDelegate;
++  id _tokenEditor;
++  NSString *_tokenLastSeparator;
++  NSMutableDictionary *_tokenRepresentedStrings;
++  BOOL _tokenInitialized;
++  NSUInteger _tokenHoverIndex;
++  NSUInteger _tokenDragIndex;
+ }
+ 
+@@ -66,4 +76,24 @@
+ - (void)setTokenizingCharacterSet:(NSCharacterSet *)characterSet;
+ - (NSCharacterSet *)tokenizingCharacterSet;
++- (void) setDelegate: (id)delegate;
++- (id) delegate;
++@end
++
++@interface NSObject (NSTokenFieldCellDelegate)
++- (NSArray *) tokenFieldCell: (NSTokenFieldCell *)cell
++    completionsForSubstring: (NSString *)substring
++              indexOfToken: (NSInteger)tokenIndex
++        indexOfSelectedItem: (NSInteger *)selectedIndex;
++- (NSArray *) tokenFieldCell: (NSTokenFieldCell *)cell
++           shouldAddObjects: (NSArray *)objects atIndex: (NSUInteger)index;
++- (NSString *) tokenFieldCell: (NSTokenFieldCell *)cell displayStringForRepresentedObject: (id)object;
++- (NSString *) tokenFieldCell: (NSTokenFieldCell *)cell editingStringForRepresentedObject: (id)object;
++- (id) tokenFieldCell: (NSTokenFieldCell *)cell representedObjectForEditingString: (NSString *)string;
++- (BOOL) tokenFieldCell: (NSTokenFieldCell *)cell
++    writeRepresentedObjects: (NSArray *)objects toPasteboard: (NSPasteboard *)pasteboard;
++- (NSArray *) tokenFieldCell: (NSTokenFieldCell *)cell readFromPasteboard: (NSPasteboard *)pasteboard;
++- (NSMenu *) tokenFieldCell: (NSTokenFieldCell *)cell menuForRepresentedObject: (id)object;
++- (BOOL) tokenFieldCell: (NSTokenFieldCell *)cell hasMenuForRepresentedObject: (id)object;
++- (NSTokenStyle) tokenFieldCell: (NSTokenFieldCell *)cell styleForRepresentedObject: (id)object;
+ @end
+ 
+--- a/Source/NSTokenField.m
++++ b/Source/NSTokenField.m
+@@ -30,9 +30,18 @@
+ 
+ #include "config.h"
+-
+-#import <Foundation/NSNotification.h>
++#import <Foundation/Foundation.h>
+ #import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSColor.h"
+ #import "AppKit/NSCursor.h"
++#import "AppKit/NSDragging.h"
++#import "AppKit/NSEvent.h"
+ #import "AppKit/NSGraphics.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSPasteboard.h"
++#import "AppKit/NSTextView.h"
++#import "AppKit/NSTextFieldCell.h"
++#import "AppKit/NSLayoutManager.h"
++#import "AppKit/NSTextStorage.h"
+ #import "AppKit/NSTokenField.h"
+ #import "AppKit/NSTokenFieldCell.h"
+@@ -41,100 +50,486 @@
+ #import "GSBindingHelpers.h"
+ 
+-static NSNotificationCenter *nc = nil;
+-
+-/*
+- * Class variables
+- */
++@interface NSObject (GSTokenTooltipDelegate)
++- (NSString *)tokenField:(NSTokenField *)field tooltipStringForRepresentedObject:(id)object;
++@end
++
++@interface NSTextView (GSTokenFieldEditorTracking)
++- (void)nxsSetHoveredToken:(NSUInteger)index;
++@end
++
+ static Class usedCellClass;
+ static Class tokenFieldCellClass;
+ 
++@interface NSTokenFieldCell (GSTokenViewPrivate)
++- (BOOL)nxsPrepareTokenEditor;
++- (NSText *)nxsSharedTokenEditor:(BOOL)create;
++- (BOOL)nxsUsesFittedTokenField;
++- (void)nxsSetHoveredToken:(NSUInteger)index;
++- (void)nxsStoreTokens:(NSAttributedString *)text synchronize:(BOOL)synchronize;
++- (NSRect)nxsTokenTextRectForRange:(NSRange)range bounds:(NSRect)bounds;
++- (NSUInteger)nxsTokenAtPoint:(NSPoint)point bounds:(NSRect)bounds;
++- (NSArray *)nxsReadTokenObjects:(NSPasteboard *)board;
++- (NSUInteger)nxsInsertionIndexAtPoint:(NSPoint)point bounds:(NSRect)bounds;
++- (NSUInteger)nxsDragIndex;
++- (void)nxsSetDragIndex:(NSUInteger)index;
++@end
++
+ @implementation NSTokenField
+ 
+-//
+-// Class methods
+-//
+-+ (void) initialize
+-{
+-  if (self == [NSTokenField class])
+-    {
+-      [self setVersion: 1];
+-      tokenFieldCellClass = [NSTokenFieldCell class];
+-      usedCellClass = tokenFieldCellClass;
+-      nc = [NSNotificationCenter defaultCenter];
+-
+-      [self exposeBinding: NSEditableBinding];
+-      [self exposeBinding: NSTextColorBinding];
+-    }
+-}
+-
+-- (id) initWithFrame: (NSRect)frame
+-{
+-  if((self = [super initWithFrame: frame]) == nil)
+-    {
+-      return nil;
+-    }
+-  
+-  // initialize...
+-  [_cell setTokenStyle: NSDefaultTokenStyle];
+-  [_cell setCompletionDelay: [_cell defaultCompletionDelay]];
+-  [_cell setTokenizingCharacterSet: [_cell defaultTokenizingCharacterSet]];
+-  
+++ (void)initialize
++{
++  if (self==[NSTokenField class])
++    {
++      [self setVersion:1];
++      tokenFieldCellClass=[NSTokenFieldCell class];
++      usedCellClass=tokenFieldCellClass;
++      [self exposeBinding:NSEditableBinding];
++      [self exposeBinding:NSTextColorBinding];
++    }
++}
++
+++ (Class)cellClass { return usedCellClass; }
+++ (void)setCellClass:(Class)cellClass { usedCellClass=cellClass?:tokenFieldCellClass; }
++
++- (void)nxsSetupTokenField
++{
++  if ([_cell isKindOfClass:[NSTokenFieldCell class]])
++    {
++      [_cell setControlView:self];
++      [_cell setDelegate:self];
++      [_cell setImportsGraphics:YES];
++      [self registerForDraggedTypes:@[NSStringPboardType]];
++    }
++}
++
++- (void)nxsRestoreTokenCellClass
++{
++  Class expected=[[self class] cellClass];
++  if ([_cell isKindOfClass:expected]||![expected isSubclassOfClass:[NSTokenFieldCell class]]) return;
++  NSTokenFieldCell *replacement=[[expected allocWithZone:[self zone]] initTextCell:@""];
++  if ([_cell isKindOfClass:[NSTextFieldCell class]])
++    {
++      NSTextFieldCell *prior=(NSTextFieldCell *)_cell;
++      [replacement setControlSize:[prior controlSize]];
++      [replacement setEnabled:[prior isEnabled]];
++      [replacement setSelectable:[prior isSelectable]];
++      [replacement setBezeled:[prior isBezeled]];
++      [replacement setEditable:[prior isEditable]];
++      [replacement setBezelStyle:[prior bezelStyle]];
++      [replacement setDrawsBackground:[prior drawsBackground]];
++      [replacement setBackgroundColor:[prior backgroundColor]];
++      [replacement setTextColor:[prior textColor]];
++      if ([prior placeholderString]) [replacement setPlaceholderString:[prior placeholderString]];
++      if ([prior placeholderAttributedString]) [replacement setPlaceholderAttributedString:[prior placeholderAttributedString]];
++      [replacement setAlignment:[prior alignment]];
++      [replacement setScrollable:[prior isScrollable]];
++      [replacement setWraps:[prior wraps]];
++      [replacement setFont:[prior font]];
++      [replacement setTag:[prior tag]];
++      [replacement setSendsActionOnEndEditing:[prior sendsActionOnEndEditing]];
++      // GNUstep stores the control's target and action in its action cell.
++      [replacement setTarget:[prior target]];[replacement setAction:[prior action]];
++      if ([prior isKindOfClass:[NSTokenFieldCell class]])
++        {
++          NSTokenFieldCell *token=(NSTokenFieldCell *)prior;
++          [replacement setTokenStyle:[token tokenStyle]];
++          [replacement setCompletionDelay:[token completionDelay]];
++          [replacement setTokenizingCharacterSet:[token tokenizingCharacterSet]];
++        }
++      [replacement setDelegate:self];
++      id value=[prior objectValue];
++      if (![value isKindOfClass:[NSArray class]]&&
++          ![value isKindOfClass:[NSAttributedString class]]&&
++          ![value isKindOfClass:[NSString class]])
++        value=[prior attributedStringValue];
++      if (value) [replacement setObjectValue:value];
++    }
++  else
++    {
++      [replacement setBezeled:YES];[replacement setEditable:YES];[replacement setDrawsBackground:YES];
++      [replacement setBackgroundColor:[NSColor whiteColor]];
++    }
++  [super setCell:replacement];
++  [replacement release];
++}
++
++- (id)initWithFrame:(NSRect)frame
++{
++  if ((self=[super initWithFrame:frame])) { [self nxsRestoreTokenCellClass];[self nxsSetupTokenField]; }
+   return self;
+ }
+ 
+-/*
+- * Setting the Cell class
+- */
+-+ (Class) cellClass
+-{
+-  return usedCellClass;
+-}
+-
+-+ (void) setCellClass: (Class)factoryId
+-{
+-  usedCellClass = factoryId ? factoryId : tokenFieldCellClass;
+-}
+-
+-// Style...
+-- (NSTokenStyle)tokenStyle
+-{
+-  return [_cell tokenStyle];
+-}
+-
+-- (void)setTokenStyle:(NSTokenStyle)style
+-{
+-  [_cell setTokenStyle: style];
+-}
+-
+-// Completion delay...
+-+ (NSTimeInterval)defaultCompletionDelay
+-{
+-  return [usedCellClass defaultCompletionDelay];
+-}
+-
+-- (NSTimeInterval)completionDelay
+-{
+-  return [_cell completionDelay];
+-}
+-
+-- (void)setCompletionDelay:(NSTimeInterval)delay
+-{
+-  [_cell setCompletionDelay: delay];
+-}
+-
+-// Character set...
+-+ (NSCharacterSet *)defaultTokenizingCharacterSet
+-{
+-  return [usedCellClass defaultTokenizingCharacterSet];
+-}
+-
+-- (void)setTokenizingCharacterSet:(NSCharacterSet *)characterSet
+-{
+-  [_cell setTokenizingCharacterSet: characterSet];
+-}
+-
+-- (NSCharacterSet *)tokenizingCharacterSet
+-{
+-  return [_cell tokenizingCharacterSet];
++- (id)initWithCoder:(NSCoder *)coder
++{
++  if ((self=[super initWithCoder:coder])) { [self nxsRestoreTokenCellClass];[self nxsSetupTokenField]; }
++  return self;
++}
++
++- (void)setCell:(NSCell *)cell
++{
++  [self abortEditing];
++  if (_cell!=cell&&[_cell isKindOfClass:[NSTokenFieldCell class]])
++    {
++      [_cell setDelegate:nil];
++      [_cell setControlView:nil];
++    }
++  [super setCell:cell];
++  [self nxsSetupTokenField];
++}
++
++- (void)dealloc
++{
++  [self abortEditing];
++  [self nxsStopMouseMoves];
++  if (_tokenTrackingRect) [self removeTrackingRect:_tokenTrackingRect];
++  [super setDelegate:nil];
++  if ([_cell isKindOfClass:[NSTokenFieldCell class]])
++    {
++      [_cell setDelegate:nil];
++      [_cell setControlView:nil];
++    }
++  [super dealloc];
++}
++
++- (void)setDelegate:(id<NSTextFieldDelegate>)delegate
++{
++  [super setDelegate:delegate];
++  if ([_cell isKindOfClass:[NSTokenFieldCell class]]) [_cell setDelegate:self];
++}
++
++- (NSTokenStyle)tokenStyle { return [_cell tokenStyle]; }
++- (void)setTokenStyle:(NSTokenStyle)style { [_cell setTokenStyle:style]; }
+++ (NSTimeInterval)defaultCompletionDelay { return [usedCellClass defaultCompletionDelay]; }
++- (NSTimeInterval)completionDelay { return [_cell completionDelay]; }
++- (void)setCompletionDelay:(NSTimeInterval)delay { [_cell setCompletionDelay:delay]; }
+++ (NSCharacterSet *)defaultTokenizingCharacterSet { return [usedCellClass defaultTokenizingCharacterSet]; }
++- (NSCharacterSet *)tokenizingCharacterSet { return [_cell tokenizingCharacterSet]; }
++- (void)setTokenizingCharacterSet:(NSCharacterSet *)characters { [_cell setTokenizingCharacterSet:characters]; }
++
++- (void)setObjectValue:(id)value
++{
++  if (![_cell isKindOfClass:[NSTokenFieldCell class]]) { [super setObjectValue:value];return; }
++  [_cell setObjectValue:value];
++  [self setNeedsDisplay:YES];
++}
++
++- (void)setStringValue:(NSString *)value { [self setObjectValue:value]; }
++- (void)setAttributedStringValue:(NSAttributedString *)value { [self setObjectValue:value]; }
++
++- (void)validateEditing
++{
++  if (![_cell isKindOfClass:[NSTokenFieldCell class]]) { [super validateEditing];return; }
++  if ([_text_object isKindOfClass:[NSTextView class]])
++    {
++      NSTextStorage *storage=[(NSTextView *)_text_object textStorage];
++      [(NSTokenFieldCell *)_cell nxsStoreTokens:AUTORELEASE([storage copy]) synchronize:NO];
++    }
++}
++
++- (BOOL)nxsUsesTokenFieldEditor
++{
++  return [_cell isKindOfClass:[NSTokenFieldCell class]];
++}
++- (NSText *)nxsTokenFieldEditor:(BOOL)create
++{
++  return [self nxsUsesTokenFieldEditor]?[(NSTokenFieldCell *)_cell nxsSharedTokenEditor:create]:nil;
++}
++
++- (void)selectText:(id)sender
++{
++  if (![self nxsUsesTokenFieldEditor]||[(NSTokenFieldCell *)_cell nxsPrepareTokenEditor]) [super selectText:sender];
++}
++
++- (BOOL)becomeFirstResponder
++{
++  if ([self nxsUsesTokenFieldEditor]&&![(NSTokenFieldCell *)_cell nxsPrepareTokenEditor]) return NO;
++  return [super becomeFirstResponder];
++}
++
++- (BOOL)abortEditing
++{
++  BOOL result=[super abortEditing];
++  if (result) [self setNeedsDisplay:YES];
++  return result;
++}
++
++- (void)nxsTokenThemeDidChange
++{
++  NSTextView *editor=(NSTextView *)[self currentEditor];
++  if (editor)
++    {
++      NSLayoutManager *layout=[editor layoutManager];
++      NSUInteger count=[[editor textStorage] length];
++      if (count) [layout invalidateLayoutForCharacterRange:NSMakeRange(0,count) actualCharacterRange:NULL];
++      [editor setNeedsDisplay:YES];
++    }
++  [self setNeedsDisplay:YES];
++}
++
++- (BOOL)nxsUsesFittedTokenField
++{
++  return [_cell respondsToSelector:@selector(nxsUsesFittedTokenField)]&&[_cell nxsUsesFittedTokenField];
++}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsUsesFittedTokenField]?NO:[super wantsDefaultClipping];
++}
++
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if (flag&&[self nxsUsesFittedTokenField]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-4,-4) toView:[self superview]]];
++}
++
++- (void)nxsInvalidatePreviousTokenFrame:(NSRect)previous
++{
++  if (!NSEqualRects(previous,[self frame])&&[self nxsUsesFittedTokenField])
++    {
++      [[self superview] setNeedsDisplayInRect:NSInsetRect(previous,-4,-4)];
++      [self setNeedsDisplay:YES];
++    }
++}
++
++- (void)setFrame:(NSRect)frame
++{
++  NSRect previous=[self frame];
++  [super setFrame:frame];
++  [self nxsInvalidatePreviousTokenFrame:previous];
++}
++
++- (void)setFrameSize:(NSSize)size
++{
++  NSRect previous=[self frame];
++  [super setFrameSize:size];
++  [self nxsInvalidatePreviousTokenFrame:previous];
++}
++
++- (void)setFrameOrigin:(NSPoint)origin
++{
++  NSRect previous=[self frame];
++  [super setFrameOrigin:origin];
++  [self nxsInvalidatePreviousTokenFrame:previous];
++}
++
++- (void)nxsStopMouseMoves
++{
++  if (_tokenRequestedMouseMoves) [[self window] setAcceptsMouseMovedEvents:NO];
++  _tokenRequestedMouseMoves=NO;
++}
++
++- (void)viewWillMoveToWindow:(NSWindow *)window
++{
++  if (window!=[self window])
++    {
++      [self nxsStopMouseMoves];
++      if (_tokenTrackingRect) { [self removeTrackingRect:_tokenTrackingRect];_tokenTrackingRect=0; }
++    }
++  [super viewWillMoveToWindow:window];
++}
++
++- (void)resetCursorRects
++{
++  [super resetCursorRects];
++  if (_tokenTrackingRect) [self removeTrackingRect:_tokenTrackingRect];
++  _tokenTrackingRect=[self addTrackingRect:[self visibleRect] owner:self userData:NULL assumeInside:NO];
++}
++
++- (void)nxsUpdateTokenHoverAtWindowPoint:(NSPoint)point
++{
++  NSTokenFieldCell *cell=(NSTokenFieldCell *)_cell;
++  if (![cell isKindOfClass:[NSTokenFieldCell class]]||![self isEnabled]) return;
++  NSUInteger token=[cell nxsTokenAtPoint:[self convertPoint:point fromView:nil] bounds:[self bounds]];
++  if ([_text_object respondsToSelector:@selector(nxsSetHoveredToken:)])
++    [(NSTextView *)_text_object nxsSetHoveredToken:token];
++  else
++    [cell nxsSetHoveredToken:token];
++  if (token!=NSNotFound) [[NSCursor arrowCursor] set];
++  else [[NSCursor IBeamCursor] set];
++}
++
++- (void)mouseEntered:(NSEvent *)event
++{
++  if (![_cell isKindOfClass:[NSTokenFieldCell class]]||![self isEnabled]) return;
++  if (![[self window] acceptsMouseMovedEvents])
++    {
++      [[self window] setAcceptsMouseMovedEvents:YES];
++      _tokenRequestedMouseMoves=YES;
++    }
++  // GNUstep's tracking-rect enter event carries a view-local location.
++  // Query the window point for the common editor and tracking paths.
++  [self nxsUpdateTokenHoverAtWindowPoint:[[self window] mouseLocationOutsideOfEventStream]];
++}
++
++- (void)mouseExited:(NSEvent *)event
++{
++  [self nxsStopMouseMoves];
++  if ([_cell isKindOfClass:[NSTokenFieldCell class]]) [_cell nxsSetHoveredToken:NSNotFound];
++  if ([_text_object respondsToSelector:@selector(nxsSetHoveredToken:)])
++    [(NSTextView *)_text_object nxsSetHoveredToken:NSNotFound];
++}
++
++- (void)mouseMoved:(NSEvent *)event
++{
++  [self nxsUpdateTokenHoverAtWindowPoint:[event locationInWindow]];
++}
++
++- (void)textDidBeginEditing:(NSNotification *)notification
++{
++  [super textDidBeginEditing:notification];
++  [self setNeedsDisplay:YES];
++}
++
++- (void)textDidChange:(NSNotification *)notification
++{
++  [super textDidChange:notification];
++  [self setNeedsDisplay:YES];
++}
++
++- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender
++{
++  NSTokenFieldCell *cell=(NSTokenFieldCell *)_cell;
++  NSDragOperation operation=NSDragOperationNone;
++  if ([self isEnabled]&&[self isEditable]&&
++      [[sender draggingPasteboard] availableTypeFromArray:@[@"NSTokenFieldPboardType",NSStringPboardType]])
++    {
++      NSDragOperation allowed=[sender draggingSourceOperationMask];
++      operation=allowed&NSDragOperationCopy?NSDragOperationCopy:allowed&NSDragOperationGeneric;
++    }
++  NSPoint local=[self convertPoint:[sender draggingLocation] fromView:nil];
++  [cell nxsSetDragIndex:operation?[cell nxsInsertionIndexAtPoint:local bounds:[self bounds]]:NSNotFound];
++  return operation;
++}
++
++- (NSDragOperation)draggingUpdated:(id<NSDraggingInfo>)sender
++{
++  return [self draggingEntered:sender];
++}
++
++- (void)draggingExited:(id<NSDraggingInfo>)sender
++{
++  [(NSTokenFieldCell *)_cell nxsSetDragIndex:NSNotFound];
++}
++
++- (void)draggingEnded:(id<NSDraggingInfo>)sender
++{
++  [(NSTokenFieldCell *)_cell nxsSetDragIndex:NSNotFound];
++}
++
++- (BOOL)prepareForDragOperation:(id<NSDraggingInfo>)sender
++{
++  return [self draggingEntered:sender]!=NSDragOperationNone;
++}
++
++- (BOOL)performDragOperation:(id<NSDraggingInfo>)sender
++{
++  if (![self isEditable]||![self isEnabled]) return NO;
++  NSTokenFieldCell *cell=(NSTokenFieldCell *)_cell;
++  NSUInteger index=[cell nxsDragIndex];
++  [cell nxsSetDragIndex:NSNotFound];
++  if (index==NSNotFound)
++    index=[cell nxsInsertionIndexAtPoint:[self convertPoint:[sender draggingLocation] fromView:nil] bounds:[self bounds]];
++  if (![self currentEditor]) [[self window] makeFirstResponder:self];
++  NSTextView *editor=(NSTextView *)[self currentEditor];
++  if (!editor) return NO;
++  [editor setSelectedRange:NSMakeRange(MIN(index,[[editor string] length]),0)];
++  return [editor readSelectionFromPasteboard:[sender draggingPasteboard]];
++}
++
++- (BOOL)isAccessibilityElement { return YES; }
++- (NSString *)accessibilityRole { return NSAccessibilityTextFieldRole; }
++- (id)accessibilityValue { return [self stringValue]; }
++- (NSArray *)accessibilityChildren { return @[]; }
++- (NSRange)accessibilitySelectedTextRange
++{
++  NSText *editor=[self currentEditor];
++  return editor?[editor selectedRange]:NSMakeRange(0,0);
++}
++- (void)setAccessibilitySelectedTextRange:(NSRange)range
++{
++  if (![self isEnabled]||![self isSelectable]||NSMaxRange(range)>[[self stringValue] length]) return;
++  if (![self currentEditor]) [[self window] makeFirstResponder:self];
++  [[self currentEditor] setSelectedRange:range];
++}
++- (NSString *)accessibilitySelectedText
++{
++  NSRange range=[self accessibilitySelectedTextRange];NSString *text=[self stringValue];
++  return NSMaxRange(range)<=[text length]?[text substringWithRange:range]:@"";
++}
++- (NSRect)accessibilityFrameForRange:(NSRange)range
++{
++  NSRect rect=[(NSTokenFieldCell *)_cell nxsTokenTextRectForRange:range bounds:[self bounds]];
++  return [[self window] convertRectToScreen:[self convertRect:rect toView:nil]];
++}
++
++// The stock cell owns token storage and invokes the cell delegate. The view
++// translates that call to the public field delegate without losing the owner,
++// represented objects, insertion index or in/out completion choice.
++- (NSArray *)tokenFieldCell:(NSTokenFieldCell *)cell completionsForSubstring:(NSString *)substring
++              indexOfToken:(NSInteger)index indexOfSelectedItem:(NSInteger *)selected
++{
++  return [_delegate respondsToSelector:@selector(tokenField:completionsForSubstring:indexOfToken:indexOfSelectedItem:)]?
++    [_delegate tokenField:self completionsForSubstring:substring indexOfToken:index indexOfSelectedItem:selected]:nil;
++}
++
++- (NSArray *)tokenFieldCell:(NSTokenFieldCell *)cell shouldAddObjects:(NSArray *)objects atIndex:(NSUInteger)index
++{
++  return [_delegate respondsToSelector:@selector(tokenField:shouldAddObjects:atIndex:)]?
++    [_delegate tokenField:self shouldAddObjects:objects atIndex:index]:objects;
++}
++
++- (NSString *)tokenFieldCell:(NSTokenFieldCell *)cell displayStringForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:displayStringForRepresentedObject:)]?
++    [_delegate tokenField:self displayStringForRepresentedObject:object]:object;
++}
++
++- (NSString *)tokenFieldCell:(NSTokenFieldCell *)cell editingStringForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:editingStringForRepresentedObject:)]?
++    [_delegate tokenField:self editingStringForRepresentedObject:object]:nil;
++}
++
++- (id)tokenFieldCell:(NSTokenFieldCell *)cell representedObjectForEditingString:(NSString *)string
++{
++  return [_delegate respondsToSelector:@selector(tokenField:representedObjectForEditingString:)]?
++    [_delegate tokenField:self representedObjectForEditingString:string]:string;
++}
++
++- (BOOL)tokenFieldCell:(NSTokenFieldCell *)cell writeRepresentedObjects:(NSArray *)objects toPasteboard:(NSPasteboard *)board
++{
++  return [_delegate respondsToSelector:@selector(tokenField:writeRepresentedObjects:toPasteboard:)]&&
++    [_delegate tokenField:self writeRepresentedObjects:objects toPasteboard:board];
++}
++
++- (NSArray *)tokenFieldCell:(NSTokenFieldCell *)cell readFromPasteboard:(NSPasteboard *)board
++{
++  return [_delegate respondsToSelector:@selector(tokenField:readFromPasteboard:)]?
++    [_delegate tokenField:self readFromPasteboard:board]:nil;
++}
++
++- (NSTokenStyle)tokenFieldCell:(NSTokenFieldCell *)cell styleForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:styleForRepresentedObject:)]?
++    [_delegate tokenField:self styleForRepresentedObject:object]:[cell tokenStyle];
++}
++
++- (BOOL)tokenFieldCell:(NSTokenFieldCell *)cell hasMenuForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:hasMenuForRepresentedObject:)]&&
++    [_delegate tokenField:self hasMenuForRepresentedObject:object];
++}
++
++- (NSString *)tokenFieldCell:(NSTokenFieldCell *)cell tooltipStringForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:tooltipStringForRepresentedObject:)]?
++    [_delegate tokenField:self tooltipStringForRepresentedObject:object]:nil;
++}
++
++- (NSMenu *)tokenFieldCell:(NSTokenFieldCell *)cell menuForRepresentedObject:(id)object
++{
++  return [_delegate respondsToSelector:@selector(tokenField:menuForRepresentedObject:)]?
++    [_delegate tokenField:self menuForRepresentedObject:object]:nil;
+ }
+ @end
+--- a/Source/NSTokenFieldCell.m
++++ b/Source/NSTokenFieldCell.m
+@@ -27,96 +27,1789 @@
+ 
+ #include "config.h"
+-#import <Foundation/NSNotification.h>
+-#import <Foundation/NSCharacterSet.h>
+-#import "AppKit/NSControl.h"
++#import <Foundation/Foundation.h>
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSAttributedString.h"
++#import "AppKit/NSBezierPath.h"
++#import "AppKit/NSClipView.h"
++#import "AppKit/NSColor.h"
++#import "AppKit/NSCursor.h"
+ #import "AppKit/NSEvent.h"
++#import "AppKit/NSFont.h"
++#import "AppKit/NSGraphics.h"
++#import "AppKit/NSGraphicsContext.h"
++#import "AppKit/NSImage.h"
++#import "AppKit/NSLayoutManager.h"
++#import "AppKit/NSMenu.h"
++#import "AppKit/NSPasteboard.h"
++#import "AppKit/NSParagraphStyle.h"
++#import "AppKit/NSStringDrawing.h"
++#import "AppKit/NSTextAttachment.h"
++#import "AppKit/NSTextContainer.h"
++#import "AppKit/NSTextStorage.h"
++#import "AppKit/NSTextView.h"
+ #import "AppKit/NSTokenField.h"
+ #import "AppKit/NSTokenFieldCell.h"
+-
++#import "AppKit/NSWindow.h"
++#import "GNUstepGUI/GSTheme.h"
++#import "GSAutocompleteWindow.h"
++#include <math.h>
++
++static NSString * const GSTokenObjectAttribute = @"GSTokenRepresentedObject";
++static NSString * const GSTokenPlainRunAttribute = @"GSTokenPlainRun";
++static NSString * const GSTokenPasteboardType = @"NSTokenFieldPboardType";
++static BOOL GSTokenDrawingDragImage;
++
++static CGFloat tokenSystemFontSize(NSControlSize size)
++{
++  return size==NSMiniControlSize?9:size==NSSmallControlSize?11:13;
++}
++
++@interface NSObject (GSTokenCellLegacyDelegate)
++- (NSString *)tokenFieldCell:(NSTokenFieldCell *)cell tooltipStringForRepresentedObject:(id)object;
++- (NSArray *)tokenFieldCell:(NSTokenFieldCell *)cell completionsForSubstring:(NSString *)text indexOfToken:(NSInteger)index;
++@end
++
++@interface GSTheme (NXTTokenField)
++- (GSTheme *)selectedTokenThemeForCell:(NSTokenFieldCell *)cell;
++- (BOOL)drawTokenField:(NSTokenFieldCell *)cell frame:(NSRect)frame view:(NSView *)view;
++- (BOOL)tokenFieldUsesSquareSurface:(NSTokenFieldCell *)cell;
++- (CGFloat)tokenCaptionWidth:(NSString *)text font:(NSFont *)font size:(NSControlSize)size;
++- (BOOL)drawTokenAttachment:(NSRect)frame inView:(NSView *)view
++                      state:(NSInteger)state joined:(NSUInteger)joined menu:(BOOL)menu
++                    caption:(NSString *)caption font:(NSFont *)font ink:(NSColor *)ink;
++@end
++
++@interface NSTextView (GSTokenLayoutInvalidation)
++- (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)avoid;
++@end
++
++@class GSTokenTextView;
++
++@interface NSTokenFieldCell (GSTokenPrivate)
++- (NSArray *)nxsTokenObjectsInString:(NSAttributedString *)text range:(NSRange)range;
++- (NSAttributedString *)nxsTokensForObjects:(NSArray *)objects atIndex:(NSUInteger)index;
++- (NSDictionary *)nxsTokenTextAttributes;
++- (NSAttributedString *)nxsStoredTokens;
++- (void)nxsStoreTokens:(NSAttributedString *)text synchronize:(BOOL)synchronize;
++- (NSString *)nxsDisplayString:(id)object;
++- (NSString *)nxsEditingString:(id)object;
++- (id)nxsRepresentedObject:(NSString *)text;
++- (id)nxsRepresentedObjectForTokenizingString:(NSString *)text;
++- (BOOL)nxsHasTokenMenu:(id)object;
++- (NSMenu *)nxsTokenMenu:(id)object;
++- (BOOL)nxsWriteTokenObjects:(NSArray *)objects toPasteboard:(NSPasteboard *)board;
++- (NSArray *)nxsReadTokenObjects:(NSPasteboard *)board;
++- (NSString *)nxsSeparator;
++- (void)nxsSetLastSeparator:(NSString *)separator;
++- (void)nxsRememberRepresentedStrings:(NSAttributedString *)text;
++- (BOOL)nxsHasCompletions;
++- (NSArray *)nxsCompletionStrings:(NSString *)substring index:(NSUInteger)index selected:(NSInteger *)selected;
++- (GSTheme *)nxsTokenTheme;
++- (BOOL)nxsUsesFittedTokenField;
++- (NSUInteger)nxsHoveredToken;
++- (void)nxsSetHoveredToken:(NSUInteger)index;
++- (NSRect)nxsTokenRectAtCharacterIndex:(NSUInteger)index inBounds:(NSRect)bounds;
++- (NSUInteger)nxsTokenAtPoint:(NSPoint)point bounds:(NSRect)bounds;
++@end
++
++@interface GSTokenAttachmentCell : NSTextAttachmentCell
++{
++  id _tokenObject;
++  NSString *_tokenCaption;
++  NSControlSize _tokenControlSize;
++}
++- (id)initWithObject:(id)object caption:(NSString *)caption font:(NSFont *)font size:(NSControlSize)size;
++- (id)tokenObject;
++- (NSString *)tokenCaption;
++- (void)setTokenFont:(NSFont *)font size:(NSControlSize)size;
++@end
++
++static GSTokenAttachmentCell *tokenAt(NSAttributedString *storage, NSUInteger index)
++{
++  if (index >= [storage length]) return nil;
++  NSTextAttachment *attachment=[storage attribute:NSAttachmentAttributeName atIndex:index effectiveRange:NULL];
++  id cell=[attachment attachmentCell];
++  return [cell isKindOfClass:[GSTokenAttachmentCell class]] ? cell : nil;
++}
++
++static BOOL tokenContentsMatch(NSAttributedString *storage, NSRange range, NSAttributedString *expected)
++{
++  return range.location<=[storage length]&&range.length<=[storage length]-range.location&&
++    [[storage attributedSubstringFromRange:range] isEqual:expected];
++}
++
++static NSUInteger tokenEnds(NSAttributedString *storage,NSUInteger index,NSRange selection,
++                            NSLayoutManager *layout,NSWritingDirection direction)
++{
++  if (!layout||!NSLocationInRange(index,selection)) return 3;
++  NSUInteger glyph=[layout glyphRangeForCharacterRange:NSMakeRange(index,1) actualCharacterRange:NULL].location;
++  NSRange line;
++  [layout lineFragmentUsedRectForGlyphAtIndex:glyph effectiveRange:&line];
++  if (direction==NSWritingDirectionNatural)
++    direction=[NSParagraphStyle defaultWritingDirectionForLanguage:nil];
++  NSUInteger ends=3;
++  if (index>0&&NSLocationInRange(index-1,selection)&&tokenAt(storage,index-1))
++    {
++      NSUInteger prior=[layout glyphRangeForCharacterRange:NSMakeRange(index-1,1) actualCharacterRange:NULL].location;
++      if (NSLocationInRange(prior,line)) ends&=~(direction==NSWritingDirectionRightToLeft?2u:1u);
++    }
++  if (index+1<[storage length]&&NSLocationInRange(index+1,selection)&&tokenAt(storage,index+1))
++    {
++      NSUInteger next=[layout glyphRangeForCharacterRange:NSMakeRange(index+1,1) actualCharacterRange:NULL].location;
++      if (NSLocationInRange(next,line)) ends&=~(direction==NSWritingDirectionRightToLeft?1u:2u);
++    }
++  return ends;
++}
++
++@interface GSTokenLayoutManager : NSLayoutManager
++{
++  NSTokenFieldCell *_owner; // The cell owns only the display/editing lifetime.
++}
++- (void)setTokenOwner:(NSTokenFieldCell *)owner;
++- (NSTokenFieldCell *)tokenOwner;
++@end
++
++@interface GSTokenTextView : NSTextView
++{
++  NSTokenFieldCell *_owner;
++  NSUInteger _hoverIndex;
++  BOOL _committing, _completing, _completionTabAdvance, _dragMoving, _tokenDragHandled;
++  NSTokenFieldCell *_tokenDragOwner;
++  NSAttributedString *_tokenDragSelection;
++  NSRange _tokenDragSourceRange;
++}
++- (void)setTokenOwner:(NSTokenFieldCell *)owner;
++- (NSTokenFieldCell *)tokenOwner;
++- (BOOL)commitTokens:(BOOL)all;
++- (NSUInteger)hoverIndex;
++- (void)nxsSetHoveredToken:(NSUInteger)index;
++- (NSRect)tokenRect:(NSUInteger)index;
++- (NSUInteger)tokenAtPoint:(NSPoint)point;
++- (void)cancelTokenCompletion;
++- (NSRect)nxsTokenCaretRectInField:(NSView *)field;
++@end
++
++@implementation GSTokenAttachmentCell
++
++- (id)initWithObject:(id)object caption:(NSString *)caption font:(NSFont *)font size:(NSControlSize)size
++{
++  if ((self=[super initTextCell:@""]))
++    {
++      _tokenObject=[object retain];
++      _tokenCaption=[caption copy];
++      [self setTokenFont:font size:size];
++    }
++  return self;
++}
++
++- (void)dealloc
++{
++  RELEASE(_tokenObject);
++  RELEASE(_tokenCaption);
++  [super dealloc];
++}
++
++- (id)tokenObject { return _tokenObject; }
++- (NSString *)tokenCaption { return _tokenCaption; }
++
++- (void)setTokenFont:(NSFont *)font size:(NSControlSize)size
++{
++  [self setFont:font ?: [NSFont systemFontOfSize:13]];
++  _tokenControlSize=size;
++}
++
++- (id)copyWithZone:(NSZone *)zone
++{
++  return [[GSTokenAttachmentCell allocWithZone:zone] initWithObject:_tokenObject
++     caption:_tokenCaption font:[self font] size:_tokenControlSize];
++}
++
++- (void)encodeWithCoder:(NSCoder *)coder
++{
++  [super encodeWithCoder:coder];
++  if ([coder allowsKeyedCoding])
++    {
++      [coder encodeObject:_tokenObject forKey:@"GSTokenObject"];
++      [coder encodeObject:_tokenCaption forKey:@"GSTokenCaption"];
++      [coder encodeInteger:_tokenControlSize forKey:@"GSTokenControlSize"];
++    }
++  else
++    {
++      [coder encodeObject:_tokenObject];
++      [coder encodeObject:_tokenCaption];
++      [coder encodeValueOfObjCType:@encode(NSControlSize) at:&_tokenControlSize];
++    }
++}
++
++- (id)initWithCoder:(NSCoder *)coder
++{
++  if ((self=[super initWithCoder:coder]))
++    {
++      if ([coder allowsKeyedCoding])
++        {
++          _tokenObject=[[coder decodeObjectForKey:@"GSTokenObject"] retain];
++          _tokenCaption=[[coder decodeObjectForKey:@"GSTokenCaption"] copy];
++          _tokenControlSize=[coder decodeIntegerForKey:@"GSTokenControlSize"];
++        }
++      else
++        {
++          _tokenObject=[[coder decodeObject] retain];
++          _tokenCaption=[[coder decodeObject] copy];
++          [coder decodeValueOfObjCType:@encode(NSControlSize) at:&_tokenControlSize];
++        }
++    }
++  return self;
++}
++
++- (NSSize)cellSize
++{
++  CGFloat height=_tokenControlSize==NSMiniControlSize?11:_tokenControlSize==NSSmallControlSize?14:17;
++  GSTheme *theme=[[GSTheme theme] selectedTokenThemeForCell:nil];
++  CGFloat advance=theme?[theme tokenCaptionWidth:_tokenCaption font:[self font] size:_tokenControlSize]:
++    [_tokenCaption sizeWithAttributes:@{NSFontAttributeName:[self font]}].width;
++  return NSMakeSize(ceil(advance)+34,height);
++}
++
++- (NSPoint)cellBaselineOffset { return NSMakePoint(0,-3); }
++- (BOOL)wantsToTrackMouse { return NO; }
++
++static void fillToken(NSRect shape, NSRect allocation, NSUInteger ends, NSColor *color)
++{
++  CGFloat half=NSHeight(shape)/2.;
++  CGFloat left=(ends&1)?floor(NSMinX(shape)+half):NSMinX(allocation);
++  CGFloat right=(ends&2)?ceil(NSMaxX(shape)-half):NSMaxX(allocation);
++  if (right<left || half<=0) return;
++  [color set];
++  NSBezierPath *line=[NSBezierPath bezierPath];
++  [line setLineWidth:NSHeight(shape)];
++  [line setLineCapStyle:NSButtLineCapStyle];
++  [line moveToPoint:NSMakePoint(left,NSMidY(shape))];
++  [line lineToPoint:NSMakePoint(right,NSMidY(shape))];
++  [line stroke];
++  if (ends&1) [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(left-half,NSMinY(shape),2*half,2*half)] fill];
++  if (ends&2) [[NSBezierPath bezierPathWithOvalInRect:NSMakeRect(right-half,NSMinY(shape),2*half,2*half)] fill];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++        characterIndex:(NSUInteger)index layoutManager:(NSLayoutManager *)layout
++{
++  NSTokenFieldCell *owner=[layout isKindOfClass:[GSTokenLayoutManager class]]?
++    [(GSTokenLayoutManager *)layout tokenOwner]:nil;
++  GSTokenTextView *editor=[view isKindOfClass:[GSTokenTextView class]]?(GSTokenTextView *)view:nil;
++  NSAttributedString *storage=[layout textStorage];
++  NSRange selection=editor?[editor selectedRange]:GSTokenDrawingDragImage?
++    NSMakeRange(0,[storage length]):NSMakeRange(0,0);
++  BOOL selected=GSTokenDrawingDragImage||(editor&&NSLocationInRange(index,selection));
++  BOOL hover=editor&&[editor hoverIndex]==index;
++  if (!owner&&[view isKindOfClass:[NSTokenField class]]) owner=[(NSTokenField *)view cell];
++  if (!editor&&owner&&index!=NSNotFound) hover=[owner nxsHoveredToken]==index;
++  NSUInteger ends=tokenEnds(storage,index,selection,layout,
++    owner?[owner baseWritingDirection]:NSWritingDirectionNatural);
++  BOOL arrow=(selected||hover)&&ends==3&&[owner nxsHasTokenMenu:_tokenObject];
++  NSInteger state=selected?2:hover?1:0;
++  GSTheme *theme=owner?[owner nxsTokenTheme]:
++    (GSTokenDrawingDragImage?[[GSTheme theme] selectedTokenThemeForCell:nil]:nil);
++  NSColor *ink=selected?[NSColor whiteColor]:([owner textColor]?:[NSColor controlTextColor]);
++  if (theme&&view&&[view window]&&!GSTokenDrawingDragImage&&[theme drawTokenAttachment:frame inView:view state:state joined:ends menu:arrow
++        caption:_tokenCaption font:[self font] ink:ink]) return;
++
++  [NSGraphicsContext saveGraphicsState];
++  NSRectClip(frame);
++  BOOL flipped=!view||[view isFlipped];
++  NSRect shape=NSMakeRect(round(NSMinX(frame)+4),round(NSMinY(frame)+(flipped?1:0)),
++     MAX(0,NSWidth(frame)-6),MAX(0,NSHeight(frame)-1));
++  NSColor *edge=theme?(hover?[NSColor colorWithDeviceRed:109./255 green:149./255 blue:224./255 alpha:1]:
++     [NSColor colorWithDeviceRed:164./255 green:189./255 blue:236./255 alpha:1]):
++     (hover?[NSColor selectedControlColor]:[NSColor controlShadowColor]);
++  NSColor *face=theme?(hover?[NSColor colorWithDeviceRed:187./255 green:206./255 blue:241./255 alpha:1]:
++     [NSColor colorWithDeviceRed:222./255 green:231./255 blue:248./255 alpha:1]):
++     (hover?[NSColor alternateSelectedControlColor]:[NSColor controlHighlightColor]);
++  if (selected)
++    fillToken(shape,frame,ends,theme?[NSColor colorWithDeviceRed:89./255 green:139./255 blue:236./255 alpha:1]:
++        [NSColor selectedControlColor]);
++  else
++    {
++      fillToken(shape,frame,ends,edge);
++      fillToken(NSInsetRect(shape,1,1),frame,ends,face);
++    }
++  NSDictionary *attributes=@{NSFontAttributeName:[self font],NSForegroundColorAttributeName:ink};
++  NSSize textSize=[_tokenCaption sizeWithAttributes:attributes];
++  CGFloat top=NSMidY(shape)-textSize.height/2.;
++  [_tokenCaption drawInRect:NSMakeRect(NSMinX(shape)+14,top,textSize.width+1,textSize.height+1) withAttributes:attributes];
++  if (arrow)
++    {
++      CGFloat x=NSMaxX(shape)-9,y=NSMidY(shape);
++      NSBezierPath *path=[NSBezierPath bezierPath];
++      [path moveToPoint:NSMakePoint(x-3,y-1)];
++      [path lineToPoint:NSMakePoint(x+3,y-1)];
++      [path lineToPoint:NSMakePoint(x,y+(flipped?2:-2))];
++      [path closePath];
++      [ink set];[path fill];
++    }
++  [NSGraphicsContext restoreGraphicsState];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  [self drawWithFrame:frame inView:view characterIndex:NSNotFound layoutManager:nil];
++}
++@end
++
++@implementation GSTokenLayoutManager
++- (void)setTokenOwner:(NSTokenFieldCell *)owner { _owner=owner; }
++- (NSTokenFieldCell *)tokenOwner { return _owner; }
++
++- (void)drawBackgroundForGlyphRange:(NSRange)range atPoint:(NSPoint)origin
++{
++  // The attachment paints its own token selection. Ordinary text keeps the
++  // text system's real selection rectangles and background attributes.
++  NSUInteger first=range.location,end=NSMaxRange(range);
++  for (NSUInteger glyph=first;glyph<end;glyph++)
++    {
++      NSUInteger character=[self characterIndexForGlyphAtIndex:glyph];
++      if (!tokenAt([self textStorage],character)) continue;
++      if (glyph>first)
++        [super drawBackgroundForGlyphRange:NSMakeRange(first,glyph-first) atPoint:origin];
++      first=glyph+1;
++    }
++  if (first<end) [super drawBackgroundForGlyphRange:NSMakeRange(first,end-first) atPoint:origin];
++}
++@end
++
++static BOOL separatorAt(NSString *text,NSUInteger index,NSCharacterSet *charset)
++{
++  return index<[text length]&&[charset characterIsMember:[text characterAtIndex:index]];
++}
++
++static BOOL tokenTextMatches(NSString *text,NSRange range,NSString *expected)
++{
++  return range.location<=[text length]&&range.length<=[text length]-range.location&&
++    [[text substringWithRange:range] isEqual:expected];
++}
++
++static NSRect attachmentRect(NSLayoutManager *layout, NSUInteger index, NSPoint origin)
++{
++  if (index >= [[layout textStorage] length]) return NSZeroRect;
++  NSUInteger glyph=[layout glyphRangeForCharacterRange:NSMakeRange(index,1) actualCharacterRange:NULL].location;
++  NSRect line=[layout lineFragmentRectForGlyphAtIndex:glyph effectiveRange:NULL];
++  NSPoint position=[layout locationForGlyphAtIndex:glyph];
++  NSSize size=[layout attachmentSizeForGlyphAtIndex:glyph];
++  if (size.width<=0||size.height<=0) return NSZeroRect;
++  return NSMakeRect(origin.x+line.origin.x+position.x,
++    origin.y+line.origin.y+position.y-size.height,size.width,size.height);
++}
++
++static NSUInteger tokenAtPoint(NSLayoutManager *layout,NSTextContainer *container,NSPoint origin,NSPoint point)
++{
++  NSPoint local=NSMakePoint(point.x-origin.x,point.y-origin.y);
++  if ([[layout textStorage] length]==0) return NSNotFound;
++  NSUInteger glyph=[layout glyphIndexForPoint:local inTextContainer:container fractionOfDistanceThroughGlyph:NULL];
++  if (glyph>=[layout numberOfGlyphs]) return NSNotFound;
++  NSUInteger index=[layout characterIndexForGlyphAtIndex:glyph];
++  if (!tokenAt([layout textStorage],index)) return NSNotFound;
++  NSRect frame=attachmentRect(layout,index,origin);
++  NSRect hit=NSMakeRect(NSMinX(frame)+4,NSMinY(frame),MAX(0,NSWidth(frame)-6),NSHeight(frame));
++  return NSPointInRect(point,hit)?index:NSNotFound;
++}
++
++@implementation GSTokenTextView
++
++- (id)initWithFrame:(NSRect)rect
++{
++  if ((self=[super initWithFrame:rect]))
++    {
++      GSTokenLayoutManager *layout=[[GSTokenLayoutManager alloc] init];
++      [[self textContainer] replaceLayoutManager:layout];
++      [layout release];
++      [self setFieldEditor:YES];
++      _hoverIndex=NSNotFound;
++    }
++  return self;
++}
++
++- (void)setTokenOwner:(NSTokenFieldCell *)owner
++{
++  if (_owner&&_owner!=owner&&_completing) [[GSAutocompleteWindow defaultWindow] cancelForTextView:self];
++  [self cancelTokenCompletion];
++  _owner=owner;
++  _hoverIndex=NSNotFound;_completionTabAdvance=NO;
++  [(GSTokenLayoutManager *)[self layoutManager] setTokenOwner:owner];
++}
++- (NSTokenFieldCell *)tokenOwner { return _owner; }
++- (NSUInteger)hoverIndex { return _hoverIndex; }
++
++- (void)dealloc
++{
++  [self cancelTokenCompletion];
++  RELEASE(_tokenDragOwner);
++  RELEASE(_tokenDragSelection);
++  [super dealloc];
++}
++
++- (void)setTypingAttributes:(NSDictionary *)attributes
++{
++  NSMutableDictionary *normal=[NSMutableDictionary dictionaryWithDictionary:attributes ?: @{}];
++  [normal removeObjectForKey:NSAttachmentAttributeName];
++  [normal removeObjectForKey:GSTokenObjectAttribute];
++  [normal removeObjectForKey:GSTokenPlainRunAttribute];
++  [super setTypingAttributes:normal];
++}
++
++- (NSDictionary *)selectedTextAttributes
++{
++  NSDictionary *ordinary=[super selectedTextAttributes];
++  if (![_owner nxsTokenTheme]) return ordinary;
++  NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:ordinary?:@{}];
++  NSColor *color=[[self window] isKeyWindow]?
++    [NSColor colorWithDeviceRed:181./255 green:213./255 blue:1 alpha:1]:
++    [NSColor colorWithDeviceWhite:212./255 alpha:1];
++  [attributes setObject:color forKey:NSBackgroundColorAttributeName];
++  return attributes;
++}
++
++- (void)setSelectedRange:(NSRange)range affinity:(NSSelectionAffinity)affinity stillSelecting:(BOOL)selecting
++{
++  NSRange before=[self selectedRange];
++  [super setSelectedRange:range affinity:affinity stillSelecting:selecting];
++  if (!NSEqualRanges(before,[self selectedRange]))
++    [self setNeedsDisplay:YES];
++}
++
++- (BOOL)shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string
++{
++  // Undoing a paste removes the attachment in a single text transaction.
++  NSUndoManager *undo=[self undoManager];
++  if (!_committing&&!_dragMoving&&![undo isUndoing]&&![undo isRedoing]&&
++      [string length]==0&&range.length==1&&
++      !NSEqualRanges([self selectedRange],range)&&tokenAt([self textStorage],range.location))
++    {
++      // The first deletion selects the attachment only when editing is allowed.
++      // Run the inherited validation without recording a text mutation in undo.
++      NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++      GSTokenAttachmentCell *token=AUTORELEASE([tokenAt([self textStorage],range.location) retain]);
++      BOOL allowsUndo=[self allowsUndo];
++      BOOL allowed;
++      [self setAllowsUndo:NO];
++      @try { allowed=[super shouldChangeTextInRange:range replacementString:string]; }
++      @finally { if (_owner==owner) [self setAllowsUndo:allowsUndo]; }
++      if (allowed&&_owner==owner&&tokenAt([self textStorage],range.location)==token)
++        [self setSelectedRange:range];
++      return NO;
++    }
++  return [super shouldChangeTextInRange:range replacementString:string];
++}
++
++- (BOOL)commitTokens:(BOOL)all
++{
++  if (_committing||!_owner||![self isEditable]||[self hasMarkedText]) return NO;
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  _committing=YES;
++  BOOL changed=NO;
++  NSTextStorage *contents=[self textStorage];
++  NSCharacterSet *separators=[owner tokenizingCharacterSet];
++  NSUInteger index=0;
++  @try
++    {
++      while (index<[contents length])
++        {
++          NSString *string=[contents string];
++          // Existing tokens and plain represented runs are already committed.
++          if (tokenAt(contents,index)) { index++;continue; }
++          NSRange represented;
++          if ([contents attribute:GSTokenObjectAttribute atIndex:index effectiveRange:&represented])
++            { index=NSMaxRange(represented);continue; }
++          NSUInteger start=index;
++          while (index<[string length]&&!separatorAt(string,index,separators)&&
++                 !tokenAt(contents,index)&&![contents attribute:GSTokenObjectAttribute atIndex:index effectiveRange:NULL])
++            index++;
++          BOOL terminated=separatorAt(string,index,separators);
++          if (!all&&!terminated) continue;
++          if (terminated) [owner nxsSetLastSeparator:[string substringWithRange:NSMakeRange(index,1)]];
++          NSRange textRange=NSMakeRange(start,index-start);
++          NSRange replacementRange=NSMakeRange(start,textRange.length+(terminated?1:0));
++          NSString *original=AUTORELEASE([[string substringWithRange:replacementRange] copy]);
++          NSString *text=[string substringWithRange:textRange];
++          id object=[owner nxsRepresentedObjectForTokenizingString:text];
++          if (_owner!=owner||!tokenTextMatches([contents string],replacementRange,original)) break;
++          if (!object) { index=NSMaxRange(replacementRange);continue; }
++          NSUInteger tokenIndex=[[owner nxsTokenObjectsInString:contents range:NSMakeRange(0,start)] count];
++          NSAttributedString *replacement=[owner nxsTokensForObjects:@[object] atIndex:tokenIndex];
++          if (_owner!=owner||!tokenTextMatches([contents string],replacementRange,original)) break;
++          NSRange selection=[self selectedRange];
++          BOOL allowed=[self shouldChangeTextInRange:replacementRange replacementString:[replacement string]];
++          if (_owner!=owner||!tokenTextMatches([contents string],replacementRange,original)) break;
++          if (!allowed) { index=NSMaxRange(replacementRange);continue; }
++          [self replaceCharactersInRange:replacementRange withAttributedString:replacement];
++          [owner nxsRememberRepresentedStrings:replacement];
++          if (_owner!=owner) break;
++          NSUInteger newEnd=start+[replacement length],oldEnd=NSMaxRange(replacementRange);
++          NSInteger delta=(NSInteger)newEnd-(NSInteger)oldEnd;
++          NSUInteger a=selection.location>=oldEnd?(NSUInteger)((NSInteger)selection.location+delta):
++            selection.location>=start?newEnd:selection.location;
++          NSUInteger b=NSMaxRange(selection)>=oldEnd?(NSUInteger)((NSInteger)NSMaxRange(selection)+delta):
++            NSMaxRange(selection)>start?newEnd:NSMaxRange(selection);
++          [self setSelectedRange:NSMakeRange(MIN(a,b),b>=a?b-a:0)];
++          index=newEnd;
++          changed=YES;
++        }
++    }
++  @finally { _committing=NO; }
++  return changed;
++}
++
++- (void)cancelTokenCompletion
++{
++  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(showTokenCompletion) object:nil];
++}
++
++- (void)showTokenCompletion
++{
++  if (!_owner||_completing||[self hasMarkedText]||[[self window] firstResponder]!=self||
++      ![_owner nxsHasCompletions]||![[self window] isKeyWindow]) return;
++  if (![self rangeForUserCompletion].length) return;
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  _completing=YES;_completionTabAdvance=NO;
++  @try
++    {
++      GSAutocompleteWindow *completion=[GSAutocompleteWindow defaultWindow];
++      [completion setReleasedWhenClosed:NO];
++      [super complete:self];
++    }
++  @finally { _completing=NO; }
++  if (_owner!=owner) return;
++  if ([self commitTokens:NO]) [self didChangeText];
++  if (_completionTabAdvance&&_owner)
++    {
++      _completionTabAdvance=NO;
++      NSView *next=[[_owner controlView] nextValidKeyView];
++      if(next) [[self window] makeFirstResponder:next];
++    }
++}
++
++- (void)complete:(id)sender
++{
++  [self showTokenCompletion];
++}
++
++- (void)nxsInvalidateEditedPlainRuns
++{
++  NSMutableAttributedString *storage=[self textStorage];
++  NSUInteger index=0;
++  while (index<[storage length])
++    {
++      NSRange range;
++      NSDictionary *identity=[storage attribute:GSTokenPlainRunAttribute atIndex:index effectiveRange:&range];
++      if (identity)
++        {
++          NSString *expected=[identity isKindOfClass:[NSDictionary class]]?[identity objectForKey:@"text"]:nil;
++          if (!expected||![[[storage string] substringWithRange:range] isEqual:expected])
++            {
++              [storage removeAttribute:GSTokenPlainRunAttribute range:range];
++              [storage removeAttribute:GSTokenObjectAttribute range:range];
++            }
++        }
++      index=NSMaxRange(range);
++    }
++}
++
++- (void)didChangeText
++{
++  if (!_owner) { [super didChangeText];return; }
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  [self cancelTokenCompletion];
++  NSUndoManager *undo=[self undoManager];
++  if (!_completing&&!_committing&&![undo isUndoing]&&![undo isRedoing])
++    {
++      [self nxsInvalidateEditedPlainRuns];
++      [self commitTokens:NO];
++    }
++  if (_owner!=owner) return;
++  [super didChangeText];
++  if (_owner==owner&&!_completing&&!_committing&&[_owner completionDelay]>=0&&[_owner nxsHasCompletions]&&
++      ![self hasMarkedText]&&[self rangeForUserCompletion].length)
++    [self performSelector:@selector(showTokenCompletion) withObject:nil afterDelay:[_owner completionDelay]];
++}
++
++- (void)insertNewline:(id)sender
++{
++  [self cancelTokenCompletion];
++  if ([self commitTokens:YES])
++    [self didChangeText];
++  else
++    [super insertNewline:sender];
++}
++
++- (BOOL)resignFirstResponder
++{
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  [self cancelTokenCompletion];
++  if (_completing) [[GSAutocompleteWindow defaultWindow] cancelForTextView:self];
++  if (_owner!=owner) return YES;
++  if ([self commitTokens:YES]) [self didChangeText];
++  if (_owner!=owner) return YES;
++  BOOL result=[super resignFirstResponder];
++  if (result) _hoverIndex=NSNotFound;
++  return result;
++}
++
++- (NSRange)rangeForUserCompletion
++{
++  NSAttributedString *storage=[self textStorage];
++  NSUInteger end=MIN([self selectedRange].location,[storage length]),start=end;
++  while (start>0&&!tokenAt(storage,start-1)&&
++         ![storage attribute:GSTokenObjectAttribute atIndex:start-1 effectiveRange:NULL]&&
++         !separatorAt([storage string],start-1,[_owner tokenizingCharacterSet])) start--;
++  return NSMakeRange(start,end-start);
++}
++
++- (NSArray *)completionsForPartialWordRange:(NSRange)range indexOfSelectedItem:(NSInteger *)selected
++{
++  NSAttributedString *storage=[self textStorage];
++  if (NSMaxRange(range)>[storage length]) return nil;
++  NSString *partial=[[storage string] substringWithRange:range];
++  NSUInteger index=[[_owner nxsTokenObjectsInString:storage range:NSMakeRange(0,range.location)] count];
++  return [_owner nxsCompletionStrings:partial index:index selected:selected];
++}
++
++- (void)insertCompletion:(NSString *)word forPartialWordRange:(NSRange)range
++                movement:(NSInteger)movement isFinal:(BOOL)final
++{
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSUInteger end=MAX(NSMaxRange(range),NSMaxRange([self selectedRange]));
++  NSTextStorage *storage=[self textStorage];
++  if (!owner||!word||range.location>end||end>[storage length]) return;
++  // Original non-final suggestions preserve the user's case for a
++  // case-insensitively matching prefix. Acceptance inserts the given string.
++  if (!final&&range.length&&[word length]>=range.length)
++    {
++      NSString *typed=[[storage string] substringWithRange:range];
++      if ([word compare:typed options:NSCaseInsensitiveSearch range:NSMakeRange(0,range.length)]==NSOrderedSame)
++        word=[typed stringByAppendingString:[word substringFromIndex:range.length]];
++    }
++  NSRange replacement=NSMakeRange(range.location,end-range.location);
++  NSAttributedString *original=[storage attributedSubstringFromRange:replacement];
++  if (![self shouldChangeTextInRange:replacement replacementString:word]) return;
++  if (_owner!=owner||!tokenContentsMatch(storage,replacement,original)) return;
++  [self replaceCharactersInRange:replacement withString:word];
++  NSUInteger prefix=MIN(range.length,[word length]);
++  if (final||movement==NSCancelTextMovement)
++    [self setSelectedRange:NSMakeRange(range.location+[word length],0)];
++  else
++    [self setSelectedRange:NSMakeRange(range.location+prefix,[word length]-prefix)];
++  if (final&&(movement==NSReturnTextMovement||movement==NSTabTextMovement||
++          (movement==NSOtherTextMovement&&![_owner nxsTokenTheme])))
++    [self commitTokens:YES];
++  if (_owner!=owner) return;
++  if (final&&movement==NSTabTextMovement) _completionTabAdvance=YES;
++  [self didChangeText];
++}
++
++- (NSRect)tokenRect:(NSUInteger)index
++{
++  return attachmentRect([self layoutManager],index,[self textContainerOrigin]);
++}
++
++- (NSUInteger)tokenAtPoint:(NSPoint)point
++{
++  return tokenAtPoint([self layoutManager],[self textContainer],[self textContainerOrigin],point);
++}
++
++- (NSRect)nxsTokenCaretRectInField:(NSView *)field
++{
++  if (!_drawInsertionPointNow||![self shouldDrawInsertionPoint]||![self window]||
++      (_dragTargetLocation==NSNotFound&&![[self window] isKeyWindow])||NSIsEmptyRect(_insertionPointRect)) return NSZeroRect;
++  NSRect rect=[self convertRect:_insertionPointRect toView:field];
++  NSControlSize size=[_owner controlSize];
++  NSFont *font=[_owner font], *system=[NSFont systemFontOfSize:tokenSystemFontSize(size)];
++  if ([_owner nxsUsesFittedTokenField]&&[[font fontName] isEqual:[system fontName]]&&
++      fabs([font pointSize]-[system pointSize])<.01)
++    {
++      CGFloat top=size==NSMiniControlSize?0:1;
++      CGFloat height=size==NSMiniControlSize?11:size==NSSmallControlSize?12:17;
++      rect.origin.y+=[field isFlipped]?top:NSHeight(rect)-height-top;
++      rect.size.height=height;
++    }
++  NSRect visible=[self convertRect:[self visibleRect] toView:field];
++  if (NSMinX(rect)<NSMinX(visible)||NSMinX(rect)>=NSMaxX(visible)) return NSZeroRect;
++  rect.size.width=1;
++  return NSIntersectionRect(rect,visible);
++}
++
++- (void)drawInsertionPointInRect:(NSRect)rect color:(NSColor *)color turnedOn:(BOOL)flag
++{
++  if ([_owner nxsUsesFittedTokenField]) return;
++  [super drawInsertionPointInRect:rect color:color turnedOn:flag];
++}
++
++- (void)setNeedsDisplayInRect:(NSRect)rect avoidAdditionalLayout:(BOOL)avoid
++{
++  [super setNeedsDisplayInRect:rect avoidAdditionalLayout:avoid];
++  if ([_owner nxsUsesFittedTokenField]&&!NSIsEmptyRect(rect))
++    [[_owner controlView] setNeedsDisplay:YES];
++}
++
++- (void)mouseMoved:(NSEvent *)event
++{
++  NSUInteger index=[self tokenAtPoint:[self convertPoint:[event locationInWindow] fromView:nil]];
++  [self nxsSetHoveredToken:index];
++  if (index!=NSNotFound) [[NSCursor arrowCursor] set];
++  else [[NSCursor IBeamCursor] set];
++}
++
++- (void)nxsSetHoveredToken:(NSUInteger)index
++{
++  if (_hoverIndex==index) return;
++  _hoverIndex=index;
++  [self setNeedsDisplay:YES];
++}
++
++- (void)mouseDown:(NSEvent *)event
++{
++  NSPoint point=[self convertPoint:[event locationInWindow] fromView:nil];
++  NSUInteger index=[self tokenAtPoint:point];
++  if (index==NSNotFound||![self isSelectable]) { [super mouseDown:event];return; }
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  GSTokenAttachmentCell *token=AUTORELEASE([tokenAt([self textStorage],index) retain]);
++  if (!owner||!token) return;
++  id object=[token tokenObject];
++  NSRange selected=[self selectedRange];
++  NSRect rect=[self tokenRect:index];
++  if ([event clickCount]==2&&[self isEditable])
++    {
++      NSString *text=[owner nxsEditingString:object];
++      if (_owner!=owner||tokenAt([self textStorage],index)!=token) return;
++      BOOL allowed=text&&[self shouldChangeTextInRange:NSMakeRange(index,1) replacementString:text];
++      if (_owner!=owner||tokenAt([self textStorage],index)!=token) return;
++      if (allowed)
++        {
++          [self replaceCharactersInRange:NSMakeRange(index,1) withString:text];
++          [self setSelectedRange:NSMakeRange(index,[text length])];
++          [self didChangeText];
++          return;
++        }
++    }
++  BOOL menuVisible=(NSLocationInRange(index,selected)||_hoverIndex==index)&&
++    tokenEnds([self textStorage],index,selected,[self layoutManager],[owner baseWritingDirection])==3&&
++    [owner nxsHasTokenMenu:object];
++  if (_owner!=owner||tokenAt([self textStorage],index)!=token) return;
++  NSRect menuRect=NSMakeRect(NSMaxX(rect)-16,NSMinY(rect),14,NSHeight(rect));
++  if (menuVisible&&NSPointInRect(point,menuRect))
++    {
++      NSMenu *menu=[owner nxsTokenMenu:object];
++      if (_owner!=owner||tokenAt([self textStorage],index)!=token) return;
++      if (menu)
++        {
++          [self setSelectedRange:NSMakeRange(index,1)];
++          if (_owner!=owner) return;
++          [NSMenu popUpContextMenu:menu withEvent:event forView:self withFont:[NSFont systemFontOfSize:0]];
++          if (_owner==owner) { _hoverIndex=NSNotFound;[self setNeedsDisplay:YES]; }
++          return;
++        }
++    }
++  BOOL extend=([event modifierFlags]&NSShiftKeyMask)!=0;
++  if (extend)
++    {
++      NSUInteger first=MIN(index,selected.location),last=MAX(index+1,NSMaxRange(selected));
++      [self setSelectedRange:NSMakeRange(first,last-first)];
++    }
++  else if (!NSLocationInRange(index,selected))
++    [self setSelectedRange:NSMakeRange(index,1)];
++  [self displayIfNeeded];
++  NSEvent *next=[[self window] nextEventMatchingMask:NSLeftMouseUpMask|NSLeftMouseDraggedMask
++                untilDate:[NSDate distantFuture] inMode:NSEventTrackingRunLoopMode dequeue:NO];
++  if (_owner!=owner||tokenAt([self textStorage],index)!=token) return;
++  if ([next type]==NSLeftMouseDragged&&[self isEditable])
++    [self dragSelectionWithEvent:event offset:NSZeroSize slideBack:YES];
++  else if ([next type]==NSLeftMouseUp)
++    {
++      [[self window] nextEventMatchingMask:NSLeftMouseUpMask];
++      if (!extend) [self setSelectedRange:NSMakeRange(index,1)];
++    }
++}
++
++- (NSArray *)readablePasteboardTypes { return @[GSTokenPasteboardType,NSStringPboardType]; }
++- (NSArray *)writablePasteboardTypes { return [self readablePasteboardTypes]; }
++
++- (BOOL)writeSelectionToPasteboard:(NSPasteboard *)board types:(NSArray *)types
++{
++  NSRange selected=[self selectedRange];
++  if (!_owner||!selected.length) return NO;
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSArray *objects=[owner nxsTokenObjectsInString:[self textStorage] range:selected];
++  [board declareTypes:@[NSStringPboardType] owner:self];
++  return [owner nxsWriteTokenObjects:objects toPasteboard:board];
++}
++
++- (BOOL)readSelectionFromPasteboard:(NSPasteboard *)board type:(NSString *)type
++{
++  if (![self isEditable]||!_owner) return NO;
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSRange selected=[self selectedRange];
++  NSTextStorage *storage=[self textStorage];
++  NSAttributedString *original=[storage attributedSubstringFromRange:selected];
++  NSArray *objects=[owner nxsReadTokenObjects:board];
++  if (_owner!=owner||![objects count]||!NSEqualRanges(selected,[self selectedRange])||
++      !tokenContentsMatch(storage,selected,original)) return NO;
++  NSUInteger index=[[owner nxsTokenObjectsInString:storage range:NSMakeRange(0,selected.location)] count];
++  NSAttributedString *replacement=[owner nxsTokensForObjects:objects atIndex:index];
++  if (_owner!=owner||!NSEqualRanges(selected,[self selectedRange])||
++      !tokenContentsMatch(storage,selected,original)) return NO;
++  if (![replacement length]||![self shouldChangeTextInRange:selected replacementString:[replacement string]]) return NO;
++  if (_owner!=owner||!NSEqualRanges(selected,[self selectedRange])||
++      !tokenContentsMatch(storage,selected,original)) return NO;
++  [self replaceCharactersInRange:selected withAttributedString:replacement];
++  [owner nxsRememberRepresentedStrings:replacement];
++  if (_owner!=owner) return YES;
++  [self setSelectedRange:NSMakeRange(selected.location+[replacement length],0)];
++  [self didChangeText];
++  return YES;
++}
++
++- (void)copy:(id)sender
++{
++  [self writeSelectionToPasteboard:[NSPasteboard generalPasteboard] types:[self writablePasteboardTypes]];
++}
++
++- (void)cut:(id)sender
++{
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSRange selected=[self selectedRange];
++  if (!owner||![self isEditable]||!selected.length) return;
++  NSAttributedString *original=[[self textStorage] attributedSubstringFromRange:selected];
++  if ([self writeSelectionToPasteboard:[NSPasteboard generalPasteboard] types:[self writablePasteboardTypes]]&&
++      _owner==owner&&NSEqualRanges(selected,[self selectedRange])&&
++      tokenContentsMatch([self textStorage],selected,original))
++    [self delete:sender];
++}
++
++- (void)paste:(id)sender
++{
++  [self readSelectionFromPasteboard:[NSPasteboard generalPasteboard] type:nil];
++}
++
++- (NSDragOperation)draggingSourceOperationMaskForLocal:(BOOL)local
++{
++  return NSDragOperationCopy|NSDragOperationGeneric|NSDragOperationMove;
++}
++
++- (NSDragOperation)dragOperationForDraggingInfo:(id<NSDraggingInfo>)sender type:(NSString *)type
++{
++  NSDragOperation mask=[sender draggingSourceOperationMask];
++  if (![self isEditable]||!type) return NSDragOperationNone;
++  if ([sender draggingSource]==self&&(mask&NSDragOperationMove)) return NSDragOperationMove;
++  if (mask&NSDragOperationCopy) return NSDragOperationCopy;
++  return mask&NSDragOperationGeneric;
++}
++
++- (BOOL)dragSelectionWithEvent:(NSEvent *)event offset:(NSSize)offset slideBack:(BOOL)slideBack
++{
++  NSRange range=[self selectedRange];
++  if (!range.length||_tokenDragOwner||!_owner) return NO;
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSAttributedString *selection=[[self textStorage] attributedSubstringFromRange:range];
++  NSPasteboard *board=[NSPasteboard pasteboardWithName:NSDragPboard];
++  NSImage *image=[self dragImageForSelectionWithEvent:event origin:NULL];
++  if (!image||![self writeSelectionToPasteboard:board types:[self writablePasteboardTypes]]) return NO;
++  if (_owner!=owner||!NSEqualRanges(range,[self selectedRange])||
++      !tokenContentsMatch([self textStorage],range,selection)) return NO;
++  _tokenDragSourceRange=range;
++  _tokenDragOwner=[owner retain];
++  _tokenDragSelection=[selection copy];
++  _tokenDragHandled=NO;
++  NSPoint point=[self convertPoint:[event locationInWindow] fromView:nil];
++  @try { [self dragImage:image at:point offset:offset event:event pasteboard:board source:self slideBack:slideBack]; }
++  @finally
++    {
++      DESTROY(_tokenDragOwner);DESTROY(_tokenDragSelection);_tokenDragHandled=NO;
++    }
++  return YES;
++}
++
++- (void)draggedImage:(NSImage *)image endedAt:(NSPoint)point operation:(NSDragOperation)operation
++{
++  NSTokenFieldCell *source=AUTORELEASE([_tokenDragOwner retain]);
++  NSAttributedString *selection=AUTORELEASE([_tokenDragSelection retain]);
++  NSRange range=_tokenDragSourceRange;
++  BOOL handled=_tokenDragHandled;
++  DESTROY(_tokenDragOwner);DESTROY(_tokenDragSelection);_tokenDragHandled=NO;
++  if (!source||handled||!(operation&(NSDragOperationGeneric|NSDragOperationMove))||
++      ![source isEditable]||![source controlView]) return;
++  NSAttributedString *contents=[source attributedStringValue];
++  if (NSMaxRange(range)>[contents length]||
++      ![[contents attributedSubstringFromRange:range] isEqual:selection]) return;
++  if (source==_owner)
++    {
++      [self setSelectedRange:range];
++      if (_owner==source&&[self shouldChangeTextInRange:range replacementString:@""]&&
++          _owner==source&&tokenContentsMatch([self textStorage],range,selection))
++        {
++          [self replaceCharactersInRange:range withString:@""];
++          [self setSelectedRange:NSMakeRange(range.location,0)];
++          [self didChangeText];
++        }
++    }
++  else
++    {
++      NSMutableAttributedString *remaining=AUTORELEASE([contents mutableCopy]);
++      [remaining deleteCharactersInRange:range];
++      [source nxsStoreTokens:remaining synchronize:YES];
++    }
++}
++
++- (NSImage *)dragImageForSelectionWithEvent:(NSEvent *)event origin:(NSPoint *)origin
++{
++  NSRange range=[self selectedRange];
++  if (!range.length) return nil;
++  NSAttributedString *text=[[self textStorage] attributedSubstringFromRange:range];
++  NSSize size=[text size];
++  if (size.width<=0||size.height<=0) return nil;
++  NSImage *image=AUTORELEASE([[NSImage alloc] initWithSize:size]);
++  [image setFlipped:YES];
++  [image lockFocus];
++  BOOL previous=GSTokenDrawingDragImage;
++  GSTokenDrawingDragImage=YES;
++  @try { [text drawInRect:NSMakeRect(0,0,size.width,size.height)]; }
++  @finally { GSTokenDrawingDragImage=previous;[image unlockFocus]; }
++  if (origin) *origin=[self convertPoint:[event locationInWindow] fromView:nil];
++  return image;
++}
++
++- (BOOL)performDragOperation:(id<NSDraggingInfo>)sender
++{
++  if (![self isEditable]) return NO;
++  NSDragOperation operation=[self dragOperationForDraggingInfo:sender type:GSTokenPasteboardType];
++  if ([sender draggingSource]!=self||_tokenDragOwner!=_owner||
++      !(operation&(NSDragOperationMove|NSDragOperationGeneric))) return [super performDragOperation:sender];
++  NSTokenFieldCell *owner=AUTORELEASE([_owner retain]);
++  NSRange from=[self selectedRange];
++  NSUInteger to=_dragTargetLocation;
++  if (!from.length||to==NSNotFound||(to>=from.location&&to<=NSMaxRange(from))) return NO;
++  NSTextStorage *storage=[self textStorage];
++  if (to>[storage length]) return NO;
++  // Reorder a single attributed interval atomically so a local move preserves
++  // the actual represented objects and the native undo range.
++  NSRange interval=NSMakeRange(MIN(from.location,to),MAX(NSMaxRange(from),to)-MIN(from.location,to));
++  NSAttributedString *original=[storage attributedSubstringFromRange:interval];
++  NSMutableAttributedString *moved=AUTORELEASE([original mutableCopy]);
++  NSRange relative=NSMakeRange(from.location-interval.location,from.length);
++  NSAttributedString *selection=[moved attributedSubstringFromRange:relative];
++  [selection retain];
++  [moved deleteCharactersInRange:relative];
++  NSUInteger destination=to-interval.location-(to>from.location?from.length:0);
++  [moved insertAttributedString:selection atIndex:destination];
++  [selection release];
++  if (![self shouldChangeTextInRange:interval replacementString:[moved string]]) return NO;
++  if (_owner!=owner||!tokenContentsMatch(storage,interval,original)) return NO;
++  _dragMoving=YES;
++  [self replaceCharactersInRange:interval withAttributedString:moved];
++  _dragMoving=NO;
++  _tokenDragHandled=YES;
++  _dragTargetLocation=NSNotFound;
++  [self setSelectedRange:NSMakeRange(interval.location+destination,from.length)];
++  [self didChangeText];
++  return YES;
++}
++@end
++
++/* Tiger uses one specialized field editor for the process. It is reattached
++ * through the standard NSControl editing lifecycle and never shares state
++ * with the ordinary NSTextField field editor. */
++static GSTokenTextView *sharedTokenEditor;
+ 
+ @implementation NSTokenFieldCell
+-+ (void) initialize
+-{
+-  if (self == [NSTokenFieldCell class])
+-    {
+-      [self setVersion: 1];
+-    }
+-}
+-
+-- (void) dealloc
+-{
++
+++ (void)initialize
++{
++  if (self==[NSTokenFieldCell class]) [self setVersion:2];
++}
++
++- (void)nxsInitTokenCell
++{
++  _tokenInitialized=YES;
++  _tokenHoverIndex=NSNotFound;
++  _tokenDragIndex=NSNotFound;
++  _tokenRepresentedStrings=[[NSMutableDictionary alloc] init];
++  tokenStyle=NSDefaultTokenStyle;
++  completionDelay=[[self class] defaultCompletionDelay];
++  ASSIGN(tokenizingCharacterSet,[[self class] defaultTokenizingCharacterSet]);
++  [self setAllowsUndo:YES];
++  [self setWraps:YES];
++  [self setFont:[NSFont systemFontOfSize:tokenSystemFontSize([self controlSize])]];
++}
++
++- (id)initTextCell:(NSString *)string
++{
++  if ((self=[super initTextCell:string])) [self nxsInitTokenCell];
++  return self;
++}
++
++- (id)init
++{
++  if ((self=[self initTextCell:@""])) [self setStringValue:@"Field"];
++  return self;
++}
++
++- (void)dealloc
++{
++  if (_tokenEditor) [(GSTokenTextView *)_tokenEditor setTokenOwner:nil];
+   RELEASE(tokenizingCharacterSet);
++  RELEASE(_tokenLastSeparator);
++  RELEASE(_tokenRepresentedStrings);
+   [super dealloc];
+ }
+ 
+-//
+-// NSCoding protocol
+-//
+-- (void) encodeWithCoder: (NSCoder*)aCoder
+-{
+-  [super encodeWithCoder: aCoder];
+-
+-  if ([aCoder allowsKeyedCoding])
+-    {
++- (id)copyWithZone:(NSZone *)zone
++{
++  NSTokenFieldCell *copy=[super copyWithZone:zone];
++  copy->tokenizingCharacterSet=[tokenizingCharacterSet copyWithZone:zone];
++  copy->_tokenLastSeparator=[_tokenLastSeparator copyWithZone:zone];
++  copy->_tokenRepresentedStrings=[[NSMutableDictionary allocWithZone:zone] init];
++  copy->_tokenEditor=nil;
++  [copy setControlView:nil];
++  copy->_tokenHoverIndex=NSNotFound;
++  copy->_tokenDragIndex=NSNotFound;
++  NSMutableAttributedString *contents=AUTORELEASE([[self attributedStringValue] mutableCopy]);
++  for (NSUInteger index=0;index<[contents length];index++)
++    {
++      GSTokenAttachmentCell *token=tokenAt(contents,index);
++      if (!token) continue;
++      NSTextAttachment *attachment=AUTORELEASE([[NSTextAttachment alloc] init]);
++      GSTokenAttachmentCell *duplicated=[token copyWithZone:zone];
++      [attachment setAttachmentCell:duplicated];
++      [duplicated release];
++      [contents addAttribute:NSAttachmentAttributeName value:attachment range:NSMakeRange(index,1)];
++    }
++  [copy nxsStoreTokens:contents synchronize:NO];
++  [copy nxsRememberRepresentedStrings:contents];
++  return copy;
++}
++
++- (BOOL)nxsEncodesActionConnectionsConditionally
++{
++  // A standalone token cell archives its values without pulling in its live
++  // control or action target. An archived owner reconnects it on decode.
++  return YES;
++}
++
++- (void)encodeWithCoder:(NSCoder *)coder
++{
++  [super encodeWithCoder:coder];
++  if ([coder allowsKeyedCoding])
++    {
++      [coder encodeInteger:tokenStyle forKey:@"NSTokenStyle"];
++      [coder encodeDouble:completionDelay forKey:@"NSCompletionDelay"];
++      [coder encodeObject:tokenizingCharacterSet forKey:@"NSTokenizingCharacterSet"];
++      [coder encodeConditionalObject:_tokenDelegate forKey:@"NSDelegate"];
+     }
+   else
+     {
+-    }
+-}
+-
+-- (id) initWithCoder: (NSCoder*)aDecoder
+-{
+-  self = [super initWithCoder: aDecoder];
+- 
+-  if ([aDecoder allowsKeyedCoding])
+-    {
+-    }
++      [coder encodeValueOfObjCType:@encode(NSTokenStyle) at:&tokenStyle];
++      [coder encodeValueOfObjCType:@encode(NSTimeInterval) at:&completionDelay];
++      [coder encodeObject:tokenizingCharacterSet];
++      [coder encodeConditionalObject:_tokenDelegate];
++    }
++}
++
++- (id)initWithCoder:(NSCoder *)coder
++{
++  if (!(self=[super initWithCoder:coder])) return nil;
++  _tokenInitialized=YES;
++  _tokenHoverIndex=NSNotFound;
++  _tokenDragIndex=NSNotFound;
++  if (!_tokenRepresentedStrings) _tokenRepresentedStrings=[[NSMutableDictionary alloc] init];
++  else [_tokenRepresentedStrings removeAllObjects];
++  completionDelay=[[self class] defaultCompletionDelay];
++  tokenStyle=NSDefaultTokenStyle;
++  if ([coder allowsKeyedCoding])
++    {
++      if ([coder containsValueForKey:@"NSCompletionDelay"])
++        completionDelay=[coder decodeDoubleForKey:@"NSCompletionDelay"];
++      tokenStyle=[coder decodeIntegerForKey:@"NSTokenStyle"];
++      [self setTokenizingCharacterSet:[coder decodeObjectForKey:@"NSTokenizingCharacterSet"]];
++      _tokenDelegate=[coder decodeObjectForKey:@"NSDelegate"];
++    }
++  else if ([coder versionForClassName:@"NSTokenFieldCell"]>=2)
++    {
++      [coder decodeValueOfObjCType:@encode(NSTokenStyle) at:&tokenStyle];
++      [coder decodeValueOfObjCType:@encode(NSTimeInterval) at:&completionDelay];
++      [self setTokenizingCharacterSet:[coder decodeObject]];
++      _tokenDelegate=[coder decodeObject];
++    }
++  [self nxsRememberRepresentedStrings:[self nxsStoredTokens]];
++  return self;
++}
++
++- (NSTokenStyle)tokenStyle { return tokenStyle; }
++- (void)setTokenStyle:(NSTokenStyle)style { tokenStyle=style; }
+++ (NSTimeInterval)defaultCompletionDelay { return 0; }
++- (NSTimeInterval)completionDelay { return completionDelay; }
++- (void)setCompletionDelay:(NSTimeInterval)delay
++{
++  completionDelay=delay;
++  if (delay<0) [(GSTokenTextView *)_tokenEditor cancelTokenCompletion];
++}
+++ (NSCharacterSet *)defaultTokenizingCharacterSet
++{ return [NSCharacterSet characterSetWithCharactersInString:@","]; }
++- (void)setTokenizingCharacterSet:(NSCharacterSet *)set
++{ ASSIGNCOPY(tokenizingCharacterSet,set); }
++- (NSCharacterSet *)tokenizingCharacterSet
++{
++  if (!tokenizingCharacterSet) ASSIGN(tokenizingCharacterSet,[[self class] defaultTokenizingCharacterSet]);
++  return tokenizingCharacterSet;
++}
++- (void)setDelegate:(id)delegate { _tokenDelegate=delegate; }
++- (id)delegate { return _tokenDelegate; }
++
++- (NSDictionary *)nxsTokenTextAttributes
++{
++  NSMutableParagraphStyle *paragraph=AUTORELEASE([[NSParagraphStyle defaultParagraphStyle] mutableCopy]);
++  [paragraph setAlignment:[self alignment]];
++  [paragraph setBaseWritingDirection:[self baseWritingDirection]];
++  return @{NSFontAttributeName:[self font] ?: [NSFont systemFontOfSize:13],
++    NSForegroundColorAttributeName:[self textColor] ?: [NSColor controlTextColor],
++    NSParagraphStyleAttributeName:paragraph};
++}
++
++- (NSString *)nxsDisplayString:(id)object
++{
++  NSString *value=[_tokenDelegate respondsToSelector:@selector(tokenFieldCell:displayStringForRepresentedObject:)]?
++    [_tokenDelegate tokenFieldCell:self displayStringForRepresentedObject:object]:object;
++  return [value isKindOfClass:[NSString class]]?value:nil;
++}
++
++- (NSString *)nxsEditingString:(id)object
++{
++  return [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:editingStringForRepresentedObject:)]?
++    [_tokenDelegate tokenFieldCell:self editingStringForRepresentedObject:object]:nil;
++}
++
++- (id)nxsRepresentedObject:(NSString *)text
++{
++  return [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:representedObjectForEditingString:)]?
++    [_tokenDelegate tokenFieldCell:self representedObjectForEditingString:text]:text;
++}
++
++- (id)nxsRepresentedObjectForTokenizingString:(NSString *)text
++{
++  NSString *trimmed=[text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
++  if (![trimmed length]) return text;
++  id object=[self nxsRepresentedObject:trimmed];
++  // Tiger asks for the represented object again with the literal string
++  // when the delegate chooses the plain text style.
++  if ([_tokenDelegate respondsToSelector:@selector(tokenFieldCell:representedObjectForEditingString:)]&&
++      [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:styleForRepresentedObject:)]&&
++      [_tokenDelegate tokenFieldCell:self styleForRepresentedObject:object]==NSPlainTextTokenStyle)
++    object=[self nxsRepresentedObject:text];
++  return object;
++}
++
++- (BOOL)nxsHasTokenMenu:(id)object
++{
++  return [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:hasMenuForRepresentedObject:)]&&
++    [_tokenDelegate tokenFieldCell:self hasMenuForRepresentedObject:object];
++}
++
++- (NSMenu *)nxsTokenMenu:(id)object
++{
++  return [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:menuForRepresentedObject:)]?
++    [_tokenDelegate tokenFieldCell:self menuForRepresentedObject:object]:nil;
++}
++
++- (BOOL)nxsHasCompletions
++{
++  if ([_tokenDelegate isKindOfClass:[NSTokenField class]])
++    return [[_tokenDelegate delegate] respondsToSelector:
++      @selector(tokenField:completionsForSubstring:indexOfToken:indexOfSelectedItem:)];
++  return [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:completionsForSubstring:indexOfToken:indexOfSelectedItem:)]||
++         [_tokenDelegate respondsToSelector:@selector(tokenFieldCell:completionsForSubstring:indexOfToken:)];
++}
++
++- (NSArray *)nxsCompletionStrings:(NSString *)text index:(NSUInteger)index selected:(NSInteger *)selected
++{
++  if (![self nxsHasCompletions]) return nil;
++  NSArray *objects;
++  if ([_tokenDelegate respondsToSelector:@selector(tokenFieldCell:completionsForSubstring:indexOfToken:indexOfSelectedItem:)])
++    objects=[_tokenDelegate tokenFieldCell:self completionsForSubstring:text indexOfToken:index indexOfSelectedItem:selected];
++  else objects=[_tokenDelegate tokenFieldCell:self completionsForSubstring:text indexOfToken:index];
++  NSMutableArray *result=[NSMutableArray array];
++  for (id value in objects)
++    {
++      // Tiger's one-column completion controller cannot size nested rows.
++      // Keep the typed text and cancel this unsupported list without raising.
++      if ([self nxsTokenTheme]&&![value isKindOfClass:[NSString class]]) return nil;
++      id title=[value isKindOfClass:[NSArray class]]?[value firstObject]:value;
++      if ([title isKindOfClass:[NSString class]]) [result addObject:value];
++    }
++  if (selected&&*selected>=0&&(NSUInteger)*selected>=[result count]) *selected=-1;
++  return result;
++}
++
++- (NSAttributedString *)nxsTokensForObjects:(NSArray *)objects atIndex:(NSUInteger)index
++{
++  if ([objects count]&&[_tokenDelegate respondsToSelector:@selector(tokenFieldCell:shouldAddObjects:atIndex:)])
++    objects=[_tokenDelegate tokenFieldCell:self shouldAddObjects:objects atIndex:index];
++  NSMutableAttributedString *result=AUTORELEASE([[NSMutableAttributedString alloc] initWithString:@""]);
++  for (id object in objects)
++    {
++      NSString *title=[self nxsDisplayString:object]?:@"";
++      NSTokenStyle style=[_tokenDelegate respondsToSelector:@selector(tokenFieldCell:styleForRepresentedObject:)]?
++        [_tokenDelegate tokenFieldCell:self styleForRepresentedObject:object]:tokenStyle;
++      NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:[self nxsTokenTextAttributes]];
++      if (style==NSPlainTextTokenStyle)
++        {
++          NSString *plain=[title stringByAppendingString:[self nxsSeparator]];
++          if (![plain length]) continue;
++          [attributes setObject:object forKey:GSTokenObjectAttribute];
++          [attributes setObject:@{@"identity":[[NSProcessInfo processInfo] globallyUniqueString],
++                                   @"text":plain,@"display":title}
++                         forKey:GSTokenPlainRunAttribute];
++          [result appendAttributedString:AUTORELEASE([[NSAttributedString alloc]
++             initWithString:plain attributes:attributes])];
++        }
++      else if ([title length])
++        {
++          NSTextAttachment *attachment=AUTORELEASE([[NSTextAttachment alloc] init]);
++          GSTokenAttachmentCell *cell=AUTORELEASE([[GSTokenAttachmentCell alloc] initWithObject:object
++             caption:title font:[self font] size:[self controlSize]]);
++          [attachment setAttachmentCell:cell];
++          [attributes setObject:attachment forKey:NSAttachmentAttributeName];
++          if ([_tokenDelegate respondsToSelector:@selector(tokenFieldCell:tooltipStringForRepresentedObject:)])
++            {
++              NSString *tip=[_tokenDelegate tokenFieldCell:self tooltipStringForRepresentedObject:object];
++              if ([tip isKindOfClass:[NSString class]]&&[tip length]) [attributes setObject:tip forKey:NSToolTipAttributeName];
++            }
++          unichar marker=NSAttachmentCharacter;
++          NSString *text=[NSString stringWithCharacters:&marker length:1];
++          [result appendAttributedString:AUTORELEASE([[NSAttributedString alloc] initWithString:text attributes:attributes])];
++        }
++    }
++  return result;
++}
++
++- (NSString *)nxsSeparator { return _tokenLastSeparator?:@""; }
++- (void)nxsSetLastSeparator:(NSString *)separator
++{
++  ASSIGNCOPY(_tokenLastSeparator,separator);
++}
++
++- (void)nxsRememberRepresentedStrings:(NSAttributedString *)text
++{
++  NSString *string=[text string];
++  NSCharacterSet *separators=[self tokenizingCharacterSet];
++  for (NSUInteger index=0;index<[text length];index++)
++    {
++      GSTokenAttachmentCell *token=tokenAt(text,index);
++      if (token)
++        {
++          if ([token tokenObject]&&[[token tokenCaption] length])
++            [_tokenRepresentedStrings setObject:[token tokenObject] forKey:[token tokenCaption]];
++          continue;
++        }
++      NSRange plainRange;
++      NSDictionary *run=[text attribute:GSTokenPlainRunAttribute atIndex:index effectiveRange:&plainRange];
++      id represented=[text attribute:GSTokenObjectAttribute atIndex:index effectiveRange:NULL];
++      if (!run||!represented||![run isKindOfClass:[NSDictionary class]]) continue;
++      NSString *expected=[run objectForKey:@"text"];
++      if (expected&&[[string substringWithRange:plainRange] isEqual:expected])
++        {
++          NSString *title=[run objectForKey:@"display"];
++          if (!title) title=[expected stringByTrimmingCharactersInSet:separators];
++          if ([title length]) [_tokenRepresentedStrings setObject:represented forKey:title];
++        }
++      index=NSMaxRange(plainRange)-1;
++    }
++}
++
++- (NSArray *)nxsTokenObjectsInString:(NSAttributedString *)text range:(NSRange)range
++{
++  if (range.location>[text length]||range.length>[text length]-range.location) return @[];
++  NSMutableArray *objects=[NSMutableArray array];
++  NSString *string=[text string];
++  NSCharacterSet *separators=[self tokenizingCharacterSet];
++  NSUInteger index=range.location,end=NSMaxRange(range);
++  while (index<end)
++    {
++      GSTokenAttachmentCell *token=tokenAt(text,index);
++      if (token)
++        {
++          if ([token tokenObject]) [objects addObject:[token tokenObject]];
++          index++;
++          continue;
++        }
++      NSUInteger first=index;
++      // Tiger's object-value scanner includes the terminating separator
++      // in a plain text value and preserves its whitespace.
++      while (index<end&&!tokenAt(text,index))
++        {
++          BOOL terminated=separatorAt(string,index,separators);
++          index++;
++          if (terminated) break;
++        }
++      NSString *word=[string substringWithRange:NSMakeRange(first,index-first)];
++      [objects addObject:[_tokenRepresentedStrings objectForKey:word]?:word];
++    }
++  return objects;
++}
++
++- (NSAttributedString *)nxsStoredTokens
++{
++  if (_cell.contents_is_attributed_string&&_contents) return _contents;
++  return AUTORELEASE([[NSAttributedString alloc] initWithString:_contents?:@"" attributes:[self nxsTokenTextAttributes]]);
++}
++
++- (void)nxsStoreTokens:(NSAttributedString *)text synchronize:(BOOL)synchronize
++{
++  if (!text) text=AUTORELEASE([[NSAttributedString alloc] initWithString:@""]);
++  // The native field editor and static display use the same attributed data.
++  // Bypass NSActionCell validation during synchronization to avoid resetting
++  // an in-progress selection and calling the delegate recursively.
++  ASSIGN(_object_value,text);
++  ASSIGN(_contents,text);
++  _cell.contents_is_attributed_string=YES;
++  _cell.has_valid_object_value=YES;
++  if (synchronize&&_tokenEditor)
++    {
++      GSTokenTextView *editor=_tokenEditor;
++      NSRange selection=[editor selectedRange];
++      [[editor textStorage] setAttributedString:text];
++      NSUInteger first=MIN(selection.location,[text length]),last=MIN(NSMaxRange(selection),[text length]);
++      [editor setSelectedRange:NSMakeRange(first,last-first)];
++    }
++  if ([self controlView]) [[self controlView] setNeedsDisplay:YES];
++}
++
++- (void)setObjectValue:(id)value
++{
++  if (!_tokenInitialized) { [super setObjectValue:value];return; }
++  [_tokenRepresentedStrings removeAllObjects];
++  NSAttributedString *text=nil;
++  if ([value isKindOfClass:[NSArray class]]) text=[self nxsTokensForObjects:value atIndex:0];
++  else if ([value isKindOfClass:[NSAttributedString class]]) text=value;
++  else if (!value||[value isKindOfClass:[NSString class]])
++    text=AUTORELEASE([[NSAttributedString alloc] initWithString:value?:@"" attributes:[self nxsTokenTextAttributes]]);
++  if (text)
++    {
++      [self nxsRememberRepresentedStrings:text];
++      [self nxsStoreTokens:text synchronize:YES];
++    }
++}
++
++- (id)objectValue
++{
++  if (!_tokenInitialized) return [super objectValue];
++  NSAttributedString *text=_tokenEditor?[(GSTokenTextView *)_tokenEditor textStorage]:[self nxsStoredTokens];
++  return [self nxsTokenObjectsInString:text range:NSMakeRange(0,[text length])];
++}
++
++- (void)setStringValue:(NSString *)value
++{
++  if (!_tokenInitialized) [super setStringValue:value];
++  else [self setObjectValue:value];
++}
++
++- (NSString *)stringValue
++{
++  if (!_tokenInitialized) return [super stringValue];
++  return _tokenEditor?[(GSTokenTextView *)_tokenEditor string]:[[self nxsStoredTokens] string];
++}
++
++- (void)setAttributedStringValue:(NSAttributedString *)text
++{
++  if (!_tokenInitialized) [super setAttributedStringValue:text];
+   else
+     {
+-    }
+-
+-  return self;
+-}
+-// Style...
+-- (NSTokenStyle)tokenStyle
+-{
+-  return tokenStyle;
+-}
+-
+-- (void)setTokenStyle:(NSTokenStyle)style
+-{
+-  tokenStyle = style;
+-}
+-
+-// Completion delay...
+-+ (NSTimeInterval)defaultCompletionDelay
+-{
+-  return 0;
+-}
+-
+-- (NSTimeInterval)completionDelay
+-{
+-  return completionDelay;
+-}
+-
+-- (void)setCompletionDelay:(NSTimeInterval)delay
+-{
+-  completionDelay = delay;
+-}
+-
+-// Character set...
+-+ (NSCharacterSet *)defaultTokenizingCharacterSet
+-{
+-  return [NSCharacterSet characterSetWithCharactersInString: @","];
+-}
+-
+-- (void)setTokenizingCharacterSet:(NSCharacterSet *)characterSet
+-{
+-  ASSIGN(tokenizingCharacterSet, characterSet);
+-}
+-
+-- (NSCharacterSet *)tokenizingCharacterSet
+-{
+-  return tokenizingCharacterSet;
++      [_tokenRepresentedStrings removeAllObjects];
++      [self nxsRememberRepresentedStrings:text];
++      [self nxsStoreTokens:text synchronize:YES];
++    }
++}
++
++- (NSAttributedString *)attributedStringValue
++{
++  if (!_tokenInitialized) return [super attributedStringValue];
++  return _tokenEditor?AUTORELEASE([[(GSTokenTextView *)_tokenEditor textStorage] copy]):[self nxsStoredTokens];
++}
++
++- (void)nxsUpdateTokenFonts
++{
++  if (!_tokenInitialized) return;
++  NSMutableAttributedString *text=AUTORELEASE([[self attributedStringValue] mutableCopy]);
++  NSFont *font=[self font];
++  if (font&&[text length])
++    [text addAttribute:NSFontAttributeName value:font range:NSMakeRange(0,[text length])];
++  for (NSUInteger index=0;index<[text length];index++)
++    [tokenAt(text,index) setTokenFont:font size:[self controlSize]];
++  [self nxsStoreTokens:text synchronize:YES];
++}
++
++- (void)setFont:(NSFont *)font
++{
++  [super setFont:font];
++  [self nxsUpdateTokenFonts];
++}
++
++- (void)nxsUpdateParagraphs
++{
++  if (!_tokenInitialized) return;
++  NSMutableAttributedString *text=AUTORELEASE([[self attributedStringValue] mutableCopy]);
++  NSUInteger index=0;
++  while (index<[text length])
++    {
++      NSRange range;
++      NSParagraphStyle *prior=[text attribute:NSParagraphStyleAttributeName atIndex:index effectiveRange:&range];
++      NSMutableParagraphStyle *style=AUTORELEASE([(prior?:[NSParagraphStyle defaultParagraphStyle]) mutableCopy]);
++      [style setAlignment:[self alignment]];
++      [style setBaseWritingDirection:[self baseWritingDirection]];
++      [text addAttribute:NSParagraphStyleAttributeName value:style range:range];
++      index=NSMaxRange(range);
++    }
++  [self nxsStoreTokens:text synchronize:YES];
++}
++
++- (void)setAlignment:(NSTextAlignment)alignment
++{
++  [super setAlignment:alignment];
++  [self nxsUpdateParagraphs];
++}
++
++- (void)setBaseWritingDirection:(NSWritingDirection)direction
++{
++  [super setBaseWritingDirection:direction];
++  [self nxsUpdateParagraphs];
++}
++
++- (void)setTextColor:(NSColor *)color
++{
++  [super setTextColor:color];
++  if (!_tokenInitialized) return;
++  NSMutableAttributedString *text=AUTORELEASE([[self attributedStringValue] mutableCopy]);
++  if ([text length]) [text addAttribute:NSForegroundColorAttributeName value:color?:[NSColor controlTextColor] range:NSMakeRange(0,[text length])];
++  [self nxsStoreTokens:text synchronize:YES];
++}
++
++- (void)setControlSize:(NSControlSize)size
++{
++  NSControlSize before=[self controlSize];
++  CGFloat oldDefault=tokenSystemFontSize(before);
++  BOOL defaultFont=fabs([[self font] pointSize]-oldDefault)<.01;
++  [super setControlSize:size];
++  if (defaultFont) [self setFont:[NSFont systemFontOfSize:tokenSystemFontSize(size)]];
++  else [self nxsUpdateTokenFonts];
++}
++
++- (BOOL)nxsPrepareTokenEditor
++{
++  NSTokenFieldCell *previous=[sharedTokenEditor tokenOwner];
++  if (!previous||previous==self) return YES;
++  NSWindow *oldWindow=[sharedTokenEditor window];
++  if ([oldWindow firstResponder]==sharedTokenEditor&&![oldWindow makeFirstResponder:nil]) return NO;
++  if ([sharedTokenEditor superview])
++    {
++      NSControl *oldControl=(NSControl *)[previous controlView];
++      [oldControl validateEditing];
++      [oldControl abortEditing];
++    }
++  return [sharedTokenEditor tokenOwner]==nil;
++}
++
++- (NSText *)nxsSharedTokenEditor:(BOOL)create
++{
++  if (!create) return [sharedTokenEditor tokenOwner]==self?sharedTokenEditor:nil;
++  if (![self nxsPrepareTokenEditor]) return nil;
++  if (!sharedTokenEditor) sharedTokenEditor=[[GSTokenTextView alloc] initWithFrame:NSZeroRect];
++  return sharedTokenEditor;
++}
++
++- (BOOL)allowsEditingTextAttributes { return YES; }
++
++- (NSText *)setUpFieldEditorAttributes:(NSText *)editor
++{
++  GSTokenTextView *token=(GSTokenTextView *)[self nxsSharedTokenEditor:YES];
++  if (!token) return nil;
++  [super setUpFieldEditorAttributes:token];
++  [token setTokenOwner:self];
++  [token setRichText:YES]; // tokens are true atomic text attachments
++  [token setUsesFontPanel:NO];[token setUsesRuler:NO];
++  [token setImportsGraphics:[self importsGraphics]];
++  [token setDrawsBackground:NO];
++  [token setAllowsUndo:[self allowsUndo]];
++  [token setSmartInsertDeleteEnabled:NO];
++  [token setInsertionPointColor:[NSColor blackColor]];
++  [token setTextContainerInset:NSZeroSize];
++  [[token textContainer] setLineFragmentPadding:2];
++  _tokenEditor=token;
++  return token;
++}
++
++- (void)_updateFieldEditor:(NSText *)editor
++{
++  if (![editor isKindOfClass:[GSTokenTextView class]]) { [super _updateFieldEditor:editor];return; }
++  NSTextContainer *container=[(GSTokenTextView *)editor textContainer];
++  NSSize size=[container containerSize];
++  size.height=9000000;
++  [container setContainerSize:size];
++  [[(GSTokenTextView *)editor textStorage] setAttributedString:[self nxsStoredTokens]];
++}
++
++- (void)endEditing:(NSText *)editor
++{
++  if (editor==_tokenEditor)
++    {
++      [_tokenEditor setTokenOwner:nil];
++      _tokenEditor=nil;
++      _tokenHoverIndex=NSNotFound;
++      _tokenDragIndex=NSNotFound;
++    }
++  [super endEditing:editor];
++}
++
++- (GSTheme *)nxsTokenTheme
++{
++  return [[GSTheme theme] selectedTokenThemeForCell:self];
++}
++
++- (BOOL)nxsUsesFittedTokenField
++{
++  return [[self nxsTokenTheme] tokenFieldUsesSquareSurface:self];
++}
++- (NSUInteger)nxsHoveredToken { return _tokenHoverIndex; }
++- (void)nxsSetHoveredToken:(NSUInteger)index
++{
++  if (_tokenHoverIndex!=index)
++    {
++      _tokenHoverIndex=index;
++      [[self controlView] setNeedsDisplay:YES];
++    }
++}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  if (![self nxsTokenTheme]) return [super drawingRectForBounds:bounds];
++  return NSInsetRect(bounds,2,2);
++}
++
++- (NSRect)titleRectForBounds:(NSRect)bounds
++{
++  return [self nxsTokenTheme]?[self drawingRectForBounds:bounds]:[super titleRectForBounds:bounds];
++}
++
++- (GSTokenLayoutManager *)nxsLayoutForBounds:(NSRect)bounds
++{
++  NSAttributedString *text=[self nxsStoredTokens];
++  NSTextStorage *storage=AUTORELEASE([[NSTextStorage alloc] initWithAttributedString:text]);
++  GSTokenLayoutManager *layout=AUTORELEASE([[GSTokenLayoutManager alloc] init]);
++  NSTextContainer *container=AUTORELEASE([[NSTextContainer alloc] initWithContainerSize:
++    NSMakeSize(MAX(1,NSWidth(bounds)),9000000)]);
++  [container setLineFragmentPadding:2];
++  [storage addLayoutManager:layout];
++  [layout addTextContainer:container];
++  [layout setTokenOwner:self];
++  [layout ensureLayoutForTextContainer:container];
++  return layout;
++}
++
++- (NSUInteger)nxsDragIndex { return _tokenDragIndex; }
++
++- (void)nxsSetDragIndex:(NSUInteger)index
++{
++  if (_tokenDragIndex!=index)
++    {
++      _tokenDragIndex=index;
++      [[self controlView] setNeedsDisplay:YES];
++    }
++}
++
++- (NSUInteger)nxsInsertionIndexAtPoint:(NSPoint)point bounds:(NSRect)bounds
++{
++  GSTokenTextView *editor=_tokenEditor;
++  NSRect title=[self titleRectForBounds:bounds];
++  GSTokenLayoutManager *layout=editor?(GSTokenLayoutManager *)[editor layoutManager]:[self nxsLayoutForBounds:title];
++  NSTextContainer *container=[[layout textContainers] firstObject];
++  NSPoint origin=editor?[editor textContainerOrigin]:title.origin;
++  if (editor) point=[editor convertPoint:point fromView:[self controlView]];
++  NSPoint local=NSMakePoint(point.x-origin.x,point.y-origin.y);
++  CGFloat fraction=0;
++  NSUInteger glyph=[layout glyphIndexForPoint:local inTextContainer:container fractionOfDistanceThroughGlyph:&fraction];
++  NSUInteger length=[[layout textStorage] length];
++  if (glyph>=[layout numberOfGlyphs]) return length;
++  NSUInteger index=[layout characterIndexForGlyphAtIndex:glyph];
++  return MIN(length,index+(fraction>=.5));
++}
++
++- (NSRect)nxsDragCaretRectForBounds:(NSRect)bounds
++{
++  GSTokenTextView *editor=_tokenEditor;
++  NSUInteger length=editor?[[editor textStorage] length]:[[self nxsStoredTokens] length];
++  if (_tokenDragIndex==NSNotFound||_tokenDragIndex>length) return NSZeroRect;
++  NSRect title=[self titleRectForBounds:bounds];
++  GSTokenLayoutManager *layout=editor?(GSTokenLayoutManager *)[editor layoutManager]:[self nxsLayoutForBounds:title];
++  NSTextContainer *container=[[layout textContainers] firstObject];
++  NSPoint origin=editor?[editor textContainerOrigin]:title.origin;
++  NSRect rect=[layout insertionPointRectForCharacterIndex:_tokenDragIndex inTextContainer:container];
++  rect.origin.x+=origin.x;rect.origin.y+=origin.y;rect.size.width=1;
++  if (editor) rect=[[self controlView] convertRect:rect fromView:editor];
++  return NSIntersectionRect(rect,bounds);
++}
++
++- (void)drawInteriorWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if (_cell.in_editing) { [super drawInteriorWithFrame:frame inView:view];return; }
++  NSRect title=[self titleRectForBounds:frame];
++  if ([[self nxsStoredTokens] length]==0) { [super drawInteriorWithFrame:frame inView:view];return; }
++  if (NSIsEmptyRect(title)) return;
++  GSTokenLayoutManager *layout=[self nxsLayoutForBounds:title];
++  NSTextContainer *container=[[layout textContainers] firstObject];
++  NSRange glyphs=[layout glyphRangeForTextContainer:container];
++  [NSGraphicsContext saveGraphicsState];
++  NSRectClip(title);
++  [layout drawBackgroundForGlyphRange:glyphs atPoint:title.origin];
++  [layout drawGlyphsForGlyphRange:glyphs atPoint:title.origin];
++  [NSGraphicsContext restoreGraphicsState];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[self nxsTokenTheme];
++  if (_tokenEditor)
++    {
++      NSClipView *clip=(NSClipView *)[(GSTokenTextView *)_tokenEditor superview];
++      BOOL fitted=[self nxsUsesFittedTokenField];
++      if ([clip isKindOfClass:[NSClipView class]]) [clip setDrawsBackground:!fitted];
++      [_tokenEditor setDrawsBackground:!fitted&&[self drawsBackground]];
++    }
++  if (theme&&[theme drawTokenField:self frame:frame view:view])
++    [self drawInteriorWithFrame:frame inView:view];
++  else
++    {
++      [super drawWithFrame:frame inView:view];
++      NSRect marker=[self nxsDragCaretRectForBounds:frame];
++      if (!NSIsEmptyRect(marker)) { [[NSColor blackColor] set];NSRectFill(marker); }
++    }
++}
++
++- (BOOL)isOpaque
++{
++  return [self nxsTokenTheme]?NO:[super isOpaque];
++}
++
++- (NSRect)nxsTokenRectAtCharacterIndex:(NSUInteger)index inBounds:(NSRect)bounds
++{
++  if (_tokenEditor)
++    {
++      GSTokenTextView *editor=_tokenEditor;
++      return [[self controlView] convertRect:[editor tokenRect:index] fromView:editor];
++    }
++  NSRect title=[self titleRectForBounds:bounds];
++  GSTokenLayoutManager *layout=[self nxsLayoutForBounds:title];
++  return attachmentRect(layout,index,title.origin);
++}
++
++- (NSRect)nxsTokenTextRectForRange:(NSRange)range bounds:(NSRect)bounds
++{
++  GSTokenTextView *editor=_tokenEditor;
++  NSAttributedString *storage=editor?[editor textStorage]:[self nxsStoredTokens];
++  if (range.location==NSNotFound||NSMaxRange(range)>[storage length]||!range.length) return NSZeroRect;
++  NSRect title=[self titleRectForBounds:bounds];
++  GSTokenLayoutManager *layout=editor?(GSTokenLayoutManager *)[editor layoutManager]:[self nxsLayoutForBounds:title];
++  NSPoint origin=editor?[editor textContainerOrigin]:title.origin;
++  NSTextContainer *container=[[layout textContainers] firstObject];
++  [layout ensureLayoutForTextContainer:container];
++  NSRect result=NSZeroRect;
++  NSUInteger start=range.location,end=NSMaxRange(range);
++  while (start<end)
++    {
++      NSRect rect;
++      if (tokenAt(storage,start))
++        {
++          rect=attachmentRect(layout,start,origin);
++          start++;
++        }
++      else
++        {
++          NSUInteger first=start++;
++          while (start<end&&!tokenAt(storage,start)) start++;
++          NSRange glyphs=[layout glyphRangeForCharacterRange:NSMakeRange(first,start-first) actualCharacterRange:NULL];
++          rect=[layout boundingRectForGlyphRange:glyphs inTextContainer:container];
++          rect.origin.x+=origin.x;rect.origin.y+=origin.y;
++        }
++      result=NSIsEmptyRect(result)?rect:NSUnionRect(result,rect);
++    }
++  if (editor) result=[[self controlView] convertRect:result fromView:editor];
++  return NSIntersectionRect(result,bounds);
++}
++
++- (NSUInteger)nxsTokenAtPoint:(NSPoint)point bounds:(NSRect)bounds
++{
++  if (_tokenEditor)
++    return [_tokenEditor tokenAtPoint:[_tokenEditor convertPoint:point fromView:[self controlView]]];
++  NSRect title=[self titleRectForBounds:bounds];
++  GSTokenLayoutManager *layout=[self nxsLayoutForBounds:title];
++  return tokenAtPoint(layout,[[layout textContainers] firstObject],title.origin,point);
++}
++
++- (BOOL)nxsWriteTokenObjects:(NSArray *)objects toPasteboard:(NSPasteboard *)board
++{
++  BOOL custom=[_tokenDelegate respondsToSelector:@selector(tokenFieldCell:writeRepresentedObjects:toPasteboard:)]&&
++      (![_tokenDelegate isKindOfClass:[NSTokenField class]]||
++       [[_tokenDelegate delegate] respondsToSelector:@selector(tokenField:writeRepresentedObjects:toPasteboard:)]);
++  if (custom) return [_tokenDelegate tokenFieldCell:self writeRepresentedObjects:objects toPasteboard:board];
++  // The editor declares the public string type before delegate dispatch.
++  // GNUstep requires the default archive type to be added explicitly.
++  [board addTypes:@[GSTokenPasteboardType] owner:_tokenEditor];
++  NSMutableArray *strings=[NSMutableArray array];
++  for (id object in objects)
++    {
++      NSString *string=[self nxsDisplayString:object];
++      if (string) [strings addObject:string];
++    }
++  if ([strings count]!=[objects count]) return NO;
++  NSString *separator=[[self tokenizingCharacterSet] characterIsMember:',']?@", ":@" ";
++  NSString *text=[strings componentsJoinedByString:separator];
++  BOOL written=[board setString:text forType:NSStringPboardType];
++  // Stock token clipboard data archives the represented objects separately
++  // from the public display string. Use Foundation's native object archive.
++  @try
++    {
++      NSData *data=[NSArchiver archivedDataWithRootObject:objects];
++      if (data) written=[board setData:data forType:GSTokenPasteboardType]||written;
++    }
++  @catch (NSException *exception)
++    {
++      // Noncodable objects can still provide application-specific data via
++      // the delegate. Preserve the plain string when available.
++    }
++  return written;
++}
++
++- (NSArray *)nxsReadTokenObjects:(NSPasteboard *)board
++{
++  if ([_tokenDelegate respondsToSelector:@selector(tokenFieldCell:readFromPasteboard:)]&&
++      (![_tokenDelegate isKindOfClass:[NSTokenField class]]||
++       [[_tokenDelegate delegate] respondsToSelector:@selector(tokenField:readFromPasteboard:)]))
++    return [_tokenDelegate tokenFieldCell:self readFromPasteboard:board];
++  id values=nil;
++  if ([[board types] containsObject:GSTokenPasteboardType])
++    {
++      NSData *data=[board dataForType:GSTokenPasteboardType];
++      if (data)
++        @try { values=[NSUnarchiver unarchiveObjectWithData:data]; }
++        @catch (NSException *exception) { values=nil; }
++      if ([values isKindOfClass:[NSArray class]]) return values;
++      @try { values=[board propertyListForType:GSTokenPasteboardType]; }
++      @catch (NSException *exception) { values=nil; }
++      if ([values isKindOfClass:[NSArray class]]) return values;
++    }
++  NSString *string=[board stringForType:NSStringPboardType];
++  if (!string) return nil;
++  values=[string componentsSeparatedByCharactersInSet:[self tokenizingCharacterSet]];
++  NSMutableArray *objects=[NSMutableArray array];
++  for (id value in values)
++    if ([value isKindOfClass:[NSString class]])
++      {
++        NSString *word=[value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
++        id object=[word length]?[self nxsRepresentedObject:word]:nil;
++        if (object) [objects addObject:object];
++      }
++  return objects;
+ }
+ @end
+--- a/Source/GSAutocompleteWindow.h
++++ b/Source/GSAutocompleteWindow.h
+@@ -27,4 +27,5 @@
+ 
+ @class GSAutocompleteView;
++@class NSBox;
+ @class NSArray;
+ @class NSString;
+@@ -41,4 +42,6 @@
+   NSTextView *_textView;
+   GSAutocompleteView *_tableView;
++  NSBox *_completionPanel;
++  BOOL _rectangularPopup, _completionAbove;
+ 
+   //Retained
+@@ -52,4 +55,5 @@
+ - (void) computePosition;
+ - (void) displayForTextView: (NSTextView *)textView;
++- (void) cancelForTextView: (NSTextView *)textView;
+ - (NSArray *) words;
+ 
+--- a/Source/GSAutocompleteWindow.m
++++ b/Source/GSAutocompleteWindow.m
+@@ -25,19 +25,46 @@
+ 
+ #import <Foundation/NSAutoreleasePool.h>
++#import <Foundation/NSArray.h>
++#import <Foundation/NSValue.h>
+ #import <Foundation/NSRunLoop.h>
+ #import <Foundation/NSNotification.h>
+ #import "AppKit/NSApplication.h"
+ #import "AppKit/NSBox.h"
++#import "AppKit/NSColor.h"
+ #import "AppKit/NSEvent.h"
++#import "AppKit/NSFont.h"
++#import "AppKit/NSGraphics.h"
++#import "AppKit/NSLayoutManager.h"
++#import "AppKit/NSTextContainer.h"
++#import "AppKit/NSAttributedString.h"
++#import "AppKit/NSStringDrawing.h"
+ #import "AppKit/NSScreen.h"
+ #import "AppKit/NSScrollView.h"
++#import "AppKit/NSClipView.h"
+ #import "AppKit/NSTableView.h"
+ #import "AppKit/NSTableColumn.h"
+ #import "AppKit/NSText.h"
++#import "AppKit/NSTextFieldCell.h"
+ #import "AppKit/NSTextView.h"
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GSAutocompleteWindow.h"
++#include <math.h>
+ 
+ static GSAutocompleteWindow *gsWindow = nil;
++static CGFloat tigerCompletionWidth=100;
++static const short GSCompletionWakeEvent=0x544b;
++
++@interface GSTheme (TigerCompletionAppearance)
++- (GSTheme *)tigerPushButtonTheme;
++- (BOOL)active;
++- (NSColor *)tokenCompletionSelectionColor;
++- (BOOL)drawTokenCompletionCaption:(NSString *)caption inRect:(NSRect)rect view:(NSView *)view ink:(NSColor *)ink;
++- (void)nxsSizeRectangularPopup:(NSWindow *)window panel:(NSView *)panel size:(NSSize)size horizontalMargin:(CGFloat)left topMargin:(CGFloat)top bottomMargin:(CGFloat)bottom;
++@end
++
++static BOOL tigerCompletionActive(void)
++{
++  return [[[GSTheme theme] tigerPushButtonTheme] active];
++}
+ 
+ @interface NSTextView (Additions)
+@@ -45,4 +72,16 @@
+ @end
+ 
++@interface GSAutocompleteTextCell : NSTextFieldCell
++@end
++@implementation GSAutocompleteTextCell
++- (void)drawInteriorWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[[GSTheme theme] tigerPushButtonTheme];
++  if ([theme active]&&[theme respondsToSelector:@selector(drawTokenCompletionCaption:inRect:view:ink:)]&&
++      [theme drawTokenCompletionCaption:[self stringValue] inRect:[self titleRectForBounds:frame] view:view ink:[self textColor]]) return;
++  [super drawInteriorWithFrame:frame inView:view];
++}
++@end
++
+ @interface GSAutocompleteView : NSTableView
+ {
+@@ -51,4 +90,34 @@
+ 
+ @implementation GSAutocompleteView
++- (CGFloat)nxsTrailingRowGridHeight
++{
++  return tigerCompletionActive()?[self intercellSpacing].height:1.;
++}
++- (NSRect)rectOfRow:(NSInteger)row
++{
++  NSRect rect=[super rectOfRow:row];
++  if(tigerCompletionActive()&&!NSIsEmptyRect(rect))rect.size.width+=[self intercellSpacing].width;
++  return rect;
++}
++- (NSRect)frameOfCellAtColumn:(NSInteger)column row:(NSInteger)row
++{
++  NSRect rect=[super frameOfCellAtColumn:column row:row];
++  if(tigerCompletionActive()&&!NSIsEmptyRect(rect)&&[[self tableColumns] count]==1){
++    rect.origin.x=floor(NSMinX(rect));rect.size.width+=[self intercellSpacing].width;
++  }
++  return rect;
++}
++- (void)highlightSelectionInClipRect:(NSRect)clip
++{
++  if (!tigerCompletionActive()) { [super highlightSelectionInClipRect:clip];return; }
++  // The original list uses the active Aqua row selection even in its non-key window.
++  [[[[GSTheme theme] tigerPushButtonTheme] tokenCompletionSelectionColor] set];
++  NSIndexSet *rows=[self selectedRowIndexes];
++  for (NSUInteger row=[rows firstIndex];row!=NSNotFound;row=[rows indexGreaterThanIndex:row])
++    {
++      NSRect rect=[self rectOfRow:row];rect.size.height=MAX(0,NSHeight(rect)-1);
++      NSRectFill(NSIntersectionRect(rect,clip));
++    }
++}
+ - (BOOL) acceptsFirstMouse: (NSEvent *)event
+ {
+@@ -92,13 +161,18 @@
+ 
+   [self setLevel: NSPopUpMenuWindowLevel];
++  [self setReleasedWhenClosed: NO];
+   [self setBecomesKeyOnlyIfNeeded: YES];
+   
+-  box = [[NSBox alloc] initWithFrame: contentRect];
++  NSView *surface=[[NSView alloc] initWithFrame:NSMakeRect(0,0,NSWidth(contentRect),NSHeight(contentRect))];
++  [self setContentView:surface];
++  box = [[NSBox alloc] initWithFrame: [surface bounds]];
+   [box setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
+   [box setBorderType: NSLineBorder];
+   [box setTitlePosition: NSNoTitle];
+   [box setContentViewMargins: NSMakeSize(0, 0)];
+-  [self setContentView: box];
++  [surface addSubview:box];
++  _completionPanel=box;
+   [box release];
++  [surface release];
+   
+   _tableView = [[GSAutocompleteView alloc] 
+@@ -148,48 +222,116 @@
+ - (BOOL) canBecomeKeyWindow 
+ { 
+-  return YES; 
++  return !tigerCompletionActive();
++}
++
++- (NSRect)nxsRectangularPopupPanelRect
++{
++  return _rectangularPopup?[_completionPanel frame]:NSZeroRect;
++}
++
++- (BOOL)nxsRectangularPopupAbove { return _completionAbove; }
++
++/* The completion delegate may return a title or a group of titles. */
++static NSString *completionColumn(id row,NSUInteger column)
++{
++  if ([row isKindOfClass:[NSArray class]])
++    return column<[row count]?[[row objectAtIndex:column] description]:@"";
++  return column==0?[row description]:@"";
+ }
+ 
+ - (void) layout
+ {
+-  NSSize bsize = [[GSTheme theme] sizeForBorderType: NSLineBorder];
+-  CGFloat windowWidth, windowHeight;
+-  NSInteger num = [_words count];
+-  NSUInteger widest = 0;
+-  NSCell *cell;
+-  NSString *word, *widestWord = nil;
+-  NSEnumerator *enumerator;
+-
+-  /* If the suggested words are more than 10,
+-   * we limit the window to show 10.
+-   */
+-  if (num > 10)
+-    {
+-      num = 10;
+-    }
+-
+-  /* Lookup the widest word to calculate the width
+-   * of the window.
+-   */
+-  enumerator = [_words objectEnumerator];
+-  while ((word = [enumerator nextObject]))
+-    {
+-      if ([word length] > widest)
+-	{
+-	  widest = [word length];
+-	  widestWord = word;
+-	}
+-    }
+-
+-  // Width
+-  cell = [[_tableView tableColumnWithIdentifier: @"content"] dataCell];
+-  windowWidth = 1.1*[cell _sizeText: widestWord].width
+-    + [NSScroller scrollerWidth] + 2*bsize.width;
+-
+-  //Height
+-  windowHeight = 2*bsize.height + [_tableView rowHeight]*num
+-    + [_tableView intercellSpacing].height;
+-
+-  [self setFrame: NSMakeRect(0, 0, windowWidth, windowHeight) display: NO];
++  BOOL tiger=tigerCompletionActive();
++  NSBox *box=_completionPanel;
++  _rectangularPopup=tiger;
++  [box setBoxType:tiger?NSBoxCustom:NSBoxPrimary];
++  [box setBorderType:tiger?NSNoBorder:NSLineBorder];
++  [box setFillColor:tiger?[NSColor whiteColor]:[NSColor clearColor]];
++  [self setOpaque:!tiger];
++  [self setBackgroundColor:tiger?[NSColor clearColor]:[NSColor windowBackgroundColor]];
++  [self setAlphaValue:tiger?.88:1.0];
++  [self setHasShadow:tiger];
++  NSScrollView *scroll=[_tableView enclosingScrollView];
++  [_tableView setIntercellSpacing:tiger?NSMakeSize(3,2):NSMakeSize(5,2)];
++  // GNUstep's rowHeight includes the spacing. Match the original 16-point
++  // cell and 18-point row stride while retaining the native table layout.
++  [_tableView setRowHeight:tiger?18:16];
++  [_tableView setBackgroundColor:tiger?[NSColor whiteColor]:[NSColor controlBackgroundColor]];
++  [scroll setBackgroundColor:tiger?[NSColor whiteColor]:[NSColor controlBackgroundColor]];
++  [[scroll contentView] setCopiesOnScroll:!tiger];
++  if (tiger) { [scroll setBorderType:NSNoBorder];[scroll setVerticalLineScroll:18]; }
++  [_tableView setAction:tiger?@selector(previewItem:):@selector(clickItem:)];
++  [_tableView setDoubleAction:tiger?@selector(clickItem:):NULL];
++  NSUInteger count=1;
++  for (id row in _words)
++    if ([row isKindOfClass:[NSArray class]]) count=MAX(count,[row count]);
++  while ([[_tableView tableColumns] count]>count)
++    [_tableView removeTableColumn:[[_tableView tableColumns] lastObject]];
++  while ([[_tableView tableColumns] count]<count)
++    {
++      NSUInteger index=[[_tableView tableColumns] count];
++      NSTableColumn *column=[[NSTableColumn alloc] initWithIdentifier:@(index)];
++      NSCell *cell=[[NSCell alloc] initTextCell:@""];
++      [column setDataCell:cell];[cell release];
++      [_tableView addTableColumn:column];[column release];
++    }
++  [_tableView setAutoresizesAllColumnsToFit:count==1];
++  NSUInteger rows=MIN(tiger?20:10,[_words count]);
++  NSFont *measureFont=tiger?([NSFont fontWithName:@"GoRegular" size:12]?:[NSFont systemFontOfSize:12]):[NSFont systemFontOfSize:0];
++  NSFont *rowFont=tiger?([NSFont fontWithName:@"GoRegular" size:13]?:[NSFont systemFontOfSize:13]):measureFont;
++  CGFloat width=0;
++  for (NSUInteger index=0;index<count;index++)
++    {
++      NSTableColumn *column=[[_tableView tableColumns] objectAtIndex:index];
++      NSCell *cell=[column dataCell];
++      if (tiger&&![cell isKindOfClass:[GSAutocompleteTextCell class]])
++        {
++          NSTextFieldCell *textCell=[[GSAutocompleteTextCell alloc] initTextCell:@""];
++          [textCell setBezeled:NO];[textCell setBordered:NO];[textCell setDrawsBackground:NO];
++          [textCell setScrollable:YES];[textCell setLineBreakMode:NSLineBreakByTruncatingTail];
++          [column setDataCell:textCell];[textCell release];cell=[column dataCell];
++        }
++      else if (!tiger&&[cell isKindOfClass:[NSTextFieldCell class]])
++        {
++          NSCell *ordinary=[[NSCell alloc] initTextCell:@""];
++          [column setDataCell:ordinary];[ordinary release];cell=[column dataCell];
++        }
++      [cell setFont:rowFont];[column setEditable:NO];
++      CGFloat cellWidth=0;
++      NSString *longest=@"";
++      for (NSUInteger row=0;row<(tiger?rows:[_words count]);row++)
++        {
++          NSString *text=completionColumn([_words objectAtIndex:row],index);
++          if (tiger) cellWidth=MAX(cellWidth,ceil([text sizeWithAttributes:@{NSFontAttributeName:measureFont}].width));
++          else if ([text length]>[longest length]) longest=text;
++        }
++      if (!tiger) cellWidth=1.1*[cell _sizeText:longest].width;
++      if (count>1) { cellWidth+=[_tableView intercellSpacing].width;[column setWidth:cellWidth]; }
++      width+=cellWidth;
++    }
++  CGFloat windowWidth,windowHeight;
++  if (tiger)
++    {
++      // The original controller retains its previous width, sizes the
++      // scroll view for the first twenty rows and caps the window at 400.
++      NSSize frame=[NSScrollView frameSizeForContentSize:NSMakeSize(width,100)
++            hasHorizontalScroller:NO hasVerticalScroller:YES borderType:NSNoBorder];
++      tigerCompletionWidth=MIN(400,MAX(tigerCompletionWidth,ceil(frame.width)+5));
++      windowWidth=tigerCompletionWidth;
++      windowHeight=rows*[_tableView rowHeight]+[_tableView intercellSpacing].height;
++    }
++  else
++    {
++      NSSize border=[[GSTheme theme] sizeForBorderType:NSLineBorder];
++      windowWidth=width+[NSScroller scrollerWidth]+2*border.width;
++      windowHeight=2*border.height+rows*[_tableView rowHeight]+[_tableView intercellSpacing].height;
++    }
++  NSSize panelSize=NSMakeSize(windowWidth,windowHeight);
++  if(tiger) [[GSTheme theme] nxsSizeRectangularPopup:self panel:box size:panelSize horizontalMargin:16 topMargin:12 bottomMargin:24];
++  else {
++    [self setFrame:NSMakeRect(0,0,windowWidth,windowHeight) display:NO];
++    [box setFrame:[[self contentView] bounds]];
++  }
++  if (tiger&&count==1) [_tableView sizeLastColumnToFit];
+ }
+ 
+@@ -214,6 +356,41 @@
+ 	   [_textView convertRect: stringRect toView: nil].origin];
+ 
+-  // Calculate the origin point to the window.
+-  if (style == NSMacintoshInterfaceStyle
++  // Aqua places the controller at the leading glyph and below its line.
++  if (tigerCompletionActive())
++    {
++      NSRect local=[self nxsRectangularPopupPanelRect];
++      rect.size=local.size;
++      screenFrame=[[[_textView window] screen] visibleFrame];
++      NSLayoutManager *layout=[_textView layoutManager];
++      NSRange glyphRange=[layout glyphRangeForCharacterRange:_range actualCharacterRange:NULL];
++      if (glyphRange.length)
++        {
++          NSRect line=[layout lineFragmentRectForGlyphAtIndex:glyphRange.location effectiveRange:NULL];
++          NSPoint glyph=[layout locationForGlyphAtIndex:glyphRange.location];
++          NSPoint origin=[_textView textContainerOrigin];
++          NSPoint anchor=NSMakePoint(origin.x+NSMinX(line)+glyph.x,origin.y+NSMaxY(line));
++          point=[[_textView window] convertBaseToScreen:[_textView convertPoint:anchor toView:nil]];
++          stringRect.size.height=NSHeight(line);
++        }
++      rect.origin.x=point.x;
++      rect.origin.y=point.y-rect.size.height;
++      _completionAbove=rect.origin.y<NSMinY(screenFrame)&&
++        point.y+NSHeight(stringRect)+NSHeight(rect)<=NSMaxY(screenFrame);
++      if (_completionAbove) rect.origin.y=point.y+NSHeight(stringRect);
++      rect.origin.x=MAX(NSMinX(screenFrame),MIN(NSMaxX(screenFrame)-NSWidth(rect),rect.origin.x));
++      rect.origin.y=MAX(NSMinY(screenFrame),MIN(NSMaxY(screenFrame)-NSHeight(rect),rect.origin.y));
++      NSRect surface=[self frame];
++      surface.origin=NSMakePoint(rect.origin.x-local.origin.x,rect.origin.y-local.origin.y);
++      // The full surface includes the shadow outside the panel. A tall
++      // list can fit on screen only by shifting away from its anchor.
++      NSRect display=[[[_textView window] screen] frame];
++      if (NSWidth(surface)<=NSWidth(display))
++        surface.origin.x=MAX(NSMinX(display),MIN(NSMaxX(display)-NSWidth(surface),surface.origin.x));
++      if (NSHeight(surface)<=NSHeight(display))
++        surface.origin.y=MAX(NSMinY(display),MIN(NSMaxY(display)-NSHeight(surface),surface.origin.y));
++      [self setFrame:surface display:NO];
++      return;
++    }
++  else if (style == NSMacintoshInterfaceStyle
+       || style == NSWindows95InterfaceStyle)
+     {
+@@ -252,16 +429,32 @@
+ - (void) displayForTextView: (NSTextView *)textView
+ {
+-  _textView = textView;
+-  _range = [_textView rangeForUserCompletion];
+-  [self reloadData];
+-
+-  if ([_words count] > 0)
+-    {
+-      [self runModalWindow];
+-    }
+-  else
+-    {
+-      [self close];
+-    }
++  if (_textView) return;
++  _textView=[textView retain];
++  _stopped=NO;
++  @try
++    {
++      _range=[_textView rangeForUserCompletion];
++      [self reloadData];
++      if (!_stopped&&[_words count]) [self runModalWindow];
++      else [self close];
++    }
++  @finally
++    {
++      DESTROY(_originalWord);
++      DESTROY(_words);
++      DESTROY(_textView);
++    }
++}
++
++- (void)cancelForTextView:(NSTextView *)textView
++{
++  if (_textView!=textView||_stopped) return;
++  [self updateTextViewWithMovement:NSCancelTextMovement isFinal:NO];
++  [self orderOut:nil];
++  // Wake the nested tracking loop when a timer or an application callback
++  // changed the field editor without producing another user input event.
++  NSEvent *wake=[NSEvent otherEventWithType:NSApplicationDefined location:NSZeroPoint modifierFlags:0
++    timestamp:0 windowNumber:0 context:nil subtype:GSCompletionWakeEvent data1:0 data2:0];
++  [NSApp postEvent:wake atStart:NO];
+ }
+ 
+@@ -271,5 +464,5 @@
+   NSNotificationCenter *notificationCenter;
+ 
+-  onWindow = [_textView window];
++  onWindow = [[_textView window] retain];
+   notificationCenter = [NSNotificationCenter defaultCenter];
+ 
+@@ -280,4 +473,6 @@
+   [notificationCenter addObserver: self selector: @selector(onWindowEdited:)
+     name: NSWindowWillMiniaturizeNotification object: onWindow];
++  [notificationCenter addObserver:self selector:@selector(onWindowEdited:)
++    name:NSApplicationDidResignActiveNotification object:NSApp];
+   // The notification below don't seems to work.
+   [notificationCenter addObserver: self selector: @selector(onWindowEdited:)
+@@ -295,12 +490,20 @@
+   // End of the code to remove
+   
+-  [self orderFront: self];
+-  [self makeFirstResponder: _tableView];
+-
+-  [self runLoop];
+-  
+-  [notificationCenter removeObserver: self name: nil object: onWindow];
+-  [self close];
+-  [onWindow makeFirstResponder: _textView];
++  @try
++    {
++      if (_rectangularPopup) [onWindow addChildWindow:self ordered:NSWindowAbove];
++      [self orderFront:self];
++      [self makeFirstResponder:_tableView];
++      [self runLoop];
++    }
++  @finally
++    {
++      [notificationCenter removeObserver:self name:nil object:onWindow];
++      [notificationCenter removeObserver:self name:NSApplicationDidResignActiveNotification object:NSApp];
++      [self close];
++      if ([self parentWindow]==onWindow) [onWindow removeChildWindow:self];
++      if (!_rectangularPopup&&[_textView window]==onWindow) [onWindow makeFirstResponder:_textView];
++      [onWindow release];
++    }
+ }
+ 
+@@ -312,7 +515,5 @@
+   CREATE_AUTORELEASE_POOL (pool);
+ 
+-  _stopped = NO;
+-
+-  while (YES)
++  while (!_stopped)
+     {
+       event = [NSApp nextEventMatchingMask: NSAnyEventMask
+@@ -320,4 +521,10 @@
+ 		                    inMode: NSDefaultRunLoopMode
+ 		                   dequeue: YES];
++      if (_stopped)
++        {
++          if (event&&([event type]!=NSApplicationDefined||[event subtype]!=GSCompletionWakeEvent))
++            [NSApp postEvent:event atStart:YES];
++          break;
++        }
+ 
+       if ([event type] == NSLeftMouseDown
+@@ -328,4 +535,5 @@
+ 	      [self updateTextViewWithMovement: NSCancelTextMovement
+ 				       isFinal: NO];
++              [NSApp postEvent:event atStart:YES];
+               break;
+ 	    }
+@@ -337,4 +545,5 @@
+       else if ([event type] == NSKeyDown)
+         {
++          if (![[event characters] length]) { [NSApp sendEvent:event];continue; }
+ 	  key = [[event characters] characterAtIndex: 0];
+ 
+@@ -355,7 +564,17 @@
+ 		   key == NSNewlineCharacter)
+ 	    {
+-	      [self clickItem: self];
++              [self updateTextViewWithMovement:NSReturnTextMovement isFinal:YES];
+ 	      break;
+ 	    }
++          else if (key==NSTabCharacter&&tigerCompletionActive())
++            {
++              [self updateTextViewWithMovement:NSTabTextMovement isFinal:YES];
++              break;
++            }
++          else if (tigerCompletionActive()&&(key==NSRightArrowFunctionKey||key==NSLeftArrowFunctionKey))
++            {
++              [self updateTextViewWithMovement:key==NSRightArrowFunctionKey?NSRightTextMovement:NSLeftTextMovement isFinal:YES];
++              break;
++            }
+ 	  else if (key == 0x001b ||
+ 		   key == NSRightArrowFunctionKey ||
+@@ -391,7 +610,5 @@
+ - (void) onWindowEdited: (NSNotification *)notification
+ {
+-  _stopped = YES;
+-  [self updateTextViewWithMovement: NSCancelTextMovement
+-			   isFinal: NO];
++  [self cancelForTextView:_textView];
+ }
+ 
+@@ -416,14 +633,19 @@
+ 				       indexOfSelectedItem: &index];
+ 
++      if (_stopped) return;
++
+       if ([newWords count] > 0)
+ 	{
+ 	  ASSIGN(_words, newWords);
++          [self layout];
+ 	  [_tableView reloadData];
+-	  [self layout];
+ 	  [self computePosition];
+-	  [_tableView selectRow: index byExtendingSelection: NO];
+-	  [_tableView scrollRowToVisible: index];
+-	  [self updateTextViewWithMovement: NSOtherTextMovement
+-				   isFinal: NO];
++          if (index>=0&&index<[_words count])
++            {
++	      [_tableView selectRow: index byExtendingSelection: NO];
++	      [_tableView scrollRowToVisible: index];
++	      [self updateTextViewWithMovement: NSOtherTextMovement isFinal: NO];
++            }
++          else [_tableView deselectAll:self];
+ 	}
+       else
+@@ -440,10 +662,12 @@
+ 			    isFinal: (BOOL)flag
+ {
++  BOOL finished=flag||movement==NSCancelTextMovement;
++  if (finished) _stopped=YES;
+   NSString *word;
+ 
+   if (movement != NSCancelTextMovement)
+     {
+-      NSInteger rowIndex = [_tableView selectedRow];
+-      word = [[_words objectAtIndex: rowIndex] description];
++      NSInteger rowIndex=[_tableView selectedRow];
++      word=rowIndex>=0&&rowIndex<[_words count]?completionColumn([_words objectAtIndex:rowIndex],0):_originalWord;
+     }
+   else
+@@ -452,17 +676,19 @@
+     }
+ 
+-  [_textView insertCompletion: word
+-	  forPartialWordRange: _range
+-		     movement: movement
+-		      isFinal: flag];
++  if (word) [_textView insertCompletion:AUTORELEASE([word retain]) forPartialWordRange:_range movement:movement isFinal:flag];
+ 
+   // Release _words and _originalWords if
+   // autocomplete is final or canceled.
+-  if ( (flag) ||
+-       (movement == NSCancelTextMovement) )
++  if (finished)
+     {
+       DESTROY(_originalWord);
+       DESTROY(_words);
+     }
++}
++
++// The Aqua list reflects a single-click selection and commits on double click.
++- (void) previewItem:(id)sender
++{
++  if (_textView) [self updateTextViewWithMovement:NSOtherTextMovement isFinal:NO];
+ }
+ 
+@@ -505,9 +731,17 @@
+ }
+ 
++- (void)tableView:(NSTableView *)table willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)column row:(NSInteger)row
++{
++  if (tigerCompletionActive()&&[cell isKindOfClass:[NSTextFieldCell class]])
++    [cell setTextColor:[table isRowSelected:row]?[NSColor whiteColor]:[NSColor blackColor]];
++}
++
+ - (id) tableView: (NSTableView *)aTableView
+   objectValueForTableColumn: (NSTableColumn *)aTableColumn
+ 	     row: (NSInteger)rowIndex
+ {
+-  return [[_words objectAtIndex: rowIndex] description];
++  if (rowIndex<0||rowIndex>=[_words count]) return @"";
++  NSUInteger column=[[_tableView tableColumns] indexOfObject:aTableColumn];
++  return completionColumn([_words objectAtIndex:rowIndex],column);
+ }
+ @end
+--- a/Source/NSActionCell.m
++++ b/Source/NSActionCell.m
+@@ -370,4 +370,9 @@
+  * NSCoding protocol
+  */
++- (BOOL) nxsEncodesActionConnectionsConditionally
++{
++  return NO;
++}
++
+ - (void) encodeWithCoder: (NSCoder*)aCoder
+ {
+@@ -375,8 +380,12 @@
+   if ([aCoder allowsKeyedCoding])
+     {
++      BOOL conditionalConnections = [self nxsEncodesActionConnectionsConditionally];
+       [aCoder encodeInteger: [self tag] forKey: @"NSTag"];
+       if ([self target] != nil)
+ 	{
+-	  [aCoder encodeObject: [self target] forKey: @"NSTarget"];
++          if (conditionalConnections)
++            [aCoder encodeConditionalObject: [self target] forKey: @"NSTarget"];
++          else
++            [aCoder encodeObject: [self target] forKey: @"NSTarget"];
+ 	}
+       if ([self action] != NULL)
+@@ -384,5 +393,8 @@
+ 	  [aCoder encodeObject: NSStringFromSelector([self action]) forKey: @"NSAction"];
+ 	}
+-      [aCoder encodeObject: _control_view forKey: @"NSControlView"];
++      if (conditionalConnections)
++        [aCoder encodeConditionalObject: _control_view forKey: @"NSControlView"];
++      else
++        [aCoder encodeObject: _control_view forKey: @"NSControlView"];
+     }
+   else
+--- a/Source/NSTextFieldCell.m
++++ b/Source/NSTextFieldCell.m
+@@ -424,4 +424,11 @@
+       [aCoder encodeObject: [self textColor] forKey: @"NSTextColor"];
+       [aCoder encodeBool: [self drawsBackground] forKey: @"NSDrawsBackground"];
++      if (_placeholder != nil)
++        {
++          if (_textfieldcell_placeholder_is_attributed_string)
++            [aCoder encodeObject: _placeholder forKey: @"NSPlaceholderAttributedString"];
++          else
++            [aCoder encodeObject: _placeholder forKey: @"NSPlaceholderString"];
++        }
+       if ([self isBezeled])
+ 	{
+@@ -465,5 +472,10 @@
+ 					     @"NSTextBezelStyle"]];
+ 	}
+-      if ([aDecoder containsValueForKey: @"NSPlaceholderString"])
++      if ([aDecoder containsValueForKey: @"NSPlaceholderAttributedString"])
++        {
++          [self setPlaceholderAttributedString:
++            [aDecoder decodeObjectForKey: @"NSPlaceholderAttributedString"]];
++        }
++      else if ([aDecoder containsValueForKey: @"NSPlaceholderString"])
+ 	{
+ 	  [self setPlaceholderString: [aDecoder decodeObjectForKey:
+--- a/Source/NSWindow.m
++++ b/Source/NSWindow.m
+@@ -692,4 +692,15 @@
+   </unit>
+ */
++@interface NSObject (NXTTokenFieldEditor)
++- (BOOL)nxsUsesTokenFieldEditor;
++- (NSText *)nxsTokenFieldEditor:(BOOL)create;
++@end
++
++static BOOL usesSpecializedFieldEditor(id editor)
++{
++  return [editor isKindOfClass:NSClassFromString(@"NSSecureTextView")] ||
++         [editor isKindOfClass:NSClassFromString(@"GSTokenTextView")];
++}
++
+ @implementation NSWindow
+ 
+@@ -1586,5 +1597,5 @@
+     ? [(NSSecureTextField *)anObject currentEditor]
+     : [self fieldEditor:NO forObject:anObject];
+-  if (!anObject && [_firstResponder isKindOfClass:NSClassFromString(@"NSSecureTextView")])
++  if (!anObject && usesSpecializedFieldEditor(_firstResponder))
+     t=(NSText *)_firstResponder;
+ 
+@@ -1592,5 +1603,5 @@
+     {
+       RETAIN(t);
+-      BOOL secure=[t isKindOfClass:NSClassFromString(@"NSSecureTextView")];
++      BOOL specialized=usesSpecializedFieldEditor(t);
+       id previousDelegate=[t delegate];
+       // Change first responder first to avoid recursion.
+@@ -1599,8 +1610,7 @@
+       [nc postNotificationName: NSTextDidEndEditingNotification
+           object: t];
+-      // A target may have synchronously begun another secure edit during
+-      // NSTextDidEndEditingNotification. Its thread-local editor then belongs
+-      // to the new control and is no longer this teardown's receiver.
+-      BOOL reused=secure && [t superview] && ([[t window] firstResponder]==t ||
++      // A target may have begun another edit during the end notification.
++      // A specialized editor may already belong to the new control.
++      BOOL reused=specialized && [t superview] && ([[t window] firstResponder]==t ||
+         ([t delegate] && [t delegate]!=previousDelegate));
+       if (!reused)
+@@ -1607,5 +1617,5 @@
+           // A cell owns the entire editor attachment. Removing only the
+           // text view leaves a clip that can detach a later host's editor.
+-          NSCell *owner = secure && [t respondsToSelector:@selector(nxsEditingCell)]
++          NSCell *owner = specialized && [t respondsToSelector:@selector(nxsEditingCell)]
+             ? [t nxsEditingCell] : nil;
+           if (owner)
+@@ -1619,4 +1629,7 @@
+ - (NSText*) fieldEditor: (BOOL)createFlag forObject: (id)anObject
+ {
++  if ([anObject respondsToSelector:@selector(nxsUsesTokenFieldEditor)]&&[anObject nxsUsesTokenFieldEditor])
++    return [anObject nxsTokenFieldEditor:createFlag];
++
+   /* ask delegate if it can provide a field editor */
+   if ((_delegate != anObject)
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -64,2 +64,3 @@
+ #import "GSThemePrivate.h"
++#include <math.h>
+ 
+@@ -600,2 +601,24 @@
+ 
++- (void)nxsSizeRectangularPopup:(NSWindow *)window panel:(NSView *)panel size:(NSSize)size horizontalMargin:(CGFloat)left topMargin:(CGFloat)top bottomMargin:(CGFloat)bottom
++{
++  NSSize surface=NSMakeSize(4*ceil((size.width+2*left)/4),4*ceil((size.height+top+bottom)/4));
++  NSRect frame=[window frame];frame.size=surface;
++  [window setFrame:frame display:NO];
++  [panel setFrame:NSMakeRect(left,surface.height-top-size.height,size.width,size.height)];
++}
++
++- (GSTheme *)selectedTokenThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(tokenThemeForCell:)]&&
++    [theme performSelector:@selector(tokenThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
++- (GSTheme *)selectedContextMenuThemeForMenu:(NSMenu *)menu
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(contextMenuThemeForMenu:)]&&
++    [theme performSelector:@selector(contextMenuThemeForMenu:) withObject:menu]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedFieldThemeForCell:(NSCell *)cell
+--- a/Source/NSComboBoxCell.m
++++ b/Source/NSComboBoxCell.m
+@@ -67,4 +67,5 @@
+ 
+ @interface GSTheme (NXTTigerCombo)
++- (void)nxsSizeRectangularPopup:(NSWindow *)window panel:(NSView *)panel size:(NSSize)size horizontalMargin:(CGFloat)left topMargin:(CGFloat)top bottomMargin:(CGFloat)bottom;
+ - (GSTheme *)selectedComboThemeForCell:(NSCell *)cell;
+ - (NSRect)comboTextFrame:(NSRect)frame cell:(NSComboBoxCell *)cell;
+@@ -269,4 +270,6 @@
+ 
+ - (BOOL)nxsComboPopupAbove {return _nxsAbove;}
++- (NSRect)nxsRectangularPopupPanelRect {return _nxsTiger?[self nxsComboPopupPanelRect]:NSZeroRect;}
++- (BOOL)nxsRectangularPopupAbove {return _nxsAbove;}
+ - (NSRect)nxsComboPopupPanelRect {return [[_tableView enclosingScrollView] frame];}
+ - (NSRect)nxsComboPanelScreenRect
+@@ -277,8 +280,5 @@
+ - (void)nxsSetPanelSize:(NSSize)size
+ {
+-  const CGFloat left=12,top=12,bottom=16;
+-  NSSize surface=NSMakeSize(4*ceil((size.width+2*left)/4),4*ceil((size.height+top+bottom)/4));
+-  [self setFrame:NSMakeRect(NSMinX([self frame]),NSMinY([self frame]),surface.width,surface.height) display:NO];
+-  [[_tableView enclosingScrollView] setFrame:NSMakeRect(left,surface.height-top-size.height,size.width,size.height)];
++  [[GSTheme theme] nxsSizeRectangularPopup:self panel:[_tableView enclosingScrollView] size:size horizontalMargin:12 topMargin:12 bottomMargin:16];
+ }
+ 
+--- a/Headers/AppKit/NSMenu.h
++++ b/Headers/AppKit/NSMenu.h
+@@ -408,5 +408,7 @@
+     unsigned int horizontal: 1;
+     unsigned int mainMenuChanged: 1;
+-		unsigned int unused: 25;
++    unsigned int aqua_context: 1;
++    unsigned int context_previous_opaque: 1;
++		unsigned int unused: 23;
+   } _menu;
+ 
+--- a/Source/NSMenuView.m
++++ b/Source/NSMenuView.m
+@@ -62,4 +62,5 @@
+ @interface GSTheme (NXTOpenMenu)
+ - (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell;
++- (GSTheme *)selectedContextMenuThemeForMenu:(NSMenu *)menu;
+ - (CGFloat)popupMenuTitleWidth:(NSMenuItem *)item;
+ - (BOOL)drawPopupMenu:(NSMenuView *)view;
+@@ -771,8 +772,18 @@
+ }
+ 
++- (GSTheme *)_nxsContextMenuTheme
++{
++  return !_horizontal&&![_attachedMenu _ownedByPopUp]&&[_attachedMenu isTransient]&&
++    ![_attachedMenu supermenu]&&![_attachedMenu isTornOff]?
++    [[GSTheme theme] selectedContextMenuThemeForMenu:_attachedMenu]:nil;
++}
++
++- (BOOL)nxsAquaContextMenu {return [self _nxsContextMenuTheme]!=nil;}
++
+ - (GSTheme *) _nxsOpenPopupTheme
+ {
+-  return [_attachedMenu _ownedByPopUp] && !_horizontal ?
+-    [[GSTheme theme] selectedPopupThemeForCell:[_attachedMenu _owningPopUp]] : nil;
++  if([_attachedMenu _ownedByPopUp]&&!_horizontal)
++    return [[GSTheme theme] selectedPopupThemeForCell:[_attachedMenu _owningPopUp]];
++  return [self _nxsContextMenuTheme];
+ }
+ 
+@@ -785,4 +796,17 @@
+ {
+   return NSMakeSize(_cellSize.width,[self totalHeight]+2*NXTPopupInset);
++}
++
++- (NSPoint)nxsAquaContextSurfaceOrigin:(NSPoint)anchor screen:(NSScreen *)screen
++{
++  NSSize size=[self nxsAquaPopupPanelSize];
++  NSRect panel=NSMakeRect(anchor.x,anchor.y-size.height,size.width,size.height);
++  NSRect work=[screen?:[NSScreen mainScreen] visibleFrame];
++  if(NSWidth(panel)<=NSWidth(work))
++    panel.origin.x=MAX(NSMinX(work),MIN(NSMaxX(work)-NSWidth(panel),panel.origin.x));
++  if(NSHeight(panel)<=NSHeight(work))
++    panel.origin.y=MAX(NSMinY(work),MIN(NSMaxY(work)-NSHeight(panel),panel.origin.y));
++  NSSize surface=nxsPopupSurfaceSize(size);
++  return NSMakePoint(NSMinX(panel)-NXTPopupShadowX,NSMaxY(panel)+NXTPopupShadowTop-surface.height);
+ }
+ 
+@@ -837,4 +861,5 @@
+ {
+   GSTheme *popupTheme=[self _nxsOpenPopupTheme];
++  [_titleView setHidden:popupTheme!=nil&&![_attachedMenu _ownedByPopUp]];
+   if (popupTheme)
+     {
+@@ -1838,4 +1863,8 @@
+   NSEvent *original;
+   NSEventType type;
++  NSMenu *trackingRoot=_attachedMenu;
++  while([trackingRoot isTransient]&&[trackingRoot supermenu])trackingRoot=[trackingRoot supermenu];
++  BOOL aquaContext=[[trackingRoot menuRepresentation] nxsAquaContextMenu];
++  BOOL nativePopup=[_attachedMenu _ownedByPopUp]||aquaContext;
+   BOOL firstPopupRelease = event != nil && event == openingPopupPress;
+   NSPoint popupStart = openingPopupPoint;
+@@ -1914,5 +1943,5 @@
+       /* The compositor can dismiss a grabbing popup with no mouse-up
+        * delivered to this client. End the local tracker on that closure. */
+-      if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++      if (nativePopup && ![_window isVisible])
+         { [NSEvent stopPeriodicEvents]; return NO; }
+       if (type == NSKeyDown)
+@@ -1923,5 +1952,5 @@
+             if([_window isVisible]){[_window displayIfNeeded];[_window flushWindow];}
+           }
+-          if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++          if (nativePopup && ![_window isVisible])
+             { [NSEvent stopPeriodicEvents]; return NO; }
+         }
+@@ -2148,5 +2177,5 @@
+     if (type == NSLeftMouseUp || type == NSRightMouseUp || type == NSOtherMouseUp)
+       {
+-        if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
++        if (nativePopup && ![_window isVisible])
+           { [NSEvent stopPeriodicEvents]; return NO; }
+         if (firstPopupRelease)
+@@ -2155,5 +2184,6 @@
+             NSTimeInterval elapsed = [event timestamp]-[original timestamp];
+             firstPopupRelease = NO;
+-            if (type == NSLeftMouseUp && [event window] && elapsed >= 0 && elapsed < 1./3.
++            BOOL release=type==NSLeftMouseUp||(aquaContext&&type==NSRightMouseUp&&[original type]==NSRightMouseDown);
++            if (release && [event window] && elapsed >= 0 && elapsed < 1./3.
+                 && point.x-popupStart.x >= -6 && point.x-popupStart.x < 6
+                 && point.y-popupStart.y >= -6 && point.y-popupStart.y < 6)
+@@ -2309,4 +2339,9 @@
+   NSMenuView *mainWindowMenuView = nil;
+   NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
++  BOOL openingContext=[self nxsAquaContextMenu]&&event&&[event window]&&!openingPopupPress;
++  if(openingContext){
++    openingPopupPress=event;
++    openingPopupPoint=[[event window] convertBaseToScreen:[event locationInWindow]];
++  }
+ 
+   [nc postNotificationName: NSMenuDidBeginTrackingNotification
+@@ -2328,7 +2363,9 @@
+                   startingMenuView: mainWindowMenuView];
+   NS_HANDLER
++    if(openingContext)openingPopupPress=nil;
+     [_window _releaseMouse: self];
+     [localException raise];
+   NS_ENDHANDLER
++  if(openingContext)openingPopupPress=nil;
+   [_window _releaseMouse: self];
+   [nc postNotificationName: NSMenuDidEndTrackingNotification
+--- a/Source/NSMenu.m
++++ b/Source/NSMenu.m
+@@ -67,4 +67,9 @@
+ #import "NSDocumentFrameworkPrivate.h"
+ #import "GNUstepGUI/GSTheme.h"
++
++@interface NSMenuView (NXTAquaContextMenu)
++- (BOOL)nxsAquaContextMenu;
++- (NSPoint)nxsAquaContextSurfaceOrigin:(NSPoint)anchor screen:(NSScreen *)screen;
++@end
+ 
+ @interface NSPopUpButtonCell (NXTSearchMenuValidation)
+@@ -1880,4 +1885,8 @@
+   _oldHiglightedIndex = [[self menuRepresentation] highlightedItemIndex];
+   _menu.transient = YES;
++  BOOL aquaContext=[_view isKindOfClass:[NSMenuView class]]&&[(NSMenuView *)_view nxsAquaContextMenu];
++  _menu.aqua_context=aquaContext;
++  _menu.context_previous_opaque=[_bWindow isOpaque];
++  if(aquaContext){[(NSMenuView *)_view setNeedsSizing:YES];[self sizeToFit];}
+   
+   /*
+@@ -1898,5 +1907,6 @@
+       location = [_aWindow mouseLocationOutsideOfEventStream];
+       location = [_aWindow convertBaseToScreen: location];
+-      location.y -= frame.size.height;
++      if(aquaContext) location=[(NSMenuView *)_view nxsAquaContextSurfaceOrigin:location screen:[_bWindow screen]];
++      else location.y -= frame.size.height;
+ 
+       /* When using the standard NextStep/OpenStep interface style, the
+@@ -1906,5 +1916,5 @@
+ 	 item, the top left edge is placed below the mouse cursor for them. */
+       style = NSInterfaceStyleForKey(@"NSMenuInterfaceStyle", nil);
+-      if (style != NSWindows95InterfaceStyle &&
++      if (!aquaContext&&style != NSWindows95InterfaceStyle &&
+ 	  style != NSMacintoshInterfaceStyle)
+ 	{
+@@ -1920,7 +1930,10 @@
+   /* Constrain the native transient frame before creating its surface role.
+      The original window constraint also handles oversized native menus. */
+-  NSRect frame = [_bWindow constrainFrameRect: [_bWindow frame]
+-                                    toScreen: [_bWindow screen]];
+-  [_bWindow setFrameOrigin: frame.origin];
++  if(aquaContext){[_bWindow setOpaque:NO];[_bWindow setBackgroundColor:[NSColor clearColor]];}
++  else {
++    NSRect frame = [_bWindow constrainFrameRect: [_bWindow frame]
++                                      toScreen: [_bWindow screen]];
++    [_bWindow setFrameOrigin: frame.origin];
++  }
+ 
+   [_view removeFromSuperviewWithoutNeedingDisplay];
+@@ -1982,4 +1995,6 @@
+     }
+   
++  BOOL aquaContext=_menu.aqua_context;
++  BOOL wasOpaque=_menu.context_previous_opaque;
+   [_bWindow orderOut: self];
+   [_view removeFromSuperviewWithoutNeedingDisplay];
+@@ -2002,4 +2017,10 @@
+   _menu.transient = NO;
+   [_view update];
++  _menu.aqua_context=NO;_menu.context_previous_opaque=NO;
++  if(aquaContext){
++    [_bWindow setOpaque:wasOpaque];
++    if([_view isKindOfClass:[NSMenuView class]])[(NSMenuView *)_view setNeedsSizing:YES];
++    [self sizeToFit];
++  }
+ }
+ 

@@ -1,0 +1,171 @@
+--- a/Source/NSScroller.m
++++ b/Source/NSScroller.m
+@@ -125,7 +125,11 @@
+ 
+ + (CGFloat) scrollerWidthForControlSize: (NSControlSize)controlSize
+ {
+-  if(controlSize==NSRegularControlSize&&[[GSTheme theme] selectedScrollerTheme])return 15.;
++  if([[GSTheme theme] selectedScrollerTheme])
++    {
++      if (controlSize == NSRegularControlSize) return 15.;
++      if (controlSize == NSSmallControlSize) return 11.;
++    }
+   // FIXME
+   if (scrollerWidth == 0.0)
+     {
+@@ -187,8 +191,20 @@
+   return _arrowsPosition;
+ }
+ 
++- (BOOL) nxsCompactVerticalScroller
++{
++  return !_scFlags.isHorizontal && _scFlags.control_size == NSSmallControlSize
++    && fabs(NSWidth(_frame)-11.) < .01 && _arrowsPosition != NSScrollerArrowsNone
++    && [[GSTheme theme] selectedScrollerTheme] != nil;
++}
++
+ - (NSUsableScrollerParts) usableParts
+ {
++  if ([self nxsCompactVerticalScroller])
++    {
++      if (!_scFlags.isEnabled || NSHeight(_frame) < 44.) return NSNoScrollerParts;
++      return NSHeight(_frame) < 47. ? NSOnlyScrollerArrows : NSAllScrollerParts;
++    }
+   return _usableParts;
+ }
+ 
+@@ -516,6 +532,11 @@
+ 
+ - (void) checkSpaceForParts
+ {
++  if ([self nxsCompactVerticalScroller])
++    {
++      _usableParts = [self usableParts];
++      return;
++    }
+   NSSize frameSize = _frame.size;
+   CGFloat size = (_scFlags.isHorizontal ? frameSize.width : frameSize.height);
+   CGFloat buttonsWidth = [[self class] scrollerWidth] - 2*buttonsOffset;
+@@ -556,6 +577,7 @@
+     }
+ 
+   _scFlags.isEnabled = flag;
++  if ([self nxsCompactVerticalScroller]) [self checkSpaceForParts];
+   [self setNeedsDisplay: YES];
+ }
+ 
+@@ -674,7 +696,12 @@
+   else
+     {
+       _scFlags.isHorizontal = NO;
+-      frameRect.size.width = NXTTextAreaChild(self)?15.:[[self class] scrollerWidth];
++      if (_scFlags.control_size == NSSmallControlSize
++          && fabs(frameRect.size.width-11.) < .01
++          && [[GSTheme theme] selectedScrollerTheme] != nil)
++        frameRect.size.width = [[self class] scrollerWidthForControlSize: NSSmallControlSize];
++      else
++        frameRect.size.width = NXTTextAreaChild(self)?15.:[[self class] scrollerWidth];
+     }
+ 
+   [super setFrame: frameRect];
+@@ -708,7 +735,12 @@
+   else
+     {
+       _scFlags.isHorizontal = NO;
+-      size.width = [[self class] scrollerWidth];
++      if (_scFlags.control_size == NSSmallControlSize
++          && (fabs(size.width-11.) < .01 || fabs(NSWidth(_frame)-11.) < .01)
++          && [[GSTheme theme] selectedScrollerTheme] != nil)
++        size.width = [[self class] scrollerWidthForControlSize: NSSmallControlSize];
++      else
++        size.width = [[self class] scrollerWidth];
+     }
+ 
+   [super setFrameSize: size];
+--- a/Source/NSScrollView.m
++++ b/Source/NSScrollView.m
+@@ -886,6 +886,17 @@
+             }
+           [_vertScroller setFloatValue: floatValue 
+                          knobProportion: knobProportion];
++          // The compact lane may occupy the adjacent fractional backing pixel.
++          // Repaint the complete list after scrolling so the clip view cannot
++          // erase that pixel during a partial update.
++          NSWindow *window = [self window];
++          if ([_vertScroller controlSize] == NSSmallControlSize
++              && [window respondsToSelector: @selector(nxsComboPopup)]
++              && [window nxsComboPopup])
++            {
++              CGFloat scale = [window backingScaleFactor];
++              if (scale != (NSInteger)scale) [self setNeedsDisplay: YES];
++            }
+         }
+     }
+ 
+--- a/Source/NSTableView.m
++++ b/Source/NSTableView.m
+@@ -4587,13 +4587,16 @@
+     }
+ }
+ 
++// A normal table includes the terminal grid line in its document height.
++- (CGFloat) nxsTrailingRowGridHeight { return 1.; }
++
+ - (void) setFrame: (NSRect)frameRect
+ {
+   NSRect tmpRect = frameRect;
+ 
+   if ([_super_view respondsToSelector: @selector(documentVisibleRect)])
+     {
+-      CGFloat rowsHeight = ((_numberOfRows * _rowHeight) + 1);
++      CGFloat rowsHeight = ((_numberOfRows * _rowHeight) + [self nxsTrailingRowGridHeight]);
+       NSRect docRect = [(NSClipView *)_super_view documentVisibleRect];
+ 
+       if (rowsHeight < docRect.size.height)
+@@ -4615,7 +4618,7 @@
+ 
+   if ([_super_view respondsToSelector: @selector(documentVisibleRect)])
+     {
+-      CGFloat rowsHeight = ((_numberOfRows * _rowHeight) + 1);
++      CGFloat rowsHeight = ((_numberOfRows * _rowHeight) + [self nxsTrailingRowGridHeight]);
+       NSRect docRect = [(NSClipView *)_super_view documentVisibleRect];
+ 
+       if (rowsHeight < docRect.size.height)
+@@ -4924,7 +4927,7 @@
+     }
+ 
+   newFrame = _frame;
+-  newFrame.size.height = (_numberOfRows * _rowHeight) + 1;
++  newFrame.size.height = (_numberOfRows * _rowHeight) + [self nxsTrailingRowGridHeight];
+   if (NO == NSEqualRects(newFrame, NSUnionRect(newFrame, _frame)))
+     {
+       [_super_view setNeedsDisplayInRect: _frame];
+@@ -4968,8 +4971,8 @@
+ 	  table_width += width;
+ 	}
+     }
+-  /* + 1 for the last grid line */
+-  table_height = (_numberOfRows * _rowHeight) + 1;
++  /* Include the native table's terminal grid line when present. */
++  table_height = (_numberOfRows * _rowHeight) + [self nxsTrailingRowGridHeight];
+   [self setFrameSize: NSMakeSize (table_width, table_height)];
+   [self setNeedsDisplay: YES];
+ 
+--- a/Source/NSComboBoxCell.m
++++ b/Source/NSComboBoxCell.m
+@@ -91,6 +91,7 @@
+ 
+ @implementation GSComboBoxTableView
+ - (void)nxsSetTigerList:(BOOL)flag {_nxsTigerList=flag;}
++- (CGFloat)nxsTrailingRowGridHeight {return _nxsTigerList?0.:1.;}
+ - (void)highlightSelectionInClipRect:(NSRect)clip
+ {
+   if(!_nxsTigerList){[super highlightSelectionInClipRect:clip];return;}
+@@ -326,6 +326,7 @@
+     [rowCell setBordered:NO];[rowCell setBezeled:NO];[rowCell setDrawsBackground:NO];
+     [rowCell setFont:[comboBoxCell font]];[rowCell setWraps:NO];[column setDataCell:rowCell];
+     [_tableView setRowHeight:MAX(1,[comboBoxCell itemHeight]+[comboBoxCell intercellSpacing].height)];
++    [scroll setVerticalLineScroll:[_tableView rowHeight]];
+     [_tableView setIntercellSpacing:[comboBoxCell intercellSpacing]];
+     CGFloat scroller=[comboBoxCell controlSize]==NSSmallControlSize?11:15;
+     CGFloat textWidth=NSWidth([comboBoxCell _textCellFrame]);

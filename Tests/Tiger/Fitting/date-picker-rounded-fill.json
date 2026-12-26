@@ -1,0 +1,506 @@
+{
+  "name": "date-picker-rounded-selection-fill",
+  "model": "native-analytic",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.framebuffer_reference",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/RoundedFill.c": "614a8963d6fdb87df9e7b57d8305b9328ce884c9216a72bcfeeed99c06c49b57",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedFill.h": "84b0fc92fa7e44fc2d514c8bbaa1e2a26a7ca56df90bf80d6106b9037b1bc3a5",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca"
+  },
+  "installed_layer": {
+    "sources": [
+      "RoundedFill.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "entry_point": "NXTTigerRasterRoundedFill",
+    "arguments": [
+      {
+        "field": "x",
+        "type": "double"
+      },
+      {
+        "field": "y",
+        "type": "double"
+      },
+      {
+        "field": "width",
+        "type": "double"
+      },
+      {
+        "field": "height",
+        "type": "double"
+      },
+      {
+        "field": "radius",
+        "type": "double"
+      },
+      {
+        "field": "clipLeft",
+        "type": "double"
+      },
+      {
+        "field": "clipRight",
+        "type": "double"
+      },
+      {
+        "field": "red",
+        "type": "int"
+      },
+      {
+        "field": "green",
+        "type": "int"
+      },
+      {
+        "field": "blue",
+        "type": "int"
+      },
+      {
+        "field": "allocationWidth",
+        "type": "int"
+      },
+      {
+        "field": "allocationHeight",
+        "type": "int"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "calendar-pill-left-neutral",
+      "name": "calendar-pill-left-neutral",
+      "cell_size": [
+        8,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-neutral.png",
+        "crop": [
+          83,
+          209,
+          8,
+          16
+        ],
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "6b09f9457f6dbd97840a6a38924d8f3741dc9480db62faec522672ddb7a65478",
+        "backdrop_sha256": "78a4a3637fe4fa7a17e00eb18fdd441e07176e464539c1afe4fa3f538a7a71bc",
+        "x": 0,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": 0,
+        "clipRight": 132.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 8,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "6b09f9457f6dbd97840a6a38924d8f3741dc9480db62faec522672ddb7a65478",
+        "125": "132a5741c80a70da02a0537aa836108a0a9ce4407fe171fa35d85602040879f0",
+        "150": "0f47f76bffd27794718dc9007b4ef506239f7fc3a49b61627262fbbf3f8a3087",
+        "175": "37e25cf17ed8973f264c67d963fdab31ee66adf5858dd15e3b45b81033878699",
+        "200": "cd0f3d7b8a14ce3c293c469eeca2a174cf07d21766b5d23a68c775b2389c861d"
+      }
+    },
+    {
+      "id": "calendar-pill-right-neutral",
+      "name": "calendar-pill-right-neutral",
+      "cell_size": [
+        10,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-neutral.png",
+        "crop": [
+          206,
+          281,
+          10,
+          16
+        ],
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "sha256": "b79c0103890c597f3beadd1e772072a3b1b8dd0b0ed7288dcbe365103f106fa8",
+        "backdrop_sha256": "ea2306637aed805920534a539b94fc1d870a1db6d736e52a526e44e7a1793849",
+        "x": -123,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": -123,
+        "clipRight": 9.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 10,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "b79c0103890c597f3beadd1e772072a3b1b8dd0b0ed7288dcbe365103f106fa8",
+        "125": "6d356df954dc70bd57ff40becf2d167b73eee18a6ef8a0a5ad8123f7dc373fbc",
+        "150": "80a25c6f203e40141b2807bc655877a2465b4b55f6a56d770eb58ac71bccfcf1",
+        "175": "a4f0fc889e5a545e6c28d3e6f9c5e2147ef61a6b7a49abea6e0b8103e7fd2e46",
+        "200": "1af7348eac4b2b8d6dc8349b830a38076a356079d6fc42ba2da37b236ac4d026"
+      }
+    },
+    {
+      "id": "calendar-pill-left-white",
+      "name": "calendar-pill-left-white",
+      "cell_size": [
+        8,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-white.png",
+        "crop": [
+          83,
+          209,
+          8,
+          16
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "4302b7f9f0e28d9248f503cb845a490f2748ef9fdce556fd6d3b534e9c318a43",
+        "backdrop_sha256": "a292bc4a1d8d3caa7dd32d1858f7d642a27373526b84cde7df8634faad708d2a",
+        "x": 0,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": 0,
+        "clipRight": 132.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 8,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "4302b7f9f0e28d9248f503cb845a490f2748ef9fdce556fd6d3b534e9c318a43",
+        "125": "98e38ef346da3f6298f7016ae01fad6b42e6589f6569d721002b3c286607e970",
+        "150": "4a919450b59051db615081eda494e0936bf188fcb81111f778faa20d484ac3d6",
+        "175": "d3d7c98bd5977d495616f57772af6193a2eb0cca2991edb5098126fef166e957",
+        "200": "3ac1b1f129ca238ca4c1bba5d94f025a37e008adab579037a32c613028df3ba2"
+      }
+    },
+    {
+      "id": "calendar-pill-right-white",
+      "name": "calendar-pill-right-white",
+      "cell_size": [
+        10,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-white.png",
+        "crop": [
+          206,
+          281,
+          10,
+          16
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "6887262feb2bc3a4b3fcee1498ad07f40785fb77b3220e6d3a72d324e145595c",
+        "backdrop_sha256": "bf9b62d4418d862aa0826a28a846948151da66b8042967382ca6bfd6d7d1cdb2",
+        "x": -123,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": -123,
+        "clipRight": 9.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 10,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "6887262feb2bc3a4b3fcee1498ad07f40785fb77b3220e6d3a72d324e145595c",
+        "125": "6d5fc4e859e65d32874615113411e58bcdeb6b9d47073ae1d49d6cfddecc8ddf",
+        "150": "605dc29a8e239a0a559204a84b0fdc5286ccf78c508d3282c1d268dc0fe5ebdc",
+        "175": "48c4b6e260dd4f26a23fda044a51663d0d36ee4e291de538afe8b82418f2ea38",
+        "200": "7b4670e33f4e1174b1574c8a8294bc579db022a43beaa0e6bc6740430312eca4"
+      }
+    },
+    {
+      "id": "calendar-pill-left-black",
+      "name": "calendar-pill-left-black",
+      "cell_size": [
+        8,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-black.png",
+        "crop": [
+          83,
+          209,
+          8,
+          16
+        ],
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "sha256": "66f16ecc6003cfa55bbc194bd26b41019643e7d294fd5ce6c086a002f8135004",
+        "backdrop_sha256": "a1a4f5721c1c4610af7f71078f3a68c330536d679803b0e0507ee8dc10c5dfca",
+        "x": 0,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": 0,
+        "clipRight": 132.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 8,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "66f16ecc6003cfa55bbc194bd26b41019643e7d294fd5ce6c086a002f8135004",
+        "125": "e9b6b835193400604211c437f5d5f2b2387c128a08e2572a1009515935338160",
+        "150": "e5724c51ec9e9cd7338059a50b0268e979bf2ea9ac045f334c949fb54ea1c8ca",
+        "175": "3bbc4797e369bce570f905bd650060f00c79afec22f91682b49d67d3378a8c4d",
+        "200": "9ae7f96e93e3bac62c413006ffdd5c7bd156eb0af12d5ebca426313d7958871c"
+      }
+    },
+    {
+      "id": "calendar-pill-right-black",
+      "name": "calendar-pill-right-black",
+      "cell_size": [
+        10,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-black.png",
+        "crop": [
+          206,
+          281,
+          10,
+          16
+        ],
+        "background": [
+          0,
+          0,
+          0
+        ],
+        "sha256": "fcfd2f0fa720236bea18b694b15f168c8ca0aa083e5cbae4fb19944103620ced",
+        "backdrop_sha256": "4b48f21a4b7a02bfbec19ef880a967a02334a3cdcef8ae83de2ef327ba8bc5dd",
+        "x": -123,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": -123,
+        "clipRight": 9.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 10,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "fcfd2f0fa720236bea18b694b15f168c8ca0aa083e5cbae4fb19944103620ced",
+        "125": "848569fb83fcd3280e27e42cfa7d35679f08a7edaddebfa4422fa7794b92fe48",
+        "150": "15e6a04bae64c1a8d206e2f555c82c3c1db8f3ac493a6be4e7954cb10082d8eb",
+        "175": "c0fa215a140b29cc99d381971ec5b746adc443c958808a7b5bacdf3c8adfe556",
+        "200": "667a0ead9a0fc81c15283e09170a80a18db9c12de35aec0923b76b4fb5c2cafb"
+      }
+    },
+    {
+      "id": "calendar-pill-left-blue",
+      "name": "calendar-pill-left-blue",
+      "cell_size": [
+        8,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-blue.png",
+        "crop": [
+          83,
+          209,
+          8,
+          16
+        ],
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "e322dca426a0c6575fe0112e3642058a93f8ec8f00c6070a8c62ca4183748cca",
+        "backdrop_sha256": "9522fb9ff66ad6c5ebcf88b37ad469b486a147629dd7eeef19d88d7b39c9ab62",
+        "x": 0,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": 0,
+        "clipRight": 132.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 8,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "e322dca426a0c6575fe0112e3642058a93f8ec8f00c6070a8c62ca4183748cca",
+        "125": "5e043ada25e2af820f084be366a2072d5bef315f52308f677dcade445d98a126",
+        "150": "b73338fc89fb3e3736603e29fb2e14fae4528c84e6dc00d1e5b74d97bb6ee3ca",
+        "175": "41042f048de744d903b08addb60285dcf5533240a8d925872fcb5310df3cf5da",
+        "200": "0f556e2a9d4b1cfca57d88d9ff89a99218ea0f25fa77d974a062cabf4320b145"
+      }
+    },
+    {
+      "id": "calendar-pill-right-blue",
+      "name": "calendar-pill-right-blue",
+      "cell_size": [
+        10,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-blue.png",
+        "crop": [
+          206,
+          281,
+          10,
+          16
+        ],
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "sha256": "f7460f049ec90aa419dfbdea1c95f18c7756452df810146957345f74be286fe6",
+        "backdrop_sha256": "92319c219bfee568b2a0ae075c185d500ce5b1a4967257a100550cbf1c3d7989",
+        "x": -123,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": -123,
+        "clipRight": 9.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 10,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "f7460f049ec90aa419dfbdea1c95f18c7756452df810146957345f74be286fe6",
+        "125": "66f5d3c9bdc4fc98a9d5454436b32d72183e8f85b26404e64c9c0b984391b1d3",
+        "150": "a70d7a1c69fe4b3f168c17ddf3394172620a5957e9f47ca83c67374a04ef5ccb",
+        "175": "418cfcf5c3ab12e548ad288f44ac5a996abb1153bb0c2538911f9b9973a6e23a",
+        "200": "712c5949b83180b8dadf74816706575d3d5a892f0a90c14b8cc8256b0453e8c0"
+      }
+    },
+    {
+      "id": "calendar-pill-left-pale",
+      "name": "calendar-pill-left-pale",
+      "cell_size": [
+        8,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-pale.png",
+        "crop": [
+          83,
+          209,
+          8,
+          16
+        ],
+        "background": [
+          207,
+          224,
+          241
+        ],
+        "sha256": "9314c2bb3421e07a76d55737a74390d2e73c58b4f771383984abd72fe85a5b79",
+        "backdrop_sha256": "e82465e63d846ce32f0a29c1846b96b171cbf443787e6ba72192aa98a2350e07",
+        "x": 0,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": 0,
+        "clipRight": 132.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 8,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "9314c2bb3421e07a76d55737a74390d2e73c58b4f771383984abd72fe85a5b79",
+        "125": "ad539c36e43b65eeed2db1f949da02457993a4840de842a73c5c243b732e004b",
+        "150": "3a83b5030b48f2ff9a8011bbfd69386d0c1cb70a3203a5c9f116c96ecbdad022",
+        "175": "84c4e8679b571f5aa4770cb148c566b0c7fba36bc7f984f9715eaa7408650815",
+        "200": "a69f3841f4f2b9b42d32ad25a3349909f36537d810d995685dad3a209400c893"
+      }
+    },
+    {
+      "id": "calendar-pill-right-pale",
+      "name": "calendar-pill-right-pale",
+      "cell_size": [
+        10,
+        16
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/stock-date-picker/blue-graphics-pale.png",
+        "crop": [
+          206,
+          281,
+          10,
+          16
+        ],
+        "background": [
+          207,
+          224,
+          241
+        ],
+        "sha256": "9f1e6bd1284211bd9e3965703ae25902f545b9ccbb65fe354f27e25c345ee477",
+        "backdrop_sha256": "4640952dc833111fb08dbdd30224a9fca5cb8991efad9fc3f0ccc9353d97ddde",
+        "x": -123,
+        "y": 0,
+        "width": 132.5,
+        "height": 16,
+        "radius": 8,
+        "clipLeft": -123,
+        "clipRight": 9.5,
+        "red": 230,
+        "green": 230,
+        "blue": 230,
+        "allocationWidth": 10,
+        "allocationHeight": 16
+      },
+      "expected_native_sha256": {
+        "100": "9f1e6bd1284211bd9e3965703ae25902f545b9ccbb65fe354f27e25c345ee477",
+        "125": "1d7bfdeedc255db58836b098abca652f2eedcff7d3a995b60cc62338091a8bfd",
+        "150": "d3b2d86764d8892d3996be40bc8abeb502b0edd1ccd156f5a26d62f273683a76",
+        "175": "fbaa1bcc95c9322f3a025fe0d2b9ee5787b68d7f9eb0857be591654addee97de",
+        "200": "f657b2e99527b23fdbf98bc9876ca304411650e0653cf6136ebeb012b88c3b39"
+      }
+    }
+  ]
+}

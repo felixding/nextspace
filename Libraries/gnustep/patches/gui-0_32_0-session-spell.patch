@@ -1,0 +1,45 @@
+--- a/Tools/GSspell.m
++++ b/Tools/GSspell.m
+@@ -35,6 +35,7 @@
+ #include "config.h"
+ #import <AppKit/AppKit.h>
+ #import <Foundation/Foundation.h>
++#import <GNUstepGUI/GSPasteboardServer.h>
+ 
+ #ifdef HAVE_ASPELL_H
+ #import <GNUstepBase/GSLocale.h>
+@@ -97,6 +98,11 @@
+ 
+ @implementation GNUSpellChecker
+ 
++- (void)checkSessionSocket:(NSTimer *)timer
++{
++  if(![[NSFileManager defaultManager] fileExistsAtPath:[timer userInfo]])exit(0);
++}
++
+ - (BOOL) registerLanguagesWithServer: (NSSpellServer *)aServer
+ {
+   BOOL success = NO;
+@@ -106,7 +112,7 @@
+   langEnum = [[self languages] objectEnumerator];
+   while ((language = [langEnum nextObject]) != nil)
+     {
+-      if ([aServer registerLanguage: language byVendor: @"GNU"])
++      if ([aServer registerLanguage: language byVendor: GSSessionServiceName(@"GNU")])
+ 	{
+ 	  NSLog(@"Registered spell server for language %@", language);
+ 	  success = YES;
+@@ -527,6 +533,13 @@
+   if ([aSpellChecker registerLanguagesWithServer: aServer])
+     {
+       [aServer setDelegate: aSpellChecker];
++      NSDictionary *environment=[[NSProcessInfo processInfo] environment];
++      NSString *display=environment[@"WAYLAND_DISPLAY"],*runtime=environment[@"XDG_RUNTIME_DIR"];
++      if([environment[@"NEXTSPACE_SESSION_ID"] length]&&display.length&&runtime.length){
++        NSString *socket=[display isAbsolutePath]?display:[runtime stringByAppendingPathComponent:display];
++        if([[NSFileManager defaultManager] fileExistsAtPath:socket])
++          [NSTimer scheduledTimerWithTimeInterval:.25 target:aSpellChecker selector:@selector(checkSessionSocket:) userInfo:socket repeats:YES];
++      }
+       NSLog(@"Spell server started and waiting.");
+       [aServer run];
+       NSLog(@"Unexpected death of spell checker");

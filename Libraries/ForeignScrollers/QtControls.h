@@ -1,9 +1,16 @@
 /* Standard QWidget drawing backed by the shared GNUstep provider.
  * Qt remains responsible for input, actions and accessibility. GPL-2.0-or-later. */
 #include <QAbstractButton>
+#include <QAccessibleWidget>
+#include <QPointer>
+#include <QTimer>
+#include <QtMath>
 #include <QAbstractSpinBox>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QContextMenuEvent>
+#include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFontComboBox>
 #include <QHash>
 #include <QImage>
@@ -24,6 +31,7 @@
 #include <QStyleOptionViewItem>
 #include <QTabBar>
 #include <QTextEdit>
+#include <QToolTip>
 
 static QStyle *copyWidgetStyle(const QWidget *widget)
 {
@@ -669,10 +677,39 @@ static void attachDocumentSelection(QWidget *widget)
   widget->setPalette(palette);
 }
 
+static void installNativeButtonAccessibility();
+static void prepareNativeButtonAccessibility(QAbstractButton *button);
+
 class NativeButtonStyle final : public QProxyStyle {
   NXSControl *control = nullptr;
+  QPointer<QAbstractButton> ownerButton;
+  bool invoking = false;
   const int kind;
   const bool tabClose;
+  bool aqua = false;
+  bool windowActive = false;
+  bool defaultButton = false;
+  bool restrictTab = false;
+  bool tooltipTracking = false;
+  bool tooltipRequested = false;
+  QElapsedTimer tooltipHover;
+  QString tooltipText;
+  Qt::FocusPolicy applicationFocus = Qt::NoFocus;
+  Qt::FocusPolicy appliedFocus = Qt::NoFocus;
+
+  static QString buttonTitle(const QString &text)
+  {
+    QString title;
+    for (decltype(text.size()) index=0; index<text.size(); ++index) {
+      QChar character=text[index];
+      if (character!=u'&') title.append(character);
+      else if (index+1<text.size() && text[index+1]==u'&') {
+        title.append(character);
+        ++index;
+      }
+    }
+    return title;
+  }
 
   NativeButtonStyle(QStyle *base, int kind, bool tabClose)
     : QProxyStyle(base), kind(kind), tabClose(tabClose) {}
@@ -693,8 +730,118 @@ class NativeButtonStyle final : public QProxyStyle {
     return true;
   }
 
+  bool ordinary() const
+  {
+    auto *push=qobject_cast<QPushButton *>(ownerButton.data());
+    return push && push->metaObject()==&QPushButton::staticMetaObject && kind==NXS_BUTTON && !tabClose &&
+      !push->isCheckable() && !push->isFlat() && !push->menu() && push->icon().isNull() &&
+      push->layoutDirection()==Qt::LeftToRight && !push->property("nextspaceOriginalControl").toBool() &&
+      nxs_control_uses_aqua_button(control);
+  }
+
+  void refreshKeyView()
+  {
+    if (!ownerButton) return;
+    bool aqua=ordinary();
+    Qt::FocusPolicy current=ownerButton->focusPolicy();
+    if (aqua) {
+      if (!restrictTab || current!=appliedFocus) applicationFocus=current;
+      bool eligible=nxs_control_can_become_key_view(control);
+      // Aqua ordinary buttons enter the key-view loop through Tab. Merely
+      // pressing them, including to open a context menu, keeps the previous
+      // first responder. Preserve an explicitly different app policy.
+      if (applicationFocus==Qt::StrongFocus || applicationFocus==Qt::TabFocus)
+        appliedFocus=eligible?Qt::TabFocus:Qt::NoFocus;
+      else appliedFocus=eligible?applicationFocus:Qt::FocusPolicy(int(applicationFocus)&~int(Qt::TabFocus));
+      if (current!=appliedFocus) ownerButton->setFocusPolicy(appliedFocus);
+    } else if (restrictTab && current==appliedFocus) {
+      ownerButton->setFocusPolicy(applicationFocus);
+    }
+    restrictTab=aqua;
+    bool wantsTracking=aqua && !ownerButton->toolTip().isEmpty();
+    if (wantsTracking && !ownerButton->hasMouseTracking()) {
+      ownerButton->setMouseTracking(true);tooltipTracking=true;
+    } else if (!wantsTracking && tooltipTracking) {
+      ownerButton->setMouseTracking(false);tooltipTracking=false;
+    }
+    // The stock tooltip can miss the initial enter after a popup has taken
+    // the Wayland pointer grab. Rearm it on the actual hovered button using
+    // Qt's normal tooltip API, with the application's own text.
+    QString text=ownerButton->toolTip();
+    bool hovering=wantsTracking && ownerButton->underMouse() && !ownerButton->isDown();
+    if (!hovering || text!=tooltipText) {
+      if (tooltipRequested && QToolTip::text()==tooltipText) QToolTip::hideText();
+      tooltipRequested=false;tooltipHover.invalidate();tooltipText=text;
+    }
+    if (hovering) {
+      if (!tooltipHover.isValid()) tooltipHover.start();
+      if (!tooltipRequested && tooltipHover.elapsed()>=500) {
+        if (!QToolTip::isVisible()) {
+          const QRect bounds=ownerButton->rect();
+          QToolTip::showText(ownerButton->mapToGlobal(QPoint(bounds.center().x(),bounds.bottom())),text,ownerButton,bounds);
+        }
+        tooltipRequested=true;
+      }
+    }
+  }
+
+  static void action(void *context,int event,const NXSControlState *)
+  {
+    auto *style=static_cast<NativeButtonStyle *>(context);
+    QPointer<QAbstractButton> button=style->ownerButton;
+    if (event==NXS_ACTIVATE && style->invoking && button && button->isEnabled())
+      QMetaObject::invokeMethod(button.data(),"clicked",Qt::DirectConnection,Q_ARG(bool,false));
+  }
+
+  bool perform()
+  {
+    if (!ordinary()) return false;
+    if (invoking || !ownerButton->isEnabled()) return true;
+    QPointer<NativeButtonStyle> self(this);
+    QPointer<QAbstractButton> button=ownerButton;
+    NXSControl *native=control;
+    auto *push=static_cast<QPushButton *>(button.data());
+    QByteArray title=buttonTitle(push->text()).toUtf8();
+    NXSControlConfig config{};
+    config.size=sizeof(config);config.width=qMax(1,push->width());config.height=qMax(1,push->height());
+    config.title=title.constData();config.enabled=1;
+    config.flags=push->isDefault()?NXS_CONTROL_DEFAULT_BUTTON:0;
+    if (!push->isActiveWindow()) config.flags|=NXS_CONTROL_WINDOW_INACTIVE;
+    if (!nxs_control_sync(native,&config)) return false;
+    invoking=true;
+    nxs_control_focus(native,push->hasFocus());
+    button->setDown(true);button->repaint();
+    QMetaObject::invokeMethod(button.data(),"pressed",Qt::DirectConnection);
+    if (self && button) nxs_control_perform_click(native,0);
+    if (button) {
+      button->setDown(false);button->repaint();
+      QMetaObject::invokeMethod(button.data(),"released",Qt::DirectConnection);
+    }
+    if (self) self->invoking=false;
+    else nxs_control_destroy(native);
+    return true;
+  }
+
 public:
-  ~NativeButtonStyle() override { nxs_control_destroy(control); }
+  ~NativeButtonStyle() override { if (!invoking) nxs_control_destroy(control); }
+
+  static bool ownsStockButton(QAbstractButton *button)
+  {
+    auto *style=button?dynamic_cast<NativeButtonStyle *>(button->style()):nullptr;
+    return style && style->ordinary();
+  }
+
+  static bool activateStockButton(QAbstractButton *button,bool animated=false)
+  {
+    auto *style=button?dynamic_cast<NativeButtonStyle *>(button->style()):nullptr;
+    if (!style || !style->ordinary()) return false;
+    if (!animated) return style->perform();
+    if (button->isEnabled()) {
+      QPointer<NativeButtonStyle> owner(style);
+      QTimer::singleShot(0,button,[owner]{if(owner)owner->perform();});
+    }
+    return true;
+  }
 
   static void attach(QAbstractButton *button)
   {
@@ -728,7 +875,8 @@ public:
     if (!base)
       return;
     auto *style = new NativeButtonStyle(base, kind, tabClose);
-    style->control = nxs_control_create(kind, nullptr, nullptr, nullptr);
+    style->ownerButton=button;
+    style->control = nxs_control_create(kind, kind==NXS_BUTTON?action:nullptr, nullptr, style);
     if (!style->control) {
       delete style;
       return;
@@ -736,6 +884,57 @@ public:
     button->setProperty("nextspaceNativeControl", true);
     style->setParent(button);
     button->setStyle(style);
+    if (kind==NXS_BUTTON && !tabClose && !button->isCheckable()) {
+      installNativeButtonAccessibility();
+      prepareNativeButtonAccessibility(button);
+      auto *timer=new QTimer(style);
+      QObject::connect(timer,&QTimer::timeout,style,[style,button] {
+        if (!button->isVisible()) return;
+        nxs_native_ui_dispatch_events(.001);
+        bool selected=nxs_control_uses_aqua_button(style->control);
+        style->refreshKeyView();
+        const auto *push=qobject_cast<const QPushButton *>(button);
+        const bool active=button->isActiveWindow();
+        const bool isDefault=push && push->isDefault();
+        bool stateChanged=active!=style->windowActive || isDefault!=style->defaultButton;
+        style->windowActive=active;
+        style->defaultButton=isDefault;
+        if (selected!=style->aqua) {
+          style->aqua=selected;
+          button->updateGeometry();
+          button->update();
+        } else if (selected && (stateChanged || nxs_control_needs_display(style->control))) {
+          button->update();
+        }
+      });
+      timer->start(50);
+    }
+  }
+
+  QSize sizeFromContents(ContentsType type,const QStyleOption *option,const QSize &contents,
+                         const QWidget *widget) const override
+  {
+    const auto *button=qstyleoption_cast<const QStyleOptionButton *>(option);
+    const auto *abstractButton=qobject_cast<const QAbstractButton *>(widget);
+    if (type==CT_PushButton && kind==NXS_BUTTON && !tabClose && button && abstractButton &&
+        !abstractButton->isCheckable() &&
+        button->icon.isNull() && button->direction==Qt::LeftToRight &&
+        !(button->features & (QStyleOptionButton::Flat | QStyleOptionButton::HasMenu |
+          QStyleOptionButton::CommandLinkButton)) && !widget->property("nextspaceOriginalControl").toBool() &&
+        nxs_control_uses_aqua_button(control)) {
+      QByteArray title=buttonTitle(button->text).toUtf8();
+      NXSControlConfig config{};
+      config.size=sizeof(config);
+      config.width=qMax(1,contents.width()); config.height=qMax(1,contents.height());
+      config.enabled=button->state.testFlag(State_Enabled);
+      config.title=title.constData();
+      config.flags=button->features.testFlag(QStyleOptionButton::DefaultButton) ? NXS_CONTROL_DEFAULT_BUTTON : 0;
+      if (nxs_control_sync(control,&config)) {
+        NXSSize size=nxs_control_size(control);
+        if (size.width>0 && size.height>0) return QSize(qCeil(size.width),qCeil(size.height));
+      }
+    }
+    return QProxyStyle::sizeFromContents(type,option,contents,widget);
   }
 
   void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter,
@@ -770,17 +969,7 @@ public:
             QStyleOptionButton::CommandLinkButton)) &&
         (kind == NXS_BUTTON || button->icon.isNull()) &&
         widget && !widget->property("nextspaceOriginalControl").toBool()) {
-      QString title;
-      for (decltype(button->text.size()) index = 0; index < button->text.size(); ++index) {
-        QChar character = button->text[index];
-        if (character != u'&') {
-          title.append(character);
-        } else if (index + 1 < button->text.size() && button->text[index + 1] == u'&') {
-          title.append(character);
-          ++index;
-        }
-      }
-      QByteArray text = title.toUtf8();
+      QByteArray text = buttonTitle(button->text).toUtf8();
       NXSControlConfig config{};
       config.size = sizeof(config);
       config.width = button->rect.width();
@@ -790,6 +979,17 @@ public:
       config.title = button->icon.isNull() ? text.constData() : "";
       config.flags = button->features.testFlag(QStyleOptionButton::DefaultButton)
           ? NXS_CONTROL_DEFAULT_BUTTON : 0;
+      if (kind==NXS_BUTTON && !widget->isActiveWindow()) config.flags |= NXS_CONTROL_WINDOW_INACTIVE;
+      const auto *abstractButton=qobject_cast<const QAbstractButton *>(widget);
+      if (kind==NXS_BUTTON && abstractButton && abstractButton->isCheckable())
+        config.flags |= NXS_CONTROL_TOGGLE_BUTTON;
+      if (kind==NXS_BUTTON && button->icon.isNull() && ordinary()) {
+        QColor background=widget->palette().color(QPalette::Window);
+        if (background.alpha()==255) {
+          config.flags|=NXS_CONTROL_BACKGROUND;
+          config.background_rgb=background.rgb()&0xffffffU;
+        }
+      }
       config.press = button->state.testFlag(State_Sunken) ? NXS_PRESS_HELD : NXS_PRESS_RELEASED;
       if (paintButton(button->rect, config, button->state.testFlag(State_HasFocus), painter)) {
         if (!button->icon.isNull())
@@ -800,3 +1000,85 @@ public:
     QProxyStyle::drawControl(element, option, painter, widget);
   }
 };
+
+class NativeAccessiblePushButton final : public QAccessibleWidget {
+public:
+  explicit NativeAccessiblePushButton(QPushButton *button):QAccessibleWidget(button,QAccessible::Button) {}
+  QStringList actionNames() const override {
+    QStringList actions{QAccessibleActionInterface::pressAction()};
+    actions.append(QAccessibleWidget::actionNames());
+    actions.removeDuplicates();
+    if (widget()->contextMenuPolicy()==Qt::CustomContextMenu)
+      actions.append(QAccessibleActionInterface::showMenuAction());
+    return actions;
+  }
+  void doAction(const QString &action) override {
+    auto *button=qobject_cast<QPushButton *>(widget());
+    if (button && action==QAccessibleActionInterface::pressAction()) {
+      if (button->isEnabled() && button->isVisible() && !NativeButtonStyle::activateStockButton(button)) button->click();
+      return;
+    }
+    if (button && action==QAccessibleActionInterface::showMenuAction() && button->isEnabled() && button->isVisible() &&
+        button->contextMenuPolicy()==Qt::CustomContextMenu) {
+      QPoint point=button->rect().center();
+      QContextMenuEvent event(QContextMenuEvent::Other,point,button->mapToGlobal(point));
+      QCoreApplication::sendEvent(button,&event);
+      return;
+    }
+    QAccessibleWidget::doAction(action);
+  }
+  QStringList keyBindingsForAction(const QString &) const override { return {}; }
+  QString text(QAccessible::Text type) const override {
+    if (type==QAccessible::Name) {
+      auto *button=qobject_cast<QPushButton *>(widget());
+      if (button && button->accessibleName().isEmpty()) {
+        QString title=button->text();title.remove(u'&');return title;
+      }
+    }
+    return QAccessibleWidget::text(type);
+  }
+};
+
+static QAccessibleInterface *nativeButtonAccessibility(const QString &,QObject *object)
+{
+  auto *button=qobject_cast<QPushButton *>(object);
+  // Accessibility clients may ask for a widget during construction, before
+  // Polish has installed its native style. Keep the same stock interface
+  // identity from that initial query through later appearance transitions.
+  if (!button || button->metaObject()!=&QPushButton::staticMetaObject ||
+      button->isCheckable() || button->isFlat() || button->menu() || !button->icon().isNull() ||
+      button->layoutDirection()!=Qt::LeftToRight || button->property("nextspaceOriginalControl").toBool()) return nullptr;
+  return new NativeAccessiblePushButton(button);
+}
+
+static void installNativeButtonAccessibility()
+{
+  static bool installed=false;
+  if (!installed) {QAccessible::installFactory(nativeButtonAccessibility);installed=true;}
+}
+
+static void prepareNativeButtonAccessibility(QAbstractButton *button)
+{
+  // Qt may have cached its built-in accessible during QWidget construction
+  // before the derived QPushButton and its native style were available.
+  // Complete the factory registration before the first visible presentation.
+  auto *replacement=dynamic_cast<NativeAccessiblePushButton *>(nativeButtonAccessibility(QString(),button));
+  if (!replacement) return;
+  auto *existing=QAccessible::queryAccessibleInterface(button);
+  if (dynamic_cast<NativeAccessiblePushButton *>(existing)) {
+    delete replacement;
+    return;
+  }
+  if (existing) {
+    if (button->isVisible()) {
+      QAccessibleEvent event(existing,QAccessible::ObjectDestroyed);
+      QAccessible::updateAccessibility(&event);
+    }
+    QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(existing));
+  }
+  QAccessible::registerAccessibleInterface(replacement);
+  if (button->isVisible()) {
+    QAccessibleEvent event(replacement,QAccessible::ObjectCreated);
+    QAccessible::updateAccessibility(&event);
+  }
+}

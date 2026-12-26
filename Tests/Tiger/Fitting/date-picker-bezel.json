@@ -1,0 +1,1306 @@
+{
+  "name": "date-picker-square-bezel",
+  "model": "native-analytic",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.square_bezel_reference",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/SquareBezel.c": "babec8faad6584fe46bf1d665d3be5514f7cb5cd0c91dda19b29c863ac5828e8",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c": "11e27c320333badb5ad4ff8bcef9ea7cffd91e2394a309f88faad749a0202717",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/SquareBezel.h": "614e483f64b5ff6e58a7d08155da0ee040898bc0ff60d7f5ecf2a066e68da312",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.h": "c25e87db6081ba06742f4e49ead7777ddd361ad5e9d65433af51b21e8b82802d",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/level_marks_cap_parameters.h": "ce4777625a7c161dec1f3e49df526415e7a3bc59721a177a9522b9d81e037123",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/square_bezel_reference.py": "1c6ab4d45f410bf3b91572ace36bd27c54f7e7403d0ea7a338e554d6db5cd203"
+  },
+  "installed_layer": {
+    "sources": [
+      "SquareBezel.c",
+      "RectangleEffect.c",
+      "CapLayer.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "entry_point": "NXTTigerRasterSquareBezel",
+    "arguments": [
+      {
+        "field": "width",
+        "type": "double"
+      },
+      {
+        "field": "height",
+        "type": "double"
+      },
+      {
+        "field": "editable",
+        "type": "bool"
+      },
+      {
+        "field": "bezeled",
+        "type": "bool"
+      },
+      {
+        "field": "bordered",
+        "type": "bool"
+      },
+      {
+        "field": "focused",
+        "type": "bool"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      },
+      {
+        "field": "drawsBackground",
+        "type": "bool"
+      },
+      {
+        "field": "red",
+        "type": "int"
+      },
+      {
+        "field": "green",
+        "type": "int"
+      },
+      {
+        "field": "blue",
+        "type": "int"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "small-neutral-enabled",
+      "name": "small-neutral-enabled",
+      "cell_size": [
+        85,
+        25
+      ],
+      "reference": {
+        "width": 77,
+        "height": 17,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "52281d8861481434d27f0c7247a7103826183bdf7699a393ba9885f934b55ffe",
+        "backdrop_sha256": "2d66b807ca6e7e246eb9ec7e9c95b635503f829d40bcda05d33f0f407ad97d57"
+      },
+      "expected_native_sha256": {
+        "100": "52281d8861481434d27f0c7247a7103826183bdf7699a393ba9885f934b55ffe",
+        "125": "d05d06b50eea9e16120d3e307317aefb30530878139027642e634c19a2ba8ceb",
+        "150": "015fa396d334485dcb8954549d42b45546273c5d5ed0f8e20000fbf97320a7b3",
+        "175": "a1473308280deb262f0828af6e582c5443b100c8565593b43ac55b63413fab44",
+        "200": "e17753fed537afa1203950df3e17aade76409402a04fb86467844ddf38365333"
+      }
+    },
+    {
+      "id": "small-neutral-disabled",
+      "name": "small-neutral-disabled",
+      "cell_size": [
+        85,
+        25
+      ],
+      "reference": {
+        "width": 77,
+        "height": 17,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "0fd76fe24d81e56a9c8168f3cb6c820b45f189f814b87e779a43a329f3169ac4",
+        "backdrop_sha256": "2d66b807ca6e7e246eb9ec7e9c95b635503f829d40bcda05d33f0f407ad97d57"
+      },
+      "expected_native_sha256": {
+        "100": "0fd76fe24d81e56a9c8168f3cb6c820b45f189f814b87e779a43a329f3169ac4",
+        "125": "99814556bbee3c074457e45d8ac4207928c0bc493406bcce1d24ccc9badfb18b",
+        "150": "1a00f84f897eb139da24059ff60ea54ae191857edfedc084bbb16d79336d93c9",
+        "175": "95977e476aff2d350e98bff28217526e12ebbaf05d383f3b46f58cfc664791c5",
+        "200": "10958f51a4a25973668de709936aefc952422c354be737cc50f3c6521498b07d"
+      }
+    },
+    {
+      "id": "small-blue-enabled",
+      "name": "small-blue-enabled",
+      "cell_size": [
+        85,
+        25
+      ],
+      "reference": {
+        "width": 77,
+        "height": 17,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "aabd57fd53687bdc0ae77cc964f601ea18b35b0727caaf711496f420d22f2b58",
+        "backdrop_sha256": "e5c24361fce9c748369f799285782132f377f54cf8f850c69d79143d026acb8a"
+      },
+      "expected_native_sha256": {
+        "100": "aabd57fd53687bdc0ae77cc964f601ea18b35b0727caaf711496f420d22f2b58",
+        "125": "d75c33c011ad36bdde432edad0aff0f3af6db5b45eed18c95bcce7d44279e373",
+        "150": "51547d1c7cbe9ab64e9160abd7554b5d54f3aa1fd8bde397f14d324082f0f6cc",
+        "175": "3788ea0fda56dab6b3e10e0f7ace7d36b258b187969d0e8a16ee4a0a77d7166e",
+        "200": "ed609cf6213efaba3504427b36e99adf0402a98d4f7c87cdb536149202c35fcd"
+      }
+    },
+    {
+      "id": "small-blue-disabled",
+      "name": "small-blue-disabled",
+      "cell_size": [
+        85,
+        25
+      ],
+      "reference": {
+        "width": 77,
+        "height": 17,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "443398a522a84c89313ff43b073293348c38624245b1e2f523bded1511a23a3b",
+        "backdrop_sha256": "e5c24361fce9c748369f799285782132f377f54cf8f850c69d79143d026acb8a"
+      },
+      "expected_native_sha256": {
+        "100": "443398a522a84c89313ff43b073293348c38624245b1e2f523bded1511a23a3b",
+        "125": "2734989ac1a0388b833bc492ba0a3b3946fc7e78d1d36bc5f094f0adea79440a",
+        "150": "a25ae585b70468a8df0af243de4be5998bb125b78e1c926e5a4fd12a6030dd5b",
+        "175": "a042654f66a37cf56845c53308e52e13b88c6cc03390d08be43657d26f59b10a",
+        "200": "e2cd5e105e86d3a8cd356e65edd19729f70ca2b1ff6cb4e5c90b8284f34d810b"
+      }
+    },
+    {
+      "id": "regular-neutral-enabled",
+      "name": "regular-neutral-enabled",
+      "cell_size": [
+        152,
+        29
+      ],
+      "reference": {
+        "width": 144,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "0a999283252ec793b48179aa7aca1bdddcf47c52b0b419e8cfcd1bb49137d027",
+        "backdrop_sha256": "8c875ae7b987c0f392cbf72e8f2e19aa3cea34a4d209a3b128508b485aadc25a"
+      },
+      "expected_native_sha256": {
+        "100": "0a999283252ec793b48179aa7aca1bdddcf47c52b0b419e8cfcd1bb49137d027",
+        "125": "5c733663fdbcb49082a0606acf21e8af3921ce5ca4eab1e16ab8051b595f6e68",
+        "150": "96e173e4c5093d6b07a21f002e875922c60f0b94670d33363a813669f0f9220e",
+        "175": "dfa2bf71a990e96591d3808b54bc14ae5778e865f8719b99bdf4365a5b86c6e1",
+        "200": "63a6e1a9fee379ca02a079802acdbacf1875655f8a5e3ed2246f10d896daf3c5"
+      }
+    },
+    {
+      "id": "regular-neutral-disabled",
+      "name": "regular-neutral-disabled",
+      "cell_size": [
+        152,
+        29
+      ],
+      "reference": {
+        "width": 144,
+        "height": 21,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "476192fd39090d59404cdc8e56d87927aae7f1928e53d4c05957daa19b5121b2",
+        "backdrop_sha256": "8c875ae7b987c0f392cbf72e8f2e19aa3cea34a4d209a3b128508b485aadc25a"
+      },
+      "expected_native_sha256": {
+        "100": "476192fd39090d59404cdc8e56d87927aae7f1928e53d4c05957daa19b5121b2",
+        "125": "aab3901964f69e310048baacd8c733287462ba90f2e1c3dc307251d874835261",
+        "150": "942ff935a5f7827f6017f3d4785d2809edb4ef95d275fb2487c3ffb60312e1eb",
+        "175": "1867c2722044888c23dfeff45721b591b1360e3239ad34a868da8e1f57ef7300",
+        "200": "276f97cb6fedc72a2d8839fe97b453f761d560fb8aaca57474a4e2598f2c745c"
+      }
+    },
+    {
+      "id": "regular-blue-enabled",
+      "name": "regular-blue-enabled",
+      "cell_size": [
+        152,
+        29
+      ],
+      "reference": {
+        "width": 144,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "3800ed16e3289edeb5b777345c3a2fba8d15aacf4f922def48c1bad2d471ac9a",
+        "backdrop_sha256": "e7a9dc788b716223322231f0dedefd864b507a7911a9863d24184df9b4d3a8ac"
+      },
+      "expected_native_sha256": {
+        "100": "3800ed16e3289edeb5b777345c3a2fba8d15aacf4f922def48c1bad2d471ac9a",
+        "125": "45e81ddb54044ab7f7502108c6999b41fabb9a39b692352da672cf4a2714fd07",
+        "150": "136b3293c68c55c4f964872efb8e1d6941119810354d46795741bbe807b64b8a",
+        "175": "d8fbf9af0c111e1962369e5d71ea840a2eff2015b54c9077cdc8ab7230da0678",
+        "200": "2a50ca24c406bca696fb70c99a2560ab6809d684ae19fb59f10594c07467ef94"
+      }
+    },
+    {
+      "id": "regular-blue-disabled",
+      "name": "regular-blue-disabled",
+      "cell_size": [
+        152,
+        29
+      ],
+      "reference": {
+        "width": 144,
+        "height": 21,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "f6c37d951e1b6ee5546de4a7a6e70935edecb915969a7767b5ba1dcf5664b6f6",
+        "backdrop_sha256": "e7a9dc788b716223322231f0dedefd864b507a7911a9863d24184df9b4d3a8ac"
+      },
+      "expected_native_sha256": {
+        "100": "f6c37d951e1b6ee5546de4a7a6e70935edecb915969a7767b5ba1dcf5664b6f6",
+        "125": "60a38577565723fe3851685069862a93cbeccc716e1affc610245a940d1d9312",
+        "150": "59486383de8d7bb8c4505e95787553bf8e07c22f114a7685f3839e5bc7a8d4a6",
+        "175": "724b1dc41d5177383743b2fa3f7199924a8d0fe024e6bb3068bb20e62af77698",
+        "200": "47c8820b51503e169c72088f739c03cd0640684ab2181d32a66e2c1451460d85"
+      }
+    },
+    {
+      "id": "calendar-neutral-enabled",
+      "name": "calendar-neutral-enabled",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 139,
+        "height": 148,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "75cfd0a1e45b42c2278cd465523e42586ae3f33759a8c6bb762d083991be565b",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "75cfd0a1e45b42c2278cd465523e42586ae3f33759a8c6bb762d083991be565b",
+        "125": "6c16b22c4556e2ceef59019f5146e3c64526d63c76caa083d573ef0485ff330e",
+        "150": "3c93a60ee85c34cce5a850703d06d8286ad0aec73afca30146c1f4a319d9c1b6",
+        "175": "13f323e326af8b4994d6bbdfc636783486da8ed9a56f5a462907789c6689b43b",
+        "200": "58f4c0c8854c93c415a4a4323e24cdf259248e4d245accef9242e995f4d8410f"
+      }
+    },
+    {
+      "id": "calendar-neutral-disabled",
+      "name": "calendar-neutral-disabled",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 139,
+        "height": 148,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "ada431b4f2f959a5630b8d1255d14edac727d78fc452b8bb66dc2a068f4eecd7",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "ada431b4f2f959a5630b8d1255d14edac727d78fc452b8bb66dc2a068f4eecd7",
+        "125": "28657f496e92262b658815747bee3636221f57bce12a4374a0baa194258ceb89",
+        "150": "e5e49779d1dbc676bcc6b695ee24597b9f1564ed5c71d122013eb66f5710e250",
+        "175": "b7fe8fe2f9cf903965f25bc97050462d28733a27f39455e6737eeb5f0232f405",
+        "200": "f492386b0c3d7f4bb81003aff58d8f884169136effeb150f3dd92f8dd78c8051"
+      }
+    },
+    {
+      "id": "calendar-blue-enabled",
+      "name": "calendar-blue-enabled",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 139,
+        "height": 148,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "ede2f2b05646033297ac5481d379467655418bb064c9d7827df1b7f7ab849e81",
+        "backdrop_sha256": "2a7ebfc96f306ae8c7c03594f740697d32d8832b5350884e5e79cc7ffed441df"
+      },
+      "expected_native_sha256": {
+        "100": "ede2f2b05646033297ac5481d379467655418bb064c9d7827df1b7f7ab849e81",
+        "125": "75476cce72d91afd208af8f3275a16a9106759e9983e5304cf8cbdc9bacd4ae4",
+        "150": "b8c97e211d8a5d580e0160c64449428d61804317e32a72d3d9b659685f205207",
+        "175": "490dfaefdaa6c9e3e1d1a6069c45b6e38cd8bbdb06820506fdcc86e2e6a904e4",
+        "200": "3af11a63cf59435ca7c590839c61256cef065acc5625cb95362b28f592062d3e"
+      }
+    },
+    {
+      "id": "calendar-blue-disabled",
+      "name": "calendar-blue-disabled",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 139,
+        "height": 148,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "4bffbda95baf9bf9c3caeeb6a4a4c86a5ec1089019f6bd970ce4743182115e6a",
+        "backdrop_sha256": "2a7ebfc96f306ae8c7c03594f740697d32d8832b5350884e5e79cc7ffed441df"
+      },
+      "expected_native_sha256": {
+        "100": "4bffbda95baf9bf9c3caeeb6a4a4c86a5ec1089019f6bd970ce4743182115e6a",
+        "125": "5f1ff3c213f6cbc05a91321c51e3dfbbddc8251dca4d8dfeeb9ab4728b907b7e",
+        "150": "ace4419d14667e53b30e0d06dd93bc8aaff66ec6ff94569f7a9eabfc590d7f80",
+        "175": "139ba5d115f327b6272588a60ab60b57819d4e2c1b1a0d00b02f0ea9260e00ff",
+        "200": "69f04590c2a8e149c7ca3a8720d1fbf25a3620f982e6aca7f5e3331f2366c877"
+      }
+    },
+    {
+      "id": "focus-blue-237",
+      "name": "focus-blue-237",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "c88bb9a3e98e4ef6b4a29a1a0680a260ef23dbb36c4abfc430fcaaf7293374fa",
+        "backdrop_sha256": "565177e845c1931ccece15f19a85f28aecddbe0fe841598ccc6184af2d0ab87e"
+      },
+      "expected_native_sha256": {
+        "100": "c88bb9a3e98e4ef6b4a29a1a0680a260ef23dbb36c4abfc430fcaaf7293374fa",
+        "125": "3e9e6065eeea950a865629ccf2c3ae637bea48953cc0303ba10dcbe26d9e59dc",
+        "150": "859d2def95562adf07dc6748f2b3e9e1dbf491fbff490b640123a7299f7e0ac6",
+        "175": "25c8a9be0947a67ad6a87c8d89d24433b86399498a931922c1fd52b868da4af7",
+        "200": "00897c7fd1065804a4cde620bd4d8b2d45c8473a291732507e3e39886e59558e"
+      }
+    },
+    {
+      "id": "focus-blue-79",
+      "name": "focus-blue-79",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "8ebb238359d559d1b281b0618fa46a3abfee425299720f4629fff58d0f89a43a",
+        "backdrop_sha256": "99699e9f35082d7303d37e5fa61fcef604407cc55bb5a721165aa32d5a7cef73"
+      },
+      "expected_native_sha256": {
+        "100": "8ebb238359d559d1b281b0618fa46a3abfee425299720f4629fff58d0f89a43a",
+        "125": "145db4f1b3e2aa398191edc2b159457ac8d610aea4c785e971c187634ea0dc53",
+        "150": "37a0f062d9f69880f467cf3298ef89b0164f9c41943ae3fff1f367bc1603dccb",
+        "175": "a3fbb3d8afb78a8a1d6972e7ede51b9dc74f444b4e8d20a21a1596aaebebd6a7",
+        "200": "94d91481279b4a2a6482a54ff3f89b7e3417e9ee5c4963b75816cde87f5de4a6"
+      }
+    },
+    {
+      "id": "focus-graphite-237",
+      "name": "focus-graphite-237",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": true,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "64271d272b7cef0482ec0534237a468ba0db4e9066236d6b06cb40031ad07b4f",
+        "backdrop_sha256": "565177e845c1931ccece15f19a85f28aecddbe0fe841598ccc6184af2d0ab87e"
+      },
+      "expected_native_sha256": {
+        "100": "64271d272b7cef0482ec0534237a468ba0db4e9066236d6b06cb40031ad07b4f",
+        "125": "17ac45ce43f67c69b1db55b65d4a1a12170bccc17c39b0096010ff6119c489f6",
+        "150": "f244579ddc89bfd8becc0629dd533d0e9094fd1b4cf59c265ac118e77c35b51a",
+        "175": "7d394096eedc0a70bdc8a74225d5da470afa28b72737b241d636e1a9a2153172",
+        "200": "fa2293c5514ed042525d57703a93d87ba6e13be06e1a38f6d14810bfbfe63332"
+      }
+    },
+    {
+      "id": "focus-graphite-79",
+      "name": "focus-graphite-79",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": true,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "2ecd38721e57b0df9e21277e5911254c49fa72525b5a94341f1e6c9f0e6743d3",
+        "backdrop_sha256": "99699e9f35082d7303d37e5fa61fcef604407cc55bb5a721165aa32d5a7cef73"
+      },
+      "expected_native_sha256": {
+        "100": "2ecd38721e57b0df9e21277e5911254c49fa72525b5a94341f1e6c9f0e6743d3",
+        "125": "0eefdcb2447cc79ccedba9f2b63e2717de459e396996e45ad65a949344809e9e",
+        "150": "3ee0b59dc0b4a4bb0afa1a3735f366f159ae05e2d3f05428b3d5cc51b04bdc46",
+        "175": "f1f73eb20d7f8658e631579c4a45e0f2a168fff1c8f113a1c33935533eaca1a5",
+        "200": "606dd130ae4e1bb3a77d04c832ab5078c670e506d52416f88482fa55c367ee04"
+      }
+    },
+    {
+      "id": "custom-background",
+      "name": "custom-background",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 154,
+        "green": 200,
+        "blue": 214,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "cf95c32334341d866c12fc859a494e55b1783d3a52c145a2219f64ac58a4669d",
+        "backdrop_sha256": "565177e845c1931ccece15f19a85f28aecddbe0fe841598ccc6184af2d0ab87e"
+      },
+      "expected_native_sha256": {
+        "100": "cf95c32334341d866c12fc859a494e55b1783d3a52c145a2219f64ac58a4669d",
+        "125": "afc975d63ebbf97e2f90e03ca482117dd8ef8f4146779d6df9e8112050b36292",
+        "150": "bb9565e18b28dc569f6db26c534477eaef9b879cf58257b8e02137b7f9558f3a",
+        "175": "b6e59ffe3925b64e909332f783f610e70abbce754e2bd6de4772fdca808232cb",
+        "200": "a3af047f44018695029179c6313fdbe11485e2a45ab5b6f8ad18ed4216c74bb8"
+      }
+    },
+    {
+      "id": "plain-border",
+      "name": "plain-border",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 139,
+        "height": 148,
+        "editable": true,
+        "bezeled": false,
+        "bordered": true,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "677360f1be7b1d07adfd812c263c5effdaf23e8864acbabf03cd57321e17fac9",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "677360f1be7b1d07adfd812c263c5effdaf23e8864acbabf03cd57321e17fac9",
+        "125": "27f1f4df45798e93f72947d6cfe3df192d130a495958e22429b9fed4b7121477",
+        "150": "f96f16667256253957842cb5aad8404cf3f7fdd4cb6d5cf974cac7b993abb0df",
+        "175": "8f420780bd21211db21f11bf05a960d0d6c6215c10d8cdc30ee0824e33f77678",
+        "200": "61050780a5ae8f1120a2aa9d8fd0135ad225f4e18657fc65b229deeaaf1e5c8a"
+      }
+    },
+    {
+      "id": "unbordered",
+      "name": "unbordered",
+      "cell_size": [
+        131,
+        29
+      ],
+      "reference": {
+        "width": 123,
+        "height": 21,
+        "editable": true,
+        "bezeled": false,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "99699e9f35082d7303d37e5fa61fcef604407cc55bb5a721165aa32d5a7cef73",
+        "backdrop_sha256": "99699e9f35082d7303d37e5fa61fcef604407cc55bb5a721165aa32d5a7cef73"
+      },
+      "expected_native_sha256": {
+        "100": "99699e9f35082d7303d37e5fa61fcef604407cc55bb5a721165aa32d5a7cef73",
+        "125": "a1f8e497ab011e922ecf70d133c5315e89dec2c6ad711dbe0f9421807fda35c6",
+        "150": "7db0ecd2163a9c2724c9f2f813ef926c4d27966ad02864f4f6fc6420946b3383",
+        "175": "d39001c31a9d611c4d209bc4be5b39ba4abdd87bc70e2f0a412a25bad736d326",
+        "200": "15d595ddcec3f34ee229876412b91956d968c16254a7bb1f85965098f5e4b9b8"
+      }
+    },
+    {
+      "id": "calendar-neutral-enabled-half",
+      "name": "calendar-neutral-enabled-half",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 138.5,
+        "height": 148,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "9359f3cff62e659366543d201e686ae1713c127a997f96118a16f1ab17c4c44b",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "9359f3cff62e659366543d201e686ae1713c127a997f96118a16f1ab17c4c44b",
+        "125": "1b849e44e7bcc4a2424204f53522e8bffdeb91a41dd946e889550a4f47f11f27",
+        "150": "0d576f4b4ff34ba54ad768f8480e6052563814e72d5b2955ae63bec28ad0ffd5",
+        "175": "cf668a7cc40894d37c32206077912779775f060745f8098b6887ca742d59a856",
+        "200": "5688d86d4d60bafc62d7ed0568c42a02d42b202e804ba3e4aa309cad59087645"
+      }
+    },
+    {
+      "id": "calendar-neutral-disabled-half",
+      "name": "calendar-neutral-disabled-half",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 138.5,
+        "height": 148,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "3ff72f117092562a21feac0c6a9145c4dd00355da2a630d7ffcc29e5b436a94d",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "3ff72f117092562a21feac0c6a9145c4dd00355da2a630d7ffcc29e5b436a94d",
+        "125": "8430fee8027c59d0f9ac43830baae10d32778a7cd149bdb5247184e6a6aa82db",
+        "150": "bb3d06c91c216a162ca7ecc1569019bd6af974927d0d69f7adb7dab3c9967fd8",
+        "175": "f1ec8fa209616cd565bcaada8f819f59936af0ba46d186e2ca572b41fea1971d",
+        "200": "34e1c17d33cce601e2494018fbfbc5999a51cbd10d9c86361c0c143d98b60787"
+      }
+    },
+    {
+      "id": "calendar-blue-enabled-half",
+      "name": "calendar-blue-enabled-half",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 138.5,
+        "height": 148,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "be1e9f666a1d6b399f76221f29f8a7b295d3baf1e498df24e813c0db32c0ee00",
+        "backdrop_sha256": "2a7ebfc96f306ae8c7c03594f740697d32d8832b5350884e5e79cc7ffed441df"
+      },
+      "expected_native_sha256": {
+        "100": "be1e9f666a1d6b399f76221f29f8a7b295d3baf1e498df24e813c0db32c0ee00",
+        "125": "628b5c784083a9734ae1bae658c31e86071976a76b6d5aa67f03d178a802c576",
+        "150": "c95ac919dd612b49232f90afaae6a3833f7fb3d81e531a61a4abcc6ce48b5ac3",
+        "175": "d3b9b97cfba2cce977633db49a42ff10a495c2c6c6e77fa92704c607b04e0395",
+        "200": "4b4ca9888570dbe5ee039f85776c231c18f9060c3b0917a959470bc574c95968"
+      }
+    },
+    {
+      "id": "calendar-blue-disabled-half",
+      "name": "calendar-blue-disabled-half",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 138.5,
+        "height": 148,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "387561e9ff1cd18e9c920f944ef4f1a490710a2f05398312855cd7cda721f145",
+        "backdrop_sha256": "2a7ebfc96f306ae8c7c03594f740697d32d8832b5350884e5e79cc7ffed441df"
+      },
+      "expected_native_sha256": {
+        "100": "387561e9ff1cd18e9c920f944ef4f1a490710a2f05398312855cd7cda721f145",
+        "125": "374c2d08edb4d2dd9ff26c295a22b227fc0e4cb947824bb78dabd3fafbba521d",
+        "150": "e56b3814196fd4b8d6c4721d9755d8d17028bf9e89f710da10976e132b763598",
+        "175": "c5e632ce43a9fd93e7ef5fcbdb46279214ce86d5393cebc543bf26e429f4578b",
+        "200": "fb520cb67b00d72ff37a5fac715b963b91f99951a74157489efb77749e6cc636"
+      }
+    },
+    {
+      "id": "plain-border-half",
+      "name": "plain-border-half",
+      "cell_size": [
+        147,
+        156
+      ],
+      "reference": {
+        "width": 138.5,
+        "height": 148,
+        "editable": true,
+        "bezeled": false,
+        "bordered": true,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "eb748de71e6fa659d3283962a57cbcb3a8102d12dfcd8d4d9f440c3b5baeddb0",
+        "backdrop_sha256": "e3da01f75226dd423836c7997da2b98289e10215ac34b5aa719b2e484db276e4"
+      },
+      "expected_native_sha256": {
+        "100": "eb748de71e6fa659d3283962a57cbcb3a8102d12dfcd8d4d9f440c3b5baeddb0",
+        "125": "1239758cdffecce8aecb0dddff22e80ad37c9079b281cda017f9775a9a633d1d",
+        "150": "5b249e92b6ea26c1d3e28dfb1d2b721bb04c8ef7f3e26c231f73c9fe30a6c9d0",
+        "175": "cc21e9d2603ea262fd678bbab904890e2447ee2799747ae5e25d2828148408f5",
+        "200": "71806f21ec9ffc359beffb5b60a7fda5070508e81f89baae28d388cdfbebaa5f"
+      }
+    },
+    {
+      "id": "regular-neutral-enabled-stock",
+      "name": "regular-neutral-enabled-stock",
+      "cell_size": [
+        152,
+        30
+      ],
+      "reference": {
+        "width": 144,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "204344800c2f856c8f2d70d83a1dfaf0ae9abe26218f3aa6c682ef89a4a0bb06",
+        "backdrop_sha256": "b64df43ec94619e9e04834419347563d11c467f227327558efcc90380562a0c3"
+      },
+      "expected_native_sha256": {
+        "100": "204344800c2f856c8f2d70d83a1dfaf0ae9abe26218f3aa6c682ef89a4a0bb06",
+        "125": "7d3d619840b585350d6bdb3a69a26f79c6c713c8955f76ed1983c4d8dee8421f",
+        "150": "d7455dad81345e22e3cd91fc3e63ae427abf7d58b21cf8b17bac7f670b3603a5",
+        "175": "e531af88548d1be432775cd35b0dd54e4f493b5e74d9375fc3f53fdbc9cb9974",
+        "200": "be97b41347cd0b3559373262fef9c1a169c861cc29a9df61ec97c7a509c246ed"
+      }
+    },
+    {
+      "id": "regular-neutral-disabled-stock",
+      "name": "regular-neutral-disabled-stock",
+      "cell_size": [
+        152,
+        30
+      ],
+      "reference": {
+        "width": 144,
+        "height": 22,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "c2eebb3a89cda0948f070cab8dd22aeb6af6388ca034636066cce2d0ca9767be",
+        "backdrop_sha256": "b64df43ec94619e9e04834419347563d11c467f227327558efcc90380562a0c3"
+      },
+      "expected_native_sha256": {
+        "100": "c2eebb3a89cda0948f070cab8dd22aeb6af6388ca034636066cce2d0ca9767be",
+        "125": "42d246a35eaa3584cb90ab8ff00bef3b96c121d38513b2405e49970f6f5574f9",
+        "150": "59c8209066a7eb8f2e36f80cc1672b5f09df34a146b4305207e72a40182f4f6a",
+        "175": "a3c01d4b00daa49e5ce14f6a19e15fcf4290b48b34b2667406e85537abc80031",
+        "200": "f05ae014d1f05fad215f89975768d695c8b588b1131393c4724dc18f881341e4"
+      }
+    },
+    {
+      "id": "regular-blue-enabled-stock",
+      "name": "regular-blue-enabled-stock",
+      "cell_size": [
+        152,
+        30
+      ],
+      "reference": {
+        "width": 144,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "2d76d576613ac426e53836a11ae02c3be8631d4225047a5bbd3cf172d98c640d",
+        "backdrop_sha256": "9d616e57569320631dd4dc7175206ed1a0627eea5ce15f27bd82fe5c24659a70"
+      },
+      "expected_native_sha256": {
+        "100": "2d76d576613ac426e53836a11ae02c3be8631d4225047a5bbd3cf172d98c640d",
+        "125": "93cc21f80f698d242e30ab8b8b5bd9772dc2b427716c94c9710d748a4a6f688f",
+        "150": "d4f829e22e9f6ac57b81ac4a25508cbd15924e9cc0746a4226b26e54336f2b74",
+        "175": "bccaf7716ec7eaafa5f0d0a8a3c92a03160f0b24ecdc941d6eb776fed481347c",
+        "200": "f4bff780d4962163a64ec12f2ce757de60eda255324df3158e98880fab39966e"
+      }
+    },
+    {
+      "id": "regular-blue-disabled-stock",
+      "name": "regular-blue-disabled-stock",
+      "cell_size": [
+        152,
+        30
+      ],
+      "reference": {
+        "width": 144,
+        "height": 22,
+        "editable": false,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "82204c60eaf92048719d121fd4cdcf928fb500eead96ebe60d12d7bb29365553",
+        "backdrop_sha256": "9d616e57569320631dd4dc7175206ed1a0627eea5ce15f27bd82fe5c24659a70"
+      },
+      "expected_native_sha256": {
+        "100": "82204c60eaf92048719d121fd4cdcf928fb500eead96ebe60d12d7bb29365553",
+        "125": "9ad01e8c075dda760c0e2e4cf91e3d6e5c70df7b790fb494a2a7efa4c9f12143",
+        "150": "175a8778dadbcc03b884c1ec7fd8c077790a640346d1afa94be1ce1f16cfc0ae",
+        "175": "5f2f70e1e6399d46b0deba91281a78a9679cc12e7d6332b197bd925753c1ff17",
+        "200": "b5dec32fa7f048aae099456757e714f7b1522969544b2a9ad79a3602527a2288"
+      }
+    },
+    {
+      "id": "focus-blue-237-stock",
+      "name": "focus-blue-237-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "8ca884fdb179904c4f70f0c26e33b65610fc8007e114596b72cfc8c091ea6c67",
+        "backdrop_sha256": "b85946f2b6758c10b04b004a05083eb0380e5c0c2cd54b0547f581535840b7f2"
+      },
+      "expected_native_sha256": {
+        "100": "8ca884fdb179904c4f70f0c26e33b65610fc8007e114596b72cfc8c091ea6c67",
+        "125": "983a9dd6e1f6a33003c727e24d2b18a31b6e77e8c3c19371c8c52303104e1e9b",
+        "150": "5b39cc58756e9910ae32a0db184a07cc88a68672cec82383044d6160ed0c8046",
+        "175": "b852993310c071b1743bcc57d4aaf3747bb97008411c35e5b2e1c072bd2b647b",
+        "200": "164ae0d9c10c767476c8a135420d653033152345a123afbbcc5c61f6aa267a8e"
+      }
+    },
+    {
+      "id": "focus-blue-79-stock",
+      "name": "focus-blue-79-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "0d95d91a17c935df17f06e721d58ee4a0b675de79b00e60e340d3765dfbcaf99",
+        "backdrop_sha256": "294af2f230ebe122a3417349cc3d49f83b26b7d98f1dc2f4768ad024fcc6ee1b"
+      },
+      "expected_native_sha256": {
+        "100": "0d95d91a17c935df17f06e721d58ee4a0b675de79b00e60e340d3765dfbcaf99",
+        "125": "41d6455c46c639d1da3281c0fcf73d909c89dbc52c47be7abef19570d2f71a7b",
+        "150": "e4c15814aa5c64eb46ae2e286ac2c2b4473266b30747b7fe431db033949412fb",
+        "175": "ec74d7833b426504869bc00f00c507f49065f2f8b0bfa17aaa099b0ed5568976",
+        "200": "740d3f165057910635a43ef81b7f2e527c32263137284b8c82cd9e03d9fd5f97"
+      }
+    },
+    {
+      "id": "focus-graphite-237-stock",
+      "name": "focus-graphite-237-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": true,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "8bf74a4df25cec32544f72d012bca0d4f636d498bf13d18aa01dfb616040313b",
+        "backdrop_sha256": "b85946f2b6758c10b04b004a05083eb0380e5c0c2cd54b0547f581535840b7f2"
+      },
+      "expected_native_sha256": {
+        "100": "8bf74a4df25cec32544f72d012bca0d4f636d498bf13d18aa01dfb616040313b",
+        "125": "fcdecd86ab57a010b280327cc6ed868a9ce1d0fccb20ecb34929d60d0f3b6a57",
+        "150": "ea3dc574bfc0e66aafd1196e96dd484db02bf765219e8d423539bdce95bdd575",
+        "175": "acfb31637de109b040934e42dfd9e6e6eea18f578a4277f874a92b2654216fb6",
+        "200": "77b0943c8f0b820d6a020d3a08f640d118fb1c94727cc0fe533f1efea2431da6"
+      }
+    },
+    {
+      "id": "focus-graphite-79-stock",
+      "name": "focus-graphite-79-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": true,
+        "graphite": true,
+        "drawsBackground": true,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "939012e24fba692efecf21ba4e406fde52b9509d68ab764c82227544a7d40316",
+        "backdrop_sha256": "294af2f230ebe122a3417349cc3d49f83b26b7d98f1dc2f4768ad024fcc6ee1b"
+      },
+      "expected_native_sha256": {
+        "100": "939012e24fba692efecf21ba4e406fde52b9509d68ab764c82227544a7d40316",
+        "125": "7af6c4a631623d344f0d6acedecd19ebcb55d5d9198f6bd7056c387260723f2d",
+        "150": "0a1e7439828cc042acd66f1e9559801bc5de0d9da588af9665eefe0c71ce591c",
+        "175": "3a38a91eb38d0e81c75fd8dce6fadcd30c5c29b72019722f4de53ce938fa3773",
+        "200": "528ceabf9c52da834cc6b2b72f3e54fd16c96df93014177503a73e0f66e52554"
+      }
+    },
+    {
+      "id": "custom-background-stock",
+      "name": "custom-background-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": true,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": true,
+        "red": 154,
+        "green": 200,
+        "blue": 214,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "17be6bf1c7375e9fa05f948793a4e8ae6670a33dc4906d9f5d1032fe8a01909b",
+        "backdrop_sha256": "b85946f2b6758c10b04b004a05083eb0380e5c0c2cd54b0547f581535840b7f2"
+      },
+      "expected_native_sha256": {
+        "100": "17be6bf1c7375e9fa05f948793a4e8ae6670a33dc4906d9f5d1032fe8a01909b",
+        "125": "7ce2b14f78874b65bfe468438ca8d52f9445ffb672e1013f0a3a021a7d6afdcc",
+        "150": "ccae6492095c61cb531227029f8d655268a777d41dcd0f6b3003a6f0c47da656",
+        "175": "d9bb608fc170d478c8a87fedadc3fd34ead61b3d7af82e32a4a6fd42d5ccfbee",
+        "200": "ca72fdea94a5ba3edad5b8e15e8a1469e5ed822fbeafaa6f644517d799e237d4"
+      }
+    },
+    {
+      "id": "unbordered-stock",
+      "name": "unbordered-stock",
+      "cell_size": [
+        131,
+        30
+      ],
+      "reference": {
+        "width": 123,
+        "height": 22,
+        "editable": true,
+        "bezeled": false,
+        "bordered": false,
+        "focused": false,
+        "graphite": false,
+        "drawsBackground": false,
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "provenance": "original AppKit bezel replay",
+        "sha256": "294af2f230ebe122a3417349cc3d49f83b26b7d98f1dc2f4768ad024fcc6ee1b",
+        "backdrop_sha256": "294af2f230ebe122a3417349cc3d49f83b26b7d98f1dc2f4768ad024fcc6ee1b"
+      },
+      "expected_native_sha256": {
+        "100": "294af2f230ebe122a3417349cc3d49f83b26b7d98f1dc2f4768ad024fcc6ee1b",
+        "125": "c4aa53aac6162a69dd7a521cb0bdc77525ca7bc29f3167788069235ac2868af8",
+        "150": "add53263cc1b95d02517511a3272f413b06032fed7425452b24dc9c17f24cee2",
+        "175": "62d4fb49e5a209f52ee2171a80c64923e182e9883ae2d38f4c0b467cd3ab572c",
+        "200": "70018d0dbcf00d0747d81cf47941a7153c0f09de9e89790559e01dd161de119c"
+      }
+    }
+  ]
+}

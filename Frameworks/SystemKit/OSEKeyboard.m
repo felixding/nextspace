@@ -50,7 +50,9 @@ NSString *OSEKeyboardNumLockState = @"KeyboardNumLockState";
     initialRepeat = 0;
   if ((repeatRate = [defs integerForKey:OSEKeyboardRepeatRate]) < 0)
     repeatRate = 0;
-  if ([defs objectForKey:OSEKeyboardInitialRepeat] || [defs objectForKey:OSEKeyboardRepeatRate])
+  if ([defs objectForKey:OSEKeyboardInitialRepeat] && initialRepeat == 0 && repeatRate > 0)
+    [keyb applyRepeatDelay:0 interval:repeatRate];
+  else if ([defs objectForKey:OSEKeyboardInitialRepeat] || [defs objectForKey:OSEKeyboardRepeatRate])
     [keyb setInitialRepeat:initialRepeat rate:repeatRate];
 
   // Layouts and Modifiers
@@ -422,8 +424,20 @@ NSString *OSEKeyboardNumLockState = @"KeyboardNumLockState";
 {
   NSMutableDictionary *changes = [NSMutableDictionary dictionary];
   if (repeat > 0) [changes setObject:[NSNumber numberWithInteger:repeat] forKey:@"delay"];
-  if (rate > 0) [changes setObject:[NSNumber numberWithLong:lround(1000.0 / rate)] forKey:@"rate"];
+  if (rate > 0) [changes setObject:@(MAX(1, lround(1000.0 / rate))) forKey:@"rate"];
   OSEChangeWaylandInputSettings(@"keyboard", changes);
+}
+
+- (BOOL)applyRepeatDelay:(NSInteger)delay interval:(NSInteger)interval
+{
+  if (delay < 0 || delay > 10000 || interval <= 0) return NO;
+  NSInteger rate = delay ? MAX(1, lround(1000.0 / interval)) : 0;
+  if (!OSEChangeWaylandInputSettings(@"keyboard", @{@"delay":@(delay), @"rate":@(rate)})) return NO;
+  OSEDefaults *defs = [OSEDefaults globalUserDefaults];
+  [defs setInteger:delay forKey:OSEKeyboardInitialRepeat];
+  [defs setInteger:interval forKey:OSEKeyboardRepeatRate];
+  [defs synchronize];
+  return YES;
 }
 
 - (NSInteger)initialRepeat

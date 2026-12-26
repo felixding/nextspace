@@ -1,0 +1,776 @@
+{
+  "name": "regular-popup",
+  "model": "asymmetric-cap-fill",
+  "reference_adapter": "Fitting.popup_reference",
+  "model_adapter": "Fitting.cap_model",
+  "export_adapter": "Fitting.cap_model",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Tests/Tiger/Fitting/popup_reference.py": "ebe562012d4a1a10611962136a0569ee561ac86d4174af224af295ab6c3e26bb"
+  },
+  "cap_widths": [
+    12,
+    8,
+    27
+  ],
+  "cap_export": {
+    "symbol": "popup",
+    "order": [
+      "idle",
+      "held",
+      "inactive",
+      "held-inactive",
+      "disabled",
+      "focused",
+      "focus-held",
+      "screen-idle",
+      "screen-inactive",
+      "screen-focused",
+      "screen-focus-held"
+    ]
+  },
+  "cases": [
+    {
+      "id": "idle",
+      "name": "popup-idle",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "idle",
+        "backing": 170,
+        "sha256": "070346ecfa29171437b622475551388ff90249cc0d5125b1a6d7270627a79951",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "e9829bbe795596b61240c5dc9d86404ece18a56c29fbf9b5e50e266267d85ec8"
+      },
+      "expected_native_sha256": {
+        "100": "070346ecfa29171437b622475551388ff90249cc0d5125b1a6d7270627a79951",
+        "125": "05431c633280334c9b8da6a2215f613e328faef69ba591c83e7abacb364bf8d3",
+        "150": "b893719ceedeb39f74b8abe752b600efb69c89c25e34fd036c32c5a7d11fdee7",
+        "175": "59da50bf87d07647340d8aefdc8f85620fc99a804c1c7993438c77925eb20477",
+        "200": "1d1b21eb0f9cae86ec791bd8b1ff9af4574f526db8c8c671da34b21a18a31695"
+      }
+    },
+    {
+      "id": "held",
+      "name": "popup-held",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "held",
+        "backing": 170,
+        "sha256": "a63bd3c8d6992674ff59c2ea09bedf96045f49b5eee16ff25c5479014d0b49ad",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "27f7291f38cc5c1e328162a90f96b9ff15bd9d3600b1c2d549e2b514d67af3e4"
+      },
+      "expected_native_sha256": {
+        "100": "a63bd3c8d6992674ff59c2ea09bedf96045f49b5eee16ff25c5479014d0b49ad",
+        "125": "5f6afc327e2ff9b9bdfdf4e6fc6893a1c3b953d0b322dc5950f26e605b20e107",
+        "150": "2f41d932de82e730c618ea1a0f66a45b63a010c56d3b8518da394be150749d22",
+        "175": "e5317a9bd394f281f10e5527872dbeea84665a83dc9213b361dc441db2af86e7",
+        "200": "05acf88e083a11cc1d941db242c7745d3b422282da0f75cbbabd42e26e2c3662"
+      }
+    },
+    {
+      "id": "inactive",
+      "name": "popup-inactive",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "inactive",
+        "backing": 170,
+        "sha256": "5520e1a98e7c67bca284d58bcc003dd1d9e6ea61987f46942db001a585312567",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "bd3e4e89be4e8c4a05297fa14e0d9004b981ad42d740635b9267b94bf1d657da"
+      },
+      "expected_native_sha256": {
+        "100": "5520e1a98e7c67bca284d58bcc003dd1d9e6ea61987f46942db001a585312567",
+        "125": "e3b5f0394b82fabbf43a396d853dbff403f38dbd62ef455433cb767bd8612d40",
+        "150": "bce41d95e0cda4ba32eb7bb3b57d5b741e2887c3bb6eede80065aeff2d0ffcb1",
+        "175": "e114f93113d2b733c757e670dd1b03c73ad6db9ec19cb06878bcde82009340c1",
+        "200": "c18666ed298718fc7149f4aefcf8e136fc5b0c16c174aadc58574e2ea2b2adc2"
+      }
+    },
+    {
+      "id": "held-inactive",
+      "name": "popup-held-inactive",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "held-inactive",
+        "backing": 170,
+        "sha256": "5520e1a98e7c67bca284d58bcc003dd1d9e6ea61987f46942db001a585312567",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "bd3e4e89be4e8c4a05297fa14e0d9004b981ad42d740635b9267b94bf1d657da"
+      },
+      "expected_native_sha256": {
+        "100": "5520e1a98e7c67bca284d58bcc003dd1d9e6ea61987f46942db001a585312567",
+        "125": "e3b5f0394b82fabbf43a396d853dbff403f38dbd62ef455433cb767bd8612d40",
+        "150": "bce41d95e0cda4ba32eb7bb3b57d5b741e2887c3bb6eede80065aeff2d0ffcb1",
+        "175": "e114f93113d2b733c757e670dd1b03c73ad6db9ec19cb06878bcde82009340c1",
+        "200": "c18666ed298718fc7149f4aefcf8e136fc5b0c16c174aadc58574e2ea2b2adc2"
+      }
+    },
+    {
+      "id": "disabled",
+      "name": "popup-disabled",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "disabled",
+        "backing": 170,
+        "sha256": "f105b9a768f735e969f6d90f0175df16ab7f75ec19078d2c2c9cf559dccd8527",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "3ca3fe497e29051cd8f973a842bcf354b5e2c8fb58f932fa51d8f62d51f286c7"
+      },
+      "expected_native_sha256": {
+        "100": "f105b9a768f735e969f6d90f0175df16ab7f75ec19078d2c2c9cf559dccd8527",
+        "125": "e77abf1ef1685c24f1f25cc20f841c5b18ed0c0ee897fb626a899efcb4dfa812",
+        "150": "bfa7ac6824852ef034a1dbe409cd01137b80968b988ee5226a6737af3fe29819",
+        "175": "ec46549312d318020402d6b670ba48f1ba563aa17f02b1a6c341dd82361e7a8d",
+        "200": "93178b619521e59c6dc133799350bcdd0d45d891735f19271e0047cc093517e1"
+      }
+    },
+    {
+      "id": "focused",
+      "name": "popup-focused",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "focused",
+        "backing": 170,
+        "sha256": "0f1c5cd333d37e236d0c86a869a82a0e83c395bbd3183bb6b04ae9c3782fa9d2",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "2d284401dd293a447e0d014d86e04eea6492c253fce60fcd05296e751c69a0fd"
+      },
+      "expected_native_sha256": {
+        "100": "0f1c5cd333d37e236d0c86a869a82a0e83c395bbd3183bb6b04ae9c3782fa9d2",
+        "125": "d57421968fc8744b9b8e64510d59d152845395cbddeb4b683a6074c8e807ff19",
+        "150": "8ff75cb0ca3398a67c8d80552f545139f6776c6efc439d7096911d3fd99bf751",
+        "175": "0fdad87d84fa57a887a556301805ae81b992380042f9840126aba32af5b7aff6",
+        "200": "2b9cff5f3e5b8127c26ec417868c3c2ac7be92b25a80de91d0ee0ed0011652d1"
+      }
+    },
+    {
+      "id": "focus-held",
+      "name": "popup-focus-held",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "focus-held",
+        "backing": 170,
+        "sha256": "9a59ee75f02eb371a72e3b820d2e8639966ccc7fe49054c8d6cfb30a2d512636",
+        "backdrop_sha256": "55573e1f1edb2f24f2acfc7dda35593300fc5230fae4470167139da9a9c391b5",
+        "face_sha256": "90e4a056d1732c86d49f7c637f3e8ba436a32a3fece6330d1f3fa04188ece433"
+      },
+      "expected_native_sha256": {
+        "100": "9a59ee75f02eb371a72e3b820d2e8639966ccc7fe49054c8d6cfb30a2d512636",
+        "125": "e1f86c7f3bc2af634798565703e4cc8f392f2098a9d4370d98f2ac8af74d5fe1",
+        "150": "45b41abdab9c3bd90f356dc6303742a7f0f5281abf3a6eb86ee210959a95a76e",
+        "175": "0b9c2e17aabfd6fd4f87fccf529de4d6757b219ece5b8629363ccb5760120c89",
+        "200": "e238550d9bb32cb8fd969d5d48b237cc29cca76969c1e1b3fdcf34408adeb0e8"
+      }
+    },
+    {
+      "id": "screen-idle",
+      "name": "popup-screen-idle",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "idle",
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/rest-10.png",
+        "origin": [
+          440,
+          421
+        ],
+        "backing_x": 540,
+        "caption_rect": [
+          13,
+          7,
+          58,
+          17
+        ],
+        "fill_x": 65,
+        "sha256": "ff497a4ed30d38db0f614349acb67022d8a5cccc4c044765ed0adb43a6a80897",
+        "backdrop_sha256": "8f76df8ae19b0f989cafa193580751f269971e31c92c84e0feb977b3339fa356",
+        "face_sha256": "e9829bbe795596b61240c5dc9d86404ece18a56c29fbf9b5e50e266267d85ec8",
+        "composite_sha256": "60e4710ddb4afefecb8307abc05139a240727c1fdc5308dfbcfd83d703ceb011"
+      },
+      "expected_native_sha256": {
+        "100": "ff497a4ed30d38db0f614349acb67022d8a5cccc4c044765ed0adb43a6a80897",
+        "125": "7311b9f8d410add668067c692825f0438a02886152ba5e2ca1661f70ea373c8c",
+        "150": "8ff60c1ea361a2d077db8493f3541bb99066277442e6a308c4461f767538353d",
+        "175": "66f8c79a92680b6a039df836ef5613fa77d1bbe9a887b2a553dc4eee2a6bf8bd",
+        "200": "6771bc858526448422b5d7f8cb54a67e44307ad13895834cd88f3210944cc06c"
+      }
+    },
+    {
+      "id": "screen-inactive",
+      "name": "popup-screen-inactive",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "inactive",
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/storage-20-and-full-keyboard.png",
+        "origin": [
+          440,
+          421
+        ],
+        "backing_x": 540,
+        "caption_rect": [
+          13,
+          7,
+          58,
+          17
+        ],
+        "fill_x": 65,
+        "sha256": "7d663fa0a2e62aa0a7781937964558fa3db0a879cc69e467012109ffa8d0f471",
+        "backdrop_sha256": "8f76df8ae19b0f989cafa193580751f269971e31c92c84e0feb977b3339fa356",
+        "face_sha256": "bd3e4e89be4e8c4a05297fa14e0d9004b981ad42d740635b9267b94bf1d657da",
+        "composite_sha256": "c676778bc74b60ecf638f5eec06770d70c8e28347423a51732148bfab31a7627"
+      },
+      "expected_native_sha256": {
+        "100": "7d663fa0a2e62aa0a7781937964558fa3db0a879cc69e467012109ffa8d0f471",
+        "125": "2ebe1014ab381714de2cf824ce92b3a88ef2189390e4e1ba710b09411baa1bf6",
+        "150": "ef35c18a4db91ca3c1cb2dea7bfb3353b4e6230a52b2ee13c99cec9da80faa8a",
+        "175": "4dcaa25ec75eb246bd1aa0d773ca69221457bd870435693e1f365fba261dbd1e",
+        "200": "08db569be93286d176dbd023fe435abde9c00b9f7bcedf944a228d9fff39e495"
+      }
+    },
+    {
+      "id": "screen-focused",
+      "name": "popup-screen-focused",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "focused",
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/documents-focused-20.png",
+        "origin": [
+          440,
+          421
+        ],
+        "backing_x": 540,
+        "caption_rect": [
+          13,
+          7,
+          58,
+          17
+        ],
+        "fill_x": 65,
+        "sha256": "3ebf893a596c1abe4078dcd8aec1f36b6eb8d473eae33f1a5ee9f0543870bf53",
+        "backdrop_sha256": "8f76df8ae19b0f989cafa193580751f269971e31c92c84e0feb977b3339fa356",
+        "face_sha256": "803ec597225ffc48ed1c67e22052098d45f4938fe3da39c56c672fac9f757691",
+        "composite_sha256": "8510cddc6bb5a41cb55c796d059ff051c6d9516ab66ee2e939c94867a0ce6beb"
+      },
+      "expected_native_sha256": {
+        "100": "3ebf893a596c1abe4078dcd8aec1f36b6eb8d473eae33f1a5ee9f0543870bf53",
+        "125": "ae873ed8129e9b35c671b6111f8f367dd0f7987ad17f5a3047f66e727ce078f8",
+        "150": "1d23ad2afffbfd7bfeb8b5acec9db15951f81593efa0299914e5e5eb1932c29c",
+        "175": "781677a6f32c7c381841d5f36ef87379d8c234cabd461d96b96b79a2d37b4a90",
+        "200": "8ebf7dfbd392f5d1ae640f5e2d9854460d3120cae881061923cc07fd9dd14467"
+      }
+    },
+    {
+      "id": "screen-focus-held",
+      "name": "popup-screen-focus-held",
+      "cell_size": [
+        100,
+        32
+      ],
+      "reference": {
+        "phase": "focus-held",
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/space-escape-focus-20.png",
+        "origin": [
+          440,
+          421
+        ],
+        "backing_x": 540,
+        "caption_rect": [
+          13,
+          7,
+          58,
+          17
+        ],
+        "fill_x": 65,
+        "sha256": "5fdebdb9218afc32ff9cddd07f1b60916b5c2958d96ee592688be51faa4369c3",
+        "backdrop_sha256": "8f76df8ae19b0f989cafa193580751f269971e31c92c84e0feb977b3339fa356",
+        "face_sha256": "7a1decb403061ce1363f90c09d65a4b3edca7e2684f13856dbe7aa9966ee923a",
+        "composite_sha256": "091e6105b89fb6a23dfe86c2bc27d80fcfc8379215f352f0489275a3956dc703"
+      },
+      "expected_native_sha256": {
+        "100": "5fdebdb9218afc32ff9cddd07f1b60916b5c2958d96ee592688be51faa4369c3",
+        "125": "4adedc3f0c327bbc3dd3501d08eb1fe9c900071dd5ac3c402ba7bc619ce805f4",
+        "150": "5365ad193e397c33768ab0d147297abc939d3c2871f1a011caa6fbc649205ebe",
+        "175": "54a33b443f65cc48978bee8b3ff803f07c5b57519b69b4a0c8767a7aedf0c470",
+        "200": "888bc2a26ad5ab90dc24f86b493e0354c1bc933da909586fedde9a4c317806a4"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference_adapter": "Fitting.caption_reference",
+      "export_adapter": "Fitting.caption_model",
+      "id": "caption-10",
+      "name": "popup-caption-10",
+      "title": "10",
+      "caption": "10",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/rest-10.png",
+        "origin": [
+          453,
+          428
+        ],
+        "backing_x": 500,
+        "text_start": 11,
+        "text_origin_x": 10,
+        "baseline": 13,
+        "sha256": "7afe76ae54d6871cb5c3a3807c6d1b9ae32570a90507bee325488a6044428e81",
+        "backdrop_sha256": "cd11dbaf492255b8e8d22fcba95c5292d597bf21f548ab6b9f085017d5ae2b73",
+        "ink_sha256": "f2b2b1d1c95517a11478ceba77e7f5721b708b03c61d16ee0d2def930f78d449",
+        "glyph_ink_sha256": "334fa13258911d447d0a8a697a1b6262d6ab345d7c0f4f5d8fa640eb51489540"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-popup/caption-10-seed.json",
+          "sha256": "24ea82a853ea95a3859163e54046b86720b4756ec5c5ece1443873170098ad19"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "7afe76ae54d6871cb5c3a3807c6d1b9ae32570a90507bee325488a6044428e81",
+        "125": "d7b189ef49b551fec997f4d368075aeda94a5881b0c2a663329198a9604dc2cf",
+        "150": "2da3a1aaff3dc5d1224176bb5a673fb6648620833f7f88f811a2944a0827c9da",
+        "175": "f245c826fb3a67eccc13ad0eb57d5fad77a302364ee13f4f863e386b181ec560",
+        "200": "01151a4c6b390a69d93c104726eb04e8d92b4a0d00961e8bb7b6820bb7388033"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference_adapter": "Fitting.caption_reference",
+      "export_adapter": "Fitting.caption_model",
+      "id": "caption-15",
+      "name": "popup-caption-15",
+      "title": "15",
+      "caption": "15",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/rest-15.png",
+        "origin": [
+          453,
+          428
+        ],
+        "backing_x": 500,
+        "text_start": 11,
+        "text_origin_x": 10,
+        "baseline": 13,
+        "sha256": "4940516583cc48d147fbb89e7283a0a34bc32e3e684f2cdddbbf026000850cbe",
+        "backdrop_sha256": "cd11dbaf492255b8e8d22fcba95c5292d597bf21f548ab6b9f085017d5ae2b73",
+        "ink_sha256": "ebb7a4185c92a2e9f70d6ef765dad1871aafeb08db25f559ad04400baca3c79f",
+        "glyph_ink_sha256": "fa489b29e983f1e552107416548b8d43d4de433cd73db9902beac5b32e7e23c9"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-popup/caption-15-seed.json",
+          "sha256": "bd41c15cbad52d3431557cb7d46cca6d39be9c0b8256d895e03e03ac15d078b7"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "4940516583cc48d147fbb89e7283a0a34bc32e3e684f2cdddbbf026000850cbe",
+        "125": "9ad3da3ae581714efba16416627896076af3b0c74620aca86307313eea786dd0",
+        "150": "93a8adc00d093a2fd50d3fd51a48a16fdbdba0101c341859dbb7ad1755f6ded4",
+        "175": "79433b98ab58fcf924bb207986582cbace9c1fa409afcab3d6065c3424751503",
+        "200": "af1cd85ccaa165104a438a723cd9c3af21e056b053216a3810223d4a051f31a8"
+      }
+    },
+    {
+      "model": "standalone-caption",
+      "model_adapter": "Fitting.caption_model",
+      "font": {
+        "path": "Libraries/gnustep/tiger-theme/Resources/Go-Regular.ttf",
+        "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
+      },
+      "input_sha256": {
+        "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
+        "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+        "Tests/Tiger/Fitting/caption_reference.py": "5db59457eabe41ab8f8627a920deb1c292562b5dae68e2deaa5e8e3efc610317",
+        "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
+        "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
+        "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+      },
+      "reference_adapter": "Fitting.caption_reference",
+      "export_adapter": "Fitting.caption_model",
+      "id": "caption-20",
+      "name": "popup-caption-20",
+      "title": "20",
+      "caption": "20",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/popup-choice-intel-reference/frames/rest-20.png",
+        "origin": [
+          453,
+          428
+        ],
+        "backing_x": 500,
+        "text_start": 11,
+        "text_origin_x": 10,
+        "baseline": 13,
+        "sha256": "99cf513f56cf95bc840f5dc509edc1af18196aa3b0c60e127fa62a4195897bf2",
+        "backdrop_sha256": "cd11dbaf492255b8e8d22fcba95c5292d597bf21f548ab6b9f085017d5ae2b73",
+        "ink_sha256": "25a700a07650e1866943ad11f7e2e7857f2aa313df63b9fbb95c32eefbcc6557",
+        "glyph_ink_sha256": "2cba4498d50bc395832871f73711b642659beb04e09325f1b92143a622c5773f"
+      },
+      "parameter_seeds": {
+        "caption": {
+          "path": "Tests/Tiger/Fitting/fixtures/regular-popup/caption-20-seed.json",
+          "sha256": "abadec5150eec001c7f6808e2b5338571de60834780fb27efd8a02f5f72ac411"
+        }
+      },
+      "expected_native_sha256": {
+        "100": "99cf513f56cf95bc840f5dc509edc1af18196aa3b0c60e127fa62a4195897bf2",
+        "125": "98e36321c6f0c4ed521db694b1cdc5a57be71d21904de1b570fb8a28d5bdb226",
+        "150": "311b4f64aab5ff283779e5d045afc7c05f54201c0740e7a92ea0238959d6f377",
+        "175": "71f597e69048a633911c8375d2afbd529b6f9eb2dbc00472db4f3b69b8e2432a",
+        "200": "05137eaa78ede049af3c0807ea55b0699792816372b3ad4badc72fd3cc278265"
+      }
+    }
+  ],
+  "caption_export_symbol": "popup_caption",
+  "installed_cap": {
+    "entry_point": "NXTTigerRasterPopupProfile",
+    "guest_adapter": "guest_popup.py",
+    "sources": [
+      "CapLayer.c",
+      "PopupRenderer.c",
+      "Checkbox.c",
+      "CheckboxRenderer.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "states": [
+      {
+        "capture": "idle",
+        "profile": 0,
+        "operation": "installed_idle_pixels"
+      },
+      {
+        "capture": "adjacent",
+        "profile": 0,
+        "operation": "installed_adjacent_pixels"
+      },
+      {
+        "capture": "held",
+        "profile": 1,
+        "operation": "installed_held_pixels"
+      },
+      {
+        "capture": "inactive",
+        "profile": 2,
+        "operation": "installed_inactive_pixels"
+      },
+      {
+        "capture": "held-inactive",
+        "profile": 3,
+        "operation": "installed_held_inactive_pixels"
+      },
+      {
+        "capture": "disabled",
+        "profile": 4,
+        "operation": "installed_disabled_pixels",
+        "ink": 128
+      },
+      {
+        "capture": "focused",
+        "profile": 5,
+        "operation": "installed_focused_pixels"
+      },
+      {
+        "capture": "focus-held",
+        "profile": 6,
+        "operation": "installed_focus_held_pixels"
+      },
+      {
+        "capture": "screen-idle",
+        "profile": 7,
+        "operation": "installed_screen_idle_pixels",
+        "original_case": "screen-idle"
+      },
+      {
+        "capture": "screen-inactive",
+        "profile": 8,
+        "operation": "installed_screen_inactive_pixels",
+        "original_case": "screen-inactive"
+      },
+      {
+        "capture": "screen-focused",
+        "profile": 9,
+        "operation": "installed_screen_focused_pixels",
+        "original_case": "screen-focused"
+      },
+      {
+        "capture": "screen-focus-held",
+        "profile": 10,
+        "operation": "installed_screen_focus_held_pixels",
+        "original_case": "screen-focus-held"
+      },
+      {
+        "capture": "caption-10",
+        "profile": 7,
+        "operation": "installed_caption_10_pixels",
+        "original_case": "screen-idle",
+        "reference_overlay": {
+          "case": "caption-10",
+          "origin": [
+            13,
+            7
+          ]
+        }
+      },
+      {
+        "capture": "caption-15",
+        "profile": 7,
+        "operation": "installed_caption_15_pixels",
+        "original_case": "screen-idle",
+        "reference_overlay": {
+          "case": "caption-15",
+          "origin": [
+            13,
+            7
+          ]
+        }
+      },
+      {
+        "capture": "caption-20",
+        "profile": 7,
+        "operation": "installed_caption_20_pixels",
+        "original_case": "screen-idle",
+        "reference_overlay": {
+          "case": "caption-20",
+          "origin": [
+            13,
+            7
+          ]
+        }
+      },
+      {
+        "capture": "focus-cleared",
+        "profile": 0,
+        "operation": "focus_exterior_cleared"
+      }
+    ]
+  },
+  "installed_adapter": "Fitting.cap_installed",
+  "qualification": {
+    "original_replays": [
+      "regular-popup-intel-reference",
+      "closed-popup-caption-reference",
+      "closed-popup-state-reference",
+      "stock-closed-popup-reference",
+      "stock-popup-focus-reference",
+      "popup-native-dismissal-reference",
+      "popup-native-work-area-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_open",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_selection",
+        "all_scales": true
+      },
+      {
+        "name": "drag_selection",
+        "all_scales": true
+      },
+      {
+        "name": "outside_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "desktop_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "escape_cancel",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_selection",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_adjacent_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_held_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_focused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_screen_focus_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_15_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caption_20_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "focus_exterior_cleared",
+        "all_scales": true
+      }
+    ]
+  }
+}

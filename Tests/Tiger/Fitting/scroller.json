@@ -1,0 +1,4145 @@
+{
+  "name": "regular-scroller",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.scroller_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "installed_adapter": "Fitting.scroller_installed",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/scroller_reference.py": "3cf937976ef5996476e70d9ec4c8cafe4eac2addb63ace2a1de060e54f613fcc"
+  },
+  "composition_export": {
+    "symbol": "scroller",
+    "order": [
+      "v_track",
+      "v_start",
+      "v_end_0",
+      "v_thumb_04",
+      "v_thumb_15",
+      "v_thumb_11",
+      "v_thumb_02",
+      "v_disabled",
+      "h_track",
+      "h_start",
+      "h_end_0",
+      "h_thumb_15",
+      "h_thumb_08",
+      "h_disabled",
+      "v_end_3",
+      "v_thumb_inactive",
+      "v_end_4",
+      "v_end_1",
+      "v_thumb_00",
+      "v_thumb_01",
+      "v_thumb_03",
+      "v_thumb_05",
+      "v_thumb_06",
+      "v_thumb_07",
+      "v_thumb_08",
+      "v_thumb_09",
+      "v_thumb_10",
+      "v_thumb_12",
+      "v_thumb_13",
+      "v_thumb_14",
+      "h_end_3",
+      "h_thumb_inactive",
+      "h_end_4",
+      "h_end_1",
+      "h_thumb_00",
+      "h_thumb_01",
+      "h_thumb_02",
+      "h_thumb_03",
+      "h_thumb_04",
+      "h_thumb_05",
+      "h_thumb_06",
+      "h_thumb_07",
+      "h_thumb_09",
+      "h_thumb_10",
+      "h_thumb_11",
+      "h_thumb_12",
+      "h_thumb_13",
+      "h_thumb_14"
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "regular-scroller-intel-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_v-zero_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-quarter_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-middle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-end_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-quarter_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-wide-thumb_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-decrement_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-increment_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-12_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-phase-14_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-decrement_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-increment_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-12_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_h-phase-14_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_v-area-scroll_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "part_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "arrow_actions",
+        "all_scales": true
+      },
+      {
+        "name": "page_actions",
+        "all_scales": true
+      },
+      {
+        "name": "drag",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_value",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_scrollers": {
+    "guest_adapter": "guest_scroller.py",
+    "sources": [
+      "ScrollerRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "states": [
+      {
+        "id": "v-zero",
+        "operation": "installed_v-zero_pixels"
+      },
+      {
+        "id": "v-quarter",
+        "operation": "installed_v-quarter_pixels"
+      },
+      {
+        "id": "v-middle",
+        "operation": "installed_v-middle_pixels"
+      },
+      {
+        "id": "v-end",
+        "operation": "installed_v-end_pixels"
+      },
+      {
+        "id": "v-disabled",
+        "operation": "installed_v-disabled_pixels"
+      },
+      {
+        "id": "h-quarter",
+        "operation": "installed_h-quarter_pixels"
+      },
+      {
+        "id": "h-wide-thumb",
+        "operation": "installed_h-wide-thumb_pixels"
+      },
+      {
+        "id": "h-disabled",
+        "operation": "installed_h-disabled_pixels"
+      },
+      {
+        "id": "v-inactive",
+        "operation": "installed_v-inactive_pixels"
+      },
+      {
+        "id": "v-decrement",
+        "operation": "installed_v-decrement_pixels"
+      },
+      {
+        "id": "v-increment",
+        "operation": "installed_v-increment_pixels"
+      },
+      {
+        "id": "v-held",
+        "operation": "installed_v-held_pixels"
+      },
+      {
+        "id": "v-phase-0",
+        "operation": "installed_v-phase-0_pixels"
+      },
+      {
+        "id": "v-phase-1",
+        "operation": "installed_v-phase-1_pixels"
+      },
+      {
+        "id": "v-phase-3",
+        "operation": "installed_v-phase-3_pixels"
+      },
+      {
+        "id": "v-phase-5",
+        "operation": "installed_v-phase-5_pixels"
+      },
+      {
+        "id": "v-phase-6",
+        "operation": "installed_v-phase-6_pixels"
+      },
+      {
+        "id": "v-phase-7",
+        "operation": "installed_v-phase-7_pixels"
+      },
+      {
+        "id": "v-phase-8",
+        "operation": "installed_v-phase-8_pixels"
+      },
+      {
+        "id": "v-phase-9",
+        "operation": "installed_v-phase-9_pixels"
+      },
+      {
+        "id": "v-phase-10",
+        "operation": "installed_v-phase-10_pixels"
+      },
+      {
+        "id": "v-phase-12",
+        "operation": "installed_v-phase-12_pixels"
+      },
+      {
+        "id": "v-phase-13",
+        "operation": "installed_v-phase-13_pixels"
+      },
+      {
+        "id": "v-phase-14",
+        "operation": "installed_v-phase-14_pixels"
+      },
+      {
+        "id": "h-inactive",
+        "operation": "installed_h-inactive_pixels"
+      },
+      {
+        "id": "h-decrement",
+        "operation": "installed_h-decrement_pixels"
+      },
+      {
+        "id": "h-increment",
+        "operation": "installed_h-increment_pixels"
+      },
+      {
+        "id": "h-held",
+        "operation": "installed_h-held_pixels"
+      },
+      {
+        "id": "h-phase-0",
+        "operation": "installed_h-phase-0_pixels"
+      },
+      {
+        "id": "h-phase-1",
+        "operation": "installed_h-phase-1_pixels"
+      },
+      {
+        "id": "h-phase-2",
+        "operation": "installed_h-phase-2_pixels"
+      },
+      {
+        "id": "h-phase-3",
+        "operation": "installed_h-phase-3_pixels"
+      },
+      {
+        "id": "h-phase-4",
+        "operation": "installed_h-phase-4_pixels"
+      },
+      {
+        "id": "h-phase-5",
+        "operation": "installed_h-phase-5_pixels"
+      },
+      {
+        "id": "h-phase-6",
+        "operation": "installed_h-phase-6_pixels"
+      },
+      {
+        "id": "h-phase-7",
+        "operation": "installed_h-phase-7_pixels"
+      },
+      {
+        "id": "h-phase-9",
+        "operation": "installed_h-phase-9_pixels"
+      },
+      {
+        "id": "h-phase-10",
+        "operation": "installed_h-phase-10_pixels"
+      },
+      {
+        "id": "h-phase-11",
+        "operation": "installed_h-phase-11_pixels"
+      },
+      {
+        "id": "h-phase-12",
+        "operation": "installed_h-phase-12_pixels"
+      },
+      {
+        "id": "h-phase-13",
+        "operation": "installed_h-phase-13_pixels"
+      },
+      {
+        "id": "h-phase-14",
+        "operation": "installed_h-phase-14_pixels"
+      },
+      {
+        "id": "v-area-scroll",
+        "operation": "installed_v-area-scroll_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "v-zero",
+      "name": "scroller-v-zero",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          235,
+          238,
+          15,
+          180
+        ],
+        "sha256": "d65b9b53657ffad80192c0bc811a08fe5279667999ac271253c449908f1007af",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_04_sha256": "d0e0f9095ca5e0e99b4257f1c16f48591d974c79037419e74deb48a9f5a206c1"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_04",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d65b9b53657ffad80192c0bc811a08fe5279667999ac271253c449908f1007af",
+        "125": "dc934c97fabdd62a9f5285b1ac0747094d01ebd2060413062b233ea600a13cca",
+        "150": "032f885b09a442a0b956548b8d447e81c9cd7299c2335303522b2e7796b7ab4d",
+        "175": "e7c89cae01dcc4f947a36092926f0b7acb2b7ed613cfe252e5facf16d50e6b41",
+        "200": "99c3fd72e4653b7775b62936a0f016518695485e17106045a09245142ce066ab"
+      }
+    },
+    {
+      "id": "v-quarter",
+      "name": "scroller-v-quarter",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          265,
+          238,
+          15,
+          180
+        ],
+        "sha256": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "125": "3651b6b7f319688bba7ed88b9ff095129814aaecf7e46133cfd020deb8a7ec37",
+        "150": "111e9d654b871dd38a9d2fe4a6a489e9c660fec8ffab1a68f308649d52a38d8c",
+        "175": "77ab8f09b92d5909e8bbbcb7c4517d04ff7cabeb82de67eab2787a8add410bfb",
+        "200": "7b70e43261ab3f234cd7fe8c2d0a220247d4def4fc20448163c296373ae4ddea"
+      }
+    },
+    {
+      "id": "v-middle",
+      "name": "scroller-v-middle",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.5,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          295,
+          238,
+          15,
+          180
+        ],
+        "sha256": "f91adc6d768818b1d2983a6593f29b88bf18485885db4b49e2a526102973c556",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_11_sha256": "437d91ab11bb8127ec1f99c24d20bde60fbdd6ba3d1704ce689c53db14d49e90"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_11",
+          "origin": [
+            59,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f91adc6d768818b1d2983a6593f29b88bf18485885db4b49e2a526102973c556",
+        "125": "6a75f833ff6d8b51b4dd0d14f3d9d90ae78ebfceb01843ecbe338807fab8216b",
+        "150": "a82fd143012c848f3a51a91e575a7296a84d0bb87ff697f9d5c5f327179351f5",
+        "175": "ed90e1384801b93d9cce05cb81d17281261f6b8701c32e3bb165dd42f93d294a",
+        "200": "0e279477f59265361b47a9bd7ca73a5988cc43f2da55278ed90f21cc701237f4"
+      }
+    },
+    {
+      "id": "v-end",
+      "name": "scroller-v-end",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 1,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          325,
+          238,
+          15,
+          180
+        ],
+        "sha256": "18f622c9238bbcc945de7c093b13af428d804fec8f95aae696587544e7227a5c",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_02_sha256": "cca2fa8ebff986d589b405aca5362d8c7e81a571cd82f526c60e31ab0fac0894"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_02",
+          "origin": [
+            114,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "18f622c9238bbcc945de7c093b13af428d804fec8f95aae696587544e7227a5c",
+        "125": "530c41316c676526afd84617aa6cb7d6a066134143d83fa024d5399fd3b16ed1",
+        "150": "b1b1a6e6ef242716e536e8c3da485509da7315c3127ba14b42dab86b694ebacd",
+        "175": "35f563b9944055db0256a38230feee0ab66c35ea2231be9369893a8e611ef171",
+        "200": "76743b4e579d359c4becf8bf0290431bd592a870cd099e2692300133118688c6"
+      }
+    },
+    {
+      "id": "v-disabled",
+      "name": "scroller-v-disabled",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.5,
+        "proportion": 0.25,
+        "enabled": false,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          355,
+          238,
+          15,
+          180
+        ],
+        "sha256": "d89a8aff6a23ebcd8b198832e3a823bf151b1fc2fdc7c54c020e4451c8685d6c",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_disabled_sha256": "5387def793a7f8014c5f248fed496aa46c90f3ef3efa739b7dd830d89e39b796"
+      },
+      "layers": [
+        {
+          "profile": "v_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 180,
+          "cap_widths": [
+            0,
+            8,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d89a8aff6a23ebcd8b198832e3a823bf151b1fc2fdc7c54c020e4451c8685d6c",
+        "125": "4fc176ccf056fd87664981cc869e77d2bc25e0e86b6c545f98f3652a5f4e22b1",
+        "150": "4a6199e778f3b490457ca67d9074053afc581af3448a3ed96fbfa5c8e5c3cedc",
+        "175": "eb4fb3a7c8baa956debab428c8f8f526b0ea6945679c9166bd13d2ea81f5befb",
+        "200": "3b507f66972ed9ee872d5d2f991957657766c160dfa832aa5c3c4bb2198178e0"
+      }
+    },
+    {
+      "id": "h-quarter",
+      "name": "scroller-h-quarter",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          235,
+          438,
+          180,
+          15
+        ],
+        "sha256": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "125": "3651b6b7f319688bba7ed88b9ff095129814aaecf7e46133cfd020deb8a7ec37",
+        "150": "111e9d654b871dd38a9d2fe4a6a489e9c660fec8ffab1a68f308649d52a38d8c",
+        "175": "77ab8f09b92d5909e8bbbcb7c4517d04ff7cabeb82de67eab2787a8add410bfb",
+        "200": "7b70e43261ab3f234cd7fe8c2d0a220247d4def4fc20448163c296373ae4ddea"
+      }
+    },
+    {
+      "id": "h-wide-thumb",
+      "name": "scroller-h-wide-thumb",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.5,
+        "proportion": 0.5,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          235,
+          468,
+          180,
+          15
+        ],
+        "sha256": "0b5522608dc1d61012a3f0160c46a3d10d912352afc365efd788a7f6e5abd985",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_08_sha256": "aca7a949a471fd5219e8a2cf5765e5206344867ca254a9ed6798b86036b62b49"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_08",
+          "origin": [
+            40,
+            0
+          ],
+          "width": 73,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0b5522608dc1d61012a3f0160c46a3d10d912352afc365efd788a7f6e5abd985",
+        "125": "5c18cd38bff97df6cda22611c5ba706e049c21f6739e84487613c7b755239403",
+        "150": "70e75c87143c48c1a9b99a8a98e5601f928ee9c3cc703b220a0afa758ddc25af",
+        "175": "c8775e89e52d9b6de5d56a7baeeabbc8800896c720c71a98ebd8c1080a281969",
+        "200": "f8bc7a80a1f5b71828f811c652f1566a3a48eadd3a72e0e62b5d04d997925654"
+      }
+    },
+    {
+      "id": "h-disabled",
+      "name": "scroller-h-disabled",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.5,
+        "proportion": 0.25,
+        "enabled": false,
+        "active": true,
+        "sha256": "d89a8aff6a23ebcd8b198832e3a823bf151b1fc2fdc7c54c020e4451c8685d6c",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_disabled_sha256": "5387def793a7f8014c5f248fed496aa46c90f3ef3efa739b7dd830d89e39b796"
+      },
+      "layers": [
+        {
+          "profile": "h_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 180,
+          "cap_widths": [
+            0,
+            8,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d89a8aff6a23ebcd8b198832e3a823bf151b1fc2fdc7c54c020e4451c8685d6c",
+        "125": "4fc176ccf056fd87664981cc869e77d2bc25e0e86b6c545f98f3652a5f4e22b1",
+        "150": "4a6199e778f3b490457ca67d9074053afc581af3448a3ed96fbfa5c8e5c3cedc",
+        "175": "eb4fb3a7c8baa956debab428c8f8f526b0ea6945679c9166bd13d2ea81f5befb",
+        "200": "3b507f66972ed9ee872d5d2f991957657766c160dfa832aa5c3c4bb2198178e0"
+      }
+    },
+    {
+      "id": "v-inactive",
+      "name": "scroller-v-inactive",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": false,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-inactive.png",
+        "crop": [
+          265,
+          238,
+          15,
+          180
+        ],
+        "sha256": "89c57e7a36668d35067d9f22aaae36d604bb6bf0574fb6b1a95647befa0d55f4",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_3_sha256": "5226a12369994245be24da9f49abc5062e898b34f9cb160d7f383cb0cbfd899d",
+        "v_thumb_inactive_sha256": "c340fc1a36d04277fd6949e91af103d5b8f98f02b09efad2927f3e1ece826143"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_3",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_inactive",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            8,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "89c57e7a36668d35067d9f22aaae36d604bb6bf0574fb6b1a95647befa0d55f4",
+        "125": "1ecd0e2ed90ceaeb29fd0d322979b41bec404120b5f9588f56799f09ca0f100f",
+        "150": "cb1b2c3619391d3f42895c28403c98ad52a8acc4fa21445a6cf0c94dd6e57143",
+        "175": "15a00a9ced8759b11091f477cba591d6d2a67b7c43ea155515322abb0b947b57",
+        "200": "ad37eeff64cc9180c63610717e4ac367731fc7a1c1773793fa9bccd6743434fe"
+      }
+    },
+    {
+      "id": "v-decrement",
+      "name": "scroller-v-decrement",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 4,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-decrement.png",
+        "crop": [
+          265,
+          238,
+          15,
+          180
+        ],
+        "sha256": "0f8bad9ae3736d43314fa6261258a2d65510a5f236d86e04b829ecd27b8e224b",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_4_sha256": "ad2f68f2642244ea85d444069784a8ca609ecf4f152375455567d4260cb7fd4f",
+        "v_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_4",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0f8bad9ae3736d43314fa6261258a2d65510a5f236d86e04b829ecd27b8e224b",
+        "125": "cb2fb45745440a9a17f52ecf5b9e5be0a4badadcf548e403ee0073c91dd0d271",
+        "150": "05f1d5f98b5fe043f22e1d8264a8a691ae48e844e7a93fe1e8bd2ac87dcd63af",
+        "175": "e1446663865bb49c632ced4f19ccae45a82a136788b3935060456cef5b7cc7d1",
+        "200": "74bc3426fa7c4dab981f7686fcfd8486409116a9016ecadc8d7243691a88a819"
+      }
+    },
+    {
+      "id": "v-increment",
+      "name": "scroller-v-increment",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 1,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-increment.png",
+        "crop": [
+          265,
+          238,
+          15,
+          180
+        ],
+        "sha256": "09c030d93e52676ffce296c01afc7107cf5d27c5ab8b0e39eecab60ce70762c8",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_1_sha256": "fda43182e3c7716868689f3a0d75fa0c470678aabb5c8049e4897d7ccd94f2f7",
+        "v_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_1",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "09c030d93e52676ffce296c01afc7107cf5d27c5ab8b0e39eecab60ce70762c8",
+        "125": "ef848fa4432c64d5f633ff15f30ec30aeace0f2b5b390760141ca6d4101ac4ed",
+        "150": "74064b7af14393a744598f830bdf4dc50b0866ebf81de5f66d69854f6d207e9b",
+        "175": "86bc169b6839904ff5220cd996cf4bb7fc73ad4b72ace47347ad389d86f6ce2b",
+        "200": "083456c9bd294c8dac98ed39081c250aad3b5632b1670becef2ec5f7682933f1"
+      }
+    },
+    {
+      "id": "v-held",
+      "name": "scroller-v-held",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 0,
+        "held": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-held.png",
+        "crop": [
+          265,
+          238,
+          15,
+          180
+        ],
+        "sha256": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "125": "3651b6b7f319688bba7ed88b9ff095129814aaecf7e46133cfd020deb8a7ec37",
+        "150": "111e9d654b871dd38a9d2fe4a6a489e9c660fec8ffab1a68f308649d52a38d8c",
+        "175": "77ab8f09b92d5909e8bbbcb7c4517d04ff7cabeb82de67eab2787a8add410bfb",
+        "200": "7b70e43261ab3f234cd7fe8c2d0a220247d4def4fc20448163c296373ae4ddea"
+      }
+    },
+    {
+      "id": "v-phase-0",
+      "name": "scroller-v-phase-0",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.2554545454545455,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6187e362a4a9b1543dafa53423b69952778e03b75f85c24e1bd7e7264e1a0edb",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_00_sha256": "cf8ef6cce4b082775c310758a618eaa8d07b0b52d3ffc5adb8acf90102c98b86"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_00",
+          "origin": [
+            32,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6187e362a4a9b1543dafa53423b69952778e03b75f85c24e1bd7e7264e1a0edb",
+        "125": "bd8773ae1661e40ef5141cfc57da046aa49940cc21ad6475613a3fb16e2f1ba1",
+        "150": "65f9f8923180697647d3cfb3a620b166861f3e4f955f0e7befc31508112978c1",
+        "175": "9d1944e57ae2ba361ca6742b92f14563a68ad7405624cfbf496a0a305359011e",
+        "200": "833eb163bd502646f32bb18a46112a20d1da86ebb5d9fdcd7c03316adf90e5a5"
+      }
+    },
+    {
+      "id": "v-phase-1",
+      "name": "scroller-v-phase-1",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.2645454545454546,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "b815773a5d8669743ba8db3d4ba1703e778f51ecc4c8b8f6b1f0c9e3ecb9414c",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_01_sha256": "1f8f42bab4866574f060fe657df538e1af1428097965a6e9872ce0272356ea70"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_01",
+          "origin": [
+            33,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b815773a5d8669743ba8db3d4ba1703e778f51ecc4c8b8f6b1f0c9e3ecb9414c",
+        "125": "f288f5ce1d478cd3e596f83c3e0eebe12de6b1144112952ca0ad27b4d4abb93c",
+        "150": "448ec8a9863e71117fd9129d965dffb22b34f9789c3fb09a35b3cbdb2a43170f",
+        "175": "b40d52978db1fe47ef6e44cf002854bec5f9d7dd550bbe1d16d0f916ae177a7b",
+        "200": "59aca2abbade6c1f20e54fed7a82940f10cad2c68542150f13c2279e8f88a6b3"
+      }
+    },
+    {
+      "id": "v-phase-3",
+      "name": "scroller-v-phase-3",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.2827272727272727,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "e362ec7dab161b68e1e29eb4006e0b5e2a9aa6a0f4c8be5611854396e9efd845",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_03_sha256": "836c30aa0678f5111db912d4f0b7d71d4d8e67bddbb8c30d31ebefe00d6cc014"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_03",
+          "origin": [
+            35,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e362ec7dab161b68e1e29eb4006e0b5e2a9aa6a0f4c8be5611854396e9efd845",
+        "125": "cc2fd4fc36e5ef0a0c41b199bc9b0f4f3b464ab06007ff7cd998c901ac3bf777",
+        "150": "12955e59d581f5efb26705a368a9809fbffe29737de34fa9c39c0a86f28cf64e",
+        "175": "b5faa23f38b506f797875ef0d427cdf0d906f156b996d91bce3690389c2de8e8",
+        "200": "072cd7734011dc5e384d8a49d2fb6e3998a604263815f2c274b79103a4d25c68"
+      }
+    },
+    {
+      "id": "v-phase-5",
+      "name": "scroller-v-phase-5",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.3009090909090909,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "8299e9ba583e7c1f9b5c876ae44e4a4bea3d03284f49833916aeb3188b1a19b6",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_05_sha256": "d31d97408e237eeba3dd1c60a3ca7a9b0d5fbe9738ec739c157559b7935e1a40"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_05",
+          "origin": [
+            37,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8299e9ba583e7c1f9b5c876ae44e4a4bea3d03284f49833916aeb3188b1a19b6",
+        "125": "bb7fd233084d11541d639ade26c343c8934c0f3a1a4efe10559337649f71ed90",
+        "150": "324d82ec3e9b1fffeceed1c82a04e6b2272b7ed82be256b4d3dc7cf82e7b758a",
+        "175": "61608aeb86f1ba55ec8df17e706b6ea630b1c7b0cce7e802422c2126197fedca",
+        "200": "56434ddc6d2735904a8b8c9e18e9d651ee0f8f0bc9d51c5556c2e6561b2c4db6"
+      }
+    },
+    {
+      "id": "v-phase-6",
+      "name": "scroller-v-phase-6",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.31,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6057e5ae080394a317b1a82f65e242c24d3f7e9184c368116c8597be7cb5e558",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_06_sha256": "0361ed0ded78b248525f8f856ceb5c727cd9e7393ccc56df51927ac30263f934"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_06",
+          "origin": [
+            38,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6057e5ae080394a317b1a82f65e242c24d3f7e9184c368116c8597be7cb5e558",
+        "125": "9097f894e4d17f701bf59c8febd1959880ac572b5a4622b6b5b58b368a8401ed",
+        "150": "2f6806e64d18f01459ac52a8cae2e52b10d059b1c94cb40c6196ec0dd065e8ce",
+        "175": "278fd39caa9ff75eb9932e44d027282e2f1a3accfb590f3cc0ab064d7eb6ef39",
+        "200": "340a7a1cf681dab196e25358f85e067b8b079d3d68991a5aa1a2d7a92f6ce03e"
+      }
+    },
+    {
+      "id": "v-phase-7",
+      "name": "scroller-v-phase-7",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.3190909090909091,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "dbe17e8ee167cb89920b22a2f8b01b0409d92ad2d4acd7b3402b8b458bfc0f99",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_07_sha256": "aa74e419d6d3298274f2eb62f88fbb93315dc15e8e2871998c746c98549647fc"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_07",
+          "origin": [
+            39,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "dbe17e8ee167cb89920b22a2f8b01b0409d92ad2d4acd7b3402b8b458bfc0f99",
+        "125": "13840d9efed807fa88788f22496d072e293aafeb59755c33f17e869636ee8472",
+        "150": "e1109c636cf03d7ca3686d09211016994d6ba68fbb3639994041616fdde897dc",
+        "175": "99f20edd5c9514ee2591c361113a2d042f7b5e9527be0f377761a30ac4687674",
+        "200": "ae7ee7ebf7351b7c506a067f82f04a9aa0c44d0d702d48dc88e6f510ed37e7ea"
+      }
+    },
+    {
+      "id": "v-phase-8",
+      "name": "scroller-v-phase-8",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.3281818181818182,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "bfb54a196f20ee5534d2cb73568f8ab21609fdb412b0897fda25ab0b4ae96f51",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_08_sha256": "aca7a949a471fd5219e8a2cf5765e5206344867ca254a9ed6798b86036b62b49"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_08",
+          "origin": [
+            40,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "bfb54a196f20ee5534d2cb73568f8ab21609fdb412b0897fda25ab0b4ae96f51",
+        "125": "789a3ac4bd67cd5d5253463eb1b3674fcb63402c301fc880cb9fd4db057695ba",
+        "150": "e2287a0e7d699b5c760a7aba12df5c9ec58e4449acb69e4c92bd26ea5e2424e5",
+        "175": "180571d8620effa61f76a1821e380174ffaf98f4b48eb9e8c9090209ef259ecf",
+        "200": "c55c40a8c673db535855bb20e8c6b478ecd90c5950060c91c627a826e9667c7b"
+      }
+    },
+    {
+      "id": "v-phase-9",
+      "name": "scroller-v-phase-9",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.3372727272727273,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "2d556d8613ccac8ed9ae712e4086f825b64e60bb07c79a866cacf83aae5b3525",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_09_sha256": "834925523cde681e0322eb93e3c77d6053e90cd4c32b45a4608769ef8c3f1784"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_09",
+          "origin": [
+            41,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2d556d8613ccac8ed9ae712e4086f825b64e60bb07c79a866cacf83aae5b3525",
+        "125": "7bf9a60e05422c5bcfe0a593d2a82fd7c9fd55f5ca14f14eced31a14063809e3",
+        "150": "48bc3683b6f3caa057415af7c40fec4d866ea82050ac42da5432fbb181203566",
+        "175": "ca3f26a04a798f9b2e92146cf26e69a4960e47251caace93b2f47dd624e71e79",
+        "200": "16582b375ed2c97e131a5dc735dca34d8cf435f8dd12283f92d851961db8d94c"
+      }
+    },
+    {
+      "id": "v-phase-10",
+      "name": "scroller-v-phase-10",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.3463636363636364,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "d87ac432a67dcb572a8638287ef15293ff28156a45a400f0413281ee38f369bb",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_10_sha256": "5e3b553271250ff44a332339bb0d34310aa7a545a47ab811b43360501e4ecabf"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_10",
+          "origin": [
+            42,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d87ac432a67dcb572a8638287ef15293ff28156a45a400f0413281ee38f369bb",
+        "125": "abf37e699145c8f8390578a7b1961545c371f0296e4b50e22b22d55a9f846711",
+        "150": "b3a74e2e1be496ce743d55ed5dcc5255129fa8960e9a5dd561db0776461ded29",
+        "175": "fc768601f0b871c10883af756793b197fda1314717830efa884720c96b3965d3",
+        "200": "4e76fcd62134a8741baa9af1b853a4626e214a53e38cae973079fe8bda890e7f"
+      }
+    },
+    {
+      "id": "v-phase-12",
+      "name": "scroller-v-phase-12",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.36454545454545456,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "543736fe513687152ca4fabd0f78ddb12ecd4103757cac1a5b6bb52ace8dead5",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_12_sha256": "cf6dfc01c347287f4e24a6ee800247c5a0e01b9d754a72f0be5c03c2e226f780"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_12",
+          "origin": [
+            44,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "543736fe513687152ca4fabd0f78ddb12ecd4103757cac1a5b6bb52ace8dead5",
+        "125": "176968fc9e9c10b402bccc89af85f5cbdfa5e9f9bf8339f490114d33d1a93427",
+        "150": "e9ea10d4fe7b0a777523dd8226faba715803cc1cac22256110e6997279affe92",
+        "175": "cf94ef01a6ac58b352b9230f71d6f01450867b64e85decc7303de76d5c9ca009",
+        "200": "7165156787cc90707408fda70fe8a4649149e4325e490f6d123d5b879d01da1c"
+      }
+    },
+    {
+      "id": "v-phase-13",
+      "name": "scroller-v-phase-13",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.37363636363636366,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "289e5cee99e8fd913a66122ed1630d795118152730d22df4d582249d757d4bec",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_13_sha256": "37fde0d48135376cf091e12ad4bba4bbf773db78dbeaa5ad82a612cbe2f2a5ec"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_13",
+          "origin": [
+            45,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "289e5cee99e8fd913a66122ed1630d795118152730d22df4d582249d757d4bec",
+        "125": "f8532eccaf8de3e6ce614b676ce182723a54a8263a9388521db45c541c580c9e",
+        "150": "5f43929ed05d230195699df42490868ef135f7a83868b05c881ea6b258244a53",
+        "175": "7a6f50cd3fbfa544322fd994dce12088c0b69b1c6d6b67594220cefec3f374d3",
+        "200": "b88e84fedeefdc0a83efcd755a45aeca1d9c554517bfeecfd75b61fa864470b6"
+      }
+    },
+    {
+      "id": "v-phase-14",
+      "name": "scroller-v-phase-14",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 180,
+        "value": 0.38272727272727275,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "7ddb53e928da21c4a20bfaf027eee5d9bf72aaed1bb7cad3c58e5ae3090e225a",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_14_sha256": "f3a6dfd8c56ea53b73f076402264105342190c8f35a6fff9547c7465b43c9356"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_14",
+          "origin": [
+            46,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7ddb53e928da21c4a20bfaf027eee5d9bf72aaed1bb7cad3c58e5ae3090e225a",
+        "125": "08a13343a13dcde30c4a1578cf9cd726680e6e0082b52e8565c9f35456eb4ef4",
+        "150": "b93ab81548f6e2e027c75c155b2f49b7da4fa1327ae1bf43a2db76383a605165",
+        "175": "bd5f95a4f0bfd5c18efa50ee4542b07eb96ecba8d5251209b8f92eb0c6dc0880",
+        "200": "4c7ee2e4dfdfb61b595140da40acbf811aad0115e65a07428b9ced02b263e501"
+      }
+    },
+    {
+      "id": "h-inactive",
+      "name": "scroller-h-inactive",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": false,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-inactive.png",
+        "crop": [
+          235,
+          438,
+          180,
+          15
+        ],
+        "sha256": "b596a02d81330d007bca354b86393d5a0bda62093ebf843d359bd833c18dcb68",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_3_sha256": "5226a12369994245be24da9f49abc5062e898b34f9cb160d7f383cb0cbfd899d",
+        "h_thumb_inactive_sha256": "bf5f8ca614d7b0c51a5b18e41aede3789bbdc6c3479475a3cf5d7c1bc160bdbc"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_3",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_inactive",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            8,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b596a02d81330d007bca354b86393d5a0bda62093ebf843d359bd833c18dcb68",
+        "125": "5e1781e748d16e908cd42569c2bc94bf457feb81b6b6a9eeada630b7834784c4",
+        "150": "a653105f0e4716d456315908734b018bb24a97f4acf42c593cf8af420711baf2",
+        "175": "20dc49eb21266ec339d101a6fbcb438c11f8300e15eb4898718d0313d613e8ac",
+        "200": "eed1d47686e5909070a5f5a2739fdf4dbdafaba0c0235b97fbafd4301fe334df"
+      }
+    },
+    {
+      "id": "h-decrement",
+      "name": "scroller-h-decrement",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 4,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-decrement.png",
+        "crop": [
+          235,
+          438,
+          180,
+          15
+        ],
+        "sha256": "0f8bad9ae3736d43314fa6261258a2d65510a5f236d86e04b829ecd27b8e224b",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_4_sha256": "ad2f68f2642244ea85d444069784a8ca609ecf4f152375455567d4260cb7fd4f",
+        "h_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_4",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0f8bad9ae3736d43314fa6261258a2d65510a5f236d86e04b829ecd27b8e224b",
+        "125": "cb2fb45745440a9a17f52ecf5b9e5be0a4badadcf548e403ee0073c91dd0d271",
+        "150": "05f1d5f98b5fe043f22e1d8264a8a691ae48e844e7a93fe1e8bd2ac87dcd63af",
+        "175": "e1446663865bb49c632ced4f19ccae45a82a136788b3935060456cef5b7cc7d1",
+        "200": "74bc3426fa7c4dab981f7686fcfd8486409116a9016ecadc8d7243691a88a819"
+      }
+    },
+    {
+      "id": "h-increment",
+      "name": "scroller-h-increment",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 1,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-increment.png",
+        "crop": [
+          235,
+          438,
+          180,
+          15
+        ],
+        "sha256": "09c030d93e52676ffce296c01afc7107cf5d27c5ab8b0e39eecab60ce70762c8",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_1_sha256": "fda43182e3c7716868689f3a0d75fa0c470678aabb5c8049e4897d7ccd94f2f7",
+        "h_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_1",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "09c030d93e52676ffce296c01afc7107cf5d27c5ab8b0e39eecab60ce70762c8",
+        "125": "ef848fa4432c64d5f633ff15f30ec30aeace0f2b5b390760141ca6d4101ac4ed",
+        "150": "74064b7af14393a744598f830bdf4dc50b0866ebf81de5f66d69854f6d207e9b",
+        "175": "86bc169b6839904ff5220cd996cf4bb7fc73ad4b72ace47347ad389d86f6ce2b",
+        "200": "083456c9bd294c8dac98ed39081c250aad3b5632b1670becef2ec5f7682933f1"
+      }
+    },
+    {
+      "id": "h-held",
+      "name": "scroller-h-held",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.25,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "arrow_frame": 0,
+        "held": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-clean-h-held.png",
+        "crop": [
+          235,
+          438,
+          180,
+          15
+        ],
+        "sha256": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_15_sha256": "d98e5f6ce11833c0c129227eec00f5120c689a619545a825c82ef789e0327bb5"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_15",
+          "origin": [
+            31,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "69732a125645a19757c2489af9a242fad22c770210f03e74a754693135866426",
+        "125": "3651b6b7f319688bba7ed88b9ff095129814aaecf7e46133cfd020deb8a7ec37",
+        "150": "111e9d654b871dd38a9d2fe4a6a489e9c660fec8ffab1a68f308649d52a38d8c",
+        "175": "77ab8f09b92d5909e8bbbcb7c4517d04ff7cabeb82de67eab2787a8add410bfb",
+        "200": "7b70e43261ab3f234cd7fe8c2d0a220247d4def4fc20448163c296373ae4ddea"
+      }
+    },
+    {
+      "id": "h-phase-0",
+      "name": "scroller-h-phase-0",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.2554545454545455,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6187e362a4a9b1543dafa53423b69952778e03b75f85c24e1bd7e7264e1a0edb",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_00_sha256": "cf8ef6cce4b082775c310758a618eaa8d07b0b52d3ffc5adb8acf90102c98b86"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_00",
+          "origin": [
+            32,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6187e362a4a9b1543dafa53423b69952778e03b75f85c24e1bd7e7264e1a0edb",
+        "125": "bd8773ae1661e40ef5141cfc57da046aa49940cc21ad6475613a3fb16e2f1ba1",
+        "150": "65f9f8923180697647d3cfb3a620b166861f3e4f955f0e7befc31508112978c1",
+        "175": "9d1944e57ae2ba361ca6742b92f14563a68ad7405624cfbf496a0a305359011e",
+        "200": "833eb163bd502646f32bb18a46112a20d1da86ebb5d9fdcd7c03316adf90e5a5"
+      }
+    },
+    {
+      "id": "h-phase-1",
+      "name": "scroller-h-phase-1",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.2645454545454546,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "b815773a5d8669743ba8db3d4ba1703e778f51ecc4c8b8f6b1f0c9e3ecb9414c",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_01_sha256": "1f8f42bab4866574f060fe657df538e1af1428097965a6e9872ce0272356ea70"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_01",
+          "origin": [
+            33,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b815773a5d8669743ba8db3d4ba1703e778f51ecc4c8b8f6b1f0c9e3ecb9414c",
+        "125": "f288f5ce1d478cd3e596f83c3e0eebe12de6b1144112952ca0ad27b4d4abb93c",
+        "150": "448ec8a9863e71117fd9129d965dffb22b34f9789c3fb09a35b3cbdb2a43170f",
+        "175": "b40d52978db1fe47ef6e44cf002854bec5f9d7dd550bbe1d16d0f916ae177a7b",
+        "200": "59aca2abbade6c1f20e54fed7a82940f10cad2c68542150f13c2279e8f88a6b3"
+      }
+    },
+    {
+      "id": "h-phase-2",
+      "name": "scroller-h-phase-2",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.2736363636363636,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6f253b3c1c72512982a2d1d120414ec1b1220bffc7cee1e246a63d197efe047e",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_02_sha256": "cca2fa8ebff986d589b405aca5362d8c7e81a571cd82f526c60e31ab0fac0894"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_02",
+          "origin": [
+            34,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6f253b3c1c72512982a2d1d120414ec1b1220bffc7cee1e246a63d197efe047e",
+        "125": "fc6567c6f847a0c43a9802560291003dcdad9c610ee76dce5e5428d5885adc6e",
+        "150": "e924ec7a722ca2abc95a016900520962a058c92b5b87028169918052276d9edb",
+        "175": "203293d94dce291f29e5fadd0bab5169dab80d7165024b6ae6f9cf9c13dcb863",
+        "200": "d76dffec14f413013ad62b260c7e9c59616370574f383d982fc4db18ea995192"
+      }
+    },
+    {
+      "id": "h-phase-3",
+      "name": "scroller-h-phase-3",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.2827272727272727,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "f2326f84880c03d7484476275e413baf04478a385444f8c1aff42042f6b35739",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_03_sha256": "e34cd2736fa4bce0e71fd080f28fd28c5b4d3ef7d5880765a916d0e894860942"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_03",
+          "origin": [
+            35,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f2326f84880c03d7484476275e413baf04478a385444f8c1aff42042f6b35739",
+        "125": "f5a39467b94668a657128870fcb119967357ef9c429f12482d60efe4a2c5e8a7",
+        "150": "fabeac22eb5d3272d3176b2c5723ffc3e3fcf8b2ca04eca1f6510171e50d6a99",
+        "175": "45d36129e7041c95a891ef06dfa9cd1a0d1e2c76023573d17bf9a66483995e20",
+        "200": "621d9a39932a12251f5d9841eb79da57bad57b2695f06f5658dfde802e8683cf"
+      }
+    },
+    {
+      "id": "h-phase-4",
+      "name": "scroller-h-phase-4",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.2918181818181818,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6b2ab5ce9718eef7c581fa7ee2cb8fd5d390943807d2f40c58039894f5258ba2",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_04_sha256": "d0e0f9095ca5e0e99b4257f1c16f48591d974c79037419e74deb48a9f5a206c1"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_04",
+          "origin": [
+            36,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6b2ab5ce9718eef7c581fa7ee2cb8fd5d390943807d2f40c58039894f5258ba2",
+        "125": "8d1841ecfe86cd64941aa1b1ed639d4b78e221176358fb85e5a5f18092f127df",
+        "150": "c340fcf28c3131d43f613ed14cc224ff35a42eaec6a47d8e46b18e69fb38bb2f",
+        "175": "8ae409c9852fecc1e87baa5a1ef7c991ed7a8e907eaedf3b1c8113739298a4fd",
+        "200": "a9ab1b7c45ac353aa8d36a74b3cf95eb313bc9fa86e151aebeb1e207c7e27138"
+      }
+    },
+    {
+      "id": "h-phase-5",
+      "name": "scroller-h-phase-5",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.3009090909090909,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "8299e9ba583e7c1f9b5c876ae44e4a4bea3d03284f49833916aeb3188b1a19b6",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_05_sha256": "d31d97408e237eeba3dd1c60a3ca7a9b0d5fbe9738ec739c157559b7935e1a40"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_05",
+          "origin": [
+            37,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8299e9ba583e7c1f9b5c876ae44e4a4bea3d03284f49833916aeb3188b1a19b6",
+        "125": "bb7fd233084d11541d639ade26c343c8934c0f3a1a4efe10559337649f71ed90",
+        "150": "324d82ec3e9b1fffeceed1c82a04e6b2272b7ed82be256b4d3dc7cf82e7b758a",
+        "175": "61608aeb86f1ba55ec8df17e706b6ea630b1c7b0cce7e802422c2126197fedca",
+        "200": "56434ddc6d2735904a8b8c9e18e9d651ee0f8f0bc9d51c5556c2e6561b2c4db6"
+      }
+    },
+    {
+      "id": "h-phase-6",
+      "name": "scroller-h-phase-6",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.31,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "6057e5ae080394a317b1a82f65e242c24d3f7e9184c368116c8597be7cb5e558",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_06_sha256": "0361ed0ded78b248525f8f856ceb5c727cd9e7393ccc56df51927ac30263f934"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_06",
+          "origin": [
+            38,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "6057e5ae080394a317b1a82f65e242c24d3f7e9184c368116c8597be7cb5e558",
+        "125": "9097f894e4d17f701bf59c8febd1959880ac572b5a4622b6b5b58b368a8401ed",
+        "150": "2f6806e64d18f01459ac52a8cae2e52b10d059b1c94cb40c6196ec0dd065e8ce",
+        "175": "278fd39caa9ff75eb9932e44d027282e2f1a3accfb590f3cc0ab064d7eb6ef39",
+        "200": "340a7a1cf681dab196e25358f85e067b8b079d3d68991a5aa1a2d7a92f6ce03e"
+      }
+    },
+    {
+      "id": "h-phase-7",
+      "name": "scroller-h-phase-7",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.3190909090909091,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "dbe17e8ee167cb89920b22a2f8b01b0409d92ad2d4acd7b3402b8b458bfc0f99",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_07_sha256": "aa74e419d6d3298274f2eb62f88fbb93315dc15e8e2871998c746c98549647fc"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_07",
+          "origin": [
+            39,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "dbe17e8ee167cb89920b22a2f8b01b0409d92ad2d4acd7b3402b8b458bfc0f99",
+        "125": "13840d9efed807fa88788f22496d072e293aafeb59755c33f17e869636ee8472",
+        "150": "e1109c636cf03d7ca3686d09211016994d6ba68fbb3639994041616fdde897dc",
+        "175": "99f20edd5c9514ee2591c361113a2d042f7b5e9527be0f377761a30ac4687674",
+        "200": "ae7ee7ebf7351b7c506a067f82f04a9aa0c44d0d702d48dc88e6f510ed37e7ea"
+      }
+    },
+    {
+      "id": "h-phase-9",
+      "name": "scroller-h-phase-9",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.3372727272727273,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "2d556d8613ccac8ed9ae712e4086f825b64e60bb07c79a866cacf83aae5b3525",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_09_sha256": "834925523cde681e0322eb93e3c77d6053e90cd4c32b45a4608769ef8c3f1784"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_09",
+          "origin": [
+            41,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2d556d8613ccac8ed9ae712e4086f825b64e60bb07c79a866cacf83aae5b3525",
+        "125": "7bf9a60e05422c5bcfe0a593d2a82fd7c9fd55f5ca14f14eced31a14063809e3",
+        "150": "48bc3683b6f3caa057415af7c40fec4d866ea82050ac42da5432fbb181203566",
+        "175": "ca3f26a04a798f9b2e92146cf26e69a4960e47251caace93b2f47dd624e71e79",
+        "200": "16582b375ed2c97e131a5dc735dca34d8cf435f8dd12283f92d851961db8d94c"
+      }
+    },
+    {
+      "id": "h-phase-10",
+      "name": "scroller-h-phase-10",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.3463636363636364,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "d87ac432a67dcb572a8638287ef15293ff28156a45a400f0413281ee38f369bb",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_10_sha256": "5e3b553271250ff44a332339bb0d34310aa7a545a47ab811b43360501e4ecabf"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_10",
+          "origin": [
+            42,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d87ac432a67dcb572a8638287ef15293ff28156a45a400f0413281ee38f369bb",
+        "125": "abf37e699145c8f8390578a7b1961545c371f0296e4b50e22b22d55a9f846711",
+        "150": "b3a74e2e1be496ce743d55ed5dcc5255129fa8960e9a5dd561db0776461ded29",
+        "175": "fc768601f0b871c10883af756793b197fda1314717830efa884720c96b3965d3",
+        "200": "4e76fcd62134a8741baa9af1b853a4626e214a53e38cae973079fe8bda890e7f"
+      }
+    },
+    {
+      "id": "h-phase-11",
+      "name": "scroller-h-phase-11",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.35545454545454547,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "c8233ee297ce8c16572af59f5598ad8e020bccef187067dc2293dcfff5d7ffad",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_11_sha256": "437d91ab11bb8127ec1f99c24d20bde60fbdd6ba3d1704ce689c53db14d49e90"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_11",
+          "origin": [
+            43,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c8233ee297ce8c16572af59f5598ad8e020bccef187067dc2293dcfff5d7ffad",
+        "125": "1eab0da62d0e9565bc8e411df533633e4a7e69d09a48df450a8adcc6330d6e96",
+        "150": "c7dbc1bd96ed2204efca0b125cb5ab34651b278d864dae8ef0ad709ad003754a",
+        "175": "aef94d3a5762918f7eb55341eded249de84b7647f6e35328f4733c2ff3d86749",
+        "200": "0d0034622c261511b7c176299a3b4918eab2d5d029f4c258e17ecc1ac514cdec"
+      }
+    },
+    {
+      "id": "h-phase-12",
+      "name": "scroller-h-phase-12",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.36454545454545456,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "543736fe513687152ca4fabd0f78ddb12ecd4103757cac1a5b6bb52ace8dead5",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_12_sha256": "cf6dfc01c347287f4e24a6ee800247c5a0e01b9d754a72f0be5c03c2e226f780"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_12",
+          "origin": [
+            44,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "543736fe513687152ca4fabd0f78ddb12ecd4103757cac1a5b6bb52ace8dead5",
+        "125": "176968fc9e9c10b402bccc89af85f5cbdfa5e9f9bf8339f490114d33d1a93427",
+        "150": "e9ea10d4fe7b0a777523dd8226faba715803cc1cac22256110e6997279affe92",
+        "175": "cf94ef01a6ac58b352b9230f71d6f01450867b64e85decc7303de76d5c9ca009",
+        "200": "7165156787cc90707408fda70fe8a4649149e4325e490f6d123d5b879d01da1c"
+      }
+    },
+    {
+      "id": "h-phase-13",
+      "name": "scroller-h-phase-13",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.37363636363636366,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "289e5cee99e8fd913a66122ed1630d795118152730d22df4d582249d757d4bec",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_13_sha256": "37fde0d48135376cf091e12ad4bba4bbf773db78dbeaa5ad82a612cbe2f2a5ec"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_13",
+          "origin": [
+            45,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "289e5cee99e8fd913a66122ed1630d795118152730d22df4d582249d757d4bec",
+        "125": "f8532eccaf8de3e6ce614b676ce182723a54a8263a9388521db45c541c580c9e",
+        "150": "5f43929ed05d230195699df42490868ef135f7a83868b05c881ea6b258244a53",
+        "175": "7a6f50cd3fbfa544322fd994dce12088c0b69b1c6d6b67594220cefec3f374d3",
+        "200": "b88e84fedeefdc0a83efcd755a45aeca1d9c554517bfeecfd75b61fa864470b6"
+      }
+    },
+    {
+      "id": "h-phase-14",
+      "name": "scroller-h-phase-14",
+      "cell_size": [
+        180,
+        15
+      ],
+      "reference": {
+        "horizontal": true,
+        "length": 180,
+        "value": 0.38272727272727275,
+        "proportion": 0.25,
+        "enabled": true,
+        "active": true,
+        "sha256": "7ddb53e928da21c4a20bfaf027eee5d9bf72aaed1bb7cad3c58e5ae3090e225a",
+        "backdrop_sha256": "b9213769528e35fb64e881fe994fd36bee6270eafe4bcd7b0ebcb518c4aac27c",
+        "h_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "h_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "h_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "h_thumb_14_sha256": "f3a6dfd8c56ea53b73f076402264105342190c8f35a6fff9547c7465b43c9356"
+      },
+      "layers": [
+        {
+          "profile": "h_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 146,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "h_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "h_end_0",
+          "origin": [
+            136,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "h_thumb_14",
+          "origin": [
+            46,
+            0
+          ],
+          "width": 36,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7ddb53e928da21c4a20bfaf027eee5d9bf72aaed1bb7cad3c58e5ae3090e225a",
+        "125": "08a13343a13dcde30c4a1578cf9cd726680e6e0082b52e8565c9f35456eb4ef4",
+        "150": "b93ab81548f6e2e027c75c155b2f49b7da4fa1327ae1bf43a2db76383a605165",
+        "175": "bd5f95a4f0bfd5c18efa50ee4542b07eb96ecba8d5251209b8f92eb0c6dc0880",
+        "200": "4c7ee2e4dfdfb61b595140da40acbf811aad0115e65a07428b9ced02b263e501"
+      }
+    },
+    {
+      "id": "v-area-scroll",
+      "name": "scroller-v-area-scroll",
+      "cell_size": [
+        178,
+        15
+      ],
+      "reference": {
+        "horizontal": false,
+        "length": 178,
+        "value": 0,
+        "proportion": 0.2715277777777778,
+        "enabled": true,
+        "active": true,
+        "path": ".aqua-tab-input/scroller-intel-reference/frames/scrollbar-native-cursor-free.png",
+        "crop": [
+          614,
+          239,
+          15,
+          178
+        ],
+        "sha256": "e830439fefba64c45c29a8f81a7df64434bd268091f3ce8eefbcba105b77a249",
+        "backdrop_sha256": "c6342067e81e73b0dd50171240634bc5975467fa6914567a89501c0d0cac262e",
+        "v_track_sha256": "58383ec86bbdbdbefaffc62a95a86ae0af0c764767e32de0b6c99e28ecbddb40",
+        "v_start_sha256": "b161c50429f60ba79654e5dfa1b811158104d2a4b39929dcb1c46dd0c002637a",
+        "v_end_0_sha256": "eadccb7c84d34ec82c976f6e2a4164b901c453ec42539e86bd78a24dc4ae4aa3",
+        "v_thumb_04_sha256": "d0e0f9095ca5e0e99b4257f1c16f48591d974c79037419e74deb48a9f5a206c1"
+      },
+      "layers": [
+        {
+          "profile": "v_track",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 144,
+          "cap_widths": [
+            11,
+            8,
+            11
+          ],
+          "smooth_uniform_fill": true
+        },
+        {
+          "profile": "v_start",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "profile": "v_end_0",
+          "origin": [
+            134,
+            0
+          ],
+          "width": 44,
+          "cap_widths": [
+            0,
+            44,
+            0
+          ]
+        },
+        {
+          "profile": "v_thumb_04",
+          "origin": [
+            4,
+            0
+          ],
+          "width": 39,
+          "cap_widths": [
+            13,
+            16,
+            13
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e830439fefba64c45c29a8f81a7df64434bd268091f3ce8eefbcba105b77a249",
+        "125": "826b9141b553a2cdebbfe0b9dc28108bd618b73a6d88b5f50e5ba0033379c0e1",
+        "150": "86144e2ed96ed575bd5a16ce235a0b94ef717e0725a08979ea4a4998d52606ae",
+        "175": "b4be966bbd9add06f477071be41c94e79952c0766c13788b631a9a116c2f3b34",
+        "200": "a90c7ccaee573dcd3339e586d3038c82e48b5d9c51f8989a5bc03bc7cb893009"
+      }
+    }
+  ]
+}

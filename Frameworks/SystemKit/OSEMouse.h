@@ -30,6 +30,21 @@
 
 @class OSEDefaults;
 
+// The values match the private Wayland shell's trackpad_option bitfield.
+typedef NS_OPTIONS(NSUInteger, OSETrackpadOption) {
+  OSETrackpadTap          = 1u << 0,
+  OSETrackpadDrag         = 1u << 1,
+  OSETrackpadDragLock     = 1u << 2,
+  OSETrackpadScroll       = 1u << 3,
+  OSETrackpadHorizontal   = 1u << 4,
+  OSETrackpadClickFinger  = 1u << 5,
+  OSETrackpadPinch        = 1u << 6,
+  OSETrackpadRotate       = 1u << 7,
+  OSETrackpadNavigate     = 1u << 8,
+  OSETrackpadSwitchApps   = 1u << 9,
+  OSETrackpadIgnoreTyping = 1u << 10
+};
+
 @interface OSEMouse : NSObject
 {
   NSUserDefaults *gsDefaults;
@@ -55,17 +70,26 @@
 - (double)normalizedAcceleration;
 - (NSUInteger)accelerationProfile;
 - (BOOL)setNormalizedAcceleration:(double)speed profile:(NSUInteger)profile;
+- (NSDictionary *)trackpadSettings;
+- (BOOL)setTrackpadTracking:(NSUInteger)tracking scrolling:(NSUInteger)scrolling
+                    options:(OSETrackpadOption)options;
 - (NSInteger)acceleration;
 - (NSInteger)accelerationThreshold;
 - (void)setAcceleration:(NSInteger)speed threshold:(NSInteger)pixels;
 
 - (NSInteger)doubleClickTime;
 - (void)setDoubleClickTime:(NSUInteger)miliseconds;
++ (NSArray *)doubleClickIntervals;
+- (NSUInteger)doubleClickSpeed;
+- (void)setDoubleClickSpeed:(NSUInteger)index;
 
 - (NSInteger)wheelScrollLines;
 - (void)setWheelScrollLines:(NSInteger)lines;
 - (NSInteger)wheelControlScrollLines;
 - (void)setWheelControlScrollLines:(NSInteger)lines;
+
+- (BOOL)primaryButtonOnRight;
+- (void)setPrimaryButtonOnRight:(BOOL)right;
 
 - (BOOL)isMenuButtonEnabled;
 - (NSUInteger)menuButton;

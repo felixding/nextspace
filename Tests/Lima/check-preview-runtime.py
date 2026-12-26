@@ -170,12 +170,20 @@ with tempfile.TemporaryDirectory(prefix='nxs-preview-runtime-') as temporary:
     theme = stage/'native-ui/NextSpace.theme'
     theme.mkdir()
     (installed/'Themes/Other.theme').mkdir()
+    printing = stage/'native-ui/GSPrinting'
+    (printing/'GSCUPS.bundle').mkdir(parents=True)
+    (installed/'Bundles/GSPrinting/GSCUPS.bundle').mkdir(parents=True)
+    (installed/'Bundles/Other.bundle').mkdir()
     with patch.object(module.subprocess, 'check_output', return_value=str(installed)):
         module.use_packaged_library_resources(stage, root, env)
     check('rebuilt-preview-selects-packaged-theme',
           (root/'local-library/Themes'/theme.name).samefile(theme))
     check('rebuilt-preview-keeps-other-themes',
           (root/'local-library/Themes/Other.theme').samefile(installed/'Themes/Other.theme'))
+    check('rebuilt-preview-selects-packaged-printing-bundle',
+          (root/'local-library/Bundles/GSPrinting/GSCUPS.bundle').samefile(printing/'GSCUPS.bundle'))
+    check('rebuilt-preview-keeps-other-bundles',
+          (root/'local-library/Bundles/Other.bundle').samefile(installed/'Bundles/Other.bundle'))
 
     installed_apps = root/'Applications'
     pane = Path('Preferences.app/Resources/Display.preferences/Resources/bundle.registry')

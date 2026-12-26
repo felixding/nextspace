@@ -893,7 +893,7 @@ static BOOL hyphenationSupported(void)
     if (result == NSAlertDefaultReturn) {	/* Save */
       if (![self saveDocument: NO])
         return NO;
-    } else if (result == NSAlertOtherReturn) {		/* Cancel */
+    } else if (result != NSAlertAlternateReturn) {	/* Cancel or aborted modal session */
       return NO;
     }	/* Don't save case, falls through to the YES return */
   

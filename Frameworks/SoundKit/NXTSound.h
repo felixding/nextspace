@@ -31,6 +31,8 @@ typedef NS_ENUM (NSUInteger, NXTSoundState) {
   NXTSoundFinished = 3
 };
 
+@class NSTask;
+
 @interface NXTSound : NSSound
 {
   NSSound       *_sound;
@@ -40,6 +42,15 @@ typedef NS_ENUM (NSUInteger, NXTSoundState) {
   BOOL          _isShort;
   NSTimer       *releaseTimer;
 }
+
+// System alert preferences and feedback, shared by Preferences and Workspace.
++ (NSString *)alertSoundPath;
++ (NSUInteger)alertSoundVolume;
++ (BOOL)playsUserInterfaceSounds;
++ (BOOL)playsVolumeFeedback;
++ (NSTask *)playSystemAlert;
++ (NSTask *)playVolumeFeedback;
++ (NSTask *)playUserInterfaceSound:(NSString *)name;
 
 - (id)initWithContentsOfFile:(NSString *)path
                  byReference:(BOOL)byRef

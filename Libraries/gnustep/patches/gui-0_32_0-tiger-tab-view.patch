@@ -1,0 +1,1323 @@
+--- a/Headers/AppKit/NSTabView.h
++++ b/Headers/AppKit/NSTabView.h
+@@ -56,7 +56,9 @@
+   BOOL _truncated_label;
+   id _delegate;
+   NSView *_original_nextKeyView;
+-  NSUInteger _selected_item;
++  /* Pointer-sized private storage replaces the unused selected-item slot.
++     The instance size and offsets of preexisting subclasses are unchanged. */
++  id _nxsPaneState;
+ }
+ - (void)addTabViewItem:(NSTabViewItem *)tabViewItem;
+ - (void)insertTabViewItem:(NSTabViewItem *)tabViewItem
+--- a/Headers/AppKit/NSTabViewItem.h
++++ b/Headers/AppKit/NSTabViewItem.h
+@@ -75,6 +75,9 @@
+ - (NSColor *)color;
+ 
+ - (NSTabState)tabState;
++- (BOOL)_isTabEnabled;
++- (void)_setTabEnabled:(BOOL)flag;
++- (void)nxsSetPaneTabRect:(NSRect)rect;
+ - (NSTabView *)tabView;
+ 
+ - (void)setInitialFirstResponder:(NSView *)view;
+--- a/Source/NSTabView.m
++++ b/Source/NSTabView.m
+@@ -29,6 +29,11 @@
+ #import <Foundation/NSKeyValueCoding.h>
+ #import <Foundation/NSValue.h>
+ #import "AppKit/NSColor.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSDragging.h"
++#import <Foundation/NSRunLoop.h>
++#import <Foundation/NSDate.h>
+ #import "AppKit/NSEvent.h"
+ #import "AppKit/NSFont.h"
+ #import "AppKit/NSFontManager.h"
+@@ -50,6 +55,66 @@
+ @end
+ 
+ 
++@interface GSTheme (NXTPaneTheme)
++- (GSTheme *)tigerPushButtonTheme;
++- (BOOL)active;
++- (id)paneThemeForView:(NSTabView *)view;
++- (BOOL)paneEnhancedUserInterfaceEnabled;
++- (NSArray *)paneHitRectsForView:(NSTabView *)view;
++- (NSRect)paneContentRectForView:(NSTabView *)view;
++- (NSSize)paneMinimumSizeForView:(NSTabView *)view;
++- (BOOL)drawPane:(NSTabView *)view;
++@end
++
++@interface NXTPaneState : NSObject
++{
++@public
++  NSControlSize size;
++  NSControlTint tint;
++  BOOL defaultFont;
++  BOOL wasThemed;
++  NSTabViewItem *focused;
++  NSTabViewItem *pressed;
++  NSTabViewItem *committedFrom;
++  NSMutableArray *removals;
++  NSArray *toolTipSpecifications;
++  NSMutableArray *toolTipTags;
++}
++@end
++@implementation NXTPaneState
++- (id)init
++{
++  if ((self = [super init])) defaultFont = YES;
++  return self;
++}
++- (void)dealloc
++{
++  RELEASE(removals);
++  RELEASE(toolTipSpecifications);
++  RELEASE(toolTipTags);
++  [super dealloc];
++}
++@end
++
++@interface NSTabView (NXTPanePrivate)
++- (NXTPaneState *)nxsPaneState;
++- (GSTheme *)nxsPaneTheme;
++- (BOOL)nxsThemedPane;
++- (BOOL)nxsSelectPane:(NSTabViewItem *)item;
++- (void)nxsSelectAdjacentPane: (NSInteger)direction;
++- (void)nxsRemovePaneItem:(NSTabViewItem *)item;
++- (BOOL)nxsSelectPaneFromUser:(NSTabViewItem *)item;
++- (void)nxsClearPaneSelection;
++- (void)nxsCancelPaneDelay;
++- (void)nxsConnectPaneKeyViews;
++- (void)nxsPaneGeometryChanged;
++- (void)nxsPaneFrameChangedFrom: (NSRect)previous;
++- (void)nxsSetPaneFocus:(NSTabViewItem *)item;
++- (void)nxsTrackPane:(NSEvent *)event;
++- (void)nxsClearPaneToolTips;
++- (void)nxsUpdatePaneToolTips:(NSArray *)specifications;
++@end
++
+ @implementation NSTabView
+ 
+ /*
+@@ -59,7 +124,7 @@
+ {
+   if (self == [NSTabView class])
+     {
+-      [self setVersion: 3];
++      [self setVersion: 4];
+ 
+       [self exposeBinding: NSSelectedIndexBinding];
+       [self exposeBinding: NSFontBinding];
+@@ -88,8 +153,12 @@
+ {
+   // Reset the _selected attribute to prevent crash when -dealloc calls
+   // -setNextKeyView:
++  [self nxsCancelPaneDelay];
++  [self nxsClearPaneToolTips];
+   _selected = nil;
+-  RELEASE(_items);
++  [_items makeObjectsPerformSelector: @selector(_setTabView:) withObject: nil];
++  DESTROY(_nxsPaneState);
++  DESTROY(_items);
+   RELEASE(_font);
+   [super dealloc];
+ }
+@@ -117,12 +186,16 @@
+       ASSIGN(_items, [NSMutableArray array]);
+     }
+   
++  BOOL themed = [self nxsThemedPane];
++  if (themed && [_items indexOfObjectIdenticalTo: tabViewItem] != NSNotFound)
++    return;
+   [tabViewItem _setTabView: self];
++  if (themed) [tabViewItem _setTabState: NSBackgroundTab];
+   [_items insertObject: tabViewItem atIndex: index];
+ 
+   // If this is the first inserted then select it...
+-  if ([_items count] == 1)
+-    [self selectTabViewItem: tabViewItem];
++  if ([_items count] == 1 || (themed && !_selected))
++    [self selectTabViewItem: themed ? [_items objectAtIndex: 0] : tabViewItem];
+ 
+   if ([_delegate respondsToSelector:
+     @selector(tabViewDidChangeNumberOfTabViewItems:)])
+@@ -130,7 +203,7 @@
+       [_delegate tabViewDidChangeNumberOfTabViewItems: self];
+     }
+ 
+-  /* TODO (Optimize) - just mark the tabs rect as needing redisplay */
++  if ([self nxsThemedPane]) [self nxsPaneGeometryChanged];
+   [self setNeedsDisplay: YES];
+ }
+ 
+@@ -141,6 +214,11 @@
+   if (i == NSNotFound)
+     return;
+ 
++  if ([self nxsThemedPane])
++    {
++      [self nxsRemovePaneItem: tabViewItem];
++      return;
++    }
+   RETAIN(tabViewItem);
+   // Do this BEFORE removing from array...in case it gets released...
+   [tabViewItem _setTabView: nil];
+@@ -166,7 +244,7 @@
+       [_delegate tabViewDidChangeNumberOfTabViewItems: self];
+     }
+ 
+-  /* TODO (Optimize) - just mark the tabs rect as needing redisplay */
++  if ([self nxsThemedPane]) [self nxsPaneGeometryChanged];
+   [self setNeedsDisplay: YES];
+ }
+ 
+@@ -218,6 +296,11 @@
+ 
+ - (void) selectNextTabViewItem: (id)sender
+ {
++  if ([self nxsThemedPane])
++    {
++      [self nxsSelectAdjacentPane: 1];
++      return;
++    }
+   NSUInteger selected_item = [self indexOfTabViewItem:_selected];
+   if (selected_item != NSNotFound)
+     {
+@@ -227,6 +310,11 @@
+ 
+ - (void) selectPreviousTabViewItem: (id)sender
+ {
++  if ([self nxsThemedPane])
++    {
++      [self nxsSelectAdjacentPane: -1];
++      return;
++    }
+   NSUInteger selected_item = [self indexOfTabViewItem:_selected];
+   if (selected_item != NSNotFound)
+     {
+@@ -241,6 +329,11 @@
+ 
+ - (void) selectTabViewItem: (NSTabViewItem*)tabViewItem
+ {
++  if ([self nxsThemedPane])
++    {
++      [self nxsSelectPane: tabViewItem];
++      return;
++    }
+   BOOL canSelect = YES;
+   NSView *selectedView = nil;
+ 
+@@ -340,6 +433,8 @@
+ - (void) setFont: (NSFont*)font
+ {
+   ASSIGN(_font, font);
++  [self nxsPaneState]->defaultFont = font == nil;
++  [self nxsPaneGeometryChanged];
+ }
+ 
+ - (NSFont*) font
+@@ -349,7 +444,12 @@
+ 
+ - (void) setTabViewType: (NSTabViewType)tabViewType
+ {
++  if (_type == tabViewType) return;
++  if ([self nxsThemedPane] && [_window firstResponder] == self &&
++      tabViewType > NSRightTabsBezelBorder)
++    [_window selectNextKeyView: self];
+   _type = tabViewType;
++  [self nxsPaneGeometryChanged];
+ }
+ 
+ - (NSTabViewType) tabViewType
+@@ -360,6 +460,7 @@
+ - (void) setDrawsBackground: (BOOL)flag
+ {
+   _draws_background = flag;
++  [self nxsPaneGeometryChanged];
+ }
+ 
+ - (BOOL) drawsBackground
+@@ -370,6 +471,7 @@
+ - (void) setAllowsTruncatedLabels: (BOOL)allowTruncatedLabels
+ {
+   _truncated_label = allowTruncatedLabels;
++  [self nxsPaneGeometryChanged];
+ }
+ 
+ - (BOOL) allowsTruncatedLabels
+@@ -391,6 +493,8 @@
+ 
+ - (NSSize) minimumSize
+ {
++  GSTheme *pane = [self nxsPaneTheme];
++  if (pane) return [pane paneMinimumSizeForView: self];
+   switch (_type)
+     {
+       case NSTopTabsBezelBorder:
+@@ -413,6 +517,8 @@
+ 
+ - (NSRect) contentRect
+ {
++  GSTheme *pane = [self nxsPaneTheme];
++  if (pane) return [pane paneContentRectForView: self];
+   NSRect result = [[GSTheme theme] tabViewContentRectForBounds: _bounds
+ 						   tabViewType: [self tabViewType]
+ 						       tabView: self];
+@@ -423,6 +529,8 @@
+ 
+ - (void) drawRect: (NSRect)rect
+ {
++  GSTheme *pane = [self nxsPaneTheme];
++  if (pane && [pane drawPane: self]) { [self nxsPaneState]->wasThemed = YES; return; }
+   // Make sure some tab is selected
+   if ((_selected == nil) && ([_items count] > 0))
+     {
+@@ -437,6 +545,14 @@
+ 
+ - (BOOL) isOpaque
+ {
++  if ([self nxsThemedPane])
++    {
++      if (_type == NSNoTabsLineBorder) return YES;
++      // A textured window owns the borderless page's material even
++      // when NSTabView has been asked to draw its background.
++      return _type == NSNoTabsNoBorder && _draws_background
++        && !([_window styleMask] & NSTexturedBackgroundWindowMask);
++    }
+   return NO;
+ }
+ 
+@@ -448,6 +564,16 @@
+  */
+ - (NSTabViewItem*) tabViewItemAtPoint: (NSPoint)point
+ {
++  GSTheme *pane = [self nxsPaneTheme];
++  if (pane)
++    {
++      if (_type > NSRightTabsBezelBorder || !NSPointInRect(point, [self bounds])) return nil;
++      NSArray *rects = [pane paneHitRectsForView: self];
++      for (NSUInteger i = 0; i < [rects count]; i++)
++        if (NSPointInRect(point, [[rects objectAtIndex: i] rectValue]))
++          return [_items objectAtIndex: i];
++      return nil;
++    }
+   NSInteger howMany = [_items count];
+   NSInteger i;
+ 
+@@ -464,6 +590,11 @@
+ 
+ - (void) mouseDown: (NSEvent *)theEvent
+ {
++  if ([self nxsThemedPane])
++    {
++      [self nxsTrackPane: theEvent];
++      return;
++    }
+   NSPoint location = [self convertPoint: [theEvent locationInWindow] 
+                            fromView: nil];
+   NSTabViewItem *anItem = [self tabViewItemAtPoint: location];
+@@ -480,33 +611,636 @@
+ }
+ 
+ 
+-- (NSControlSize) controlSize
+-{
+-  // FIXME
+-  return NSRegularControlSize;
+-}
+-
+-/**
+- * Not implemented.
+- */
++- (NSControlSize) controlSize { return [self nxsPaneState]->size; }
+ - (void) setControlSize: (NSControlSize)controlSize
+ {
+-  // FIXME 
+-}
+-
+-- (NSControlTint) controlTint
+-{
+-  // FIXME
+-  return NSDefaultControlTint;
+-}
+-
+-/**
+- * Not implemented.
+- */
++  [self nxsPaneState]->size = controlSize;
++  [self nxsPaneGeometryChanged];
++}
++- (NSControlTint) controlTint { return [self nxsPaneState]->tint; }
+ - (void) setControlTint: (NSControlTint)controlTint
+ {
+-  // FIXME 
+-}
++  [self nxsPaneState]->tint = controlTint;
++  [self nxsPaneGeometryChanged];
++}
++
++#pragma mark - Tiger stock pane selection and responders
++
++static BOOL usesPaneToolTipsWhenTruncated = YES;
+++ (BOOL)_usesToolTipsWhenTruncated { return usesPaneToolTipsWhenTruncated; }
+++ (void)_setUsesToolTipsWhenTruncated: (BOOL)flag { usesPaneToolTipsWhenTruncated = flag; }
++
++- (void)nxsClearPaneToolTips
++{
++  if (!_nxsPaneState) return;
++  NXTPaneState *state = _nxsPaneState;
++  for (NSNumber *tag in state->toolTipTags) [self removeToolTip: [tag integerValue]];
++  DESTROY(state->toolTipTags);
++  DESTROY(state->toolTipSpecifications);
++}
++
++- (void)nxsUpdatePaneToolTips: (NSArray *)specifications
++{
++  if (!usesPaneToolTipsWhenTruncated || ![self window] || ![specifications count])
++    {
++      [self nxsClearPaneToolTips];
++      return;
++    }
++  NXTPaneState *state = [self nxsPaneState];
++  if ([state->toolTipSpecifications isEqual: specifications] &&
++      [state->toolTipTags count] == [specifications count]) return;
++  [self nxsClearPaneToolTips];
++  state->toolTipSpecifications = [specifications copy];
++  state->toolTipTags = [NSMutableArray new];
++  for (NSArray *specification in specifications)
++    {
++      NSRect rect = [[specification objectAtIndex: 0] rectValue];
++      NSString *title = [specification objectAtIndex: 1];
++      NSToolTipTag tag = [self addToolTipRect: rect owner: title userData: NULL];
++      if (tag != -1) [state->toolTipTags addObject: @(tag)];
++    }
++}
++
++- (NXTPaneState *)nxsPaneState
++{
++  if (!_nxsPaneState)
++    _nxsPaneState = [NXTPaneState new];
++  return _nxsPaneState;
++}
++
++- (GSTheme *)nxsPaneTheme
++{
++  if (!_items) return nil;
++  GSTheme *theme = [[GSTheme theme] tigerPushButtonTheme];
++  return [theme active] && [theme respondsToSelector: @selector(paneThemeForView:)]
++    && [theme paneThemeForView: self] ? theme : nil;
++}
++
++- (BOOL)nxsThemedPane { return [self nxsPaneTheme] != nil; }
++- (BOOL)nxsUsesDefaultPaneFont { return [self nxsPaneState]->defaultFont; }
++- (BOOL)nxsHasPaneTabs { return _type <= NSRightTabsBezelBorder; }
++
++- (void)nxsCancelPaneDelay
++{
++  [NSObject cancelPreviousPerformRequestsWithTarget: self
++    selector: @selector(nxsActivateFocusedPane:) object: nil];
++}
++
++- (void)nxsResizePanePage
++{
++  NSView *page = [_selected view];
++  if ([page superview] == self)
++    [page setFrame: [self contentRect]];
++}
++
++- (void)nxsPaneGeometryChanged
++{
++  if ([self nxsThemedPane])
++    {
++      [self nxsClearPaneToolTips];
++      [self nxsResizePanePage];
++      [self setNeedsDisplay: YES];
++    }
++}
++
++- (void)nxsUpdatePaneTheme
++{
++  BOOL themed = [self nxsThemedPane];
++  if (!themed && (!_nxsPaneState || !((NXTPaneState *)_nxsPaneState)->wasThemed)) return;
++  NXTPaneState *state = [self nxsPaneState];
++  if (state->wasThemed != themed)
++    {
++      state->wasThemed = themed;
++      if (!themed)
++        {
++          [self nxsCancelPaneDelay];
++          [self nxsClearPaneToolTips];
++          state->focused = state->pressed = state->committedFrom = nil;
++          if ([_window firstResponder] == self)
++            [_window selectNextKeyView: self];
++        }
++      [self nxsResizePanePage];
++      if (themed)
++        [self nxsConnectPaneKeyViews];
++      else
++        {
++          [super setNextKeyView: [_selected initialFirstResponder] ?: _original_nextKeyView];
++          [self setNextKeyView: _original_nextKeyView];
++        }
++    }
++  [self setNeedsDisplay: YES];
++  if ([self superview])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect: NSInsetRect([self bounds], -4, -4) toView: [self superview]]];
++}
++
++- (void)setNeedsDisplay: (BOOL)flag
++{
++  [super setNeedsDisplay: flag];
++  if (flag && [self superview] && [self nxsThemedPane])
++    [[self superview] setNeedsDisplayInRect:
++      [self convertRect: NSInsetRect([self bounds], -4, -4) toView: [self superview]]];
++}
++
++// Invalidate the previous footprint, including the portion of the keyboard
++// halo outside the view. Invalidating the new bounds alone leaves the
++// uncovered face, label or border visible when a pane shrinks or moves.
++- (void)nxsPaneFrameChangedFrom: (NSRect)prior
++{
++  if (NSEqualRects(prior, [self frame]) || ![self nxsThemedPane]) return;
++  // Fractional device allocations round outward. Give the enclosing
++  // view one extra point so the last sampled column is invalidated too.
++  [[self superview] setNeedsDisplayInRect: NSInsetRect(prior, -4, -4)];
++  [self nxsPaneGeometryChanged];
++}
++
++- (void)setFrame: (NSRect)frame
++{
++  NSRect prior = [self frame];
++  [super setFrame: frame];
++  [self nxsPaneFrameChangedFrom: prior];
++}
++
++- (void)setFrameOrigin: (NSPoint)point
++{
++  NSRect prior = [self frame];
++  [super setFrameOrigin: point];
++  [self nxsPaneFrameChangedFrom: prior];
++}
++
++- (void)setFrameSize: (NSSize)size
++{
++  NSRect prior = [self frame];
++  [super setFrameSize: size];
++  [self nxsPaneFrameChangedFrom: prior];
++}
++
++- (BOOL)wantsDefaultClipping
++{
++  return [self nxsThemedPane] ? NO : [super wantsDefaultClipping];
++}
++
++- (void)viewWillMoveToWindow: (NSWindow *)window
++{
++  if (window != _window)
++    {
++      [self nxsCancelPaneDelay];
++      [self nxsClearPaneToolTips];
++      if (_nxsPaneState)
++        {
++          [self nxsPaneState]->focused = nil;
++          [self nxsPaneState]->pressed = nil;
++        }
++    }
++  [super viewWillMoveToWindow: window];
++}
++
++- (NSRect)nxsPaneRectForItem: (NSTabViewItem *)item
++{
++  NSUInteger index = [_items indexOfObjectIdenticalTo: item];
++  NSArray *rects = [[self nxsPaneTheme] paneHitRectsForView: self];
++  if (index == NSNotFound || index >= [rects count]) return NSZeroRect;
++  return [[rects objectAtIndex: index] rectValue];
++}
++
++// The original action searches in order without cycling. The delegate
++// may veto individual candidates or change the tab collection in a callback.
++- (void)nxsSelectAdjacentPane: (NSInteger)direction
++{
++  NSArray *items = [[_items copy] autorelease];
++  NSInteger index = [items indexOfObjectIdenticalTo: _selected];
++  if (index == NSNotFound) return;
++  NSTabViewItem *previous = _selected;
++  for (index += direction; index >= 0 && index < (NSInteger)[items count]; index += direction)
++    {
++      NSTabViewItem *item = [items objectAtIndex: index];
++      if ([self nxsSelectPane: item] || _selected != previous) break;
++    }
++}
++
++- (BOOL)nxsShouldSelectPane: (NSTabViewItem *)item
++{
++  return item && [_items indexOfObjectIdenticalTo: item] != NSNotFound
++    && [item _isTabEnabled]
++    && (![_delegate respondsToSelector: @selector(tabView:shouldSelectTabViewItem:)]
++          || [_delegate tabView: self shouldSelectTabViewItem: item]);
++}
++
++- (void)nxsConnectPaneKeyViews
++{
++  NSView *page = [_selected view];
++  NSView *first = [_selected initialFirstResponder];
++  NSView *following = _original_nextKeyView;
++  if (following == self || (page && [following isDescendantOf: page]))
++    following = nil;
++  if (page && (!first || ![first isDescendantOf: page]))
++    {
++      [_selected _setUpKeyViewLoopWithNextKeyView: following];
++      first = [_selected initialFirstResponder];
++    }
++  [super setNextKeyView: first ?: following];
++  NSView *last = first ? [_selected _lastKeyView] : nil;
++  if (last && last != following) [last setNextKeyView: following];
++}
++
++- (void)nxsClearPaneSelection
++{
++  [[_selected view] removeFromSuperview];
++  [_selected _setTabState: NSBackgroundTab];
++  _selected = nil;
++  [self nxsPaneState]->focused = nil;
++  [self nxsPaneState]->committedFrom = nil;
++  [self nxsConnectPaneKeyViews];
++  NSAccessibilityPostNotification(self, NSAccessibilityValueChangedNotification);
++}
++
++- (void)nxsRemovePaneItem: (NSTabViewItem *)item
++{
++  NXTPaneState *state = [self nxsPaneState];
++  if (!state->removals) state->removals = [NSMutableArray new];
++  if ([state->removals indexOfObjectIdenticalTo: item] != NSNotFound) return;
++  NSUInteger index = [_items indexOfObjectIdenticalTo: item];
++  if (index == NSNotFound) return;
++  [state->removals addObject: item];
++  @try
++    {
++      if (state->pressed == item) state->pressed = nil;
++      BOOL removedFocus = state->focused == item;
++      if (removedFocus) state->focused = nil;
++      if (state->committedFrom == item) state->committedFrom = nil;
++      if (item == _selected)
++        {
++          // Tiger chooses the preceding item, or the following item if this
++          // was the first tab. Selection callbacks see the original array.
++          NSTabViewItem *replacement = index ? [_items objectAtIndex: index-1] :
++            [_items count] > 1 ? [_items objectAtIndex: 1] : nil;
++          if (replacement) [self nxsSelectPane: replacement];
++          if (_selected == item) [self nxsClearPaneSelection];
++        }
++      if (removedFocus && !state->focused) state->focused = _selected;
++      index = [_items indexOfObjectIdenticalTo: item];
++      if (index == NSNotFound) return;
++      [item _setTabView: nil];
++      [_items removeObjectAtIndex: index];
++      if ([_delegate respondsToSelector: @selector(tabViewDidChangeNumberOfTabViewItems:)])
++        [_delegate tabViewDidChangeNumberOfTabViewItems: self];
++      [self nxsPaneGeometryChanged];
++    }
++  @finally { [state->removals removeObjectIdenticalTo: item]; }
++}
++
++- (BOOL)nxsSelectPane: (NSTabViewItem *)item
++{
++  if (item == _selected) return NO;
++  /* Callbacks may edit the tab collection. Recheck identity after each
++     callback and leave selection changes made by the application's delegate. */
++  NSTabViewItem *previous = RETAIN(_selected);
++  RETAIN(item);
++  BOOL accepted = [self nxsShouldSelectPane: item];
++  if (accepted && _selected == previous &&
++      [_items indexOfObjectIdenticalTo: item] != NSNotFound)
++    {
++      if ([_delegate respondsToSelector: @selector(tabView:willSelectTabViewItem:)])
++        [_delegate tabView: self willSelectTabViewItem: item];
++      accepted = _selected == previous && [item _isTabEnabled]
++        && [_items indexOfObjectIdenticalTo: item] != NSNotFound;
++    }
++  else accepted = NO;
++
++  if (accepted)
++    {
++      NSView *oldPage = [previous view];
++      NSResponder *responder = [_window firstResponder];
++      BOOL fromPage = oldPage && [responder isKindOfClass: [NSView class]]
++        && [(NSView *)responder isDescendantOf: oldPage];
++      BOOL fromTabs = responder == self;
++      [_selected _setTabState: NSBackgroundTab];
++      [oldPage removeFromSuperview];
++
++      // Keyboard activation commits a tab whose focus ring was already
++      // visible. A fresh selection or pointer click starts a new exposure.
++      NXTPaneState *state = [self nxsPaneState];
++      state->committedFrom = fromTabs && state->focused == item && !state->pressed ? previous : nil;
++      _selected = item;
++      [_selected _setTabState: NSSelectedTab];
++      if (fromTabs || [self nxsPaneState]->focused)
++        [self nxsPaneState]->focused = item;
++
++      NSView *page = [_selected view];
++      if (page)
++        {
++          [self addSubview: page];
++          [page setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
++          [page setFrame: [self contentRect]];
++        }
++      [self nxsConnectPaneKeyViews];
++      if (fromTabs)
++        {
++          if ([_window firstResponder] != self) [_window makeFirstResponder: self];
++        }
++      else if (fromPage)
++        {
++          NSView *first = [_selected initialFirstResponder];
++          if ([first canBecomeKeyView]) [_window makeFirstResponder: first];
++          else [_window selectNextKeyView: self];
++        }
++      [self setNeedsDisplay: YES];
++      NSAccessibilityPostNotification(self, NSAccessibilityValueChangedNotification);
++      if ([_delegate respondsToSelector: @selector(tabView:didSelectTabViewItem:)])
++        [_delegate tabView: self didSelectTabViewItem: item];
++    }
++  RELEASE(previous);
++  RELEASE(item);
++  return accepted;
++}
++
++- (void)nxsReplacePaneViewForItem: (NSTabViewItem *)item oldView: (NSView *)oldView
++{
++  if (item != _selected || ![self nxsThemedPane]) return;
++  BOOL hadFocus = oldView && [[_window firstResponder] isKindOfClass: [NSView class]]
++    && [(NSView *)[_window firstResponder] isDescendantOf: oldView];
++  [oldView removeFromSuperview];
++  NSView *page = [item view];
++  if (page)
++    {
++      [self addSubview: page];
++      [page setAutoresizingMask: NSViewWidthSizable | NSViewHeightSizable];
++      [page setFrame: [self contentRect]];
++    }
++  if (![[item initialFirstResponder] isDescendantOf: page])
++    [item setInitialFirstResponder: nil];
++  [self nxsConnectPaneKeyViews];
++  if (hadFocus) [_window selectNextKeyView: self];
++  [self setNeedsDisplay: YES];
++}
++
++- (NSTabViewItem *)nxsFocusedPaneItem
++{
++  return [self nxsPaneState]->focused ?: _selected;
++}
++- (NSTabViewItem *)nxsPressedPaneItem { return [self nxsPaneState]->pressed; }
++
++- (NSTabViewItem *)nxsPaneCommittedFrom
++{
++  return [self nxsPaneState]->committedFrom;
++}
++
++- (BOOL)nxsPaneHasKeyboardFocus
++{
++  return [self nxsThemedPane] && [_window firstResponder] == self
++    && [_window isKeyWindow] && [self nxsHasPaneTabs];
++}
++
++- (void)nxsSetPaneFocus: (NSTabViewItem *)item
++{
++  if ([self nxsPaneState]->focused == item) return;
++  [self nxsPaneState]->focused = item;
++  [self nxsPaneState]->committedFrom = nil;
++  [self setNeedsDisplay: YES];
++  if ([[self nxsPaneTheme] paneEnhancedUserInterfaceEnabled])
++    NSAccessibilityPostNotification(item ?: self, NSAccessibilityFocusedUIElementChangedNotification);
++}
++
++- (void)nxsNavigatePaneToItem: (NSTabViewItem *)item
++{
++  [self nxsCancelPaneDelay];
++  [self nxsSetPaneFocus: item];
++  if (![[self nxsPaneTheme] paneEnhancedUserInterfaceEnabled])
++    [self performSelector: @selector(nxsActivateFocusedPane:) withObject: nil
++      afterDelay: 0.5 inModes: @[NSDefaultRunLoopMode]];
++}
++
++- (BOOL)nxsFocusPaneItem: (NSTabViewItem *)item
++{
++  RETAIN(item);
++  BOOL accepted = [self nxsThemedPane] && [self acceptsFirstResponder]
++    && item && [_items indexOfObjectIdenticalTo: item] != NSNotFound
++    && [_window makeFirstResponder: self];
++  if (accepted && [_items indexOfObjectIdenticalTo: item] != NSNotFound)
++    [self nxsNavigatePaneToItem: item];
++  else accepted = NO;
++  RELEASE(item);
++  return accepted;
++}
++
++- (void)nxsActivateFocusedPane: (id)sender
++{
++  if (![self nxsThemedPane] || [_window firstResponder] != self) return;
++  NSTabViewItem *item = [self nxsFocusedPaneItem];
++  if (item != _selected) [self nxsSelectPaneFromUser: item];
++}
++
++- (BOOL)nxsSelectPaneFromUser: (NSTabViewItem *)item
++{
++  if (!item) return NO;
++  if (item == _selected) return YES;
++  if (![self nxsSelectPane: item]) return NO;
++  GSKeyValueBinding *binding = [GSKeyValueBinding getBinding:
++    NSSelectedIndexBinding forObject: self];
++  if (binding) [binding reverseSetValueFor: NSSelectedIndexBinding];
++  return [self selectedTabViewItem] == item;
++}
++
++- (void)nxsMovePaneFocus: (NSInteger)direction
++{
++  if ([_window firstResponder] != self) return;
++  NSArray *snapshot = [[_items copy] autorelease];
++  NSInteger count = [snapshot count];
++  NSInteger index = [snapshot indexOfObjectIdenticalTo: [self nxsFocusedPaneItem]];
++  if (count < 2 || index == NSNotFound) return;
++  for (NSInteger step = 1; step < count; step++)
++    {
++      index = (index+direction+count)%count;
++      NSTabViewItem *candidate = [snapshot objectAtIndex: index];
++      if (![self nxsShouldSelectPane: candidate] || ![candidate _isTabEnabled]
++          || [_items indexOfObjectIdenticalTo: candidate] == NSNotFound) continue;
++      if ([_window firstResponder] != self) break;
++      [self nxsNavigatePaneToItem: candidate];
++      break;
++    }
++}
++
++- (BOOL)acceptsFirstResponder
++{
++  if (![self nxsThemedPane]) return [super acceptsFirstResponder];
++  return [self nxsHasPaneTabs] && [_items count] > 1;
++}
++
++- (BOOL)canBecomeKeyView
++{
++  if ([self nxsThemedPane] && NSApp && ![NSApp isFullKeyboardAccessEnabled])
++    return NO;
++  return [super canBecomeKeyView];
++}
++
++- (BOOL)acceptsFirstMouse: (NSEvent *)event
++{
++  return [self nxsThemedPane] ? YES : [super acceptsFirstMouse: event];
++}
++
++- (BOOL)mouseDownCanMoveWindow
++{
++  return [self nxsThemedPane] ? NO : [super mouseDownCanMoveWindow];
++}
++
++- (BOOL)becomeFirstResponder
++{
++  if (![self nxsThemedPane]) return [super becomeFirstResponder];
++  if (![self acceptsFirstResponder]) return NO;
++  [self nxsSetPaneFocus: _selected];
++  return YES;
++}
++
++- (BOOL)resignFirstResponder
++{
++  if ([self nxsThemedPane] || _nxsPaneState)
++    {
++      [self nxsCancelPaneDelay];
++      [self nxsSetPaneFocus: nil];
++    }
++  return [super resignFirstResponder];
++}
++
++- (void)performClick: (id)sender
++{
++  if ([self nxsThemedPane])
++    {
++      [self nxsCancelPaneDelay];
++      [self nxsActivateFocusedPane: sender];
++    }
++}
++
++- (void)keyDown: (NSEvent *)event
++{
++  if ([self nxsThemedPane] && [_window firstResponder] == self)
++    {
++      NSString *characters = [event charactersIgnoringModifiers];
++      NSUInteger mods = [event modifierFlags] &
++        (NSShiftKeyMask | NSControlKeyMask | NSAlternateKeyMask | NSCommandKeyMask);
++      if ([characters length] == 1)
++        {
++          unichar c = [characters characterAtIndex: 0];
++          BOOL vertical = _type == NSLeftTabsBezelBorder || _type == NSRightTabsBezelBorder;
++          if (c == NSLeftArrowFunctionKey || c == NSRightArrowFunctionKey ||
++              c == NSUpArrowFunctionKey || c == NSDownArrowFunctionKey)
++            {
++              if (vertical ? c == NSUpArrowFunctionKey || c == NSDownArrowFunctionKey :
++                             c == NSLeftArrowFunctionKey || c == NSRightArrowFunctionKey)
++                [self nxsMovePaneFocus: c == NSLeftArrowFunctionKey || c == NSUpArrowFunctionKey ? -1 : 1];
++              return;
++            }
++          if (c == ' ' && !mods) { [self performClick: self]; return; }
++          if ((c == '\t' || c == 0x19) && !(mods & ~NSShiftKeyMask))
++            {
++              if (c == 0x19 || (mods & NSShiftKeyMask)) [_window selectPreviousKeyView: self];
++              else [_window selectNextKeyView: self];
++              return;
++            }
++        }
++    }
++  [super keyDown: event];
++}
++
++- (void)nxsTrackPane: (NSEvent *)event
++{
++  NSTabViewItem *item = [self tabViewItemAtPoint:
++    [self convertPoint: [event locationInWindow] fromView: nil]];
++  if (!item || item == _selected || ![item _isTabEnabled]) return;
++  NXTPaneState *state = [self nxsPaneState];
++  state->pressed = item;
++  [self setNeedsDisplay: YES];
++  [[_window contentView] displayIfNeeded];
++  [_window flushWindow];
++  @try
++    {
++      for (;;)
++        {
++          event = [NSApp nextEventMatchingMask: NSLeftMouseDraggedMask | NSLeftMouseUpMask
++            untilDate: [NSDate distantFuture] inMode: NSEventTrackingRunLoopMode dequeue: YES];
++          if (!event || ![self nxsThemedPane] || ![self window]) break;
++          item = [self tabViewItemAtPoint:
++            [self convertPoint: [event locationInWindow] fromView: nil]];
++          if (item == _selected || ![item _isTabEnabled]) item = nil;
++          if ([event type] == NSLeftMouseUp)
++            {
++              if (item) [self nxsSelectPaneFromUser: item];
++              break;
++            }
++          if (item != state->pressed)
++            {
++              state->pressed = item;
++              [self setNeedsDisplay: YES];
++              [[_window contentView] displayIfNeeded];
++              [_window flushWindow];
++            }
++        }
++    }
++  @finally
++    {
++      state->pressed = nil;
++      [self setNeedsDisplay: YES];
++      [[_window contentView] displayIfNeeded];
++      [_window flushWindow];
++    }
++}
++
++- (void)nxsSelectPaneAtDragLocation: (id <NSDraggingInfo>)sender
++{
++  if (![self nxsThemedPane]) return;
++  NSPoint point = [self convertPoint: [sender draggingLocation] fromView: nil];
++  NSTabViewItem *item = [self tabViewItemAtPoint: point];
++  if (item && item != _selected) [self selectTabViewItem: item];
++}
++
++- (NSDragOperation)draggingEntered: (id <NSDraggingInfo>)sender
++{
++  [self nxsSelectPaneAtDragLocation: sender];
++  return NSDragOperationNone;
++}
++
++- (NSDragOperation)draggingUpdated: (id <NSDraggingInfo>)sender
++{
++  [self nxsSelectPaneAtDragLocation: sender];
++  return NSDragOperationNone;
++}
++
++- (void)draggingExited: (id <NSDraggingInfo>)sender { }
++
++#pragma mark - Native tab-group accessibility
++
++- (BOOL)isAccessibilityElement
++{
++  return [self nxsThemedPane] && [self nxsHasPaneTabs];
++}
++- (NSString *)accessibilityRole {return NSAccessibilityTabGroupRole;}
++- (NSArray *)accessibilityTabs {return [self nxsHasPaneTabs] ? [self tabViewItems] : @[];}
++- (NSArray *)accessibilityChildren
++{
++  NSView *page = [_selected view];
++  return page ? [[self accessibilityTabs] arrayByAddingObject: page] : [self accessibilityTabs];
++}
++- (id)accessibilityValue { return _selected; }
++- (id)accessibilityFocusedUIElement
++{
++  return [self nxsHasPaneTabs] && _nxsPaneState ? ((NXTPaneState *)_nxsPaneState)->focused : nil;
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  if (![self isAccessibilityElement]) return @[];
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityTabsAttribute,NSAccessibilityChildrenAttribute,
++           NSAccessibilityContentsAttribute,NSAccessibilityValueAttribute,NSAccessibilityFocusedAttribute];
++}
++- (id)accessibilityAttributeValue: (NSString *)attribute
++{
++  if ([attribute isEqual: NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([attribute isEqual: NSAccessibilityTabsAttribute]) return [self accessibilityTabs];
++  if ([attribute isEqual: NSAccessibilityValueAttribute]) return _selected;
++  if ([attribute isEqual: NSAccessibilityChildrenAttribute]) return [self accessibilityChildren];
++  if ([attribute isEqual: NSAccessibilityContentsAttribute]) return [_selected view] ? @[[_selected view]] : @[];
++  if ([attribute isEqual: NSAccessibilityFocusedAttribute]) return @NO;
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable: (NSString *)attribute { return NO; }
+ 
+ // Coding.
+ 
+@@ -515,11 +1249,13 @@
+   [super encodeWithCoder: aCoder];
+   if ([aCoder allowsKeyedCoding])
+     {
+-      unsigned int type = _type; // no flags set...
++      unsigned int type = _type | (([self controlSize] & 3) << 26)
++        | (([self controlTint] & 7) << 28);
+ 
+       [aCoder encodeBool: [self allowsTruncatedLabels] forKey: @"NSAllowTruncatedLabels"];
+       [aCoder encodeBool: [self drawsBackground] forKey: @"NSDrawsBackground"];
+       [aCoder encodeObject: [self font] forKey: @"NSFont"];
++      [aCoder encodeBool: [self nxsUsesDefaultPaneFont] forKey: @"NXTDefaultPaneFont"];
+       [aCoder encodeObject: _items forKey: @"NSTabViewItems"];
+       [aCoder encodeObject: [self selectedTabViewItem] forKey: @"NSSelectedTabViewItem"];
+       [aCoder encodeInt: type forKey: @"NSTvFlags"];
+@@ -534,6 +1270,9 @@
+       [aCoder encodeValueOfObjCType: @encode(BOOL) at: &_truncated_label];
+       [aCoder encodeConditionalObject: _delegate];
+       [aCoder encodeValueOfObjCType: @encode(NSUInteger) at: &selected_item];
++      NSInteger size = [self controlSize], tint = [self controlTint];
++      [aCoder encodeValueOfObjCType: @encode(NSInteger) at: &size];
++      [aCoder encodeValueOfObjCType: @encode(NSInteger) at: &tint];
+     }
+ }
+ 
+@@ -557,6 +1296,8 @@
+         {
+           [self setFont: [aDecoder decodeObjectForKey: @"NSFont"]];
+         }
++      if ([aDecoder containsValueForKey: @"NXTDefaultPaneFont"])
++        [self nxsPaneState]->defaultFont = [aDecoder decodeBoolForKey: @"NXTDefaultPaneFont"];
+       if ([aDecoder containsValueForKey: @"NSTvFlags"])
+         {
+           int vFlags = [aDecoder decodeIntForKey: @"NSTvFlags"];
+@@ -567,7 +1308,8 @@
+         }
+       if ([aDecoder containsValueForKey: @"NSTabViewItems"])
+         {
+-          ASSIGN(_items, [aDecoder decodeObjectForKey: @"NSTabViewItems"]);
++          _items = [[aDecoder decodeObjectForKey: @"NSTabViewItems"] mutableCopy];
++          if (!_items) _items = [NSMutableArray new];
+           [_items makeObjectsPerformSelector: @selector(_setTabView:) withObject: self];
+         }
+       else
+@@ -595,6 +1337,7 @@
+ 
+       [aDecoder decodeValueOfObjCType: @encode(id) at: &_items];
+       [aDecoder decodeValueOfObjCType: @encode(id) at: &_font];
++      [self nxsPaneState]->defaultFont = !_font || [_font isEqual: [NSFont systemFontOfSize: 0]];
+       [aDecoder decodeValueOfObjCType: @encode(int) at: &_type];
+       if (version < 2)
+         {
+@@ -641,6 +1384,15 @@
+         [aDecoder decodeValueOfObjCType: @encode(NSUInteger) at: &selected_item];
+       }
+ 
++      if (version >= 4)
++        {
++          NSInteger size, tint;
++          [aDecoder decodeValueOfObjCType: @encode(NSInteger) at: &size];
++          [aDecoder decodeValueOfObjCType: @encode(NSInteger) at: &tint];
++          [self setControlSize: size];
++          [self setControlTint: tint];
++        }
++      [_items makeObjectsPerformSelector: @selector(_setTabView:) withObject: self];
+       // N.B. Recalculates subview frame; see comment above.
+       [self selectTabViewItemAtIndex: selected_item];      
+     }
+@@ -727,6 +1479,11 @@
+ 
+ - (void) _setUpKeyViewLoopWithNextKeyView: (NSView *)nextKeyView
+ {
++  if ([self nxsThemedPane])
++    {
++      [self setNextKeyView: nextKeyView];
++      return;
++    }
+   [_items makeObjectsPerform: @selector(_setUpKeyViewLoopWithNextKeyView:)
+ 		  withObject: nextKeyView];
+   if (_selected)
+@@ -739,6 +1496,11 @@
+ - (void) setNextKeyView: (NSView *)nextKeyView
+ {
+   _original_nextKeyView = nextKeyView;
++  if ([self nxsThemedPane])
++    {
++      [self nxsConnectPaneKeyViews];
++      return;
++    }
+   if (_selected)
+     {
+       [[_selected _lastKeyView] setNextKeyView: nextKeyView];
+--- a/Source/NSTabViewItem.m
++++ b/Source/NSTabViewItem.m
+@@ -26,6 +26,9 @@
+ 
+ #import "AppKit/NSAttributedString.h"
+ #import "AppKit/NSColor.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSWindow.h"
++#import "GNUstepGUI/GSTheme.h"
+ #import "AppKit/NSFont.h"
+ #import "AppKit/NSGraphics.h"
+ #import "AppKit/NSImage.h"
+@@ -35,6 +38,26 @@
+ #import "AppKit/PSOperators.h"
+ #import "AppKit/NSViewController.h"
+ 
++static const NSUInteger NXTPaneItemDisabled = 1U << 8;
++static const NSUInteger NXTPaneItemDefaultColor = 1U << 9;
++
++@interface NSTabView (NXTPaneItemServices)
++- (GSTheme *)nxsPaneTheme;
++- (BOOL)nxsThemedPane;
++- (void)nxsPaneGeometryChanged;
++- (void)nxsReplacePaneViewForItem:(NSTabViewItem *)item oldView:(NSView *)view;
++- (NSRect)nxsPaneRectForItem:(NSTabViewItem *)item;
++- (BOOL)nxsPaneHasKeyboardFocus;
++- (NSTabViewItem *)nxsFocusedPaneItem;
++- (BOOL)nxsFocusPaneItem:(NSTabViewItem *)item;
++- (BOOL)nxsSelectPaneFromUser:(NSTabViewItem *)item;
++@end
++@interface GSTheme (NXTPaneItemTheme)
++- (GSTheme *)tigerPushButtonTheme;
++- (BOOL)active;
++- (NSSize)paneLabelSizeForItem:(NSTabViewItem *)item truncated:(BOOL)truncated inView:(NSTabView *)view;
++@end
++
+ @implementation NSTabViewItem
+ 
+ - (id) init
+@@ -51,8 +74,14 @@
+       ASSIGN(_ident, identifier);
+       _state = NSBackgroundTab;
+       _view = [NSView new];
+-      // Use the window background colour as default, not the control background colour.
+-      [self setColor: [NSColor windowBackgroundColor]];
++      if ([[[GSTheme theme] tigerPushButtonTheme] active])
++        {
++          [self setLabel: @""];
++          [self setColor: [NSColor controlColor]];
++        }
++      else
++        [self setColor: [NSColor windowBackgroundColor]];
++      _state = (NSTabState)((NSUInteger)_state | NXTPaneItemDefaultColor);
+     }
+ 
+   return self;
+@@ -64,6 +93,7 @@
+   RELEASE(_label);
+   RELEASE(_view);
+   RELEASE(_color);
++  RELEASE(_toolTip);
+   [super dealloc];
+ }
+ 
+@@ -117,6 +147,7 @@
+ - (void) setLabel: (NSString*)label
+ {
+   ASSIGN(_label, label);
++  [_tabview nxsPaneGeometryChanged];
+ }
+ 
+ - (NSString *) label
+@@ -130,6 +161,8 @@
+   NSString *string;
+   NSSize rSize;
+ 
++  GSTheme *pane = [_tabview nxsPaneTheme];
++  if (pane) return [pane paneLabelSizeForItem: self truncated: shouldTruncateLabel inView: _tabview];
+   if (nil == _label)
+     return NSZeroSize;
+ 
+@@ -155,7 +188,11 @@
+ 
+ - (void) setView: (NSView*)view
+ {
++  if (view == _view) return;
++  NSView *old = RETAIN(_view);
+   ASSIGN(_view, view);
++  [_tabview nxsReplacePaneViewForItem: self oldView: old];
++  RELEASE(old);
+ }
+ 
+ - (NSView*) view
+@@ -167,11 +204,15 @@
+ 
+ - (void) setColor: (NSColor*)color
+ {
++  _state = (NSTabState)((NSUInteger)_state & ~NXTPaneItemDefaultColor);
+   ASSIGN(_color, color);
++  [_tabview nxsPaneGeometryChanged];
+ }
+ 
+ - (NSColor*) color
+ {
++  if ((NSUInteger)_state & NXTPaneItemDefaultColor)
++    return [[[GSTheme theme] tigerPushButtonTheme] active] ? [NSColor controlColor] : [NSColor windowBackgroundColor];
+   return _color;
+ }
+ 
+@@ -179,7 +220,7 @@
+ 
+ - (NSTabState) tabState
+ {
+-  return _state;
++  return (NSTabState)((NSUInteger)_state & 0xff);
+ }
+ 
+ 
+@@ -252,6 +293,92 @@
+   return _toolTip;
+ }
+ 
++#pragma mark - Native pane-tab services
++
++/* Keep NSTabViewItem's existing instance layout. The low bits still contain
++   the AppKit NSTabState values. */
++- (BOOL)_isTabEnabled { return !((NSUInteger)_state & NXTPaneItemDisabled); }
++
++- (void)_setTabEnabled: (BOOL)flag
++{
++  if ([self _isTabEnabled] == flag) return;
++  if (flag) _state = (NSTabState)((NSUInteger)_state & ~NXTPaneItemDisabled);
++  else _state = (NSTabState)((NSUInteger)_state | NXTPaneItemDisabled);
++  [_tabview nxsPaneGeometryChanged];
++  if (!flag && [_tabview nxsThemedPane] && [_tabview selectedTabViewItem] == self)
++    [_tabview selectNextTabViewItem: self];
++}
++
++- (void)nxsSetPaneTabRect: (NSRect)rect { _rect = rect; }
++
++- (BOOL)isAccessibilityElement
++{
++  return [_tabview nxsThemedPane] && [_tabview tabViewType] <= NSRightTabsBezelBorder;
++}
++- (NSString *)accessibilityRole { return NSAccessibilityRadioButtonRole; }
++- (NSString *)accessibilityTitle { return [self label] ?: @""; }
++- (BOOL)isAccessibilitySelected { return [_tabview selectedTabViewItem] == self; }
++- (BOOL)isAccessibilityFocused
++{
++  return [_tabview nxsPaneHasKeyboardFocus] && [_tabview nxsFocusedPaneItem] == self;
++}
++/* Tiger exposes AXEnabled == true for pane radios. The private
++   tab-enabled bit still guards every selection request. */
++- (BOOL)isAccessibilityEnabled { return _tabview != nil; }
++- (NSArray *)accessibilityActionNames { return @[NSAccessibilityPressAction]; }
++- (BOOL)accessibilityPerformPress
++{
++  return [self isAccessibilityElement] && [self _isTabEnabled] && [_tabview nxsSelectPaneFromUser: self];
++}
++- (void)accessibilityPerformAction: (NSString *)action
++{
++  if ([action isEqual: NSAccessibilityPressAction]) [self accessibilityPerformPress];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityTitleAttribute,
++    NSAccessibilityValueAttribute,NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,
++    NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute,
++    NSAccessibilityWindowAttribute,NSAccessibilityTopLevelUIElementAttribute];
++}
++- (NSRect)nxsAccessibilityRectInScreen: (BOOL)screen
++{
++  if (!_tabview || ![_tabview window]) return NSZeroRect;
++  NSRect rect = NSIntersectionRect([_tabview nxsPaneRectForItem: self], [_tabview visibleRect]);
++  if (NSIsEmptyRect(rect)) return NSZeroRect;
++  rect = [_tabview convertRect: rect toView: nil];
++  return screen ? [[_tabview window] convertRectToScreen: rect] : rect;
++}
++- (id)accessibilityAttributeValue: (NSString *)attribute
++{
++  if ([attribute isEqual: NSAccessibilityRoleAttribute]) return [self accessibilityRole];
++  if ([attribute isEqual: NSAccessibilityTitleAttribute]) return [self accessibilityTitle];
++  if ([attribute isEqual: NSAccessibilityValueAttribute]) return @([self isAccessibilitySelected]);
++  if ([attribute isEqual: NSAccessibilityEnabledAttribute]) return @([self isAccessibilityEnabled]);
++  if ([attribute isEqual: NSAccessibilityFocusedAttribute]) return @([self isAccessibilityFocused]);
++  if ([attribute isEqual: NSAccessibilityParentAttribute]) return _tabview;
++  if ([attribute isEqual: NSAccessibilityWindowAttribute] ||
++      [attribute isEqual: NSAccessibilityTopLevelUIElementAttribute]) return [_tabview window];
++  if ([attribute isEqual: NSAccessibilityPositionAttribute])
++    return [NSValue valueWithPoint: [self nxsAccessibilityRectInScreen: YES].origin];
++  if ([attribute isEqual: NSAccessibilitySizeAttribute])
++    return [NSValue valueWithSize: [self nxsAccessibilityRectInScreen: YES].size];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable: (NSString *)attribute
++{
++  return [attribute isEqual: NSAccessibilityFocusedAttribute] && [_tabview acceptsFirstResponder];
++}
++- (void)accessibilitySetValue: (id)value forAttribute: (NSString *)attribute
++{
++  if ([attribute isEqual: NSAccessibilityFocusedAttribute])
++    {
++      if (![value isKindOfClass: [NSNumber class]] || ![value boolValue])
++        [NSException raise: NSInvalidArgumentException format: @"Invalid AXFocused value: %@", value];
++      [_tabview nxsFocusPaneItem: self];
++    }
++}
++
+ // NSCoding protocol.
+ 
+ - (void) encodeWithCoder: (NSCoder*)aCoder
+@@ -261,8 +388,10 @@
+       [aCoder encodeObject: _ident forKey: @"NSIdentifier"];
+       [aCoder encodeObject: _label forKey: @"NSLabel"];
+       [aCoder encodeObject: _view forKey: @"NSView"];
+-      [aCoder encodeObject: _color forKey: @"NSColor"];
++      [aCoder encodeObject: [self color] forKey: @"NSColor"];
++      [aCoder encodeBool: ((NSUInteger)_state & NXTPaneItemDefaultColor) != 0 forKey: @"NXTTabDefaultColor"];
+       [aCoder encodeObject: _tabview forKey: @"NSTabView"];
++      [aCoder encodeBool: [self _isTabEnabled] forKey: @"NXTTabEnabled"];
+     }
+   else
+     {
+@@ -285,8 +414,14 @@
+       self = [self initWithIdentifier: identifier];
+       [self setLabel: [aDecoder decodeObjectForKey: @"NSLabel"]];
+       [self setView: [aDecoder decodeObjectForKey: @"NSView"]];
+-      [self setColor: [aDecoder decodeObjectForKey: @"NSColor"]];
++      if ([aDecoder containsValueForKey: @"NSColor"])
++        [self setColor: [aDecoder decodeObjectForKey: @"NSColor"]];
++      if ([aDecoder containsValueForKey: @"NXTTabDefaultColor"] &&
++          [aDecoder decodeBoolForKey: @"NXTTabDefaultColor"])
++        _state = (NSTabState)((NSUInteger)_state | NXTPaneItemDefaultColor);
+       [self _setTabView: [aDecoder decodeObjectForKey: @"NSTabView"]];
++      if ([aDecoder containsValueForKey: @"NXTTabEnabled"])
++        [self _setTabEnabled: [aDecoder decodeBoolForKey: @"NXTTabEnabled"]];
+     }
+   else
+     {
+@@ -316,7 +451,7 @@
+ 
+ - (void) _setTabState: (NSTabState)tabState
+ {
+-  _state = tabState;
++  _state = (NSTabState)((NSUInteger)tabState | ((NSUInteger)_state & (NXTPaneItemDisabled | NXTPaneItemDefaultColor)));
+ }
+ 
+ - (void) _setTabView: (NSTabView*)tabView

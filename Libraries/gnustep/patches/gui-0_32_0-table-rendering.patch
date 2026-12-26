@@ -1,0 +1,61 @@
+--- a/Source/NSTableView.m
++++ b/Source/NSTableView.m
+@@ -2401,8 +2401,15 @@
+     }
+ 
+   [self noteNumberOfRowsChanged];
+   [self setNeedsDisplay: YES];
++
++  // A reload may invalidate the header and the document independently.
++  // Include their common opaque backing so clips that share a device
++  // pixel do not blend that pixel over the previous frame.
++  NSScrollView *scroll = [self enclosingScrollView];
++  if (_headerView && [scroll documentView] == self && [self window])
++    [[scroll opaqueAncestor] setNeedsDisplay: YES];
+ }
+ 
+ /*
+  * Target-action
+--- a/Source/NSSearchField.m
++++ b/Source/NSSearchField.m
+@@ -201,10 +201,20 @@
+ 
+ - (void)setNeedsDisplay:(BOOL)flag
+ {
+   [super setNeedsDisplay:flag];
+-  if(flag&&[self nxsThemedSearchField]&&[self superview])
+-    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-6,-6) toView:[self superview]]];
++  NSView *parent = [self superview];
++  if (flag && parent && [self nxsThemedSearchField])
++    {
++      // The focus ring extends into its parent's material. A partial clip
++      // through a translucent page blends that edge again on every edit.
++      NSView *backing = [parent opaqueAncestor];
++      if (backing && backing != parent)
++        [backing setNeedsDisplay: YES];
++      else
++        [parent setNeedsDisplayInRect: [self convertRect: NSInsetRect([self bounds], -6, -6)
++                                                toView: parent]];
++    }
+ }
+ 
+ - (void)textDidBeginEditing:(NSNotification *)notification
+ {
+--- a/Source/NSTextFieldCell.m
++++ b/Source/NSTextFieldCell.m
+@@ -349,9 +349,14 @@
+ 	 well). */
+       _cell.type = NSTextCellType;
+       titleRect = [self titleRectForBounds: cellFrame];
+       if([self nxsFieldBounds:cellFrame])titleRect=NSInsetRect(titleRect,2,0);
+-      [[self _drawAttributedString] drawInRect: titleRect];
++      NSAttributedString *title = [self _drawAttributedString];
++      if ([self lineBreakMode] == NSLineBreakByTruncatingTail
++          && [title size].width > NSWidth(titleRect))
++        [self _drawAttributedText: title inFrame: titleRect];
++      else
++        [title drawInRect: titleRect];
+     }
+ }
+ 
+ /*

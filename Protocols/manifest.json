@@ -77,14 +77,14 @@
     },
     {
       "path": "Libraries/gnustep/back/Source/wayland/protocols/nextspace-application-v1.xml",
-      "sha256": "7c122bd02c884039d8e1cc59edcfe8e0e2109d1be179408db229be8fa0a9bd4f",
-      "source": "NEXTSPACE application extension versions 1-11",
+      "sha256": "6ef0750de8122db4900bcc40aaec8e36dbb926732ba426aa30f8e067a30a1a3a",
+      "source": "NEXTSPACE application extension versions 1-12",
       "license": "MIT"
     },
     {
       "path": "Protocols/nextspace-shell-v1.xml",
-      "sha256": "f840817ff157c7c0abff4bc999e9e399e4e739ae670736e3e83d4ce979197b6a",
-      "source": "NEXTSPACE shell extension versions 1-29",
+      "sha256": "e02b2d98a25b607ad03b2356e17aaf3bd9e19eccfd3d9bef5b4cc2e1afa00944",
+      "source": "NEXTSPACE shell extension versions 1-32",
       "license": "MIT"
     },
     {
@@ -101,6 +101,11 @@
       "path": "Libraries/gnustep/back/Source/wayland/protocols/text-input-unstable-v3.xml",
       "sha256": "49048087a67011a8840bca889cd2b0ba374382be1ed54ec98adf7837fdca1982",
       "source": "wayland-protocols 1.44 (Debian 1.44-1)"
+    },
+    {
+      "path": "Libraries/gnustep/back/Source/wayland/protocols/keyboard-shortcuts-inhibit-unstable-v1.xml",
+      "sha256": "9117d9e8ec02e9a3c3c55803b41e1227e76986f555f7c12eeb29f796fa63e69b",
+      "source": "wayland-protocols 1.47"
     },
     {
       "path": "Protocols/input-method-unstable-v2.xml",

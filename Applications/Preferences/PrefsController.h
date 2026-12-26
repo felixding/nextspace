@@ -26,5 +26,7 @@
 @interface PrefsController : NSObject
 
 - (NSWindow *)window;
+- (void)showWindow;
+- (BOOL)acceptNavigation;
 
 @end

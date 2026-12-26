@@ -1,0 +1,10 @@
+--- a/Source/NSPopUpButton.m
++++ b/Source/NSPopUpButton.m
+@@ -497,6 +497,7 @@
+ {
+   if (![self _nxsThemedPopup])return [super accessibilityPerformPress];
+   if (![self isEnabled] || [self numberOfItems]==0)return NO;
++  [[self window] makeFirstResponder:self];
+   if (![[[[_cell menu] menuRepresentation] window] isVisible])
+     [_cell attachPopUpWithFrame:[self bounds] inView:self];
+   return YES;

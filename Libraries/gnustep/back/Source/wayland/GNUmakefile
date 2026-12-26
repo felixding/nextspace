@@ -44,11 +44,13 @@ generated/xdg-decoration-unstable-v1-protocol.c \
 generated/wlr-layer-shell-protocol.c \
 generated/fractional-scale-v1-protocol.c \
 generated/viewporter-protocol.c \
+generated/alpha-modifier-v1-protocol.c \
 generated/xdg-output-unstable-v1-protocol.c \
 generated/xdg-activation-v1-protocol.c \
 generated/xdg-foreign-unstable-v2-protocol.c \
 generated/primary-selection-unstable-v1-protocol.c \
 generated/text-input-unstable-v3-protocol.c \
+generated/keyboard-shortcuts-inhibit-unstable-v1-protocol.c \
 generated/nextspace-application-v1-protocol.c \
 
 # The Objective-C source files to be compiled

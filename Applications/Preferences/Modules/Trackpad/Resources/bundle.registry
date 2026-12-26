@@ -1,0 +1,6 @@
+{
+  type = Preferences;
+  mode = Trackpad;
+  class = Trackpad;
+  priority = 5;
+}

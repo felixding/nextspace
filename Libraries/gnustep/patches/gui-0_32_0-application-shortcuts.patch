@@ -1,0 +1,150 @@
+--- a/Source/NSMenuItem.m
++++ b/Source/NSMenuItem.m
+@@ -158,48 +158,31 @@
+   return self;
+ }
+ 
+-- (void) _updateKeyEquivalent
+-{
+-  // Update keyEquivalent based on any entries in NSUserKeyEquivalents in the defaults database
+-  // TODO: also check in other defaults domains, to allow NSUserKeyEquivalents dictionaries
+-  // in different domains to provide overrides of different menu items.
+-  NSString *userKeyEquivalent = [(NSDictionary*)[[NSUserDefaults standardUserDefaults]
+-				     objectForKey: @"NSUserKeyEquivalents"]
+-				    objectForKey: _title];
+-  if (userKeyEquivalent)
+-    {
+-      // check for leading symbols representing modifier flags: @, ~, $, ^
+-      NSUInteger modifierMask = 0;
+-      while ([userKeyEquivalent length] > 1)
+-        {
+-          if ([userKeyEquivalent hasPrefix:@"@"])
+-            {
+-              modifierMask |= NSCommandKeyMask;
+-              userKeyEquivalent = [userKeyEquivalent substringFromIndex:1];
+-            }
+-          else if ([userKeyEquivalent hasPrefix:@"~"])
+-            {
+-              modifierMask |= NSAlternateKeyMask;
+-              userKeyEquivalent = [userKeyEquivalent substringFromIndex:1];
+-            }
+-          else if ([userKeyEquivalent hasPrefix:@"$"])
+-            {
+-              modifierMask |= NSShiftKeyMask;
+-              userKeyEquivalent = [userKeyEquivalent substringFromIndex:1];
+-            }
+-          else if ([userKeyEquivalent hasPrefix:@"^"])
+-            {
+-              modifierMask |= NSControlKeyMask;
+-              userKeyEquivalent = [userKeyEquivalent substringFromIndex:1];
+-            }
+-          else
+-            {
+-              break;
+-            }
+-        }
+-      [self setKeyEquivalent:userKeyEquivalent];
+-      [self setKeyEquivalentModifierMask:modifierMask];
+-    }
++- (NSString *) _configuredKeyEquivalentWithMask: (NSUInteger *)mask
++{
++  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
++  NSString *value = [[defaults dictionaryForKey: @"NSUserKeyEquivalents"] objectForKey: _title];
++  if (!value)
++    {
++      id global = [[defaults persistentDomainForName: NSGlobalDomain] objectForKey: @"NSUserKeyEquivalents"];
++      if ([global isKindOfClass: [NSDictionary class]]) value = [global objectForKey: _title];
++    }
++  if (![value isKindOfClass: [NSString class]]) return nil;
++  NSUInteger modifiers = 0;
++  while ([value length] > 1)
++    {
++      switch ([value characterAtIndex: 0])
++        {
++          case '@': modifiers |= NSCommandKeyMask; break;
++          case '~': modifiers |= NSAlternateKeyMask; break;
++          case '$': modifiers |= NSShiftKeyMask; break;
++          case '^': modifiers |= NSControlKeyMask; break;
++          default: if (mask) *mask = modifiers; return value;
++        }
++      value = [value substringFromIndex: 1];
++    }
++  if (mask) *mask = modifiers;
++  return value;
+ }
+ 
+ - (void) setMenu: (NSMenu*)menu
+@@ -259,7 +242,6 @@
+     return; // no change
+ 	
+   ASSIGNCOPY(_title,  aString);
+-  [self _updateKeyEquivalent];
+   [_menu itemChanged: self];
+ }
+ 
+@@ -297,6 +279,8 @@
+ 
+ - (NSString*) keyEquivalent
+ {
++  NSString *configured = [self _configuredKeyEquivalentWithMask: NULL];
++  if (configured) return configured;
+   if (usesUserKeyEquivalents)
+     return [self userKeyEquivalent];
+   else
+@@ -313,6 +297,8 @@
+ 
+ - (NSUInteger) keyEquivalentModifierMask
+ {
++  NSUInteger mask;
++  if ([self _configuredKeyEquivalentWithMask: &mask]) return mask;
+   return _keyEquivalentModifierMask;
+ }
+ 
+@@ -775,7 +761,6 @@
+         }
+     }
+ 
+-  [self _updateKeyEquivalent];
+   return self;
+ }
+ 
+--- a/Source/NSApplication.m
++++ b/Source/NSApplication.m
+@@ -1270,6 +1270,29 @@
+  * it is not necessary to manually call this method, except in some
+  * circumstances of interapplication communication.
+  */
++static void refreshMenuEquivalents(NSMenu *menu)
++{
++  for (id<NSMenuItem> item in [menu itemArray])
++    {
++      [menu itemChanged: item];
++      if ([item hasSubmenu]) refreshMenuEquivalents([item submenu]);
++    }
++}
++
++static void updateMenuEquivalents(NSApplication *application)
++{
++  static NSDictionary *lastGlobal, *lastApplication;
++  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
++  [defaults synchronize];
++  NSDictionary *global = [[defaults persistentDomainForName: NSGlobalDomain] objectForKey: @"NSUserKeyEquivalents"];
++  NSDictionary *local = [defaults dictionaryForKey: @"NSUserKeyEquivalents"];
++  if ((lastGlobal == global || [lastGlobal isEqual: global]) &&
++      (lastApplication == local || [lastApplication isEqual: local])) return;
++  ASSIGNCOPY(lastGlobal, global);
++  ASSIGNCOPY(lastApplication, local);
++  refreshMenuEquivalents([application mainMenu]);
++}
++
+ - (void) activateIgnoringOtherApps: (BOOL)flag
+ {
+   if (_isAutolaunchChecked == NO)
+@@ -1355,6 +1378,7 @@
+                                 [menu_window windowNumber]];
+         }
+ 
++      updateMenuEquivalents(self);
+       info = [self _notificationUserInfo];
+       [nc postNotificationName: NSApplicationDidBecomeActiveNotification
+           object: self

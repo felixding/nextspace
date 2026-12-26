@@ -29,6 +29,7 @@
 
 
 #import "Controller.h"
+#import "Recycler.h"
 #import "WindowManager.h"
 #import "Session.h"
 #import "ProcessManager+WindowManager.h"
@@ -456,7 +457,16 @@ static NSMutableOrderedSet *applicationPIDs(NSDictionary *info)
 
 - (void)operationWillDestroy:(NSNotification *)notif
 {
-  [_operations removeObject:[notif object]];
+  BGOperation *operation = [notif object];
+  if ([operation state] == OperationCompleted) {
+    NSString *recyclerPath = [[[NSApp delegate] recycler] path];
+    OperationType type = [operation type];
+    if (type == RecycleOperation ||
+        (type == MoveOperation && [[operation target] isEqualToString:recyclerPath]) ||
+        (type == DeleteOperation && [[operation source] isEqualToString:recyclerPath]))
+      [NXTSound playUserInterfaceSound:@"Drip.snd"];
+  }
+  [_operations removeObject:operation];
 
   if ([[NSApp delegate] processesPanel]) {
     [[[NSApp delegate] processesPanel] updateBGProcessList];

@@ -11,11 +11,12 @@ $(BUNDLE_NAME)_STANDARD_INSTALL = no
 $(BUNDLE_NAME)_LANGUAGES = English
 
 $(BUNDLE_NAME)_LOCALIZED_RESOURCE_FILES = \
-	Fonts.gorm \
 	Localizable.strings
 
 $(BUNDLE_NAME)_RESOURCE_FILES = \
 	Resources/FontPreferences.tiff \
+	Resources/NextstepPreview.png \
+	Resources/TigerPreview.png \
 	Resources/bundle.registry
 
 $(BUNDLE_NAME)_OBJC_FILES = Font.m

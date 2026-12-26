@@ -19,28 +19,18 @@
 // Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111 USA.
 //
 
-#import <AppKit/NSMatrix.h>
-#import <AppKit/NSImage.h>
+#import <AppKit/AppKit.h>
 #import <Preferences.h>
 
-@interface Mouse: NSObject <PrefsModule>
+@class OSEMouse;
+
+@interface Mouse : NSObject <PrefsModule>
 {
   OSEMouse *mouse;
   NSImage *image;
-  
-  id view;
-  id window;
-  id speedMtrx;
-  id doubleClickMtrx;
-  id tresholdField;
-  id tresholdSlider;
-  id menuMtrx;
-  id menuLeftBtn;
-  id menuRightBtn;
-  id handImageView;
-  id wheelScrollField;
-  id wheelControlScrollField;
-  id cursorsBtn;
+  NSView *view;
+  NSSlider *trackingSlider, *doubleClickSlider, *scrollingSlider;
+  NSMatrix *primaryButtonMatrix;
+  NSButton *bluetoothButton;
 }
-
 @end

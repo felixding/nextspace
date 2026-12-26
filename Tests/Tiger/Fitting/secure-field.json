@@ -1,0 +1,4074 @@
+{
+  "name": "stock-secure-field",
+  "model": "analytic-optical-composition",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.secure_field_reference",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+    "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+    "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/secure_field_reference.py": "2becf5ce2c005329023b0ec62dd46bcb1ac2da2548b349b7db349ee39c7a2a47",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/secure-field-materials.json": "9e25d2c38ff19f4f7b59ba088244aed9a4b2adffbfa43e480e417ad498c4e974",
+    "Libraries/NativeUI/Tiger/Fitted/FieldRenderer.c": "2541e7f05c5c655f77daf376e2c1eee0e6174dd17f1a4fb076e70c1c90692172",
+    "Libraries/NativeUI/Tiger/Fitted/FieldRenderer.h": "71aacdab6bee98b8206fdfb1dedba65a86417d84f874344ea91ea184adc30401",
+    "Libraries/NativeUI/Tiger/Fitted/field_cap_parameters.h": "d5c7f7f921961f58a7fe7c219e08c1624dd60c6119a14710a552db21dabdbbf0",
+    "Libraries/NativeUI/Tiger/Fitted/secure_field_cap_parameters.h": "e9d9d2e11dda658c1d966c97e879db584859bf200bbbe0227b8938873e17b736",
+    "Tests/Tiger/Fitting/search_reference.py": "1b11028272b6df6baecb5ecd595aa3a81132dd1b0ae2120e0d004a292b92e615",
+    "Libraries/NativeUI/Tiger/Fitted/search_cap_parameters.h": "35cd5aba49570cf79d0b042d284f1242c86dc0baec8a02cf91fde363a68ded6b"
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-secure-field-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "archived_construction",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "secure_editor",
+        "all_scales": true
+      },
+      {
+        "name": "mask_selection",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_editing",
+        "all_scales": true
+      },
+      {
+        "name": "clipboard_restrictions",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "input_services",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_privacy",
+        "all_scales": true
+      },
+      {
+        "name": "focus_and_action",
+        "all_scales": true
+      },
+      {
+        "name": "window_and_teardown",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      },
+      {
+        "name": "installed_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_readonly_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caret_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caret_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_selected_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_graphite_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_graphite_caret_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caps_lock_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caps_lock_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_hidden_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_hidden_caret_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_afp_size_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_pdf_size_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_caret_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_wide_empty_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_wide_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_wide_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_preferences_wide_caret_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_narrow_echo_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_colored_focus_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_regular_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_small_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_small_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_mini_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_mini_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_short_regular_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_short_small_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_short_mini_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_rounded_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_rounded_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_rounded_small_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_rounded_mini_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_rounded_mini_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_line_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_line_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_opaque_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_opaque_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_clear_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_clear_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_centered_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_centered_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_trailing_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_trailing_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_ink_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_ink_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_paper_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_paper_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_display_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_display_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_tall_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_tall_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_direct_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_cell_direct_selected_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "host_privacy",
+        "all_scales": true
+      },
+      {
+        "name": "host_editing",
+        "all_scales": true
+      },
+      {
+        "name": "host_cleanup",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "guest_adapter": "guest_secure_field.py",
+    "entry_point": "NXTTigerRasterSecureField",
+    "sources": [
+      "FieldRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "arguments": [
+      {
+        "type": "int",
+        "field": "width"
+      },
+      {
+        "type": "int",
+        "field": "height"
+      },
+      {
+        "type": "bool",
+        "field": "enabled"
+      },
+      {
+        "type": "bool",
+        "field": "editable"
+      },
+      {
+        "type": "bool",
+        "field": "focused"
+      },
+      {
+        "type": "bool",
+        "field": "graphite"
+      },
+      {
+        "type": "bool",
+        "field": "active"
+      },
+      {
+        "type": "bool",
+        "field": "selected"
+      },
+      {
+        "type": "bool",
+        "field": "caret"
+      },
+      {
+        "type": "int",
+        "field": "count"
+      },
+      {
+        "type": "bool",
+        "field": "echo"
+      },
+      {
+        "type": "int",
+        "field": "scroll"
+      },
+      {
+        "type": "int",
+        "field": "caps_x"
+      },
+      {
+        "type": "int",
+        "field": "points"
+      },
+      {
+        "type": "int",
+        "field": "edge"
+      },
+      {
+        "type": "int",
+        "field": "align"
+      },
+      {
+        "type": "int",
+        "field": "ink"
+      },
+      {
+        "type": "int",
+        "field": "fill"
+      }
+    ],
+    "states": [
+      {
+        "id": "empty",
+        "case": "empty",
+        "operation": "installed_empty_pixels"
+      },
+      {
+        "id": "idle_echo",
+        "case": "idle_echo",
+        "operation": "installed_idle_echo_pixels"
+      },
+      {
+        "id": "disabled_echo",
+        "case": "disabled_echo",
+        "operation": "installed_disabled_echo_pixels"
+      },
+      {
+        "id": "readonly_echo",
+        "case": "readonly_echo",
+        "operation": "installed_readonly_echo_pixels"
+      },
+      {
+        "id": "focused_empty",
+        "case": "focused_empty",
+        "operation": "installed_focused_empty_pixels"
+      },
+      {
+        "id": "caret_empty",
+        "case": "caret_empty",
+        "operation": "installed_caret_empty_pixels"
+      },
+      {
+        "id": "focused_echo",
+        "case": "focused_echo",
+        "operation": "installed_focused_echo_pixels"
+      },
+      {
+        "id": "caret_echo",
+        "case": "caret_echo",
+        "operation": "installed_caret_echo_pixels"
+      },
+      {
+        "id": "selected_echo",
+        "case": "selected_echo",
+        "operation": "installed_selected_echo_pixels"
+      },
+      {
+        "id": "inactive_selected",
+        "case": "inactive_selected",
+        "operation": "installed_inactive_selected_pixels"
+      },
+      {
+        "id": "inactive_echo",
+        "case": "inactive_echo",
+        "operation": "installed_inactive_echo_pixels"
+      },
+      {
+        "id": "graphite_selected",
+        "case": "graphite_selected",
+        "operation": "installed_graphite_selected_pixels"
+      },
+      {
+        "id": "graphite_caret",
+        "case": "graphite_caret",
+        "operation": "installed_graphite_caret_pixels"
+      },
+      {
+        "id": "caps_lock",
+        "case": "caps_lock",
+        "operation": "installed_caps_lock_pixels"
+      },
+      {
+        "id": "caps_lock_inactive",
+        "case": "caps_lock_inactive",
+        "operation": "installed_caps_lock_inactive_pixels"
+      },
+      {
+        "id": "hidden_echo",
+        "case": "hidden_echo",
+        "operation": "installed_hidden_echo_pixels"
+      },
+      {
+        "id": "hidden_caret",
+        "case": "hidden_caret",
+        "operation": "installed_hidden_caret_pixels"
+      },
+      {
+        "id": "afp_size",
+        "case": "afp_size",
+        "operation": "installed_afp_size_pixels"
+      },
+      {
+        "id": "pdf_size",
+        "case": "pdf_size",
+        "operation": "installed_pdf_size_pixels"
+      },
+      {
+        "id": "preferences_empty",
+        "case": "preferences_empty",
+        "operation": "installed_preferences_empty_pixels"
+      },
+      {
+        "id": "preferences_echo",
+        "case": "preferences_echo",
+        "operation": "installed_preferences_echo_pixels"
+      },
+      {
+        "id": "preferences_selected",
+        "case": "preferences_selected",
+        "operation": "installed_preferences_selected_pixels"
+      },
+      {
+        "id": "preferences_caret",
+        "case": "preferences_caret",
+        "operation": "installed_preferences_caret_pixels"
+      },
+      {
+        "id": "preferences_wide_empty",
+        "case": "preferences_wide_empty",
+        "operation": "installed_preferences_wide_empty_pixels"
+      },
+      {
+        "id": "preferences_wide_echo",
+        "case": "preferences_wide_echo",
+        "operation": "installed_preferences_wide_echo_pixels"
+      },
+      {
+        "id": "preferences_wide_selected",
+        "case": "preferences_wide_selected",
+        "operation": "installed_preferences_wide_selected_pixels"
+      },
+      {
+        "id": "preferences_wide_caret",
+        "case": "preferences_wide_caret",
+        "operation": "installed_preferences_wide_caret_pixels"
+      },
+      {
+        "id": "narrow_echo",
+        "case": "narrow_echo",
+        "operation": "installed_narrow_echo_pixels"
+      },
+      {
+        "id": "colored_focus",
+        "case": "colored_focus",
+        "operation": "installed_colored_focus_pixels"
+      },
+      {
+        "id": "cell_regular",
+        "case": "cell_regular",
+        "operation": "installed_cell_regular_pixels"
+      },
+      {
+        "id": "cell_small",
+        "case": "cell_small",
+        "operation": "installed_cell_small_pixels"
+      },
+      {
+        "id": "cell_small_selected",
+        "case": "cell_small_selected",
+        "operation": "installed_cell_small_selected_pixels"
+      },
+      {
+        "id": "cell_mini",
+        "case": "cell_mini",
+        "operation": "installed_cell_mini_pixels"
+      },
+      {
+        "id": "cell_mini_selected",
+        "case": "cell_mini_selected",
+        "operation": "installed_cell_mini_selected_pixels"
+      },
+      {
+        "id": "cell_short_regular",
+        "case": "cell_short_regular",
+        "operation": "installed_cell_short_regular_pixels"
+      },
+      {
+        "id": "cell_short_small",
+        "case": "cell_short_small",
+        "operation": "installed_cell_short_small_pixels"
+      },
+      {
+        "id": "cell_short_mini",
+        "case": "cell_short_mini",
+        "operation": "installed_cell_short_mini_pixels"
+      },
+      {
+        "id": "cell_rounded",
+        "case": "cell_rounded",
+        "operation": "installed_cell_rounded_pixels"
+      },
+      {
+        "id": "cell_rounded_selected",
+        "case": "cell_rounded_selected",
+        "operation": "installed_cell_rounded_selected_pixels"
+      },
+      {
+        "id": "cell_rounded_small",
+        "case": "cell_rounded_small",
+        "operation": "installed_cell_rounded_small_pixels"
+      },
+      {
+        "id": "cell_rounded_mini",
+        "case": "cell_rounded_mini",
+        "operation": "installed_cell_rounded_mini_pixels"
+      },
+      {
+        "id": "cell_rounded_mini_selected",
+        "case": "cell_rounded_mini_selected",
+        "operation": "installed_cell_rounded_mini_selected_pixels"
+      },
+      {
+        "id": "cell_line",
+        "case": "cell_line",
+        "operation": "installed_cell_line_pixels"
+      },
+      {
+        "id": "cell_line_selected",
+        "case": "cell_line_selected",
+        "operation": "installed_cell_line_selected_pixels"
+      },
+      {
+        "id": "cell_opaque",
+        "case": "cell_opaque",
+        "operation": "installed_cell_opaque_pixels"
+      },
+      {
+        "id": "cell_opaque_selected",
+        "case": "cell_opaque_selected",
+        "operation": "installed_cell_opaque_selected_pixels"
+      },
+      {
+        "id": "cell_clear",
+        "case": "cell_clear",
+        "operation": "installed_cell_clear_pixels"
+      },
+      {
+        "id": "cell_clear_selected",
+        "case": "cell_clear_selected",
+        "operation": "installed_cell_clear_selected_pixels"
+      },
+      {
+        "id": "cell_centered",
+        "case": "cell_centered",
+        "operation": "installed_cell_centered_pixels"
+      },
+      {
+        "id": "cell_centered_selected",
+        "case": "cell_centered_selected",
+        "operation": "installed_cell_centered_selected_pixels"
+      },
+      {
+        "id": "cell_trailing",
+        "case": "cell_trailing",
+        "operation": "installed_cell_trailing_pixels"
+      },
+      {
+        "id": "cell_trailing_selected",
+        "case": "cell_trailing_selected",
+        "operation": "installed_cell_trailing_selected_pixels"
+      },
+      {
+        "id": "cell_ink",
+        "case": "cell_ink",
+        "operation": "installed_cell_ink_pixels"
+      },
+      {
+        "id": "cell_ink_selected",
+        "case": "cell_ink_selected",
+        "operation": "installed_cell_ink_selected_pixels"
+      },
+      {
+        "id": "cell_paper",
+        "case": "cell_paper",
+        "operation": "installed_cell_paper_pixels"
+      },
+      {
+        "id": "cell_paper_selected",
+        "case": "cell_paper_selected",
+        "operation": "installed_cell_paper_selected_pixels"
+      },
+      {
+        "id": "cell_display",
+        "case": "cell_display",
+        "operation": "installed_cell_display_pixels"
+      },
+      {
+        "id": "cell_display_selected",
+        "case": "cell_display_selected",
+        "operation": "installed_cell_display_selected_pixels"
+      },
+      {
+        "id": "cell_tall",
+        "case": "cell_tall",
+        "operation": "installed_cell_tall_pixels"
+      },
+      {
+        "id": "cell_tall_selected",
+        "case": "cell_tall_selected",
+        "operation": "installed_cell_tall_selected_pixels"
+      },
+      {
+        "id": "cell_direct",
+        "case": "cell_direct",
+        "operation": "installed_cell_direct_pixels"
+      },
+      {
+        "id": "cell_direct_selected",
+        "case": "cell_direct_selected",
+        "operation": "installed_cell_direct_selected_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "name": "empty",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 0,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-empty-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "125": "6b1f50371bcdb30f393f7904d68fbbc4b75b910fb4856a84601ad41b88b4915e",
+        "150": "0f54b31fc96ef4e8cdd88037140ed53d3c887ef46275eeb88a0f13c231acd2fc",
+        "175": "1701a914750e2216788ce13d2a3ef4879b99c2519a07602dd20d770020960586",
+        "200": "3a7cbd2faf59740b8cc56e5ad3254c79758d2de7e6eceb9e7b30f636e15d3f9b"
+      }
+    },
+    {
+      "id": "idle_echo",
+      "name": "idle_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-idle_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "04bc6ee2710f239c8fc418ad3ee449a3c56f6f669e2a9f5d2dcfda768caf522f",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "04bc6ee2710f239c8fc418ad3ee449a3c56f6f669e2a9f5d2dcfda768caf522f",
+        "125": "53a4a1f58abbf514b7dcb3f6b8ddc292521dc179356eae262d8c653f16884095",
+        "150": "5da3d3fbd08ba1cf4c399976af1dd9e3f41851f5fca30b705da368384272ba19",
+        "175": "cf6610ff626481444981755c82d8133b38ae5d8d4b9ba51543f2c2a4279f7329",
+        "200": "ec7f51a1fae817de600110f96355e31fbcc0f3ab4d778c0dba61dc8e0c4e6334"
+      }
+    },
+    {
+      "id": "disabled_echo",
+      "name": "disabled_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": false,
+        "editable": false,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-disabled_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "f882dbaab4f3cc96db5638e996d07d2241b4f316b5e724e857a831088c0b9b5c",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "f882dbaab4f3cc96db5638e996d07d2241b4f316b5e724e857a831088c0b9b5c",
+        "125": "48abf9a7b6bfb563d094f6cb24be4a7312847a5c13574f25ad65e0f8ca622382",
+        "150": "ba9be7a12926b54e12469686c11a1045b4d1de339bde4c24e745640fafdc0e7d",
+        "175": "d48c63f2c2b2dcd14b5818e120a39eede4a7005798848c7d272900e514ce7957",
+        "200": "9903ac9ccab25d4053f94beae2bb362dd50e35a361e69dad76cfa92f9c8a87a8"
+      }
+    },
+    {
+      "id": "readonly_echo",
+      "name": "readonly_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": false,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-readonly_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "4e8bfdd06b73b6d1c7077ab7f24aad557ff79541649fd5edfd41e20c5d144eca",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "4e8bfdd06b73b6d1c7077ab7f24aad557ff79541649fd5edfd41e20c5d144eca",
+        "125": "90c5fd17711ead0d23668e229813514cc547da9331a480b6700d4ce7d2881167",
+        "150": "c465afef8e16dd07ae0264e5d671b8c69e61b9cd9f699fd217f9da48e3b3b0a9",
+        "175": "cbd95ab522f74562ee4da82e0946f2f52f00fc1085c8c62b41fc33a7dec46430",
+        "200": "4bbc911fd38ed63530b586758d1f8851b7641061e459b70bef56b17c9315e8a3"
+      }
+    },
+    {
+      "id": "focused_empty",
+      "name": "focused_empty",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 0,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-focused_empty-phase-2.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "7c0b38d504f7640cbccdc3f2b6389f573a4913afecc8c907d605bf89200a1ebf",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "7c0b38d504f7640cbccdc3f2b6389f573a4913afecc8c907d605bf89200a1ebf",
+        "125": "1e146fa8eb41625cfcb16b367c3b7d6ae46fc861e469c6dc39f5289ff960b501",
+        "150": "2ada45c216c14332ca0bcb91551d9baa6e8ceeb7e33cc7b8bb7ab86b1723ab10",
+        "175": "71f07072fc8503c69d0a4636a6ad3e8eb3ce0b2f1c1d0be8897b480d5387e911",
+        "200": "ae4c5405f550828e5e3d4b34f9e1ef9d8eea50e0677633afbf0d175ac2eeede1"
+      }
+    },
+    {
+      "id": "caret_empty",
+      "name": "caret_empty",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 0,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-caret_empty-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "125": "c61a55a871cd118d606438b1e4f8df54701a65a76df40485d6e14a60a8e10f39",
+        "150": "3a9946cad59df0d03ef57306955fd714c43fb338ec51b0c9631b9d7711b493bd",
+        "175": "34d800047ba2663d37a8976d373a27f904ffd71d6c464478a73c2ac8cba6f05a",
+        "200": "b238f73cd795ea2fd29d0e85733762ebadd5e3b0dd6c3f1b82b7a5bae90d5daa"
+      }
+    },
+    {
+      "id": "focused_echo",
+      "name": "focused_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-focused_echo-phase-2.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "e0f7770c11059c55c0c865009d5aaa79cfaceb129acdd9946bcef68e001688f1",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "e0f7770c11059c55c0c865009d5aaa79cfaceb129acdd9946bcef68e001688f1",
+        "125": "b110f8d5d1de62ceeb556a7098dcc69a572aadc08f05643c2ee58d0c09f385f9",
+        "150": "c3536412413af209183ca4da212eb9e0ef4265dd8a9095613535a82f73b1e85a",
+        "175": "461e3520a68179fb026b7ee07d02aca3374341a89fb7f64a32dcd9a417718648",
+        "200": "f25c9cb83f4540779a9fc27be1b13fba0977e93d270e99692637b2c3d18fbbc4"
+      }
+    },
+    {
+      "id": "caret_echo",
+      "name": "caret_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-caret_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "da6f67bc5b5b67bc02348bdde68858931f4d4cad8224f544f9ce105715a9f584",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "da6f67bc5b5b67bc02348bdde68858931f4d4cad8224f544f9ce105715a9f584",
+        "125": "6cbbaf8f3d8dc9c8c0fae56e751e7858030dd8eaaea588d28249fc0d262aa0f7",
+        "150": "8a5821bb93c0af5563b0741508f242288f8ac4001531545832c88840e8b12e21",
+        "175": "de5989d4485f6c77f9bdc71f557ba41e552da827fe52c6d8429d6d6c2cf2ba8f",
+        "200": "2792f91dc1ab2fe5910cf75d20bdc74263c7b9c6a7c64024729f525f4418d6c4"
+      }
+    },
+    {
+      "id": "selected_echo",
+      "name": "selected_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-selected_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "ea020c7600fb71d62e0ba8baab5b5962ff2362a5b139fba25d7a5dfe1c10d6c2",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "ea020c7600fb71d62e0ba8baab5b5962ff2362a5b139fba25d7a5dfe1c10d6c2",
+        "125": "e8b1cb59b6601988abd44e6f1228c791ddcb0c8ad3ac3dabd10aa23b8aaabfe6",
+        "150": "e9f256e67d635c2a3e4db63f10bcd0ee9094d96d317a0f650f447b6bbf2e01a4",
+        "175": "ed20812fa248ccb5c0706c206238ac6a367324b899644c74aad1df1f0f7473d7",
+        "200": "aa22886e2a3522a0dd78f3b3d9ff700a5b3aacd8281650dc3c8a553c8a52636a"
+      }
+    },
+    {
+      "id": "inactive_selected",
+      "name": "inactive_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": false,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-inactive_selected-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "2e831835306d9e67188fccb3df6b412c69ec7af3a5a00981af737df78035593f",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "2e831835306d9e67188fccb3df6b412c69ec7af3a5a00981af737df78035593f",
+        "125": "574c586e85ee06dabb14305a71a5b85403592575a0ee90964eb2152de36d97b3",
+        "150": "b00d92622130c3ce77989213ab68f481dba386eb79be670eb368047b0b60036b",
+        "175": "2a3f8bcc4b8a28439701af3177d43b4a324122f804366322bbc40a52e0df1a3c",
+        "200": "4a60e55d43759eaa420297d51b2eda08a8767383325e1f07c0de3ba852eb099a"
+      }
+    },
+    {
+      "id": "inactive_echo",
+      "name": "inactive_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": false,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-inactive_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "04bc6ee2710f239c8fc418ad3ee449a3c56f6f669e2a9f5d2dcfda768caf522f",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "04bc6ee2710f239c8fc418ad3ee449a3c56f6f669e2a9f5d2dcfda768caf522f",
+        "125": "53a4a1f58abbf514b7dcb3f6b8ddc292521dc179356eae262d8c653f16884095",
+        "150": "5da3d3fbd08ba1cf4c399976af1dd9e3f41851f5fca30b705da368384272ba19",
+        "175": "cf6610ff626481444981755c82d8133b38ae5d8d4b9ba51543f2c2a4279f7329",
+        "200": "ec7f51a1fae817de600110f96355e31fbcc0f3ab4d778c0dba61dc8e0c4e6334"
+      }
+    },
+    {
+      "id": "graphite_selected",
+      "name": "graphite_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": true,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/graphite-graphite_selected-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "c3838a3abdeab241df51d3c9bb4a5d04892d1076f1f8f35c2d9e51e213509ea3",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "c3838a3abdeab241df51d3c9bb4a5d04892d1076f1f8f35c2d9e51e213509ea3",
+        "125": "cace8f5759197df4298f92d45fa6801f001fd7df90f168461435c056486e3543",
+        "150": "ca326b14871734ddcd8ca18a635383d174d2bc1a23ae5286364b1646fc6676dd",
+        "175": "14637fb465d83fc86021283f5c255519cfa206452b3b80979122bcfe67e9d060",
+        "200": "9c7d2206da61e0da52abb0a0808230314b6cae0bb468764720e453309310ebc8"
+      }
+    },
+    {
+      "id": "graphite_caret",
+      "name": "graphite_caret",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": true,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/graphite-graphite_caret-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "a6bc5aa3fc10c5ead69ba5a00b58dbbaa08737652b3ecb3968ad8086f242019c",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "a6bc5aa3fc10c5ead69ba5a00b58dbbaa08737652b3ecb3968ad8086f242019c",
+        "125": "6bf79a3d0ef09ff7a1ba2010375765e810dca1f179b777262d6ca66e8aa0efd9",
+        "150": "80e90502f236356bf087d45bdc3251dafadfc5553172e2b076539627f0bc9c75",
+        "175": "09ffe2310bbc0e1ebd214c0247ce6ab166bc411214198f2825b775b0da8b0fc6",
+        "200": "4d8f7e42ea8496b2377af13f000972a99a0b4946cde15ae7fcca214b1d48f3c1"
+      }
+    },
+    {
+      "id": "caps_lock",
+      "name": "caps_lock",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": 143,
+        "caps_key": true,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-caps_lock-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "40f6b1b0e93126c7037bceb99ae542520927a17bd16f88b83eaf2f0d8ba1f720",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "40f6b1b0e93126c7037bceb99ae542520927a17bd16f88b83eaf2f0d8ba1f720",
+        "125": "e216419837637e29d61b7ed7c34d64bb3cc6fd933693c2e17a3e60ab879d7e45",
+        "150": "a9fc2b59e3afda3cdf0c88e2486449523f80b83a158675c582f6f58483fd4bc5",
+        "175": "129219b718ac8ba873707710b0278226ced9d3fcfffd400551c2da3f5109003c",
+        "200": "fb64f408eff6b78fce5b8aa347bdd814d5acffae29f79ef7c958747cff87f7bb"
+      }
+    },
+    {
+      "id": "caps_lock_inactive",
+      "name": "caps_lock_inactive",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": false,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": true,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-caps_lock_inactive-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "2e831835306d9e67188fccb3df6b412c69ec7af3a5a00981af737df78035593f",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "2e831835306d9e67188fccb3df6b412c69ec7af3a5a00981af737df78035593f",
+        "125": "574c586e85ee06dabb14305a71a5b85403592575a0ee90964eb2152de36d97b3",
+        "150": "b00d92622130c3ce77989213ab68f481dba386eb79be670eb368047b0b60036b",
+        "175": "2a3f8bcc4b8a28439701af3177d43b4a324122f804366322bbc40a52e0df1a3c",
+        "200": "4a60e55d43759eaa420297d51b2eda08a8767383325e1f07c0de3ba852eb099a"
+      }
+    },
+    {
+      "id": "hidden_echo",
+      "name": "hidden_echo",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": false,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-hidden_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "125": "6b1f50371bcdb30f393f7904d68fbbc4b75b910fb4856a84601ad41b88b4915e",
+        "150": "0f54b31fc96ef4e8cdd88037140ed53d3c887ef46275eeb88a0f13c231acd2fc",
+        "175": "1701a914750e2216788ce13d2a3ef4879b99c2519a07602dd20d770020960586",
+        "200": "3a7cbd2faf59740b8cc56e5ad3254c79758d2de7e6eceb9e7b30f636e15d3f9b"
+      }
+    },
+    {
+      "id": "hidden_caret",
+      "name": "hidden_caret",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 8,
+        "echo": false,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-hidden_caret-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "125": "c61a55a871cd118d606438b1e4f8df54701a65a76df40485d6e14a60a8e10f39",
+        "150": "3a9946cad59df0d03ef57306955fd714c43fb338ec51b0c9631b9d7711b493bd",
+        "175": "34d800047ba2663d37a8976d373a27f904ffd71d6c464478a73c2ac8cba6f05a",
+        "200": "b238f73cd795ea2fd29d0e85733762ebadd5e3b0dd6c3f1b82b7a5bae90d5daa"
+      }
+    },
+    {
+      "id": "afp_size",
+      "name": "afp_size",
+      "cell_size": [
+        232,
+        28
+      ],
+      "reference": {
+        "width": 226,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-afp_size-phase-0.png",
+        "crop": [
+          227,
+          265,
+          232,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "376ec492da3229cda65dc5ee7475c840702e2b52147d694af0d3b38f96f45f00",
+        "backdrop_sha256": "4f47875ac6161c6dc0fff5a38bdde4807aa4aa424762c1c8691cda31c7b23266",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "376ec492da3229cda65dc5ee7475c840702e2b52147d694af0d3b38f96f45f00",
+        "125": "f4cb14753a0c9c7581140312d30d273db1690787cb1a91f6e9f9353ec260189a",
+        "150": "f6fd8387a3cc6a4f7f4deedc25d574cbf3013ce358481378a77be122b610701b",
+        "175": "255002e11931ea43bb4e0a2b477200d2d80c365bfbd4a05be2bd564188135b42",
+        "200": "d34006bbe019adb4acdce6935327c096c4d486b26291c9091129d39069ddc373"
+      }
+    },
+    {
+      "id": "pdf_size",
+      "name": "pdf_size",
+      "cell_size": [
+        161,
+        28
+      ],
+      "reference": {
+        "width": 155,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-pdf_size-phase-0.png",
+        "crop": [
+          227,
+          265,
+          161,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "ed4432bada5496f9fcb3fc6dfe2f3fb9c9fa756e660362756cacaef738172aab",
+        "backdrop_sha256": "6a22d42910702af21a943df60cdf08a1395f7b56f26e9e79b6bcd2a5bc224524",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "ed4432bada5496f9fcb3fc6dfe2f3fb9c9fa756e660362756cacaef738172aab",
+        "125": "1bbd5cc97122ce5140c040b334a92b27f8cf378431079747f3aba950405705dd",
+        "150": "9f70d37827bf1187e3befedf64ef0f480d79b3ec59a16e31af5a6dbfb834db1d",
+        "175": "a91b0d0c4dcf078bba9f96030678ae8a703638ee18831e42b413212ab02dc90a",
+        "200": "9a914c62198955675ffc97427d253415465e9a43a82505b47e9df5aba8892e25"
+      }
+    },
+    {
+      "id": "preferences_empty",
+      "name": "preferences_empty",
+      "cell_size": [
+        231,
+        30
+      ],
+      "reference": {
+        "width": 225,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 0,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_empty-phase-0.png",
+        "crop": [
+          227,
+          265,
+          231,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "1fa72e25e85e68fc611e76d29fdc21d60fb909ef2b7768e801cf8d11b11376d2",
+        "backdrop_sha256": "0752acd6e5b0b7f024068b2be17ab7509e85bc5b4cfe4f60a262c089d74c783f",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "1fa72e25e85e68fc611e76d29fdc21d60fb909ef2b7768e801cf8d11b11376d2",
+        "125": "c3fa7469ca13b185091cc1f1589dec4650c9a98334ecc004dd23945b4e413535",
+        "150": "d1568150ed9352bc840bd233b4d3abee6679c80df499f160d8270e36e02d1955",
+        "175": "584ef275d5a77700c008544c2c22a6ce10cc6c27094458262ddb905501d65bae",
+        "200": "9aee5a3a8a884bda5ad726fae32c618e6f83412142d356e7a4680f870242ab47"
+      }
+    },
+    {
+      "id": "preferences_echo",
+      "name": "preferences_echo",
+      "cell_size": [
+        231,
+        30
+      ],
+      "reference": {
+        "width": 225,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          231,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "40c0999c1871c5b08c1a6f73b349f5772be88c4671de07177841e7379124b2c7",
+        "backdrop_sha256": "0752acd6e5b0b7f024068b2be17ab7509e85bc5b4cfe4f60a262c089d74c783f",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "40c0999c1871c5b08c1a6f73b349f5772be88c4671de07177841e7379124b2c7",
+        "125": "18affa1c6b52f41a09f58919e45eb6962fcf7fd0b9d62aff7e26dcb3b0a2918c",
+        "150": "ea9f39c2d373b5a3bca3ab5cd909f017e1a43a2e8e4ad7371618424cf7f0bbc5",
+        "175": "17ed002e531d65f107f20c9d0cfde8c5549907ceefd82de73b287722341f4f0d",
+        "200": "2a1f3dcd55a6c6f7a12ba51d54b8e3ed869a1eb857cc9e721ef007474dd2e527"
+      }
+    },
+    {
+      "id": "preferences_selected",
+      "name": "preferences_selected",
+      "cell_size": [
+        231,
+        30
+      ],
+      "reference": {
+        "width": 225,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_selected-phase-0.png",
+        "crop": [
+          227,
+          265,
+          231,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "7c385bba74b30618340fe2b3c90deb36b422233e77a54e1c22dff032d0752b32",
+        "backdrop_sha256": "0752acd6e5b0b7f024068b2be17ab7509e85bc5b4cfe4f60a262c089d74c783f",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "7c385bba74b30618340fe2b3c90deb36b422233e77a54e1c22dff032d0752b32",
+        "125": "85ef40f5be2aeceb2408b85e8d9b4cc6e2e20a57ce3b930ecabd639c7e6b4cc7",
+        "150": "13050b17041766008c9e82adc337333b943de774c8a02fbc694b89a1e29cd791",
+        "175": "0ce598d35e9f0e5bd42a4639f84e3a796f80d24574a4dcbf17ead40401bddaa4",
+        "200": "91b46fc0efc6cfd33abda1d3e729bf5f538146ea498759be7987e8ec00c0d6ef"
+      }
+    },
+    {
+      "id": "preferences_caret",
+      "name": "preferences_caret",
+      "cell_size": [
+        231,
+        30
+      ],
+      "reference": {
+        "width": 225,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_caret-phase-0.png",
+        "crop": [
+          227,
+          265,
+          231,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "c0722dab3b18610831b7b4cfd0188b6f30414debf0f54ee412735c9b1799470f",
+        "backdrop_sha256": "0752acd6e5b0b7f024068b2be17ab7509e85bc5b4cfe4f60a262c089d74c783f",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "c0722dab3b18610831b7b4cfd0188b6f30414debf0f54ee412735c9b1799470f",
+        "125": "5e3352abaa4f9d21b0b60b7318db850915c235e5ceb9a29d5e8243ac566777b2",
+        "150": "88ee84371dd486721cb7fefbfedb0aee738e0c620ccc1872992c03d519669b3b",
+        "175": "240c4147f9fa7f7f766500c4aed19c8eaa74b9cf9746ba932dd6a0603bfafab5",
+        "200": "45eb4be8c48fe0656b2f5cb800d9ca28ae2098db354d3619e82ee485f8e0d768"
+      }
+    },
+    {
+      "id": "preferences_wide_empty",
+      "name": "preferences_wide_empty",
+      "cell_size": [
+        261,
+        30
+      ],
+      "reference": {
+        "width": 255,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 0,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_wide_empty-phase-0.png",
+        "crop": [
+          227,
+          265,
+          261,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "caf8a82e553cb24e35c6dad7f261511c2e162038d7088c1e972b95782d0519e0",
+        "backdrop_sha256": "8f05cbd65131bb650f826b56fe5eb73d203145b6e2af33e45edb754cbc004cae",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "caf8a82e553cb24e35c6dad7f261511c2e162038d7088c1e972b95782d0519e0",
+        "125": "b57d46f37a546b2f836fef7322937a34bdd050c3c935c3487500f3db856cb5f8",
+        "150": "b9c2b975711e92f1bdd1f2727a70f3718f69b2a6ec9b259173db7963d507a153",
+        "175": "0fb247cb6db9861940e20ea3adb8d6db807019aa03b595619ef3d640746ebc4e",
+        "200": "c1cbb73de60c4d54abce96012ced10242c5a4665973cbc4e21f3a2cb2c4a9dba"
+      }
+    },
+    {
+      "id": "preferences_wide_echo",
+      "name": "preferences_wide_echo",
+      "cell_size": [
+        261,
+        30
+      ],
+      "reference": {
+        "width": 255,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_wide_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          261,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "c6641a06938bbde7280398901cf12845a34cee36b91e09fa528c978ad39cffe3",
+        "backdrop_sha256": "8f05cbd65131bb650f826b56fe5eb73d203145b6e2af33e45edb754cbc004cae",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "c6641a06938bbde7280398901cf12845a34cee36b91e09fa528c978ad39cffe3",
+        "125": "247abd76bc2879858c1dcb0d13cb30ad53914eba19749c3a730a315b1c22390c",
+        "150": "635455183dff7ceb64fa3cbaff0ea27cbc60ccb8d637cd46ec59445047e2fd35",
+        "175": "d231def50a9142709b8bba26d93c07781da7c031ccad27e0568060f3f42b2d58",
+        "200": "c222e396950e8f8b7e815baaaef2eca5afb3dd789dcb2d06798ec0a9a69acdb1"
+      }
+    },
+    {
+      "id": "preferences_wide_selected",
+      "name": "preferences_wide_selected",
+      "cell_size": [
+        261,
+        30
+      ],
+      "reference": {
+        "width": 255,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_wide_selected-phase-0.png",
+        "crop": [
+          227,
+          265,
+          261,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "8dc7e5aed5abf15c9cc957345170a03082db286124667ceccfab25a0ce0906d0",
+        "backdrop_sha256": "8f05cbd65131bb650f826b56fe5eb73d203145b6e2af33e45edb754cbc004cae",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "8dc7e5aed5abf15c9cc957345170a03082db286124667ceccfab25a0ce0906d0",
+        "125": "f34d5310dcfb7aaa2019334fe1af71eb36647866d6eb34beedc8af98f6ed700c",
+        "150": "4de6cf76c7ef04e609e173841a8a404d09ebe71f9ee6f68d9752ef9f6c43f87d",
+        "175": "670ee8dc33da53f9554c8d2af88cf15160643ad1710d56b7206484fbcef59f9e",
+        "200": "075155561fbcc1c61516a4e4de87f69f94f4a85344774533da67e6f51d5c855a"
+      }
+    },
+    {
+      "id": "preferences_wide_caret",
+      "name": "preferences_wide_caret",
+      "cell_size": [
+        261,
+        30
+      ],
+      "reference": {
+        "width": 255,
+        "height": 24,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": true,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "default_font": true,
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-preferences_wide_caret-phase-0.png",
+        "crop": [
+          227,
+          265,
+          261,
+          30
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "47aba359bef9d876c93072a3703f9acd2ec6d551d866441c1a1f07e9bb48d1f9",
+        "backdrop_sha256": "8f05cbd65131bb650f826b56fe5eb73d203145b6e2af33e45edb754cbc004cae",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "47aba359bef9d876c93072a3703f9acd2ec6d551d866441c1a1f07e9bb48d1f9",
+        "125": "7bb83f18de2ce560522e84a7b8686e928d57adb491e3ef26d188a77a73e5c6a1",
+        "150": "43f5f050a574a65e1d1eab19be50bcefa6d4e132d2f36eaa584c39964c25e6fb",
+        "175": "019d2d90a3300d278c7b0ee4ce9d19623e44ba38d2dfd9ecfca5df323dce7f73",
+        "200": "c31e2a01a7d1cbbfbcc8d8395f0e07cfc6aa3ec9d34d00bb7be7c4f5bfbaa682"
+      }
+    },
+    {
+      "id": "narrow_echo",
+      "name": "narrow_echo",
+      "cell_size": [
+        70,
+        28
+      ],
+      "reference": {
+        "width": 64,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 7,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-narrow_echo-phase-0.png",
+        "crop": [
+          227,
+          265,
+          70,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "4274c4deda1433567071533114615bdb3efc05eb09f6dcb0aefd4447af2690cd",
+        "backdrop_sha256": "66d78d073a31c8749ce9a05592a8548e7f77ae63bbaea0d6559725d9645c29ea",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "4274c4deda1433567071533114615bdb3efc05eb09f6dcb0aefd4447af2690cd",
+        "125": "7c30e32ab204606c74c0da3d552d367682a281b64841b2535f3a50c6ecf61343",
+        "150": "80e33f3d6583be29648e86e479ed52d6f8207349bd314111b50e557166b429d6",
+        "175": "fbae6de97b055d83bb6dcf43ec3847ae7d72c655e4de01686314c74c4d595c71",
+        "200": "9aa976aed875579a175d048b8ad68344fe7c0b02329ca26fd02af74f1c6eccc6"
+      }
+    },
+    {
+      "id": "colored_focus",
+      "name": "colored_focus",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 8,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-secure-field/frames/aqua-colored_focus-phase-0.png",
+        "crop": [
+          227,
+          265,
+          166,
+          28
+        ],
+        "provenance": "original Intel Tiger framebuffer",
+        "sha256": "1e5685d376ac66f7c9c8b43032ad83f1e2dbad0d4a2ac52e0deb0c91c6b766d6",
+        "backdrop_sha256": "27abd0109bb67e6594be3e0172282ac83ebf5ba118b4140e9eb7ac35fb00d74a",
+        "points": 13,
+        "edge": 0,
+        "align": 0,
+        "ink": 0,
+        "fill": -1
+      },
+      "expected_native_sha256": {
+        "100": "1e5685d376ac66f7c9c8b43032ad83f1e2dbad0d4a2ac52e0deb0c91c6b766d6",
+        "125": "11737f0349102d4cec70936e395fd8005c5f43d2766f3bd85480a611d7338efa",
+        "150": "92909641b4a004298fdfa1f21298730ed1f8cd6788997ade05d13c0dfff94de1",
+        "175": "a331da14009313351940809d97dbcd2e00976068a862aba07152d7bba7db9f28",
+        "200": "038a053fbd5d8692888fedd49b0f0c551d41ac943c3c5c679e8d3bed346f93f5"
+      }
+    },
+    {
+      "id": "cell_regular",
+      "name": "cell_regular",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "regular",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          132,
+          166,
+          28
+        ],
+        "sha256": "3070acf8ef779dfff4d08d10cc594d8c63c8bfd241a47074cc4e1046c931cc90",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "3070acf8ef779dfff4d08d10cc594d8c63c8bfd241a47074cc4e1046c931cc90",
+        "125": "5788d03cf43c835a63909082cb8169962210ae9f017759a9d5c648a879782796",
+        "150": "b148b710e7b4d3715ad0275edee63122a78f8959285a12dc129c696b862ebcb5",
+        "175": "a243779b98b9512957cd2bf6ab3bb1f32f91a539689470aa44924c3b46212e31",
+        "200": "9441e56a6d65de3e45180126fff95d2daed724d27e3a3fb0bfb3252aaedc3845"
+      }
+    },
+    {
+      "id": "cell_small",
+      "name": "cell_small",
+      "cell_size": [
+        166,
+        25
+      ],
+      "reference": {
+        "width": 160,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 11,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "small",
+        "host": "field",
+        "control_size": 1,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          187,
+          166,
+          25
+        ],
+        "sha256": "17c6443056a9b73ea8a4d863f820e3eff7511d1c41dab993029eadcd107bac8f",
+        "backdrop_sha256": "51f3b4b45b878dfff8442fe60608d7e264900d7890c4b49d4b9be31af24c847f"
+      },
+      "expected_native_sha256": {
+        "100": "17c6443056a9b73ea8a4d863f820e3eff7511d1c41dab993029eadcd107bac8f",
+        "125": "6c7eb85da18bcad5dc3f6d4d869675e144bb5d254be16c4b5cb29d15c64a4dc5",
+        "150": "ff9346527c2f646bdaa14f85f2e7d432e9594cb0ba1f8e73cbe0071a6d906eb7",
+        "175": "8a3d565ca6f2a260b5ab1cd5a21920cbe92f16a163f7ef42ca27199bb96d6d1d",
+        "200": "0bb37e17ba63aa3308b567a574c62f3d4793ee0b0cdbe63e5690d23fe14efcc1"
+      }
+    },
+    {
+      "id": "cell_small_selected",
+      "name": "cell_small_selected",
+      "cell_size": [
+        166,
+        25
+      ],
+      "reference": {
+        "width": 160,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 11,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "small",
+        "host": "field",
+        "control_size": 1,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-1.png",
+        "crop": [
+          154,
+          187,
+          166,
+          25
+        ],
+        "sha256": "0631aff1a42dd2c5c16d55eb67be6e1db7ed9e2aae4506205b63791732c7c911",
+        "backdrop_sha256": "51f3b4b45b878dfff8442fe60608d7e264900d7890c4b49d4b9be31af24c847f"
+      },
+      "expected_native_sha256": {
+        "100": "0631aff1a42dd2c5c16d55eb67be6e1db7ed9e2aae4506205b63791732c7c911",
+        "125": "e5cf40b404c322856aba6ace586f6b4a12ebc5c96a3878edd511d974a0e8bfaa",
+        "150": "409f54c355b3f7230a0a1a9f88e0f09fcc950d1dbd52fe7e6700ddd3ee992ade",
+        "175": "5e3dd6d99110d228046382a450e320c71d14f365971a198c3430f6c2eca3f587",
+        "200": "37539b46358effd95c09331d9278d6543be6ff7dbf8b3dd940104f9012dabf58"
+      }
+    },
+    {
+      "id": "cell_mini",
+      "name": "cell_mini",
+      "cell_size": [
+        166,
+        22
+      ],
+      "reference": {
+        "width": 160,
+        "height": 16,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 9,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "mini",
+        "host": "field",
+        "control_size": 2,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          242,
+          166,
+          22
+        ],
+        "sha256": "acacbb6e784c832b6e2341998243a08cbc4b61a730800aed382db767ff33ef9d",
+        "backdrop_sha256": "91f236b9cbcb6cfed5dccb6a1be85b7140b45c6f10400d3323ed1ff17a1a32af"
+      },
+      "expected_native_sha256": {
+        "100": "acacbb6e784c832b6e2341998243a08cbc4b61a730800aed382db767ff33ef9d",
+        "125": "c4bfc3d95f0ac7cbc18399594a0e89c005cdf7e5cb799846a2a5286fd155f920",
+        "150": "a52e26d26eb35b5dce8df566c6819547962b76ee63b51c88477136adbe479126",
+        "175": "55e834de2449d144c5c7c742cdbbba320948487d1885309e74e1bee7d530645f",
+        "200": "6dc75cc189ae85877c3920c95a4c8a0dcac6d0f2fa964617b940a2193f8e0eef"
+      }
+    },
+    {
+      "id": "cell_mini_selected",
+      "name": "cell_mini_selected",
+      "cell_size": [
+        166,
+        22
+      ],
+      "reference": {
+        "width": 160,
+        "height": 16,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 9,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "mini",
+        "host": "field",
+        "control_size": 2,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-2.png",
+        "crop": [
+          154,
+          242,
+          166,
+          22
+        ],
+        "sha256": "e58df55f1b5c9eef3aec63b4074aa84e05faabd348155306890a03ce69895a8d",
+        "backdrop_sha256": "91f236b9cbcb6cfed5dccb6a1be85b7140b45c6f10400d3323ed1ff17a1a32af"
+      },
+      "expected_native_sha256": {
+        "100": "e58df55f1b5c9eef3aec63b4074aa84e05faabd348155306890a03ce69895a8d",
+        "125": "a4a58af2d62b93077c5fde95082784ebe4ae40037b9a4249f945413c3343f602",
+        "150": "ac54967ad20cc558ffb2f45cacc7b4fef46441f2acc709e4916e12a5b6c8b6fe",
+        "175": "34ce5836fb8c5b459c0df5f45c16ee993a5507224152f84bcdd50fe3897b11d3",
+        "200": "406a1469cfd578aca03fa99eee1c7a92c9b18850f30144bc6c99f894f69edb4e"
+      }
+    },
+    {
+      "id": "cell_short_regular",
+      "name": "cell_short_regular",
+      "cell_size": [
+        166,
+        27
+      ],
+      "reference": {
+        "width": 160,
+        "height": 21,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "short_regular",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          297,
+          166,
+          27
+        ],
+        "sha256": "b17c33a9c229d820a424537899062ddf62361e3a1fab824b009fa0327bd4bfd5",
+        "backdrop_sha256": "aea98cc78960fcf40a7f4a8ea6319b7c5b20b0f7d44a1289c7b553bdd6989f1b"
+      },
+      "expected_native_sha256": {
+        "100": "b17c33a9c229d820a424537899062ddf62361e3a1fab824b009fa0327bd4bfd5",
+        "125": "dc6ad86ccfde6f63f0d78437e3757d5d6e81193ed14404ecaa469d1329a2bf77",
+        "150": "406ff483945fd3f9dce8d1c2d84aca5695fcbd4a26348c95dc92a4b7ac261e87",
+        "175": "b0c0b67895e5c8ac3b434c8b0dca7668c61339ccf70823ea9c66264f50ce339e",
+        "200": "8050e823d618d40e84f37edf5311f083101eb1f21468931039ae6c739552a750"
+      }
+    },
+    {
+      "id": "cell_short_small",
+      "name": "cell_short_small",
+      "cell_size": [
+        166,
+        24
+      ],
+      "reference": {
+        "width": 160,
+        "height": 18,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 11,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "short_small",
+        "host": "field",
+        "control_size": 1,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          352,
+          166,
+          24
+        ],
+        "sha256": "94c643300523caea8093b8b89d969755b56106af40fa2411a79e6c739133b7f3",
+        "backdrop_sha256": "38cdf4dbb0393acb50b840f30b6ab2fd616d845e03b6526bc2e20f4976a554ed"
+      },
+      "expected_native_sha256": {
+        "100": "94c643300523caea8093b8b89d969755b56106af40fa2411a79e6c739133b7f3",
+        "125": "a356f576166d75180057cb6e69d9ad10e4921dabe01aeef4bfbada0d10647a34",
+        "150": "8c925ddf72cb38d5828ab936e1dc033a89b800536ade1ac0fc2c1665a2eae7e6",
+        "175": "c712f9dc499baa52ee76d7b37701dc35a7c963a22ba3e314bf1d72b34521d418",
+        "200": "747608d04b8ee23f72cd3f556e3d7275d2d20c41363f7b6070665b3474587c3c"
+      }
+    },
+    {
+      "id": "cell_short_mini",
+      "name": "cell_short_mini",
+      "cell_size": [
+        166,
+        21
+      ],
+      "reference": {
+        "width": 160,
+        "height": 15,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 9,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "short_mini",
+        "host": "field",
+        "control_size": 2,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          407,
+          166,
+          21
+        ],
+        "sha256": "5c2e94529d7dd5d42158ff62dddd9d6660f0fdaf3aabdb417066e6f19a7b376d",
+        "backdrop_sha256": "568ef58a7411a5e34af3914593429b4b99b5f5079dc8e67cd57b9c8b6d37eea3"
+      },
+      "expected_native_sha256": {
+        "100": "5c2e94529d7dd5d42158ff62dddd9d6660f0fdaf3aabdb417066e6f19a7b376d",
+        "125": "ae4314a53850b81683752313ccd39e16542b4ab90bd32cacc87855478d843282",
+        "150": "a737b1081f17f676b0863e7fd6c85da238c5fc2a27e4b9c1c2fa74f88bf9e750",
+        "175": "fef2a3b5cef4c521d5382c15d456f97e4357d599918f3998e0fa3289c6d72747",
+        "200": "6ddc64cea8e4264921f6e71a60453652682b2892eaee8c662fe0a23c9a7f156f"
+      }
+    },
+    {
+      "id": "cell_rounded",
+      "name": "cell_rounded",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 1,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "rounded",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          132,
+          166,
+          28
+        ],
+        "sha256": "f82085ef43a3f8e4e293250e3d39354a8565f89e3d4f3c577016265107803f35",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "f82085ef43a3f8e4e293250e3d39354a8565f89e3d4f3c577016265107803f35",
+        "125": "02e1b63cba40dcaaf91ec78a3cbc929806520096d23bb30077c29780043fe1c6",
+        "150": "9a8a5d140840fad4695f5c5b7211653df1489f01535dc7f6dacf30040e04988f",
+        "175": "b378bb2a5a668c9dfba98f35c0ed6d35e185c4442a3d17d7694a45ae34332c40",
+        "200": "bdf2144877f45524a1ffecc48104110ab78bdac0192a33c7902b129431c53f29"
+      }
+    },
+    {
+      "id": "cell_rounded_selected",
+      "name": "cell_rounded_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 1,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "rounded",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-6.png",
+        "crop": [
+          372,
+          132,
+          166,
+          28
+        ],
+        "sha256": "6f372df4da488153839e8cd7ff6604152bcf7991e3aae2b06c0777e6bf48422d",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "6f372df4da488153839e8cd7ff6604152bcf7991e3aae2b06c0777e6bf48422d",
+        "125": "f05fe6032605e9905bd5c15cc6df27ebfcf058ccbfb85d703b0f0faf8dae8efb",
+        "150": "16bdd7915c5fbc548125c5438f813818157458b9f535248f390f709e713eefd1",
+        "175": "6c90f297f435d5df8b8a13fcf4e9e685d7bfb7c0458109017c972dc61cda6fe9",
+        "200": "6f548c2acb47617d45b1ece650013d3a2fb73da82e9e3ff279b56798d007bc5e"
+      }
+    },
+    {
+      "id": "cell_rounded_small",
+      "name": "cell_rounded_small",
+      "cell_size": [
+        166,
+        25
+      ],
+      "reference": {
+        "width": 160,
+        "height": 19,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 11,
+        "edge": 1,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "rounded_small",
+        "host": "field",
+        "control_size": 1,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          187,
+          166,
+          25
+        ],
+        "sha256": "e78f1fd56de9ac430f93bbc75f30a534b2612a77a75e11cd55e964d9dbef57a8",
+        "backdrop_sha256": "51f3b4b45b878dfff8442fe60608d7e264900d7890c4b49d4b9be31af24c847f"
+      },
+      "expected_native_sha256": {
+        "100": "e78f1fd56de9ac430f93bbc75f30a534b2612a77a75e11cd55e964d9dbef57a8",
+        "125": "8f3c0ef1254b911b875ca7e2401828765395b7217fcc2f121f1203b9f8b6b96d",
+        "150": "172e2fea7e03af4fc7243b7f26d4d9c8c2a684bfca5fbb2b71cbef07e9db5d32",
+        "175": "4a0b70eee3e2b903078a25c5d4f4ef59768e1ac38dafc7e69e449c4bbfbfe879",
+        "200": "ff3aca282833cbe0c7e624339eb20d04b91ea457a788fefc1a01b4d78092dde2"
+      }
+    },
+    {
+      "id": "cell_rounded_mini",
+      "name": "cell_rounded_mini",
+      "cell_size": [
+        166,
+        22
+      ],
+      "reference": {
+        "width": 160,
+        "height": 16,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 9,
+        "edge": 1,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "rounded_mini",
+        "host": "field",
+        "control_size": 2,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          242,
+          166,
+          22
+        ],
+        "sha256": "2e90c44aee37a4e12f5ae8451ad741c998aa71c8d6545773e0494c10eeb57185",
+        "backdrop_sha256": "91f236b9cbcb6cfed5dccb6a1be85b7140b45c6f10400d3323ed1ff17a1a32af"
+      },
+      "expected_native_sha256": {
+        "100": "2e90c44aee37a4e12f5ae8451ad741c998aa71c8d6545773e0494c10eeb57185",
+        "125": "2e0ddcb1c1c3bc5d2c822e12426ec49ff585f5268e3f3b5c06dca00dcbfb26e5",
+        "150": "e5a7ebc37d5a66d00dc7839802bc8b5718283ddc5803065dff52c7e6e517e97b",
+        "175": "f9d4eb548ccfe71783ff90cca7734e64ad731c8ebfa685388bd7df925e15e1cd",
+        "200": "7752b2ccba320464a7c41aab123e3f02f75ff84361a6a7c476984eb217e00264"
+      }
+    },
+    {
+      "id": "cell_rounded_mini_selected",
+      "name": "cell_rounded_mini_selected",
+      "cell_size": [
+        166,
+        22
+      ],
+      "reference": {
+        "width": 160,
+        "height": 16,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 9,
+        "edge": 1,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "rounded_mini",
+        "host": "field",
+        "control_size": 2,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-8.png",
+        "crop": [
+          372,
+          242,
+          166,
+          22
+        ],
+        "sha256": "6483088dc3499a77f262c3e52393c69b0784472df6f23be49c8092a1eefd7325",
+        "backdrop_sha256": "91f236b9cbcb6cfed5dccb6a1be85b7140b45c6f10400d3323ed1ff17a1a32af"
+      },
+      "expected_native_sha256": {
+        "100": "6483088dc3499a77f262c3e52393c69b0784472df6f23be49c8092a1eefd7325",
+        "125": "41d4ddac0fffd8ad4e94933b83d85e599bdb0323c78b0c912c37afdea33e3d07",
+        "150": "4fdf3ac871c1ea4b71923b3e6db7fc084ed86d7acadee105dd10f96eccd5fc9a",
+        "175": "78177641d3ab0e377c93cf9b9ccb15689e7ea7b087ea09a6f38a1474f9927d4c",
+        "200": "b370c7e1d0e0d157a009df21b55e4ec23f1a983dcf108b7fb824560cfe7cdb5e"
+      }
+    },
+    {
+      "id": "cell_line",
+      "name": "cell_line",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 2,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "line",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          297,
+          166,
+          28
+        ],
+        "sha256": "e947d3b1cc72e56a64cf580f20b7d44e9ba86afb41b95ea0928f75ae2c0b5ec9",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "e947d3b1cc72e56a64cf580f20b7d44e9ba86afb41b95ea0928f75ae2c0b5ec9",
+        "125": "9a4f5a3e10c41dd548b317b577a0ae33597885098ca5ed9e6f8b50e0557676c2",
+        "150": "05ed29bbc8d07ac821979be79bd32ce9ba4d3776dce28a65db0f7b2fe4e77232",
+        "175": "aa82ac484210975a1614d1023bc03c9440d416d4a006683b91a95cb6350e95e8",
+        "200": "4caed3509f86478ad732826e04b6a2022d66b14971ab2201875ea0179a39a964"
+      }
+    },
+    {
+      "id": "cell_line_selected",
+      "name": "cell_line_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 2,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "line",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-9.png",
+        "crop": [
+          372,
+          297,
+          166,
+          28
+        ],
+        "sha256": "c05befdc68f7bc8b9edf76087565eee5446e653c95c99d7d5cf48bcf2096dc91",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "c05befdc68f7bc8b9edf76087565eee5446e653c95c99d7d5cf48bcf2096dc91",
+        "125": "ed3b59f80eba6ea584f7536e3a80b64cc2c286f4a096daeaa2b33b4eb93ae6e0",
+        "150": "69e05a62207ae5de2f3597d5a880122e1ec37a325259770b1f5d48253d7b810f",
+        "175": "97ce8bcf3c91fcd37a1ba444f0fe603ff11173a6f78a12f70ff30c078c9b6ed1",
+        "200": "a755f3355f4acf03a990656dd915fe9dee91a080224bc9406d5046cfff55cc8d"
+      }
+    },
+    {
+      "id": "cell_opaque",
+      "name": "cell_opaque",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 3,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "opaque",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          352,
+          166,
+          28
+        ],
+        "sha256": "1b51ae7411be413be2784a9aacc1d6ae29bb060511df2654e50a0ff4590645df",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "1b51ae7411be413be2784a9aacc1d6ae29bb060511df2654e50a0ff4590645df",
+        "125": "73515879c8bfe19dfc87b5b9c80e182b487bd25a8be6aaa6c36b39db4bab3f68",
+        "150": "cf2f106f04931ac5f63f4b56d96c045c1cc7d04cd92a1fcf91315f79b55d8957",
+        "175": "81c3d17aefb31e2fc78ccb110cd48135f2cb25a93eb257ef80938c02b5cfe13a",
+        "200": "c3694433792f3ac96ffcd89867c5a8dcffed02aa28398494da304d14f764c77d"
+      }
+    },
+    {
+      "id": "cell_opaque_selected",
+      "name": "cell_opaque_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 3,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "opaque",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-10.png",
+        "crop": [
+          372,
+          352,
+          166,
+          28
+        ],
+        "sha256": "9762d3c27b9469c154c93aa45c0a35ec7034a28d278de6ad5b329ddf91be9ff9",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "9762d3c27b9469c154c93aa45c0a35ec7034a28d278de6ad5b329ddf91be9ff9",
+        "125": "054eac05e7d0850ba185fd8f6f9251f224e6664301fb6263abdde4ac4de56b4f",
+        "150": "fa9e381df8f7e9afd80627445d8d8c2c56ce6762d0dc4e249b12fbc8353ee44a",
+        "175": "d4aabb6439c865992475422bc318b7b705af29b01b2fa499227daf2aa26cbc1e",
+        "200": "c61cef6ccf4040454a9cc99277cb5741d04658de194dab90a6ab8a6add8b7139"
+      }
+    },
+    {
+      "id": "cell_clear",
+      "name": "cell_clear",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 4,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "clear",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          372,
+          407,
+          166,
+          28
+        ],
+        "sha256": "1e7aa99da9c076e5e3dc71d64967c074750645366432c914af7e89a17052db93",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "1e7aa99da9c076e5e3dc71d64967c074750645366432c914af7e89a17052db93",
+        "125": "ad26039a2d6f34cb80f3636aed05b171379bb9e78d99cdb573954ff6be35d834",
+        "150": "6731138336e21039b5e010247077a2fe54b5886661adc1d2ba2b6cad3ee008fe",
+        "175": "86001e0066ba3ade5be953f7ba6036cf8c189d5e6f56235db83a6d8850d86253",
+        "200": "b08f03868b9d3fa9b5025d2c3fd7d266e2c5fa61779a9849e2f1baf7b0fac6dc"
+      }
+    },
+    {
+      "id": "cell_clear_selected",
+      "name": "cell_clear_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 4,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "clear",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-11.png",
+        "crop": [
+          372,
+          407,
+          166,
+          28
+        ],
+        "sha256": "eb7e648b2a675e90e65b86b7e147f9f7deac042c8f93cec215979f6462dc53ab",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "eb7e648b2a675e90e65b86b7e147f9f7deac042c8f93cec215979f6462dc53ab",
+        "125": "693d69e7060e51ee8f1ff2746885877d223ee3f30bd7c64b3dbf4f82da8beebc",
+        "150": "3266c05c5b6eea635b90dcf0833508b6b9db86f74d3619935ecc2aafed6c1099",
+        "175": "6d7160727ddd539351a87e0cc9a1784b9f8e6156144ed040db7e9012bb80fcac",
+        "200": "14b51d50cc97f0f0c27fac56e3230350c41184504f9cbac44bb71aaa4e92f851"
+      }
+    },
+    {
+      "id": "cell_centered",
+      "name": "cell_centered",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 1,
+        "presentation": "centered",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          132,
+          166,
+          28
+        ],
+        "sha256": "aee308872970134eb871a78e4113a870ebe665ecb1e645b243e184c973f192d2",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "aee308872970134eb871a78e4113a870ebe665ecb1e645b243e184c973f192d2",
+        "125": "a7ebca9988a5fe6ffb1ab3061b2af2814b9142c177a82c77d4bf9c6b70c36794",
+        "150": "ac98bf1843aa579cb7edda4e97a8b079b49e9792a88e2b48361b28e97e861bbb",
+        "175": "cc5ce8f03f2f322d19e421dbb6d4caf5ed9cc5e631929055fd8b865e01f32ca5",
+        "200": "493196aa7d0caa0560a304a5fd697d9186f004b3465b82eae036e4e8e2c2a49f"
+      }
+    },
+    {
+      "id": "cell_centered_selected",
+      "name": "cell_centered_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 1,
+        "presentation": "centered",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-12.png",
+        "crop": [
+          590,
+          132,
+          166,
+          28
+        ],
+        "sha256": "f387e73465e4591348de1901953ce97b30b4e8d268d2c24708b4c12d97dfc737",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "f387e73465e4591348de1901953ce97b30b4e8d268d2c24708b4c12d97dfc737",
+        "125": "542791f810f3b134196b97288e4b5805d72f66571e03bb9bdc55132d0a73274f",
+        "150": "05d4081218185a6fecb7dfa240c28be0743a49127f3dbfaeb88d75192d8f99f2",
+        "175": "196285c5cdd62c919cca360b50456c1148aea882d5ee225760cae39ede2d778e",
+        "200": "2721433cfd8dac4594dfd8d6902c4aff2d38a77c286b647dc1145b111ef3400f"
+      }
+    },
+    {
+      "id": "cell_trailing",
+      "name": "cell_trailing",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 2,
+        "presentation": "trailing",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          187,
+          166,
+          28
+        ],
+        "sha256": "02ac978faa6805a2a1d4af9775a32ac8a2374f0cac78187a6d9a985a85c74721",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "02ac978faa6805a2a1d4af9775a32ac8a2374f0cac78187a6d9a985a85c74721",
+        "125": "0795f3ec7027c407bcd1744908ffcaae3d319d5cc442e3463e62bd8558f01467",
+        "150": "619a2315d0055d21a2f9cdf7c66f45865d8f611a83f7a2f4d86fc6845733fbda",
+        "175": "2e18a97372b2ea53f80cfa96c45e81e801d18386bb913c64cb2b37205b35e786",
+        "200": "2cb0cb05c35f763c33afc6f4791b6deb7e478a9cbc8de17fe3969c43e0c4b30a"
+      }
+    },
+    {
+      "id": "cell_trailing_selected",
+      "name": "cell_trailing_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 2,
+        "presentation": "trailing",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-13.png",
+        "crop": [
+          590,
+          187,
+          166,
+          28
+        ],
+        "sha256": "460bf4cb0f55ef7d882c162c9d13d618b3b25a9e645d3e6ff109ea5028dd0df9",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "460bf4cb0f55ef7d882c162c9d13d618b3b25a9e645d3e6ff109ea5028dd0df9",
+        "125": "853191f66e857672f3d2f25fad0d83207b000736bc38c04c017c19326676e4a5",
+        "150": "cd0393a5c66e3907066141d57cf26c724fef8f25d4b3b0dcff334dc0faaf922c",
+        "175": "4d09e219bd5491e0a3faa137e412c2924fb779ba656f6edf5b9ef3510cc81b49",
+        "200": "a49fb869280eec32ad601f0d7508624079a2cc4aea82567849aa7c94aff08b4a"
+      }
+    },
+    {
+      "id": "cell_ink",
+      "name": "cell_ink",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 3368601,
+        "fill": -1,
+        "align": 0,
+        "presentation": "ink",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          242,
+          166,
+          28
+        ],
+        "sha256": "ce0c2d3486e72b9a2c099bce6ed6d974446942e0a068a60407126f5835c82500",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "ce0c2d3486e72b9a2c099bce6ed6d974446942e0a068a60407126f5835c82500",
+        "125": "d9552fc1831d648acb213b71fab67c4ed5f7ba197eea08f96471cfc7efcc3eed",
+        "150": "dcb6dfd6b1755905490d4122eeb8701911bdd99d231542f9486c98c118e396aa",
+        "175": "01326864aaf711192eeb337cfceed971978d1b324b56f26bc5a1824cb3baa7f6",
+        "200": "9207ec74e74233318f48572c2eb8c127caa602c6c3db1a7ba33699a154981e5c"
+      }
+    },
+    {
+      "id": "cell_ink_selected",
+      "name": "cell_ink_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 3368601,
+        "fill": -1,
+        "align": 0,
+        "presentation": "ink",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-14.png",
+        "crop": [
+          590,
+          242,
+          166,
+          28
+        ],
+        "sha256": "a584e16d3dc2a36600e0d1a8b26a2db41fa85f799f9f97ad629d449bb8b1df18",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "a584e16d3dc2a36600e0d1a8b26a2db41fa85f799f9f97ad629d449bb8b1df18",
+        "125": "9126e13acfe94276912c0639d8d0cf0ef25590de51d5f97e5150c0af6ba97684",
+        "150": "dc4dd91e71d4e755afc82bc5d2e6cd95e1b7633e8feddaf9ad45c0ccd0d50e78",
+        "175": "1da77c619f586db911c99aad307008e3999c43b486ffef0ccecd16977f01d260",
+        "200": "56e79ce12c8725e383a1b762e1ede5009877f3f3382277c3d7f0af1b391d6028"
+      }
+    },
+    {
+      "id": "cell_paper",
+      "name": "cell_paper",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": 13408614,
+        "align": 0,
+        "presentation": "paper",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          297,
+          166,
+          28
+        ],
+        "sha256": "582a68b99faf666c3d782e7e0dd561af8394e357737dfc7dd726b8a335fc2f12",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "582a68b99faf666c3d782e7e0dd561af8394e357737dfc7dd726b8a335fc2f12",
+        "125": "43ec4db21d3027ac0c1c147a1189e261d511883552b244ee56317e285eeb2194",
+        "150": "898cb747e80a5ffdf53f94bc168cb6af924a49bf696e7e370ba5d121c76dd4e7",
+        "175": "84ad621c3f1224efcf608751d3f02803f335b72a6a35a10312133df327d7039a",
+        "200": "ec27ee1d0a34f8c37e79b043fd5829487145e96bdd3ccad5da8e44a6e8d2d1fe"
+      }
+    },
+    {
+      "id": "cell_paper_selected",
+      "name": "cell_paper_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": 13408614,
+        "align": 0,
+        "presentation": "paper",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-15.png",
+        "crop": [
+          590,
+          297,
+          166,
+          28
+        ],
+        "sha256": "185848e0d04de043853d2e43a71f74f0c64b74d1628dc2e13a13738f9d6e841e",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "185848e0d04de043853d2e43a71f74f0c64b74d1628dc2e13a13738f9d6e841e",
+        "125": "05bffbb74fd3fafcab0826156fe3fec75eac0f1ea9e0851626ef1a6c423950ed",
+        "150": "60048cbae20324e4dfa5b70cb9655c96f28b4a24afe6c4c610e6187b48bf587b",
+        "175": "32badcecf7e8421fd55377f45057edf9ac18f074f9d5da2311439542eae5e423",
+        "200": "e0ac8581798ce7dada05dea31e9ecfbbff33997ede89b6eb850092c4d8227489"
+      }
+    },
+    {
+      "id": "cell_display",
+      "name": "cell_display",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 17,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "display",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          352,
+          166,
+          28
+        ],
+        "sha256": "42b877ed621b610483af58cd3ac1f2f78e20816a4d3d260c86f44468b3c6b7c8",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "42b877ed621b610483af58cd3ac1f2f78e20816a4d3d260c86f44468b3c6b7c8",
+        "125": "716300731e0661ab96c325d4c01a2e9b05fa0e4c2ad6274ddf95cdf272ea024f",
+        "150": "c10fd0dd5abd396d4329bac64aa813325381e719b73a2bb4ca7538a200062c5e",
+        "175": "ce4c546471200ef35118615389a00503a426da6dd0ba24013b1d545bd5444807",
+        "200": "3025da3b2cadca9d91ee9d920cf5c86028b3c4731a5106d4fcbc7d855dd35a5f"
+      }
+    },
+    {
+      "id": "cell_display_selected",
+      "name": "cell_display_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 17,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "display",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-16.png",
+        "crop": [
+          590,
+          352,
+          166,
+          28
+        ],
+        "sha256": "d537fcd48e0bc9e682156feb4dfa7d8b71d0147f7e6b047a5ce1bb94b926b783",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "d537fcd48e0bc9e682156feb4dfa7d8b71d0147f7e6b047a5ce1bb94b926b783",
+        "125": "28045c2d30ee7d9987e4eb459f06f45881b858536fdc9a48151e4ff942fcbc62",
+        "150": "7da27ab2fbdc0d6fdf092d922d09e184adbec3767f32c6e723362afb10e9c702",
+        "175": "113aa57d7640e4f513bac56081968f0c3dab1f67f4da9bc96040feaebbb4d255",
+        "200": "3e39726ef74f7c51198ff729a48cb3cf7f89a42d8c35cbf27d937cd55da77681"
+      }
+    },
+    {
+      "id": "cell_tall",
+      "name": "cell_tall",
+      "cell_size": [
+        166,
+        38
+      ],
+      "reference": {
+        "width": 160,
+        "height": 32,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 17,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "tall",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          590,
+          407,
+          166,
+          38
+        ],
+        "sha256": "b40171cdb0d1aa928f90621593c9959fa8956a316dbfbd43662c9f3c35daafff",
+        "backdrop_sha256": "2b859f777a06ff87322a2eb243e73b66c64a80542cd231a39ca1de3eb89c2fb2"
+      },
+      "expected_native_sha256": {
+        "100": "b40171cdb0d1aa928f90621593c9959fa8956a316dbfbd43662c9f3c35daafff",
+        "125": "b24f9e45371aca794fb7ecf72c7e3dd062b88c20925309d53fa6786257ac4e28",
+        "150": "3d18b2938e4873f39974ac052438b87e22e2043644bf06cc301b0d87a8a1e0d2",
+        "175": "a4aa3470a57ed4c4f02d907ea0bf724e43e686d91b203ab3c14e5fb5e81f603a",
+        "200": "4a73188c007d37e38d8512af4b345e38bb18c7548ca33dd2f59db67ddd2a36b9"
+      }
+    },
+    {
+      "id": "cell_tall_selected",
+      "name": "cell_tall_selected",
+      "cell_size": [
+        166,
+        38
+      ],
+      "reference": {
+        "width": 160,
+        "height": 32,
+        "enabled": true,
+        "editable": true,
+        "focused": true,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 17,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "tall",
+        "host": "field",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/selected-17.png",
+        "crop": [
+          590,
+          407,
+          166,
+          38
+        ],
+        "sha256": "7da6e3fbbd3600af12a9b74c70a1318ee2ac38166ffcdc0a17347601f866d185",
+        "backdrop_sha256": "2b859f777a06ff87322a2eb243e73b66c64a80542cd231a39ca1de3eb89c2fb2"
+      },
+      "expected_native_sha256": {
+        "100": "7da6e3fbbd3600af12a9b74c70a1318ee2ac38166ffcdc0a17347601f866d185",
+        "125": "4ccae0384d8e3fc339887ac523911586d65ce0b89278e3093541b6798ba591b0",
+        "150": "ed39f7e92c995615d7e905e556a8bb99cd922cf4b312fcdedb65d710aac9852f",
+        "175": "de081230e1d18a28ecd86b9179888a7ed35a99262fcbeb1b7d95168ba2bffcad",
+        "200": "f1cd5ebe9b1a03a2a90f327d3926daa766ae1c62d2baa3b9193a4a0c3e946d4e"
+      }
+    },
+    {
+      "id": "cell_direct",
+      "name": "cell_direct",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": false,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "direct",
+        "host": "control",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/all-idle.png",
+        "crop": [
+          154,
+          490,
+          166,
+          28
+        ],
+        "sha256": "3070acf8ef779dfff4d08d10cc594d8c63c8bfd241a47074cc4e1046c931cc90",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "3070acf8ef779dfff4d08d10cc594d8c63c8bfd241a47074cc4e1046c931cc90",
+        "125": "5788d03cf43c835a63909082cb8169962210ae9f017759a9d5c648a879782796",
+        "150": "b148b710e7b4d3715ad0275edee63122a78f8959285a12dc129c696b862ebcb5",
+        "175": "a243779b98b9512957cd2bf6ab3bb1f32f91a539689470aa44924c3b46212e31",
+        "200": "9441e56a6d65de3e45180126fff95d2daed724d27e3a3fb0bfb3252aaedc3845"
+      }
+    },
+    {
+      "id": "cell_direct_selected",
+      "name": "cell_direct_selected",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "width": 160,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "focused": false,
+        "graphite": false,
+        "active": true,
+        "selected": true,
+        "caret": false,
+        "count": 5,
+        "echo": true,
+        "scroll": 0,
+        "caps_x": -1,
+        "caps_key": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "points": 13,
+        "edge": 0,
+        "ink": 0,
+        "fill": -1,
+        "align": 0,
+        "presentation": "direct",
+        "host": "control",
+        "control_size": 0,
+        "source": "Intel AppKit 8H1619 native host and style replay",
+        "path": ".aqua-tab-input/stock-secure-field/hosts/direct-selected.png",
+        "crop": [
+          154,
+          490,
+          166,
+          28
+        ],
+        "sha256": "389bb6294538a95645f40a46355a1e3242555263af72eab217f174d2889f076a",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296"
+      },
+      "expected_native_sha256": {
+        "100": "389bb6294538a95645f40a46355a1e3242555263af72eab217f174d2889f076a",
+        "125": "fbf0f9a9622b78d1abfe8368e194d0b7e42d2a9aaf189a69e539420af2958e5b",
+        "150": "41d9cfb808cb5ef2fe4dacdbbc29778cfd50eb83d4eb65fe5a82133e1b9db314",
+        "175": "15975c77c0b221d7a10a3c89c7ecd6fad77644e8b9cf4bc48affddac7c15e822",
+        "200": "b4f8ec54ad3247d3b261fb5a4845986b58dfe1429e32b48345422355f2d38344"
+      }
+    }
+  ],
+  "private_fixture_inputs": [
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/Password.nib/keyedobjects.nib",
+      "destination": "private-reference/Password.nib/keyedobjects.nib",
+      "sha256": "fb2eee53e6052d9e43fecfb25eb8bac73815929de7cfa5715fc7f7ebacf92ca0"
+    },
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/Password.nib/classes.nib",
+      "destination": "private-reference/Password.nib/classes.nib",
+      "sha256": "32e74ee80858fad8810e6b6a544f7ec93509c21e6b7d1849b4dc069acc372827"
+    },
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/Password.nib/info.nib",
+      "destination": "private-reference/Password.nib/info.nib",
+      "sha256": "955d8a63587906923e71eb223505458f4e9187b77c563cb2abfde14bc586150c"
+    },
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/PasswordView.nib/keyedobjects.nib",
+      "destination": "private-reference/PasswordView.nib/keyedobjects.nib",
+      "sha256": "d7bcca9fd887822ea355c2f5e7198f95c96cab11a946bfeb125fbd44d481f38c"
+    },
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/PasswordView.nib/classes.nib",
+      "destination": "private-reference/PasswordView.nib/classes.nib",
+      "sha256": "35b33ff72e390d7f16af2c5f1e83071466044a9a01801843051cdc81b7347502"
+    },
+    {
+      "path": ".build/tiger/reference/.aqua-tab-input/stock-secure-field/archives/PasswordView.nib/info.nib",
+      "destination": "private-reference/PasswordView.nib/info.nib",
+      "sha256": "1d5870effab5cc749c155567baa1c1f5c925ea9cecf45018297d12e9ba075481"
+    }
+  ]
+}

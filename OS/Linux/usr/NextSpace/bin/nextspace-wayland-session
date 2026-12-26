@@ -4,6 +4,9 @@ set -eu
 bindir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 export PATH="$bindir:${PATH:-/usr/local/bin:/usr/bin:/bin}" XDG_SESSION_CLASS=user
 unset GREETD_SOCK
+if [ -z "${NEXTSPACE_XWAYLAND:-}" ] && command -v Xwayland >/dev/null 2>&1; then
+  export NEXTSPACE_XWAYLAND=1
+fi
 if [ -r "$bindir/../lib/nextspace-scrollbars/session.sh" ]; then
   . "$bindir/../lib/nextspace-scrollbars/session.sh"
 fi
@@ -17,6 +20,9 @@ if [ "${NEXTSPACE_NATIVE_UI:-on}" != off ] && [ -x "$bindir/nextspace-native-ui-
 fi
 if [ "${NEXTSPACE_TOSHY:-off}" = on ] && [ -x "$bindir/nextspace-toshy" ]; then
   set -- --shortcut-mapper "$bindir/nextspace-toshy" "$@"
+fi
+if [ -x /usr/bin/fcitx5 ] && [ -x "$bindir/nextspace-input-method" ]; then
+  set -- --input-method "$bindir/nextspace-input-method" "$@"
 fi
 if [ -x /usr/libexec/polkit-mate-authentication-agent-1 ]; then
   set -- --authentication-agent /usr/libexec/polkit-mate-authentication-agent-1 "$@"

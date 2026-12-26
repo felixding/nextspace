@@ -1,0 +1,93 @@
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -46,8 +46,12 @@
+ // class variables
+ //
+ static id buttonCellClass = nil;
+ 
++@interface NSButton (NXTFocusDamage)
++- (void) _nxsInvalidateExteriorFocus;
++@end
++
+ @interface GSTheme (NXTThemePushButton)
+ - (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
+ - (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
+ - (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
+@@ -153,8 +157,9 @@
+ - (void) setState: (NSInteger)value
+ {
+   [_cell setState: value];
+   [self setNeedsDisplay: YES];
++  if ([_cell showsFirstResponder]) [self _nxsInvalidateExteriorFocus];
+ }
+ 
+ /** <p>Returns the NSButtonCell's state.</p>
+    <p>See Also: -setState: [NSButtonCell-state]</p> 
+@@ -180,8 +185,9 @@
+ - (void)setNextState
+ {
+   [_cell setNextState];
+   [self setNeedsDisplay: YES];
++  if ([_cell showsFirstResponder]) [self _nxsInvalidateExteriorFocus];
+ }
+ 
+ /** <p>Gets the NSButtonCell's <var>delay</var> and the <var>interval</var>
+     parameters used when NSButton sends continouly action messages.
+@@ -511,8 +517,27 @@
+ {
+   [_cell setShowsFirstResponder: NO];
+   [self setNeedsDisplay: YES];
+   [self _nxsInvalidateExteriorFocus];
++}
++
++- (void) performClick: (id)sender
++{
++  RETAIN(self);
++  @try
++    {
++      [super performClick: sender];
++    }
++  @finally
++    {
++      if ([_cell showsFirstResponder] && [[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++        {
++          [self _nxsInvalidateExteriorFocus];
++          [[self superview] displayIfNeeded];
++          [[self window] flushWindow];
++        }
++      RELEASE(self);
++    }
+ }
+ 
+ - (void) mouseDown: (NSEvent *)event
+ {
+@@ -546,9 +571,28 @@
+             }
+           return;
+         }
+     }
+-  [super mouseDown: event];
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++    {
++      RETAIN(self);
++      @try
++        {
++          [super mouseDown: event];
++        }
++      @finally
++        {
++          if ([_cell showsFirstResponder])
++            {
++              [self _nxsInvalidateExteriorFocus];
++              [[self superview] displayIfNeeded];
++              [[self window] flushWindow];
++            }
++          RELEASE(self);
++        }
++    }
++  else
++    [super mouseDown: event];
+ }
+ 
+ /* The themed ordinary button exposes its cell menu and native accessibility
+  * through the same public button routes used by real applications. */

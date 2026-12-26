@@ -1,0 +1,6 @@
+{
+  "prefix": "clock_ink",
+  "circle": [60.6, 59.6, 55.5],
+  "training_reference_sha256": "bdb3dcaaf9cb9960c0a0def8fcb6787e3470c1eec3480b6afe08099ef13fb823",
+  "seed": 8405
+}

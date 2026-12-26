@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <drm_fourcc.h>
 #include <fcntl.h>
+#include <math.h>
 #include <netinet/in.h>
 #include <signal.h>
 #include <string.h>
@@ -16,6 +17,7 @@
 #include <sys/un.h>
 #include <wlr/types/wlr_fractional_scale_v1.h>
 #include <wlr/types/wlr_viewporter.h>
+#include <wlr/types/wlr_alpha_modifier_v1.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
 #include <wlr/types/wlr_xdg_foreign_registry.h>
@@ -28,6 +30,7 @@
 #include <wlr/types/wlr_linux_dmabuf_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 #include "nextspace-geometry.h"
+#include "../../../Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h"
 #include "nextspace-application-v1-server-protocol.h"
 #include "nextspace-shell-v1-server-protocol.h"
 #include "appmenu-server-protocol.h"
@@ -52,10 +55,12 @@
 #include <wlr/render/swapchain.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_cursor.h>
+#include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_keyboard.h>
+#include <wlr/types/wlr_keyboard_shortcuts_inhibit_v1.h>
 #include <wlr/types/wlr_output.h>
 #include "output-gamma.h"
 #include <wlr/types/wlr_output_layout.h>
@@ -73,6 +78,9 @@
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/log.h>
+#include <wlr/xwayland/server.h>
+#include <wlr/xwayland/shell.h>
+#include <wlr/xwayland/xwayland.h>
 #include <xkbcommon/xkbcommon.h>
 
 /* For brevity's sake, struct members are annotated where they are used. */
@@ -80,6 +88,10 @@ enum nextspace_cursor_mode {
 	NEXTSPACE_CURSOR_PASSTHROUGH,
 	NEXTSPACE_CURSOR_MOVE,
 	NEXTSPACE_CURSOR_RESIZE,
+};
+
+struct trackpad_settings {
+  uint32_t tracking, scrolling, options;
 };
 
 enum { DECORATION_BORDER_WIDTH = NS_FRAME_BORDER_WIDTH, DECORATION_TITLE_HEIGHT = NS_FRAME_TITLE_HEIGHT,
@@ -170,6 +182,8 @@ struct nextspace_server {
   struct wl_listener shell_client_destroy;
   struct wl_client *shortcut_client;
   struct wl_listener shortcut_client_destroy, shortcut_focus;
+  struct wlr_keyboard_shortcuts_inhibit_manager_v1 *shortcut_inhibit_manager;
+  struct wl_listener new_shortcut_inhibitor, shortcut_inhibit_focus;
   struct wlr_foreign_toplevel_manager_v1 *shortcut_manager;
   struct wlr_foreign_toplevel_handle_v1 *shortcut_handle;
   struct nextspace_toplevel *shortcut_view;
@@ -194,15 +208,25 @@ struct nextspace_server {
   struct xkb_keymap *input_keymap;
   char *input_model, *input_layout, *input_variant, *input_options;
   unsigned input_delay, input_rate;
-  uint32_t shortcuts[18][2];
+  uint32_t shortcuts[NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_TOOLBAR + 1][2];
   struct nextspace_switcher *switcher;
   GPtrArray *running_apps;
   struct running_application *active_application;
   bool switcher_click, switcher_solid_background;
   bool input_numlock;
   double pointer_speed;
+  uint32_t wheel_speed, mouse_buttons;
+  bool primary_right, gesture_primary_right;
   uint32_t pointer_profile;
   struct wl_list pointers;
+  struct trackpad_settings trackpad;
+  struct wlr_pointer_gestures_v1 *pointer_gestures;
+  struct wl_listener swipe_begin, swipe_update, swipe_end, pinch_begin, pinch_update, pinch_end;
+  struct wlr_pointer *gesture_pointer;
+  struct wlr_surface *gesture_surface;
+  uint32_t gesture_options, gesture_fingers;
+  double swipe_x, swipe_y;
+  bool gesture_pinch;
   struct wl_listener request_start_drag, drag_icon_destroy, drag_icon_commit;
   struct wlr_scene_tree *drag_icon;
   struct nextspace_drag_context *drag_context;
@@ -225,6 +249,13 @@ struct nextspace_server {
 	struct wlr_scene_output_layout *scene_layout;
 
 	struct wlr_xdg_shell *xdg_shell;
+  struct wlr_xwayland *xwayland;
+  struct wl_listener xwayland_new_surface, xwayland_ready;
+  struct wl_event_source *xwayland_output_idle;
+  bool xwayland_published;
+  struct wl_list xwayland_windows;
+  xcb_atom_t x11_menu_service, x11_menu_path, x11_frame_extents, x11_scale_atom;
+  unsigned x11_scale120;
   struct wl_listener new_decoration;
   struct wlr_server_decoration_manager *legacy_decorations;
   struct nextspace_toplevel *decoration_pressed;
@@ -253,6 +284,8 @@ struct nextspace_server {
 	struct wl_list popups;
   struct wl_list layers;
   struct wl_list shadow_buffers;
+  struct wl_list translucent_surfaces;
+  bool exact_translucency;
 
 	struct wlr_cursor *cursor;
 	struct wlr_xcursor_manager *cursor_mgr;
@@ -399,6 +432,8 @@ struct nextspace_toplevel {
 	struct wl_list link;
 	struct nextspace_server *server;
 	struct wlr_xdg_toplevel *xdg_toplevel;
+  struct wlr_xwayland_surface *xsurface;
+  char *x11_menu_service, *x11_menu_path;
 	struct wlr_scene_tree *scene_tree;
 	struct wl_listener map;
 	struct wl_listener unmap;
@@ -408,6 +443,20 @@ struct nextspace_toplevel {
 	struct wl_listener request_resize;
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
+};
+
+struct nextspace_translucent_surface {
+  struct wl_list link;
+  struct wl_listener destroy;
+  struct wlr_surface *surface;
+  unsigned radius, opacity, threshold;
+  int offset;
+  bool rectangular;
+  uint32_t sequence;
+  uint8_t *mask;
+  NXTTigerFadeSpan *fade_spans;
+  bool mask_is_faded;
+  int mask_width, mask_height;
 };
 
 struct nextspace_popup {
@@ -433,6 +482,8 @@ struct nextspace_keyboard {
 };
 
 static void outputs_changed(struct nextspace_server *server);
+static void xwayland_work_area(struct nextspace_server *server);
+static void xwayland_update_popups(struct nextspace_server *server);
 static void session_lock_layout_changed(struct nextspace_server *server);
 static void session_lock_request(struct nextspace_server *server, bool notify);
 static void session_lock_prepare_for_sleep(struct nextspace_server *server);
@@ -474,6 +525,7 @@ static void shell_publish_windows(struct nextspace_server *server, bool changed)
 static void policy_update_popups(struct nextspace_server *server);
 static struct wlr_scene_tree *policy_layer(struct nextspace_server *server, int level);
 static void policy_set_level(struct nextspace_toplevel *view, int level);
+static struct nextspace_toplevel *policy_parent(struct nextspace_toplevel *view);
 static void policy_order(struct nextspace_toplevel *view, bool above, struct nextspace_toplevel *relative);
 static void policy_set_minimized(struct nextspace_toplevel *view, bool minimized);
 static void policy_set_shaded(struct nextspace_toplevel *view, bool shaded);
@@ -525,9 +577,57 @@ static bool decoration_visible(struct nextspace_toplevel *view) {
   return view->server_decorated && !view->fullscreen;
 }
 
-/* Native Wayland window policy. */
 static struct wlr_surface *view_surface(struct nextspace_toplevel *view) {
-  return view->xdg_toplevel->base->surface;
+  return view->xsurface ? view->xsurface->surface : view->xdg_toplevel->base->surface;
+}
+static double xwayland_density(struct nextspace_server *server)
+{
+  return server->x11_scale120 ? server->x11_scale120/120.0 : 1.0;
+}
+static int xwayland_logical(struct nextspace_server *server,int pixels)
+{
+  return lround(pixels/xwayland_density(server));
+}
+static int xwayland_device(struct nextspace_server *server,int logical)
+{
+  return lround(logical*xwayland_density(server));
+}
+
+static struct wlr_box view_content_geometry(struct nextspace_toplevel *view) {
+  if (!view->xsurface) return view->xdg_toplevel->base->geometry;
+  struct wlr_surface *surface = view_surface(view);
+  if (surface && surface->current.width > 0 && surface->current.height > 0)
+    return (struct wlr_box){.width = xwayland_logical(view->server,surface->current.width),
+      .height = xwayland_logical(view->server,surface->current.height)};
+  return (struct wlr_box){.width = xwayland_logical(view->server,view->xsurface->width),
+    .height = xwayland_logical(view->server,view->xsurface->height)};
+}
+
+struct view_size_limits { int min_width, min_height, max_width, max_height; };
+static struct view_size_limits view_size_limits(struct nextspace_toplevel *view)
+{
+  if (!view->xsurface) {
+    const struct wlr_xdg_toplevel_state *state = &view->xdg_toplevel->current;
+    return (struct view_size_limits){state->min_width, state->min_height, state->max_width, state->max_height};
+  }
+  struct view_size_limits limits = {0};
+  const xcb_size_hints_t *hints = view->xsurface->size_hints;
+  if (!hints) return limits;
+  if (hints->flags & XCB_ICCCM_SIZE_HINT_P_MIN_SIZE) {
+    limits.min_width = xwayland_logical(view->server,hints->min_width);
+    limits.min_height = xwayland_logical(view->server,hints->min_height);
+  }
+  if (hints->flags & XCB_ICCCM_SIZE_HINT_P_MAX_SIZE) {
+    limits.max_width = xwayland_logical(view->server,hints->max_width);
+    limits.max_height = xwayland_logical(view->server,hints->max_height);
+  }
+  return limits;
+}
+
+static void view_close(struct nextspace_toplevel *view)
+{
+  if (view->xsurface) wlr_xwayland_surface_close(view->xsurface);
+  else wlr_xdg_toplevel_send_close(view->xdg_toplevel);
 }
 static struct nextspace_toplevel *view_for_surface(struct nextspace_server *server, struct wlr_surface *surface) {
   if (!surface) return NULL;
@@ -546,20 +646,21 @@ static struct nextspace_toplevel *view_for_surface(struct nextspace_server *serv
   return NULL;
 }
 static const char *view_title(struct nextspace_toplevel *view) {
-  return view->xdg_toplevel->title;
+  return view->xsurface ? view->xsurface->title : view->xdg_toplevel->title;
 }
 static const char *view_app_id(struct nextspace_toplevel *view) {
-  const char *name = view->xdg_toplevel->app_id;
+  const char *name = view->xsurface ? view->xsurface->class : view->xdg_toplevel->app_id;
   return name ? name : "";
 }
 #include "shortcut-context.h"
 static pid_t view_pid(struct nextspace_toplevel *view) {
+  if (view->xsurface) return view->xsurface->pid;
   pid_t pid = 0;
   wl_client_get_credentials(wl_resource_get_client(view_surface(view)->resource), &pid, NULL, NULL);
   return pid;
 }
 static void view_geometry(struct nextspace_toplevel *view, struct wlr_box *box) {
-  *box = view->xdg_toplevel->base->geometry;
+  *box = view_content_geometry(view);
   if (view->dock_tile_size) {
     *box = (struct wlr_box){0, 0, view->dock_tile_size, view->dock_tile_size};
   } else if (decoration_visible(view)) {
@@ -568,8 +669,23 @@ static void view_geometry(struct nextspace_toplevel *view, struct wlr_box *box) 
     box->height += ns_frame_vertical(view->frame);
   }
 }
+static void xwayland_configure_view(struct nextspace_toplevel *view, int width, int height)
+{
+  struct wlr_xwayland_surface *xs = view->xsurface;
+  const int lx = view->scene_tree->node.x + (decoration_visible(view) ? view->frame.left : 0);
+  const int ly = view->scene_tree->node.y + (decoration_visible(view) ? view->frame.top : 0);
+  const int x=xwayland_device(view->server,lx), y=xwayland_device(view->server,ly);
+  width=xwayland_device(view->server,lx+width)-x;
+  height=xwayland_device(view->server,ly+height)-y;
+  if (x == xs->x && y == xs->y && width == xs->width && height == xs->height) return;
+  wlr_xwayland_surface_configure(xs, x, y, width, height);
+}
 static void view_move(struct nextspace_toplevel *view, int x, int y) {
   wlr_scene_node_set_position(&view->scene_tree->node, x, y);
+  if (view->xsurface) {
+    struct wlr_box content=view_content_geometry(view);
+    xwayland_configure_view(view,content.width,content.height);
+  }
   decoration_update(view);
   policy_update_popups(view->server);
   application_position(view);
@@ -582,7 +698,19 @@ static uint32_t view_resize(struct nextspace_toplevel *view, int width, int heig
     if (width) width = width > horizontal ? width - horizontal : 1;
     if (height) height = height > vertical ? height - vertical : 1;
   }
-  return wlr_xdg_toplevel_set_size(view->xdg_toplevel, width, height);
+  if (!view->xsurface) return wlr_xdg_toplevel_set_size(view->xdg_toplevel, width, height);
+  struct view_size_limits limits = view_size_limits(view);
+  struct wlr_box content=view_content_geometry(view);
+  if (!width) width = content.width;
+  if (!height) height = content.height;
+  if (!view->fullscreen) {
+    if (limits.max_width && width > limits.max_width) width = limits.max_width;
+    if (limits.max_height && height > limits.max_height) height = limits.max_height;
+    if (width < limits.min_width) width = limits.min_width;
+    if (height < limits.min_height) height = limits.min_height;
+  }
+  xwayland_configure_view(view, fmin(fmax(width, 1), UINT16_MAX), fmin(fmax(height, 1), UINT16_MAX));
+  return 0;
 }
 static void view_fit_to_work_area(struct nextspace_toplevel *view, int width, int height)
 {
@@ -591,6 +719,11 @@ static void view_fit_to_work_area(struct nextspace_toplevel *view, int width, in
   view->size_hint_height = height;
 }
 static void view_activate(struct nextspace_toplevel *view, bool active) {
+  if (view->xsurface) {
+    wlr_xwayland_surface_activate(view->xsurface, active);
+    decoration_update(view);
+    return;
+  }
   struct wlr_xdg_toplevel *xdg = view->xdg_toplevel;
   if (view->mapped && !view->application_window && !view->maximized && !view->fullscreen &&
       !view->size_hint_serial &&
@@ -777,21 +910,17 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
 		 * it no longer has focus and the client will repaint accordingly, e.g.
 		 * stop displaying a caret.
 		 */
-		struct wlr_xdg_toplevel *prev_toplevel =
-			wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
-		if (prev_toplevel != NULL) {
-      struct nextspace_toplevel *previous = view_for_surface(server, prev_surface);
-      if (previous) view_activate(previous, false);
-			else wlr_xdg_toplevel_set_activated(prev_toplevel, false);
-		}
+    struct nextspace_toplevel *previous = view_for_surface(server, prev_surface);
+    struct wlr_xdg_toplevel *prev_xdg = wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
+    if (previous) view_activate(previous, false);
+    else if (prev_xdg) wlr_xdg_toplevel_set_activated(prev_xdg, false);
 	}
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
   policy_focus_layers(server, toplevel);
   switcher_focus(toplevel);
 	/* Move the toplevel to the front */
-	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
-	wl_list_remove(&toplevel->link);
-  policy_update_popups(toplevel->server);
+  policy_order(toplevel, true, NULL);
+  wl_list_remove(&toplevel->link);
 	wl_list_insert(&server->toplevels, &toplevel->link);
 	/* Activate the new surface */
 	view_activate(toplevel, true);
@@ -804,7 +933,8 @@ static void focus_toplevel_internal(struct nextspace_toplevel *toplevel,
 		wlr_seat_keyboard_notify_enter(seat, view_surface(toplevel),
 			keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
 	}
-	if (requested != toplevel) wlr_scene_node_raise_to_top(&requested->scene_tree->node);
+  if (requested != toplevel) wlr_scene_node_raise_to_top(&requested->scene_tree->node);
+  policy_update_popups(server);
   shell_publish_windows(server, false);
   policy_update_menu_clips(server);
   decoration_update_all(server);
@@ -882,10 +1012,42 @@ static bool request_application_close(struct nextspace_toplevel *target)
     if (!switcher_document(view) || !switcher_same_app(view, target) ||
         g_hash_table_contains(native, wl_resource_get_client(view_surface(view)->resource))) continue;
     /* The client handles its own save prompts and may decline the request. */
-    wlr_xdg_toplevel_send_close(view->xdg_toplevel);
+    view_close(view);
     sent = true;
   }
   return sent;
+}
+
+static void update_shortcut_inhibitors(struct nextspace_server *server)
+{
+  struct wlr_keyboard_shortcuts_inhibitor_v1 *inhibitor;
+  wl_list_for_each(inhibitor, &server->shortcut_inhibit_manager->inhibitors, link) {
+    bool active = inhibitor->seat == server->seat &&
+      inhibitor->surface == server->seat->keyboard_state.focused_surface;
+    if (active && !inhibitor->active) wlr_keyboard_shortcuts_inhibitor_v1_activate(inhibitor);
+    else if (!active && inhibitor->active) wlr_keyboard_shortcuts_inhibitor_v1_deactivate(inhibitor);
+  }
+}
+
+static void shortcut_inhibitor_added(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, new_shortcut_inhibitor);
+  update_shortcut_inhibitors(server);
+}
+
+static void shortcut_inhibitor_focus_changed(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, shortcut_inhibit_focus);
+  update_shortcut_inhibitors(server);
+}
+
+static bool shortcuts_inhibited(struct nextspace_server *server)
+{
+  struct wlr_keyboard_shortcuts_inhibitor_v1 *inhibitor;
+  wl_list_for_each(inhibitor, &server->shortcut_inhibit_manager->inhibitors, link)
+    if (inhibitor->active && inhibitor->seat == server->seat &&
+        inhibitor->surface == server->seat->keyboard_state.focused_surface) return true;
+  return false;
 }
 
 static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t sym, uint32_t modifiers)
@@ -899,6 +1061,7 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
       modifiers == (WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT)) {
     session_lock_request(server, true); return true;
   }
+  if (shortcuts_inhibited(server)) return false;
   if (switcher_key(server, sym, modifiers)) return true;
   if (sym == XKB_KEY_Escape && !modifiers && policy_cancel_attached_menu(server)) return true;
   if (sym == XKB_KEY_m && main_modifier_only) {
@@ -909,13 +1072,13 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
     return true;
   }
   unsigned action;
-  for (action = 0; action < 18; action++)
+  for (action = 0; action < NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN; action++)
     if (server->shortcuts[action][0] && server->shortcuts[action][0] == sym &&
         server->shortcuts[action][1] == modifiers) break;
-  if (action == 18) {
+  if (action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_CAPTURE_SCREEN) {
     if (sym != XKB_KEY_q || !main_modifier_only) return false;
     struct nextspace_toplevel *focused = view_for_surface(server, server->seat->keyboard_state.focused_surface);
-    if (!focused || focused->application_window || focused->xdg_toplevel->parent) return false;
+    if (!focused || focused->application_window || policy_parent(focused)) return false;
     policy_dismiss_popups(focused);
     return !wlr_seat_keyboard_has_grab(server->seat) && request_application_close(focused);
   }
@@ -943,7 +1106,7 @@ static bool handle_keybinding(struct nextspace_keyboard *keyboard, xkb_keysym_t 
   }
   if (action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_NEXT_APPLICATION ||
       action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION)
-    switcher_begin(keyboard, modifiers, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION);
+    switcher_begin(server, keyboard, modifiers, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_APPLICATION);
   else switcher_cycle_window(server, focused, action == NEXTSPACE_SHELL_V1_SHORTCUT_ACTION_PREVIOUS_WINDOW);
   return true;
 }
@@ -1000,11 +1163,19 @@ static void keyboard_handle_key(
 	uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
   if (event->state == WL_KEYBOARD_KEY_STATE_RELEASED && event->keycode == KEY_SPACE)
     server->screenshot.moving = false;
-  if (!handled && event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+  if (!handled && event->state == WL_KEYBOARD_KEY_STATE_PRESSED && !shortcuts_inhibited(server)) {
     const uint32_t chord_modifiers = WLR_MODIFIER_SHIFT | WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_LOGO;
-    xkb_keysym_t key = event->keycode >= KEY_3 && event->keycode <= KEY_5 ?
-      XKB_KEY_3 + event->keycode - KEY_3 : xkb_state_key_get_one_sym(keyboard->wlr_keyboard->xkb_state, keycode);
-    handled = screenshot_key(keyboard, key, modifiers & chord_modifiers);
+    uint32_t chord = modifiers & chord_modifiers;
+    const xkb_keysym_t *base;
+    xkb_layout_index_t layout = xkb_state_key_get_layout(keyboard->wlr_keyboard->xkb_state, keycode);
+    int count = xkb_keymap_key_get_syms_by_level(keyboard->wlr_keyboard->keymap, keycode, layout, 0, &base);
+    xkb_keysym_t key = count == 1 ? base[0] : xkb_state_key_get_one_sym(keyboard->wlr_keyboard->xkb_state, keycode);
+    // Retain the established physical 3/4/5 capture chords on non-US layouts.
+    if (event->keycode >= KEY_3 && event->keycode <= KEY_5 && screenshot_shortcut_action(server, key, chord) < 0) {
+      xkb_keysym_t digit = XKB_KEY_3 + event->keycode - KEY_3;
+      if (screenshot_shortcut_action(server, digit, chord) >= 0) key = digit;
+    }
+    handled = screenshot_key(keyboard, key, chord);
   }
   if ((seat->drag || server->cursor_mode != NEXTSPACE_CURSOR_PASSTHROUGH) &&
       event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
@@ -1387,6 +1558,7 @@ static void notify_pointer_enter(struct nextspace_server *server, struct nextspa
 {
   struct wlr_seat *seat = server->seat;
   struct wlr_surface *focused = seat->pointer_state.focused_surface;
+  if (focused != surface) input_cancel_gesture(server);
   if (view && focused && focused != surface && seat->pointer_state.button_count && !seat->drag &&
       wlr_seat_pointer_has_grab(seat) && view == view_for_surface(server, focused) &&
       wl_resource_get_client(focused->resource) == wl_resource_get_client(surface->resource) &&
@@ -1435,6 +1607,12 @@ static void process_cursor_motion(struct nextspace_server *server, uint32_t time
       surface = search.surface;
       toplevel = view_for_surface(server, surface);
       sx = server->cursor->x - x; sy = server->cursor->y - y;
+      /* The implicit grab bypasses scene hit testing, but its original X11
+         surface still receives physical client coordinates outside its bounds. */
+      if (toplevel && toplevel->xsurface && search.buffer->dst_width>0 && search.buffer->dst_height>0) {
+        sx *= (double)surface->current.width/search.buffer->dst_width;
+        sy *= (double)surface->current.height/search.buffer->dst_height;
+      }
       dock_tile_surface_point(toplevel, surface, &sx, &sy);
     }
   }
@@ -1464,6 +1642,7 @@ static void process_cursor_motion(struct nextspace_server *server, uint32_t time
 	} else {
 		/* Clear pointer focus so future button events and such are not sent to
 		 * the last client to have the cursor over it. */
+    input_cancel_gesture(server);
 		wlr_seat_pointer_notify_clear_focus(seat);
 	}
   drag_pointer_moved(server);
@@ -1475,6 +1654,7 @@ static void server_cursor_motion(struct wl_listener *listener, void *data) {
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_motion);
 	struct wlr_pointer_motion_event *event = data;
+  input_cancel_gesture(server);
 	/* The cursor doesn't move unless we tell it to. The cursor automatically
 	 * handles constraining the motion to the output layout, as well as any
 	 * special configuration applied for the specific input device which
@@ -1497,6 +1677,7 @@ static void server_cursor_motion_absolute(
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_motion_absolute);
 	struct wlr_pointer_motion_absolute_event *event = data;
+  input_cancel_gesture(server);
 	wlr_cursor_warp_absolute(server->cursor, &event->pointer->base, event->x,
 		event->y);
   if (!server->locked && !server->color_pick_window) switcher_pointer(server);
@@ -1509,12 +1690,25 @@ static void server_cursor_button(struct wl_listener *listener, void *data) {
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_button);
 	struct wlr_pointer_button_event *event = data;
+  struct wlr_pointer_button_event forwarded = *event;
+  event = &forwarded;
+  input_cancel_gesture(server);
+  struct wlr_input_device *device = event->pointer ? &event->pointer->base : NULL;
+  bool trackpad = device && wlr_input_device_is_libinput(device) &&
+    input_is_trackpad(wlr_libinput_get_device_handle(device));
+  if (!trackpad && (event->button == BTN_LEFT || event->button == BTN_RIGHT)) {
+    uint32_t bit = event->button == BTN_LEFT ? 1u : 2u;
+    if (event->state == WL_POINTER_BUTTON_STATE_PRESSED) {
+      if (!server->mouse_buttons) server->gesture_primary_right = server->primary_right;
+      server->mouse_buttons |= bit;
+    } else server->mouse_buttons &= ~bit;
+    if (server->gesture_primary_right)
+      event->button = event->button == BTN_LEFT ? BTN_RIGHT : BTN_LEFT;
+  }
   if (event->state == WL_POINTER_BUTTON_STATE_PRESSED)
     server->input_serial = wl_display_next_serial(server->wl_display);
   if (color_pick_button(server, event)) return;
-  struct wlr_pointer_button_event forwarded = *event;
-  screenshot_forward_thumbnail_click(server, &forwarded);
-  event = &forwarded;
+  screenshot_forward_thumbnail_click(server, event);
   if (screenshot_button(server, event)) return;
   if (server->locked) { session_lock_pointer_button(server, event); return; }
   if (event->button == BTN_LEFT && event->state == WL_POINTER_BUTTON_STATE_RELEASED &&
@@ -1601,7 +1795,20 @@ static void server_cursor_axis(struct wl_listener *listener, void *data) {
 	 * for example when you move the scroll wheel. */
 	struct nextspace_server *server =
 		wl_container_of(listener, server, cursor_axis);
-	struct wlr_pointer_axis_event *event = data;
+  struct wlr_pointer_axis_event scaled = *(struct wlr_pointer_axis_event *)data;
+  struct wlr_pointer_axis_event *event = &scaled;
+  input_cancel_gesture(server);
+  if (event->source == WL_POINTER_AXIS_SOURCE_FINGER) {
+    if (event->delta && (!(server->trackpad.options & TP(SCROLL)) ||
+        (event->orientation == WL_POINTER_AXIS_HORIZONTAL_SCROLL &&
+         !(server->trackpad.options & TP(HORIZONTAL))))) return;
+    event->delta *= (server->trackpad.scrolling + 1) / 6.0;
+  }
+  if (event->source == WL_POINTER_AXIS_SOURCE_WHEEL || event->source == WL_POINTER_AXIS_SOURCE_WHEEL_TILT) {
+    double factor = server->wheel_speed / 3.0;
+    event->delta *= factor;
+    event->delta_discrete = lround(event->delta_discrete * factor);
+  }
   if (server->color_pick_window || server->screenshot.mode > SCREENSHOT_TOOLBAR) return;
   if (server->locked) {
     if (session_lock_surface(server, server->seat->pointer_state.focused_surface))
@@ -1632,6 +1839,110 @@ static void server_cursor_axis(struct wl_listener *listener, void *data) {
 	wlr_seat_pointer_notify_axis(server->seat,
 			event->time_msec, event->orientation, event->delta,
 			event->delta_discrete, event->source, event->relative_direction);
+}
+
+static bool trackpad_can_gesture(struct nextspace_server *server)
+{
+  return !server->locked && !server->color_pick_window &&
+    server->screenshot.mode == SCREENSHOT_IDLE && !server->seat->drag &&
+    !server->seat->pointer_state.button_count && !wlr_seat_pointer_has_grab(server->seat) &&
+    server->cursor_mode == NEXTSPACE_CURSOR_PASSTHROUGH;
+}
+
+static void trackpad_swipe_begin(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_begin);
+  struct wlr_pointer_swipe_begin_event *event = data;
+  input_cancel_gesture(server);
+  if (!trackpad_can_gesture(server)) return;
+  bool navigate = event->fingers == 3 && (server->trackpad.options & TP(NAVIGATE)) &&
+    !server->switcher && server->seat->pointer_state.focused_surface;
+  bool switch_apps = event->fingers == 4 && (server->trackpad.options & TP(SWITCH_APPS));
+  if (!navigate && !switch_apps) return;
+  server->gesture_pointer = event->pointer;
+  server->gesture_surface = navigate ? server->seat->pointer_state.focused_surface : NULL;
+  server->gesture_pinch = false;
+  server->gesture_fingers = event->fingers;
+  server->swipe_x = server->swipe_y = 0;
+  if (navigate)
+    wlr_pointer_gestures_v1_send_swipe_begin(server->pointer_gestures, server->seat, event->time_msec, event->fingers);
+}
+
+static void trackpad_swipe_update(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_update);
+  struct wlr_pointer_swipe_update_event *event = data;
+  if (server->gesture_pointer != event->pointer || server->gesture_pinch) return;
+  if (!trackpad_can_gesture(server) || (server->gesture_fingers == 3 &&
+      server->gesture_surface != server->seat->pointer_state.focused_surface)) {
+    input_cancel_gesture(server);
+    return;
+  }
+  if (server->gesture_fingers == 3)
+    wlr_pointer_gestures_v1_send_swipe_update(server->pointer_gestures, server->seat, event->time_msec, event->dx, event->dy);
+  else {
+    server->swipe_x += event->dx;
+    server->swipe_y += event->dy;
+  }
+}
+
+static void trackpad_swipe_end(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, swipe_end);
+  struct wlr_pointer_swipe_end_event *event = data;
+  if (server->gesture_pointer != event->pointer || server->gesture_pinch) return;
+  server->gesture_pointer = NULL;
+  bool cancelled = event->cancelled || !trackpad_can_gesture(server);
+  if (server->gesture_fingers == 3) {
+    if (server->gesture_surface == server->seat->pointer_state.focused_surface)
+      wlr_pointer_gestures_v1_send_swipe_end(server->pointer_gestures, server->seat, event->time_msec, cancelled);
+  }
+  else if (!cancelled && fabs(server->swipe_x) >= 40 && fabs(server->swipe_x) > fabs(server->swipe_y)) {
+    bool reverse = server->swipe_x < 0;
+    if (server->switcher)
+      switcher_key(server, XKB_KEY_Tab, reverse ? WLR_MODIFIER_SHIFT : 0);
+    else switcher_begin(server, NULL, 0, reverse);
+  }
+}
+
+static void trackpad_pinch_begin(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_begin);
+  struct wlr_pointer_pinch_begin_event *event = data;
+  input_cancel_gesture(server);
+  if (event->fingers != 2 || !trackpad_can_gesture(server) || server->switcher ||
+      !server->seat->pointer_state.focused_surface ||
+      !(server->trackpad.options & (TP(PINCH) | TP(ROTATE)))) return;
+  server->gesture_pointer = event->pointer;
+  server->gesture_surface = server->seat->pointer_state.focused_surface;
+  server->gesture_pinch = true;
+  server->gesture_options = server->trackpad.options;
+  wlr_pointer_gestures_v1_send_pinch_begin(server->pointer_gestures, server->seat, event->time_msec, event->fingers);
+}
+
+static void trackpad_pinch_update(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_update);
+  struct wlr_pointer_pinch_update_event *event = data;
+  if (server->gesture_pointer != event->pointer || !server->gesture_pinch) return;
+  if (!trackpad_can_gesture(server) || server->gesture_surface != server->seat->pointer_state.focused_surface) {
+    input_cancel_gesture(server);
+    return;
+  }
+  wlr_pointer_gestures_v1_send_pinch_update(server->pointer_gestures, server->seat, event->time_msec,
+    event->dx, event->dy, server->gesture_options & TP(PINCH) ? event->scale : 1,
+    server->gesture_options & TP(ROTATE) ? event->rotation : 0);
+}
+
+static void trackpad_pinch_end(struct wl_listener *listener, void *data)
+{
+  struct nextspace_server *server = wl_container_of(listener, server, pinch_end);
+  struct wlr_pointer_pinch_end_event *event = data;
+  if (server->gesture_pointer != event->pointer || !server->gesture_pinch) return;
+  server->gesture_pointer = NULL;
+  if (server->gesture_surface == server->seat->pointer_state.focused_surface)
+    wlr_pointer_gestures_v1_send_pinch_end(server->pointer_gestures, server->seat, event->time_msec,
+      event->cancelled || !trackpad_can_gesture(server));
 }
 
 static void server_cursor_frame(struct wl_listener *listener, void *data) {
@@ -1896,22 +2207,19 @@ static bool contain_native_modal(struct nextspace_toplevel *view)
 
 static void contain_foreign_dialog(struct nextspace_toplevel *view)
 {
-  const struct wlr_xdg_toplevel_state *state = &view->xdg_toplevel->current;
+  const struct view_size_limits size = view_size_limits(view);
   if (!view->mapped || !view->automatically_placed || view->application_window ||
       view->maximized || view->fullscreen || view == view->server->grabbed_toplevel) return;
-  bool fixed = state->min_width && state->min_height &&
-    state->min_width == state->max_width && state->min_height == state->max_height;
-  if (fixed || view->xdg_toplevel->parent) contain_dialog_frame(view, view);
+  bool fixed = size.min_width && size.min_height &&
+    size.min_width == size.max_width && size.min_height == size.max_height;
+  if (fixed || policy_parent(view)) contain_dialog_frame(view, view);
 }
 
-static void xdg_toplevel_map(struct wl_listener *listener, void *data) {
-	/* Called when the surface is mapped, or ready to display on-screen. */
-	struct nextspace_toplevel *toplevel = wl_container_of(listener, toplevel, map);
-
-	toplevel->mapped = true;
-  /* A first buffer can map the surface before our commit listener runs.
-     Account for the negotiated frame when placing and sizing that buffer. */
-  decoration_commit(toplevel);
+static void map_toplevel(struct nextspace_toplevel *toplevel) {
+  toplevel->mapped = true;
+  /* A first buffer can map before our commit listener. Include the frame
+     when placing and sizing that buffer. */
+  if (toplevel->xdg_toplevel) decoration_commit(toplevel);
   struct nextspace_toplevel *parent = policy_parent(toplevel);
   if (parent) toplevel->desktop = parent->desktop;
   toplevel->automatically_placed = !toplevel->application_window;
@@ -1932,11 +2240,13 @@ static void xdg_toplevel_map(struct wl_listener *listener, void *data) {
   application_position(toplevel);
 }
 
-static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
-	/* Called when the surface is unmapped, and should no longer be shown. */
-	struct nextspace_toplevel *toplevel = wl_container_of(listener, toplevel, unmap);
+static void xdg_toplevel_map(struct wl_listener *listener, void *data) {
+  struct nextspace_toplevel *toplevel = wl_container_of(listener, toplevel, map);
+  map_toplevel(toplevel);
+}
 
-	if (!toplevel->mapped) return;
+static void unmap_toplevel(struct nextspace_toplevel *toplevel) {
+  if (!toplevel->mapped) return;
   if (toplevel->application_window && toplevel->server->color_pick_window == toplevel->application_window)
     color_pick_finish(toplevel->server, NEXTSPACE_WINDOW_V1_COLOR_PICK_PHASE_CANCELLED, 0);
   toplevel->selected = false;
@@ -1968,7 +2278,7 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
   }
   toplevel->menu_revealed = false;
   application_geometry_changed(toplevel);
-  if (toplevel->xdg_toplevel) {
+  if (toplevel->maximized || toplevel->fullscreen) {
     if (toplevel->maximized || toplevel->fullscreen)
       wlr_scene_node_set_position(&toplevel->scene_tree->node,
         toplevel->normal_geometry.x, toplevel->normal_geometry.y);
@@ -1994,14 +2304,23 @@ static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
     focus_toplevel(owner, view_surface(owner));
   } else if (focused) {
 		struct nextspace_toplevel *candidate;
-		wl_list_for_each(candidate, &toplevel->server->toplevels, link) {
-			if (!policy_can_focus(candidate)) continue;
-			focus_toplevel(candidate, view_surface(candidate));
-			break;
-		}
+    wl_list_for_each(candidate, &toplevel->server->toplevels, link)
+      if (policy_can_focus(candidate)) break;
+    if (&candidate->link != &toplevel->server->toplevels)
+      focus_toplevel(candidate, view_surface(candidate));
+    else {
+      view_activate(toplevel, false);
+      wlr_seat_keyboard_notify_clear_focus(toplevel->server->seat);
+      shell_publish_windows(toplevel->server, false);
+    }
 	}
   policy_refresh_pointer(toplevel->server);
   if (focused) decoration_update_all(toplevel->server);
+}
+
+static void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
+  struct nextspace_toplevel *toplevel = wl_container_of(listener, toplevel, unmap);
+  unmap_toplevel(toplevel);
 }
 
 static void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
@@ -2247,6 +2566,8 @@ static void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	wl_signal_add(&xdg_toplevel->events.request_fullscreen, &toplevel->request_fullscreen);
 }
 
+#include "xwayland.h"
+
 static void xdg_popup_unconstrain(struct nextspace_popup *popup) {
   struct nextspace_toplevel *owner = view_for_surface(popup->server, popup->xdg_popup->parent);
   int root_x, root_y;
@@ -2454,7 +2775,7 @@ int main(int argc, char *argv[]) {
   if (shell_broker_fd >= 0) fcntl(shell_broker_fd, F_SETFD, FD_CLOEXEC);
   if (control_fd >= 0 && control_fd == shell_broker_fd) return 1;
 	struct nextspace_server server = {.control_fd = control_fd, .shell_broker_fd = -1, .screen_sharing.fd = -1,
-    .desktop_count = 4, .double_click_time = 350};
+    .desktop_count = 4, .double_click_time = 350, .wheel_speed = 3};
   const char *lock_shortcut = getenv("NEXTSPACE_SESSION_LOCK_SHORTCUT");
   server.lock_shortcut = lock_shortcut && strcmp(lock_shortcut, "1") == 0;
   server.lock_pixel_check = control_fd >= 0 && getenv("NEXTSPACE_LOCK_PIXEL_CHECK") &&
@@ -2499,6 +2820,7 @@ int main(int argc, char *argv[]) {
 	wlr_data_device_manager_create(server.wl_display);
   wlr_primary_selection_v1_device_manager_create(server.wl_display);
 	if (viewporter) wlr_viewporter_create(server.wl_display);
+	wlr_alpha_modifier_v1_create(server.wl_display);
 	if (fractional) wlr_fractional_scale_manager_v1_create(server.wl_display, 1);
 
 	/* Creates an output layout, which a wlroots utility for working with an
@@ -2538,6 +2860,7 @@ int main(int argc, char *argv[]) {
   server.background = wlr_scene_rect_create(server.desktop_tree, 1, 1, default_background_color);
   wl_list_init(&server.layers);
   wl_list_init(&server.shadow_buffers);
+  wl_list_init(&server.translucent_surfaces);
 	server.scene_layout = wlr_scene_attach_output_layout(server.scene, server.output_layout);
 
 	/* Set up xdg-shell version 3. The xdg-shell is a Wayland protocol which is
@@ -2607,6 +2930,20 @@ int main(int argc, char *argv[]) {
 	wl_signal_add(&server.cursor->events.axis, &server.cursor_axis);
 	server.cursor_frame.notify = server_cursor_frame;
 	wl_signal_add(&server.cursor->events.frame, &server.cursor_frame);
+  server.pointer_gestures = wlr_pointer_gestures_v1_create(server.wl_display);
+  if (!server.pointer_gestures) return 1;
+  server.swipe_begin.notify = trackpad_swipe_begin;
+  server.swipe_update.notify = trackpad_swipe_update;
+  server.swipe_end.notify = trackpad_swipe_end;
+  server.pinch_begin.notify = trackpad_pinch_begin;
+  server.pinch_update.notify = trackpad_pinch_update;
+  server.pinch_end.notify = trackpad_pinch_end;
+  wl_signal_add(&server.cursor->events.swipe_begin, &server.swipe_begin);
+  wl_signal_add(&server.cursor->events.swipe_update, &server.swipe_update);
+  wl_signal_add(&server.cursor->events.swipe_end, &server.swipe_end);
+  wl_signal_add(&server.cursor->events.pinch_begin, &server.pinch_begin);
+  wl_signal_add(&server.cursor->events.pinch_update, &server.pinch_update);
+  wl_signal_add(&server.cursor->events.pinch_end, &server.pinch_end);
 
 	/*
 	 * Configures a seat, which is a single "seat" at which a user sits and
@@ -2618,6 +2955,12 @@ int main(int argc, char *argv[]) {
 	server.new_input.notify = server_new_input;
 	wl_signal_add(&server.backend->events.new_input, &server.new_input);
 	server.seat = wlr_seat_create(server.wl_display, "seat0");
+  server.shortcut_inhibit_manager = wlr_keyboard_shortcuts_inhibit_v1_create(server.wl_display);
+  if (!server.shortcut_inhibit_manager) return 1;
+  server.new_shortcut_inhibitor.notify = shortcut_inhibitor_added;
+  server.shortcut_inhibit_focus.notify = shortcut_inhibitor_focus_changed;
+  wl_signal_add(&server.shortcut_inhibit_manager->events.new_inhibitor, &server.new_shortcut_inhibitor);
+  wl_signal_add(&server.seat->keyboard_state.events.focus_change, &server.shortcut_inhibit_focus);
   if (!input_settings_init(&server) || !shell_init(&server, shell_broker_fd)) return 1;
   if (!text_input_init(&server)) return 1;
   if (!session_lock_init(&server)) return 1;
@@ -2673,6 +3016,7 @@ int main(int argc, char *argv[]) {
 	/* Desktop applications launched by the compositor belong to this display. */
 	unsetenv("WAYLAND_SOCKET");
 	setenv("WAYLAND_DISPLAY", socket, 1);
+  if (!xwayland_start(&server)) goto shutdown;
 	printf("WAYLAND_DISPLAY=%s\n", socket);
 	fflush(stdout);
 	/* Run the Wayland event loop. This does not return until you exit the
@@ -2703,6 +3047,7 @@ shutdown:
   switcher_cancel(&server);
   g_clear_pointer(&server.dock_departures, g_array_unref);
   wl_protocol_logger_destroy(server.input_method_requests);
+  xwayland_finish(&server);
 	wl_display_destroy_clients(server.wl_display);
   g_clear_pointer(&server.running_apps, g_ptr_array_unref);
   /* Client unmap callbacks still hit-test the locked scene during shutdown. */
@@ -2712,6 +3057,8 @@ shutdown:
   wl_list_remove(&server.new_virtual_keyboard.link);
   wl_list_remove(&server.text_focus.link);
   if (server.shortcut_manager) wl_list_remove(&server.shortcut_focus.link);
+  wl_list_remove(&server.new_shortcut_inhibitor.link);
+  wl_list_remove(&server.shortcut_inhibit_focus.link);
   wl_list_remove(&server.request_cursor.link);
   wl_list_remove(&server.request_start_drag.link);
   wl_list_remove(&server.request_set_selection.link);
@@ -2729,6 +3076,12 @@ shutdown:
   wl_list_remove(&server.cursor_button.link);
   wl_list_remove(&server.cursor_axis.link);
   wl_list_remove(&server.cursor_frame.link);
+  wl_list_remove(&server.swipe_begin.link);
+  wl_list_remove(&server.swipe_update.link);
+  wl_list_remove(&server.swipe_end.link);
+  wl_list_remove(&server.pinch_begin.link);
+  wl_list_remove(&server.pinch_update.link);
+  wl_list_remove(&server.pinch_end.link);
 	wlr_xcursor_manager_destroy(server.cursor_mgr);
 	wlr_cursor_destroy(server.cursor);
 	if (control_fd >= 0) wlr_keyboard_finish(&server.control_keyboard);

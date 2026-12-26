@@ -1,0 +1,475 @@
+{
+  "name": "regular-field",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.field_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "installed_adapter": "Fitting.field_installed",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/field_reference.py": "59e797980b3af719d4bb6aac2884c5f2d80c918fbfb9523aa7fe15ef2abe43c3",
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
+  },
+  "composition_export": {
+    "symbol": "field",
+    "order": [
+      "normal",
+      "dim",
+      "focus",
+      "caret"
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "regular-field-intel-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "readonly_action",
+        "all_scales": true
+      },
+      {
+        "name": "editor_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "caret_phases",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_editing",
+        "all_scales": true
+      },
+      {
+        "name": "clipboard",
+        "all_scales": true
+      },
+      {
+        "name": "undo",
+        "all_scales": true
+      },
+      {
+        "name": "tab_traversal",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_text",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_readonly_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focused_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_caret-on_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_inactive_pixels",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_fields": {
+    "guest_adapter": "guest_field.py",
+    "sources": [
+      "FieldRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "states": [
+      {
+        "capture": "idle",
+        "operation": "installed_idle_pixels"
+      },
+      {
+        "capture": "disabled",
+        "operation": "installed_disabled_pixels"
+      },
+      {
+        "capture": "readonly",
+        "operation": "installed_readonly_pixels"
+      },
+      {
+        "capture": "focused",
+        "operation": "installed_focused_pixels"
+      },
+      {
+        "capture": "caret-on",
+        "operation": "installed_caret-on_pixels"
+      },
+      {
+        "capture": "inactive",
+        "operation": "installed_inactive_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "idle",
+      "name": "field-idle",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-initial.png",
+        "crop": [
+          237,
+          217,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {},
+        "sha256": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "normal_sha256": "3ce27075bf043c8cb7092d6e93166475d60223f44fd9218d139483e5aac58cf7"
+      },
+      "layers": [
+        {
+          "profile": "normal",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "125": "6b1f50371bcdb30f393f7904d68fbbc4b75b910fb4856a84601ad41b88b4915e",
+        "150": "0f54b31fc96ef4e8cdd88037140ed53d3c887ef46275eeb88a0f13c231acd2fc",
+        "175": "1701a914750e2216788ce13d2a3ef4879b99c2519a07602dd20d770020960586",
+        "200": "3a7cbd2faf59740b8cc56e5ad3254c79758d2de7e6eceb9e7b30f636e15d3f9b"
+      }
+    },
+    {
+      "id": "disabled",
+      "name": "field-disabled",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-initial.png",
+        "crop": [
+          237,
+          251,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {
+          "enabled": false
+        },
+        "sha256": "457bf1fbaf4bca8dbab8f5352b3a18d9308ebd388aba2db28fc22bf6f738c355",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "dim_sha256": "fcb1b7438032d76037af0071a47169854b533cb7b328032687c420655ccbd1cc"
+      },
+      "layers": [
+        {
+          "profile": "dim",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "457bf1fbaf4bca8dbab8f5352b3a18d9308ebd388aba2db28fc22bf6f738c355",
+        "125": "580e42d1615a21011ec0110428551181c975e59ea91e5dd3881c7c2cb4c9ffca",
+        "150": "2984dc7a7d02ce0b2b7ad8916f5f73fffab3469475d9834562c8795bc747c0ce",
+        "175": "93c331372663fe33bf2a36a6a181ed2324fec08a987346b21da3484829346189",
+        "200": "c48ce176a734affed858a5175ded75859f5aed4f2bdbbe0418d53847a3be87b4"
+      }
+    },
+    {
+      "id": "readonly",
+      "name": "field-readonly",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-initial.png",
+        "crop": [
+          237,
+          285,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {
+          "editable": false
+        },
+        "sha256": "457bf1fbaf4bca8dbab8f5352b3a18d9308ebd388aba2db28fc22bf6f738c355",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "dim_sha256": "fcb1b7438032d76037af0071a47169854b533cb7b328032687c420655ccbd1cc"
+      },
+      "layers": [
+        {
+          "profile": "dim",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "457bf1fbaf4bca8dbab8f5352b3a18d9308ebd388aba2db28fc22bf6f738c355",
+        "125": "580e42d1615a21011ec0110428551181c975e59ea91e5dd3881c7c2cb4c9ffca",
+        "150": "2984dc7a7d02ce0b2b7ad8916f5f73fffab3469475d9834562c8795bc747c0ce",
+        "175": "93c331372663fe33bf2a36a6a181ed2324fec08a987346b21da3484829346189",
+        "200": "c48ce176a734affed858a5175ded75859f5aed4f2bdbbe0418d53847a3be87b4"
+      }
+    },
+    {
+      "id": "focused",
+      "name": "field-focused",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-focus-1.png",
+        "crop": [
+          237,
+          217,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {
+          "tint": 1
+        },
+        "sha256": "7c0b38d504f7640cbccdc3f2b6389f573a4913afecc8c907d605bf89200a1ebf",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "focus_sha256": "92d91622a46b37618b10465d694fb8c04a09d63221c3cfbf24fd5e2f90099dcf"
+      },
+      "layers": [
+        {
+          "profile": "focus",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7c0b38d504f7640cbccdc3f2b6389f573a4913afecc8c907d605bf89200a1ebf",
+        "125": "1e146fa8eb41625cfcb16b367c3b7d6ae46fc861e469c6dc39f5289ff960b501",
+        "150": "2ada45c216c14332ca0bcb91551d9baa6e8ceeb7e33cc7b8bb7ab86b1723ab10",
+        "175": "71f07072fc8503c69d0a4636a6ad3e8eb3ce0b2f1c1d0be8897b480d5387e911",
+        "200": "ae4c5405f550828e5e3d4b34f9e1ef9d8eea50e0677633afbf0d175ac2eeede1"
+      }
+    },
+    {
+      "id": "caret-on",
+      "name": "field-caret-on",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-focus-0.png",
+        "crop": [
+          237,
+          217,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {
+          "tint": 1
+        },
+        "sha256": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "focus_sha256": "92d91622a46b37618b10465d694fb8c04a09d63221c3cfbf24fd5e2f90099dcf",
+        "caret_sha256": "ad9f067d5ac765639822fc0784d6113b305adbe4c188d0b4adb43aa66fc37827"
+      },
+      "layers": [
+        {
+          "profile": "focus",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        },
+        {
+          "profile": "caret",
+          "origin": [
+            7,
+            6
+          ],
+          "width": 1,
+          "cap_widths": [
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1c1e5c3c63ddf07dae0f247cd2d3ea3a157d8fcfb215c20a77aa98f5b40af714",
+        "125": "f8ab96607defbce2d3e99303d9f05ac7af8faa23a90d9443cf793ec7bfe60897",
+        "150": "b6b29206e5943474242b9cbc5ebee820ab280c2204721ad0814c1a4e6be847b5",
+        "175": "34d800047ba2663d37a8976d373a27f904ffd71d6c464478a73c2ac8cba6f05a",
+        "200": "b238f73cd795ea2fd29d0e85733762ebadd5e3b0dd6c3f1b82b7a5bae90d5daa"
+      }
+    },
+    {
+      "id": "inactive",
+      "name": "field-inactive",
+      "cell_size": [
+        166,
+        28
+      ],
+      "reference": {
+        "path": ".aqua-tab-input/field-intel-reference/frames/field-native-inactive-final.png",
+        "crop": [
+          237,
+          217,
+          166,
+          28
+        ],
+        "backdrop_origin": [
+          237,
+          565
+        ],
+        "state": {},
+        "sha256": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "backdrop_sha256": "b14064ef77edeab4cf4126e9a906e0d353f1982d2225c94bdcca93fea3d60296",
+        "normal_sha256": "3ce27075bf043c8cb7092d6e93166475d60223f44fd9218d139483e5aac58cf7"
+      },
+      "layers": [
+        {
+          "profile": "normal",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 166,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "64ce42b9f0893c7d56373100c6e33b6f5f4f5faeeba8311dcae25a501f4459aa",
+        "125": "6b1f50371bcdb30f393f7904d68fbbc4b75b910fb4856a84601ad41b88b4915e",
+        "150": "0f54b31fc96ef4e8cdd88037140ed53d3c887ef46275eeb88a0f13c231acd2fc",
+        "175": "1701a914750e2216788ce13d2a3ef4879b99c2519a07602dd20d770020960586",
+        "200": "3a7cbd2faf59740b8cc56e5ad3254c79758d2de7e6eceb9e7b30f636e15d3f9b"
+      }
+    }
+  ]
+}

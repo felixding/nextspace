@@ -1,3 +1,4 @@
+#include "../../../Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h"
 /* One shared window-shadow renderer for server-decorated applications. MIT. */
 enum { WINDOW_SHADOW_MARGIN = 16, WINDOW_SHADOW_TILE = 64 };
 enum { SHADOW_CACHE_BYTES = 512 * 1024, SHADOW_MASK_BYTES = 128 * 1024 };
@@ -118,10 +119,98 @@ static pixman_image_t *window_shadow_pass_mask(struct window_shadow_pass *pass,
   return NULL;
 }
 
+/* The content texture retains its own premultiplied alpha. Apply the
+ * alpha-derived shadow and quantize the retained destination in one pass. */
+static bool translucent_surface_render(struct window_shadow_pass *pass,
+    const struct wlr_render_texture_options *options)
+{
+  struct nextspace_translucent_surface *profile = NULL, *candidate;
+  wl_list_for_each(candidate, &pass->renderer->server->translucent_surfaces, link) {
+    if (wlr_surface_get_texture(candidate->surface) == options->texture) { profile = candidate; break; }
+  }
+  if (!profile || options->transform != WL_OUTPUT_TRANSFORM_NORMAL ||
+      !wlr_texture_is_pixman(options->texture)) return false;
+  const uint32_t surface_alpha = options->alpha ? lroundf(*options->alpha * 65536.f) : 65536;
+  if (!surface_alpha) return true;
+  const bool faded = surface_alpha != 65536;
+  const bool faded_rectangular = faded && profile->rectangular;
+  pixman_image_t *source = wlr_pixman_texture_get_image(options->texture);
+  if (pixman_image_get_format(source) != PIXMAN_a8r8g8b8) return false;
+  int width = pixman_image_get_width(source), height = pixman_image_get_height(source);
+  const struct wlr_box *box = &options->dst_box;
+  if (width != box->width || height != box->height || !profile->surface->current.width ||
+      (options->src_box.width && (options->src_box.x || options->src_box.y ||
+       options->src_box.width != width || options->src_box.height != height))) return false;
+  uint32_t *pixels = pixman_image_get_data(source);
+  int stride = pixman_image_get_stride(source)/4;
+  if (!profile->mask || profile->sequence != profile->surface->current.seq ||
+      profile->mask_width != width || profile->mask_height != height ||
+      profile->mask_is_faded != faded_rectangular) {
+    uint8_t *alpha = malloc((size_t)width*height), *mask = malloc((size_t)width*height);
+    if (!alpha || !mask) { free(alpha); free(mask); return false; }
+    for (int y=0;y<height;y++) for (int x=0;x<width;x++) alpha[(size_t)y*width+x] = pixels[(size_t)y*stride+x]>>24;
+    double density = (double)width/profile->surface->current.width;
+    NXTTigerShadowProfile native = { lround(profile->radius*density), lround(profile->offset*density),
+      lround(density), profile->opacity, profile->threshold };
+    // The displaced blur and its clipped, device-aligned bands belong to the
+    // generic non-unit-opacity path. Keep the established opaque path intact.
+    bool ok = profile->rectangular && !faded_rectangular
+      ? NXTTigerRectangularShadowMask(alpha,width,height,native,mask)
+      : NXTTigerShadowMask(alpha,width,height,native,mask);
+    NXTTigerFadeSpan *spans = NULL;
+    if (ok && faded_rectangular) {
+      spans = calloc((size_t)height,sizeof(*spans));
+      ok = spans && NXTTigerFadedShadowSpans(alpha,mask,width,height,native.radius,spans);
+    }
+    free(alpha);
+    if (!ok) { free(mask); free(spans); return false; }
+    free(profile->mask); free(profile->fade_spans);
+    profile->mask = mask; profile->fade_spans = spans;
+    profile->mask_is_faded = faded_rectangular; profile->sequence = profile->surface->current.seq;
+    profile->mask_width = width;profile->mask_height = height;
+  }
+  pixman_image_t *destination = pass->destination;
+  uint32_t *target = pixman_image_get_data(destination);
+  int target_width = pixman_image_get_width(destination), target_height = pixman_image_get_height(destination);
+  int target_stride = pixman_image_get_stride(destination)/4;
+  pixman_region32_t clip;
+  pixman_region32_init_rect(&clip,box->x,box->y,width,height);
+  pixman_region32_intersect_rect(&clip,&clip,0,0,target_width,target_height);
+  if (options->clip) pixman_region32_intersect(&clip,&clip,(pixman_region32_t *)options->clip);
+  int count;
+  pixman_box32_t *rectangles = pixman_region32_rectangles(&clip,&count);
+  for (int n=0;n<count;n++) for (int y=rectangles[n].y1;y<rectangles[n].y2;y++)
+    for (int x=rectangles[n].x1;x<rectangles[n].x2;x++) {
+      int sx=x-box->x,sy=y-box->y;
+      uint32_t src=pixels[(size_t)sy*stride+sx];
+      uint8_t alpha=src>>24,shadow=profile->mask[(size_t)sy*width+sx];
+      int phase_x = 0;
+      if (faded_rectangular) {
+        NXTTigerFadeSpan span=profile->fade_spans[sy];
+        if (sx<span.left || sx>=span.right) continue;
+        phase_x=span.phase_x;
+      } else if (!alpha && !shadow) continue;
+      uint32_t *dst=target+(size_t)y*target_stride+x;
+      uint8_t rank=NXTTigerDitherRank(x+phase_x,y);
+      uint32_t result=0xff000000;
+      for (int shift=0;shift<24;shift+=8) {
+        uint8_t component = src >> shift;
+        uint8_t value=faded
+          ? NXTTigerCompositeFadedChannel(component,alpha,shadow,*dst>>shift,rank,surface_alpha)
+          : NXTTigerCompositeChannel(component,alpha,shadow,*dst>>shift,rank);
+        result|=(uint32_t)value<<shift;
+      }
+      *dst=result;
+    }
+  pixman_region32_fini(&clip);
+  return true;
+}
+
 static void window_shadow_pass_texture(struct wlr_render_pass *pass,
     const struct wlr_render_texture_options *options)
 {
   struct window_shadow_pass *shadow = wl_container_of(pass, shadow, base);
+  if (translucent_surface_render(shadow, options)) return;
   pixman_image_t *mask = window_shadow_pass_mask(shadow, options);
   if (!mask) { wlr_render_pass_add_texture(shadow->pixman, options); return; }
   const struct wlr_box *box = &options->dst_box;
@@ -142,7 +231,8 @@ static struct wlr_render_pass *window_shadow_begin_pass(struct wlr_renderer *ren
 {
   struct window_shadow_renderer *shadow = wl_container_of(renderer, shadow, base);
   struct wlr_render_pass *pass = wlr_renderer_begin_buffer_pass(shadow->pixman, buffer, options);
-  if (!pass || wl_list_empty(&shadow->server->shadow_buffers)) return pass;
+  if (!pass || (wl_list_empty(&shadow->server->shadow_buffers) &&
+      wl_list_empty(&shadow->server->translucent_surfaces))) return pass;
   pixman_image_t *destination = wlr_pixman_renderer_get_buffer_image(shadow->pixman, buffer);
   if (!destination) return pass;
   pixman_format_code_t format = pixman_image_get_format(destination);
@@ -202,6 +292,7 @@ static struct wlr_renderer *window_shadow_renderer(struct nextspace_server *serv
   shadow->black = pixman_image_create_solid_fill(&(pixman_color_t){.alpha = UINT16_MAX});
   if (!shadow->black) { free(shadow); return renderer; }
   shadow->server = server;
+  server->exact_translucency = true;
   shadow->pixman = renderer;
   wlr_renderer_init(&shadow->base, &window_shadow_renderer_impl, renderer->render_buffer_caps);
   return &shadow->base;
