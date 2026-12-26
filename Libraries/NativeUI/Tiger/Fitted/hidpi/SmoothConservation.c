@@ -1,102 +1,278 @@
-/* Fit a smooth correction to the independent subpixel renderer while
- * preserving each logical cell's exact integral. */
+/* Fit a smooth correction to independent subpixel samples, preserving the
+ * exact integral of every logical cell. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <limits.h>
 
 static double clamp(double v,double lo,double hi){return fmin(hi,fmax(lo,v));}
 
+enum { conservation_passes=36, column_margin=conservation_passes+1 };
 
-static void project_cell(double *v,int stride,int x,int y,int p,int target)
+/* The clipped integral is monotone in the shift. Estimate the root of
+ * its piecewise-linear profile, then reconstruct and verify the original
+ * 24-step bisection bracket. Both endpoint comparisons use the original
+ * accumulation order. A failed estimate uses the original bisection. */
+static inline __attribute__((always_inline)) double clipped_total(const double *v,int area,double shift)
+{
+    double total=0;
+    for(int i=0;i<area;i++)total+=clamp(v[i]+shift,0,255);
+    return total;
+}
+
+static inline __attribute__((always_inline)) double clipped_shift(const double *v,int area,int target,double lo,double hi,double guess)
+{
+    for(int pass=0;pass<4;pass++){
+        double total=0;int freeSamples=0;
+        for(int i=0;i<area;i++){
+            double z=v[i]+guess;
+            total+=clamp(z,0,255);
+            freeSamples+=(z>0&&z<255);
+        }
+        if(!freeSamples||fabs(total-target)<1e-9)break;
+        guess=clamp(guess+(target-total)/freeSamples,lo,hi);
+    }
+    double a=lo,b=hi;
+    for(int i=0;i<24;i++){
+        double mid=(a+b)*.5;
+        if(mid<guess)a=mid;else b=mid;
+    }
+    if(clipped_total(v,area,a)<target&&clipped_total(v,area,b)>=target)
+        return (a+b)*.5;
+    for(int i=0;i<24;i++){
+        double mid=(lo+hi)*.5;
+        if(clipped_total(v,area,mid)<target)lo=mid;else hi=mid;
+    }
+    return (lo+hi)*.5;
+}
+
+static inline __attribute__((always_inline)) void project_cell(double *v,int area,int target)
 {
     double sum=0,lowest=INFINITY,highest=-INFINITY;
-    int area=p*p;
     if(target==0||target==255*area){
-        double fixed=target==0?0.:255.;
-        for(int dy=0;dy<p;dy++)for(int dx=0;dx<p;dx++)
-            v[(size_t)(y*p+dy)*stride+x*p+dx]=fixed;
+        double value=target==0?0.:255.;
+        for(int i=0;i<area;i++)v[i]=value;
         return;
     }
-    for(int dy=0;dy<p;dy++)for(int dx=0;dx<p;dx++) {
-        double z=v[(size_t)(y*p+dy)*stride+x*p+dx];sum+=z;lowest=fmin(lowest,z);highest=fmax(highest,z);
+    for(int i=0;i<area;i++){
+        double z=v[i];sum+=z;lowest=fmin(lowest,z);highest=fmax(highest,z);
     }
     double shift=(target-sum)/area;
     if(lowest+shift<0||highest+shift>255) {
-        double lo=-highest,hi=255-lowest;
-        if(target==0)shift=lo;
-        else if(target==255*area)shift=hi;
-        else {
-            for(int i=0;i<24;i++) {
-                double mid=(lo+hi)*.5,total=0;
-                for(int dy=0;dy<p;dy++)for(int dx=0;dx<p;dx++)total+=clamp(v[(size_t)(y*p+dy)*stride+x*p+dx]+mid,0,255);
-                if(total<target)lo=mid;else hi=mid;
-            }
-            shift=(lo+hi)*.5;
-        }
+        shift=clipped_shift(v,area,target,-highest,255-lowest,shift);
     }
-    for(int dy=0;dy<p;dy++)for(int dx=0;dx<p;dx++) {
-        size_t i=(size_t)(y*p+dy)*stride+x*p+dx;v[i]=clamp(v[i]+shift,0,255);
+    for(int i=0;i<area;i++)v[i]=clamp(v[i]+shift,0,255);
+}
+
+typedef struct {
+    size_t center,left,right,above,below;
+} Neighborhood;
+
+/* Equal cell IDs represent equal raw samples and equal projected samples.
+ * Each update reads only these five logical cells; matching neighborhoods
+ * can evaluate the entire independent update once and share the result. */
+static Neighborhood neighborhood(const size_t *classes,size_t cell,int width,int height)
+{
+    int x=(int)(cell%width),y=(int)(cell/width);
+    return (Neighborhood){classes[cell],x>0?classes[cell-1]:SIZE_MAX,
+        x+1<width?classes[cell+1]:SIZE_MAX,y>0?classes[cell-width]:SIZE_MAX,
+        y+1<height?classes[cell+width]:SIZE_MAX};
+}
+
+static size_t hash_id(size_t hash,size_t value)
+{
+    return (hash^value)*UINT64_C(1099511628211);
+}
+
+static size_t hash_neighborhood(Neighborhood key)
+{
+    size_t hash=hash_id(0,key.center);
+    hash=hash_id(hash,key.left);
+    hash=hash_id(hash,key.right);
+    hash=hash_id(hash,key.above);
+    return hash_id(hash,key.below);
+}
+
+static bool same_neighborhood(Neighborhood a,Neighborhood b)
+{
+    return a.center==b.center&&a.left==b.left&&a.right==b.right&&
+           a.above==b.above&&a.below==b.below;
+}
+
+/* Cache the static edge differences once. The four planes contain one
+ * entry per sample, in the same left/right/above/below contribution order. */
+static void edge_differences(uint8_t *edges,const uint8_t *surface,int width,int height,int p)
+{
+    int stride=width*p,rows=height*p,area=p*p;
+    for(int cy=0;cy<height;cy++)for(int cx=0;cx<width;cx++){
+        size_t cell=(size_t)cy*width+cx;
+        uint8_t *left=edges+cell*4*area,*right=left+area,*above=right+area,*below=above+area;
+        for(int y=0;y<p;y++)for(int x=0;x<p;x++){
+            int sx=cx*p+x,sy=cy*p+y,k=y*p+x;
+            size_t i=(size_t)sy*stride+sx;
+            left[k]=sx?abs((int)surface[i]-surface[i-1]):0;
+            right[k]=sx+1<stride?abs((int)surface[i]-surface[i+1]):0;
+            above[k]=sy?abs((int)surface[i]-surface[i-stride]):0;
+            below[k]=sy+1<rows?abs((int)surface[i]-surface[i+stride]):0;
+        }
     }
 }
 
-enum { conservation_passes=36, column_margin=conservation_passes+1 };
-
-static bool solve_integrals(uint8_t *surface,int width,int height,int factor,const uint8_t *logical)
+static inline __attribute__((always_inline)) void update_cell(double *restrict out,Neighborhood key,const uint8_t *prior,
+                        const double *values,int p,const double *weights,const uint8_t *edges)
 {
-    if(!surface||!logical||width<=0||height<=0||factor<1||factor>8)return false;
-    int sw=width*factor,sh=height*factor,area=factor*factor;size_t n=(size_t)sw*sh;
-    uint8_t *prior=malloc(n);double *values=malloc(n*sizeof(double)),*next=malloc(n*sizeof(double));
-    if(!prior||!values||!next){free(prior);free(values);free(next);return false;}
-    memcpy(prior,surface,n);for(size_t i=0;i<n;i++)values[i]=prior[i];
-    for(int y=0;y<height;y++)for(int x=0;x<width;x++)project_cell(values,sw,x,y,factor,logical[(size_t)y*width+x]*area);
-    /* Edge-aware variation penalty discourages visible logical-cell seams in
-     * the correction field, while keeping the original procedural edges. */
-    const double stiffness=2.0,step=.05;
+    int area=p*p,stride=p+2;
+    const uint8_t *raw=prior+key.center*area;
+    const double *v=values+key.center*area;
+    double padded[100];
+    double *delta=padded+stride+1;
+    for(int y=0;y<p;y++)for(int x=0;x<p;x++){
+        int i=y*p+x;delta[y*stride+x]=v[i]-raw[i];
+    }
+    for(int y=0;y<p;y++){
+        int i=y*p,j=y*stride;
+        delta[j-1]=key.left==SIZE_MAX?delta[j]:
+            values[key.left*area+i+p-1]-prior[key.left*area+i+p-1];
+        delta[j+p]=key.right==SIZE_MAX?delta[j+p-1]:
+            values[key.right*area+i]-prior[key.right*area+i];
+    }
+    for(int x=0;x<p;x++){
+        delta[x-stride]=key.above==SIZE_MAX?delta[x]:
+            values[key.above*area+area-p+x]-prior[key.above*area+area-p+x];
+        delta[p*stride+x]=key.below==SIZE_MAX?delta[(p-1)*stride+x]:
+            values[key.below*area+x]-prior[key.below*area+x];
+    }
+    const double step=.05;
+    for(int y=0;y<p;y++){
+        const double *row=delta+y*stride;
+        for(int x=0;x<p;x++){
+            int i=y*p+x;double d=row[x],g=d;
+            g+=weights[edges[i]]*(d-row[x-1]);
+            g+=weights[edges[area+i]]*(d-row[x+1]);
+            g+=weights[edges[2*area+i]]*(d-row[x-stride]);
+            g+=weights[edges[3*area+i]]*(d-row[x+stride]);
+            out[i]=v[i]-step*g;
+        }
+    }
+}
+
+static void quantize_cell(uint8_t *out,const double *values,int area,int target)
+{
+    int sum=0;double fractions[64];
+    for(int i=0;i<area;i++){
+        double value=clamp(values[i],0,255);int v=(int)floor(value);
+        fractions[i]=value-v;out[i]=(uint8_t)v;sum+=v;
+    }
+    while(sum<target){
+        int best=-1;
+        for(int i=0;i<area;i++)if(out[i]<255&&(best<0||fractions[i]>fractions[best]))best=i;
+        if(best<0)break;out[best]++;fractions[best]-=1;sum++;
+    }
+    while(sum>target){
+        int best=-1;
+        for(int i=0;i<area;i++)if(out[i]>0&&(best<0||fractions[i]<fractions[best]))best=i;
+        if(best<0)break;out[best]--;fractions[best]+=1;sum--;
+    }
+}
+
+static inline __attribute__((always_inline)) bool solve_factor(uint8_t *surface,int width,int height,int p,const uint8_t *logical)
+{
+    if(!surface||!logical||width<=0||height<=0||p<1||p>8)return false;
+    int stride=width*p,area=p*p;
+    size_t cell_count=(size_t)width*height,n=cell_count*area,slots=1;
+    if(cell_count>SIZE_MAX/sizeof(Neighborhood)||n>SIZE_MAX/sizeof(double))return false;
+    while(slots<cell_count*2)slots*=2;
+    uint8_t *prior=malloc(n),*edges=malloc(4*n);
+    double *values=malloc(n*sizeof(*values)),*next=malloc(n*sizeof(*next));
+    size_t *classes=malloc(cell_count*sizeof(*classes)),*nextClasses=malloc(cell_count*sizeof(*nextClasses));
+    size_t *table=calloc(slots,sizeof(*table));
+    Neighborhood *keys=malloc(cell_count*sizeof(*keys));
+    if(!prior||!edges||!values||!next||!classes||!nextClasses||!table||!keys){
+        free(prior);free(edges);free(values);free(next);free(classes);free(nextClasses);free(table);free(keys);return false;
+    }
+    /* Store each logical sample block contiguously. The initial IDs share
+     * projections only for identical subpixel inputs and logical targets. */
+    for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+        size_t cell=(size_t)y*width+x;
+        uint8_t *raw=prior+cell*area;
+        for(int dy=0;dy<p;dy++)
+            memcpy(raw+dy*p,surface+(size_t)(y*p+dy)*stride+x*p,(size_t)p);
+        size_t hash=logical[cell];
+        for(int k=0;k<area;k++)hash=hash_id(hash,raw[k]);
+        size_t slot=hash&(slots-1);
+        while(table[slot]){
+            size_t rep=table[slot]-1;
+            if(logical[rep]==logical[cell]&&!memcmp(raw,prior+rep*area,(size_t)area))break;
+            slot=(slot+1)&(slots-1);
+        }
+        if(!table[slot]){
+            table[slot]=cell+1;
+            double *v=values+cell*area;
+            for(int i=0;i<area;i++)v[i]=raw[i];
+            project_cell(v,area,logical[cell]*area);
+            if(logical[cell]==0||logical[cell]==255)memcpy(next+cell*area,v,(size_t)area*sizeof(*v));
+        }
+        classes[cell]=table[slot]-1;
+    }
+    edge_differences(edges,surface,width,height,p);
+    const double stiffness=2.0;
     double weights[256];
-    for(int i=0;i<256;i++){double d=i/22.;weights[i]=1./(1+d*d);}
-    for(int pass=0;pass<conservation_passes;pass++) {
-        for(int ly=0;ly<height;ly++)for(int lx=0;lx<width;lx++){
-            uint8_t target=logical[(size_t)ly*width+lx];
+    for(int i=0;i<256;i++){double d=i/22.;weights[i]=stiffness*(1./(1+d*d));}
+    for(int pass=0;pass<conservation_passes;pass++){
+        memset(table,0,slots*sizeof(*table));
+        for(size_t cell=0;cell<cell_count;cell++){
+            uint8_t target=logical[cell];
+            /* Fixed cells retain their initial class and projected values. */
             if(target==0||target==255){
-                for(int dy=0;dy<factor;dy++)for(int dx=0;dx<factor;dx++)
-                    next[(size_t)(ly*factor+dy)*sw+lx*factor+dx]=target;
+                nextClasses[cell]=classes[cell];
                 continue;
             }
-            for(int dy=0;dy<factor;dy++)for(int dx=0;dx<factor;dx++){
-                int y=ly*factor+dy,x=lx*factor+dx;
-                size_t i=(size_t)y*sw+x;double d=values[i]-prior[i],g=d;
-                if(x>0)g+=stiffness*weights[abs((int)prior[i]-prior[i-1])]*(d-(values[i-1]-prior[i-1]));
-                if(x+1<sw)g+=stiffness*weights[abs((int)prior[i]-prior[i+1])]*(d-(values[i+1]-prior[i+1]));
-                if(y>0)g+=stiffness*weights[abs((int)prior[i]-prior[i-sw])]*(d-(values[i-sw]-prior[i-sw]));
-                if(y+1<sh)g+=stiffness*weights[abs((int)prior[i]-prior[i+sw])]*(d-(values[i+sw]-prior[i+sw]));
-                next[i]=values[i]-step*g;
+            Neighborhood key=neighborhood(classes,cell,width,height);
+            size_t slot=hash_neighborhood(key)&(slots-1);
+            while(table[slot]&&!same_neighborhood(key,keys[table[slot]-1]))
+                slot=(slot+1)&(slots-1);
+            if(!table[slot]){
+                table[slot]=cell+1;keys[cell]=key;
+                double *v=next+cell*area;
+                update_cell(v,key,prior,values,p,weights,edges+cell*4*area);
+                project_cell(v,area,target*area);
             }
-            project_cell(next,sw,lx,ly,factor,target*area);
+            nextClasses[cell]=table[slot]-1;
         }
         double *old=values;values=next;next=old;
+        size_t *oldClasses=classes;classes=nextClasses;nextClasses=oldClasses;
     }
-    for(int y=0;y<height;y++)for(int x=0;x<width;x++) {
-        int sum=0,target=logical[(size_t)y*width+x]*area;double fractions[64];size_t offsets[64];
-        int k=0;
-        for(int dy=0;dy<factor;dy++)for(int dx=0;dx<factor;dx++) {
-            size_t i=(size_t)(y*factor+dy)*sw+x*factor+dx;double value=clamp(values[i],0,255);int v=(int)floor(value);
-            offsets[k]=i;fractions[k++]=value-v;surface[i]=(uint8_t)v;sum+=v;
-        }
-        while(sum<target) {
-            int best=-1;
-            for(int z=0;z<area;z++)if(surface[offsets[z]]<255&&(best<0||fractions[z]>fractions[best]))best=z;
-            if(best<0)break;surface[offsets[best]]++;fractions[best]-=1;sum++;
-        }
-        while(sum>target) {
-            int best=-1;
-            for(int z=0;z<area;z++)if(surface[offsets[z]]>0&&(best<0||fractions[z]<fractions[best]))best=z;
-            if(best<0)break;surface[offsets[best]]--;fractions[best]+=1;sum--;
-        }
+    /* All cells in a final class share the same projection and rounding. */
+    for(size_t cell=0;cell<cell_count;cell++)if(classes[cell]==cell)
+        quantize_cell(prior+cell*area,values+cell*area,area,logical[cell]*area);
+    for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+        size_t cell=(size_t)y*width+x;
+        const uint8_t *raw=prior+classes[cell]*area;
+        for(int dy=0;dy<p;dy++)
+            memcpy(surface+(size_t)(y*p+dy)*stride+x*p,raw+dy*p,(size_t)p);
     }
-    free(prior);free(values);free(next);return true;
+    free(prior);free(edges);free(values);free(next);free(classes);free(nextClasses);free(table);free(keys);return true;
+}
+
+
+static bool solve_integrals(uint8_t *surface,int width,int height,int p,const uint8_t *logical)
+{
+    /* The supported sample factors are small. Specialize the loop bounds,
+     * keeping the same update and projection arithmetic for every factor. */
+    switch(p){
+        case 1:return solve_factor(surface,width,height,1,logical);
+        case 2:return solve_factor(surface,width,height,2,logical);
+        case 3:return solve_factor(surface,width,height,3,logical);
+        case 4:return solve_factor(surface,width,height,4,logical);
+        case 5:return solve_factor(surface,width,height,5,logical);
+        case 6:return solve_factor(surface,width,height,6,logical);
+        case 7:return solve_factor(surface,width,height,7,logical);
+        case 8:return solve_factor(surface,width,height,8,logical);
+        default:return false;
+    }
 }
 
 /* Each pass reads only the adjacent subpixel and projects within its logical
@@ -117,7 +293,10 @@ static bool identical_columns(const uint8_t *surface,const uint8_t *logical,
 
 bool smooth_conserve_integrals(uint8_t *surface,int width,int height,int factor,const uint8_t *logical)
 {
-    if(!surface||!logical||width<=0||height<=0||factor<1||factor>8)return false;
+    if(!surface||!logical||width<=0||height<=0||factor<1||factor>8||
+       width>INT_MAX/factor||height>INT_MAX/factor)return false;
+    size_t sampleRows=(size_t)height*factor;
+    if((size_t)width*factor>SIZE_MAX/sampleRows)return false;
     if(width<=2*column_margin+1)return solve_integrals(surface,width,height,factor,logical);
     int *map=malloc((size_t)width*sizeof(*map)),*sources=malloc((size_t)width*sizeof(*sources));
     if(!map||!sources){free(map);free(sources);return false;}

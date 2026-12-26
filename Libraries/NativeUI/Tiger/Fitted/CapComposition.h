@@ -8,6 +8,11 @@ typedef struct {
     int x, y, width;
     const NXTTigerRoundedHalo *halo;
     int halo_inset;
+    bool repeat_tile; /* Cap-free continuous tile, shifted by logical phase. */
+    int phase;
+    int end_coverage; /* Partial coverage of the final repeated column (1–254). */
+    bool straight_ink; /* Uniform ink blended with one division per channel. */
+    uint8_t ink[3];
 } NXTTigerCapPlacement;
 
 typedef struct {

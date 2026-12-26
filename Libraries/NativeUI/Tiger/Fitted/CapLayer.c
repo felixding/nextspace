@@ -37,6 +37,53 @@ bool NXTTigerCapBase(const double *geometry,int width,int height,int left,int ti
     return true;
 }
 
+/* Horizontal optical coordinates and cosine terms are independent of the
+ * output row. Repeated center samples can also share the quantized source
+ * pixel when their coordinates and edge blend agree exactly. */
+typedef struct {
+    double local, sample, blend;
+    size_t basis;
+    int region, source;
+} CapColumn;
+
+static double *prepare_columns(const NXTTigerCapProfile *m,int width,int scale,
+                               bool smooth,CapColumn *columns,const int sizes[3])
+{
+    const double pi=3.14159265358979323846;
+    int w=width*scale,period=m->tile*scale;
+    int *previous=malloc((size_t)period*sizeof(*previous));
+    if(!previous)return NULL;
+    for(int i=0;i<period;i++)previous[i]=-1;
+    size_t count=0;
+    for(int x=0;x<w;x++) {
+        double xx=(x+.5)/scale,local;
+        int region;
+        if(xx>=width-m->right){region=2;local=xx-(width-m->right);}
+        else if(xx<m->left){region=0;local=xx;}
+        else {region=1;local=fmod(xx-m->left,m->tile);}
+        double sample=region==0?local:region==1?m->left+local:m->width-m->right+local;
+        double blend=0;
+        if(region==1&&smooth)blend=clamp(fmin(xx-m->left,width-m->right-xx),0,1);
+        int source=x;
+        if(region==1){
+            int phase=x%period,last=previous[phase];
+            if(last>=0&&columns[last].local==local&&columns[last].blend==blend)
+                source=columns[last].source;
+            previous[phase]=x;
+        }
+        columns[x]=(CapColumn){local,sample,blend,count,region,source};
+        if(source==x)count+=sizes[region];
+    }
+    free(previous);
+    double *basis=malloc(count*sizeof(*basis));
+    if(!basis)return NULL;
+    for(int x=0;x<w;x++)if(columns[x].source==x){
+        const CapColumn *column=columns+x;int n=sizes[column->region];
+        for(int i=0;i<n;i++)basis[column->basis+i]=cos(pi*i*column->local/n);
+    }
+    return basis;
+}
+
 typedef struct {
     const NXTTigerCapProfile *profile;
     int width,caption_x,caption_y;
@@ -109,12 +156,25 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
         free(logical);
     }
     int sizes[]={m->left,m->tile,m->right};
-    double *horizontal[3]={NULL,NULL,NULL},*vertical=malloc((size_t)height*sizeof(double));
-    bool valid=vertical!=NULL;
-    for(int region=0;region<3;region++){
-        if(!sizes[region])continue;
-        horizontal[region]=malloc((size_t)sizes[region]*4*sizeof(double));
-        valid=valid&&horizontal[region]!=NULL;
+    CapColumn *columns=malloc((size_t)w*sizeof(*columns));
+    double *basis=columns?prepare_columns(m,width,scale,uniformTile!=NULL,columns,sizes):NULL;
+    double *horizontal[3]={NULL,NULL,NULL},*attenuation[3]={NULL,NULL,NULL};
+    double *vertical=malloc((size_t)height*sizeof(*vertical));
+    uint8_t *rowBuffer=background?malloc((size_t)w*4):NULL;
+    bool valid=basis&&vertical&&(!background||rowBuffer);
+    for(int region=0;valid&&region<3;region++){
+        int n=sizes[region];
+        if(!n)continue;
+        horizontal[region]=malloc((size_t)n*4*sizeof(double));
+        valid=horizontal[region]!=NULL;
+        if(valid&&scale>1){
+            /* The high-frequency attenuation depends only on the two
+             * coefficients, independently of row and color channel. */
+            attenuation[region]=malloc((size_t)n*height*sizeof(double));
+            valid=attenuation[region]!=NULL;
+            if(valid)for(int j=0;j<height;j++)for(int i=0;i<n;i++)
+                attenuation[region][(size_t)j*n+i]=exp(-.75*pow((double)j/height,4)-.75*pow((double)i/n,4));
+        }
     }
     const double pi=3.14159265358979323846;
     for(int y=0;valid&&y<h;y++){
@@ -123,39 +183,52 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
         for(int region=0;region<3;region++){
             int n=sizes[region];
             if(!n)continue;
-            const double *f=m->finish[region];
-            for(int c=0;c<4;c++)for(int i=0;i<n;i++){
-                double sum=0;
-                for(int j=0;j<height;j++){
-                    double attenuation=1.;
-                    if(scale>1)attenuation=exp(-.75*pow((double)j/height,4)-.75*pow((double)i/n,4));
-                    sum+=f[((size_t)c*height+j)*n+i]*vertical[j]*attenuation;
+            const double *f=m->finish[region],*weights=attenuation[region];
+            double *sums=horizontal[region];
+            memset(sums,0,(size_t)n*4*sizeof(*sums));
+            /* Accumulate each coefficient in the original vertical order,
+             * while reading neighboring coefficients contiguously. */
+            for(int c=0;c<4;c++)for(int j=0;j<height;j++){
+                const double *terms=f+((size_t)c*height+j)*n;
+                if(weights){
+                    const double *row=weights+(size_t)j*n;
+                    for(int i=0;i<n;i++)sums[c*n+i]+=terms[i]*vertical[j]*row[i];
+                }else{
+                    for(int i=0;i<n;i++){
+                        double term=terms[i]*vertical[j];
+                        sums[c*n+i]+=term;
+                    }
                 }
-                horizontal[region][c*n+i]=sum;
             }
         }
+        uint8_t *row=background?rowBuffer:output+4*(size_t)y*w;
         for(int x=0;x<w;x++){
-            double xx=(x+.5)/scale,local;
-            int region;
-            if(xx>=width-m->right){region=2;local=xx-(width-m->right);}
-            else if(xx<m->left){region=0;local=xx;}
-            else {region=1;local=fmod(xx-m->left,m->tile);}
-            double sample=region==0?local:region==1?m->left+local:m->width-m->right+local;
-            double pixel[4];optical(m->geometry,m->width,height,sample,yy,pixel);
-            int n=sizes[region];double v[4]={0};
-            for(int i=0;i<n;i++){
-                double basis=cos(pi*i*local/n);
-                for(int c=0;c<4;c++)v[c]+=horizontal[region][c*n+i]*basis;
+            const CapColumn *column=columns+x;
+            uint8_t *rgba=row+4*(size_t)x;
+            if(column->source!=x){
+                memcpy(rgba,row+4*(size_t)column->source,4);
+                continue;
             }
-            for(int c=0;c<4;c++)pixel[c]+=v[c];
+            int region=column->region,n=sizes[region];
+            double pixel[4]={0};
+            /* Inside a verified uniform fill the independent interpolation
+             * supplies the entire sample. The optical field matters at
+             * the two joins and throughout the caps. */
+            if(region!=1||!uniformTile||column->blend!=1.){
+                optical(m->geometry,m->width,height,column->sample,yy,pixel);
+                double v[4]={0};
+                for(int i=0;i<n;i++){
+                    double term=basis[column->basis+i];
+                    for(int c=0;c<4;c++)v[c]+=horizontal[region][c*n+i]*term;
+                }
+                for(int c=0;c<4;c++)pixel[c]+=v[c];
+            }
             if(region==1&&uniformTile){
                 int tile=m->tile;
-                double ty=clamp(yy-.5,0,height-1),tx=local-.5;
+                double ty=clamp(yy-.5,0,height-1),tx=column->local-.5;
                 int y0=(int)floor(ty),y1=y0+1<height?y0+1:y0;
                 int xi=(int)floor(tx),x0=(xi%tile+tile)%tile,x1=(x0+1)%tile;
-                double yt=ty-y0,xt=tx-xi;
-                double edgeDistance=fmin(xx-m->left,width-m->right-xx);
-                double blend=clamp(edgeDistance,0,1);
+                double yt=ty-y0,xt=tx-xi,blend=column->blend;
                 for(int c=0;c<4;c++){
                     double a=uniformTile[4*((size_t)y0*tile+x0)+c]*(1-xt)+uniformTile[4*((size_t)y0*tile+x1)+c]*xt;
                     double b=uniformTile[4*((size_t)y1*tile+x0)+c]*(1-xt)+uniformTile[4*((size_t)y1*tile+x1)+c]*xt;
@@ -163,22 +236,19 @@ static bool cap_samples(const NXTTigerCapProfile *m,int width,int scale,
                     pixel[c]=pixel[c]*(1-blend)+smooth*blend;
                 }
             }
-
             unsigned alpha=(unsigned)lround(clamp(pixel[3],0,1)*255);
+            for(int c=0;c<3;c++)rgba[c]=(uint8_t)lround(clamp(pixel[c],0,alpha/255.)*255);
+            rgba[3]=(uint8_t)alpha;
+        }
+        if(background)for(int x=0;x<w;x++){
+            const uint8_t *rgba=row+4*(size_t)x;
+            unsigned paper=background[(size_t)(y/scale)*width+x/scale];
             size_t index=(size_t)y*w+x;
-            if(background){
-                unsigned paper=background[(size_t)(y/scale)*width+x/scale];
-                for(int c=0;c<3;c++){
-                    unsigned color=(unsigned)lround(clamp(pixel[c],0,alpha/255.)*255);
-                    output[3*index+c]=(uint8_t)(color+paper*(255-alpha)/255);
-                }
-            }else{
-                for(int c=0;c<3;c++)output[4*index+c]=(uint8_t)lround(clamp(pixel[c],0,alpha/255.)*255);
-                output[4*index+3]=(uint8_t)alpha;
-            }
+            for(int c=0;c<3;c++)output[3*index+c]=(uint8_t)(rgba[c]+paper*(255-rgba[3])/255);
         }
     }
-    for(int k=0;k<3;k++)free(horizontal[k]);free(vertical);free(uniformTile);
+    for(int k=0;k<3;k++){free(horizontal[k]);free(attenuation[k]);}
+    free(rowBuffer);free(basis);free(columns);free(vertical);free(uniformTile);
     return valid;
 }
 

@@ -49,23 +49,47 @@ static void *conserve_channel(void *opaque)
     free(anchor);free(plane);return NULL;
 }
 
+static bool same_channel(const uint8_t *pixels,size_t count,int channels,int a,int b)
+{
+    for(size_t i=0;i<count;i++)
+        if(pixels[i*channels+a]!=pixels[i*channels+b])return false;
+    return true;
+}
+
 static bool conserve_channels(const uint8_t *logical,uint8_t *samples,
                               int width,int height,int factor,int channels)
 {
     size_t n=(size_t)width*height,m=n*factor*factor;
-    /* Channel integrals are independent until premultiplied color repair.
-     * Parallelize large physical allocations without changing arithmetic. */
-    if(channels>1&&channels<=4&&m>=32768&&m<=4000000){
-        ChannelConservation tasks[4];pthread_t threads[4];bool launched[4]={false};
+    /* Equal input and target planes have an equal deterministic solution.
+     * Share that work for neutral colors before premultiplied color repair. */
+    if(channels<=4){
+        int source[4],unique=0;
         for(int c=0;c<channels;c++){
+            source[c]=c;
+            for(int a=0;a<c;a++)if(source[a]==a&&
+                same_channel(logical,n,channels,c,a)&&same_channel(samples,m,channels,c,a)){
+                source[c]=a;break;
+            }
+            if(source[c]==c)unique++;
+        }
+        /* Compact RGB wells also amortize the existing channel workers.
+         * Keep the smallest layers synchronous. */
+        bool parallel=unique>1&&m>=2048&&m<=4000000;
+        ChannelConservation tasks[4];pthread_t threads[4];bool launched[4]={false};
+        int remaining=unique;
+        for(int c=0;c<channels;c++)if(source[c]==c){
             tasks[c]=(ChannelConservation){logical,samples,n,m,width,height,factor,channels,c,false};
-            if(c+1<channels)launched[c]=pthread_create(&threads[c],NULL,conserve_channel,&tasks[c])==0;
+            remaining--;
+            if(parallel&&remaining)launched[c]=pthread_create(&threads[c],NULL,conserve_channel,&tasks[c])==0;
             if(!launched[c])conserve_channel(&tasks[c]);
         }
         bool ok=true;
-        for(int c=0;c<channels;c++){
+        for(int c=0;c<channels;c++)if(source[c]==c){
             if(launched[c])pthread_join(threads[c],NULL);
             ok=ok&&tasks[c].ok;
+        }
+        if(ok)for(int c=0;c<channels;c++)if(source[c]!=c){
+            for(size_t i=0;i<m;i++)samples[i*channels+c]=samples[i*channels+source[c]];
         }
         return ok;
     }
