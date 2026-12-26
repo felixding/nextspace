@@ -58,3 +58,4 @@ patches/gui-0_32_0-tiger-secure-field.patch
 patches/gui-0_32_0-tiger-disclosure.patch
 patches/gui-0_32_0-tiger-tab-view.patch
 patches/gui-0_32_0-tiger-token-field.patch
+patches/gui-0_32_0-table-rendering.patch
