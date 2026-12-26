@@ -28,6 +28,40 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   }
 }
 
+@interface NSDatePicker (TigerDatePreferences)
+- (BOOL)nxsThemedDatePicker;
+@end
+
+static BOOL TigerDatePicker(NSDatePicker *picker)
+{
+  return [picker respondsToSelector:@selector(nxsThemedDatePicker)] && [picker nxsThemedDatePicker];
+}
+
+static const NSRect DateTextAllocation = {{129,322},{152,24}};
+static const NSRect TimeTextAllocation = {{351,322},{152,24}};
+static const NSRect CalendarAllocation = {{106,131},{198,182}};
+
+static void LayoutDateTextPicker(NSDatePicker *picker, NSRect allocation)
+{
+  if (!TigerDatePicker(picker)) {
+    [picker setFrame:allocation];
+    return;
+  }
+  NSSize size = [[picker cell] cellSize];
+  [picker setFrame:NSMakeRect(NSMidX(allocation) - size.width / 2,
+      NSMidY(allocation) - size.height / 2, size.width, size.height)];
+}
+
+static void LayoutDateCalendar(NSDatePicker *picker)
+{
+  NSSize size = [[picker cell] cellSize];
+  [picker setFrame:NSMakeRect(NSMidX(CalendarAllocation) - size.width / 2,
+      NSMaxY(CalendarAllocation) - size.height, size.width, size.height)];
+}
+
+@interface DateGraphicalPicker : NSDatePicker
+@end
+
 @interface Date () <NSTabViewDelegate, NSComboBoxDelegate>
 {
   NSView *view;
@@ -43,10 +77,28 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   NSArray *pickers, *zones;
   NSMutableDictionary *clockControls;
   NSTimer *timer;
+  NSObject *openingRequest;
   NSDate *pending;
   NSString *systemZone, *configuredServer;
   BOOL unlocked, available, networkTime, serverAvailable, refreshing, popupOpen;
 }
+- (BOOL)beginGraphicalDateEdit:(NSDatePicker *)sender;
+- (void)updatePickerEnabledState;
+- (void)updateControls;
+- (void)applySystemState:(NSDictionary *)reply;
+- (void)tick:(NSTimer *)timer;
+@end
+
+@implementation DateGraphicalPicker
+
+- (void)mouseDown:(NSEvent *)event
+{
+  /* The original preference pane starts a manual edit before forwarding
+     its first graphical click to the stock picker. */
+  if (TigerDatePicker(self) && ![(Date *)[self target] beginGraphicalDateEdit:self]) return;
+  [super mouseDown:event];
+}
+
 @end
 
 @implementation Date
@@ -55,13 +107,17 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
 {
   if ((self = [super init])) {
     image = [[NSImage alloc] initWithContentsOfFile:[[NSBundle bundleForClass:[self class]] pathForResource:@"Date" ofType:@"tiff"]];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(dateThemeChanged:)
+        name:@"GSThemeDidActivateNotification" object:nil];
   }
   return self;
 }
 
 - (void)dealloc
 {
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
   [timer invalidate];
+  [openingRequest release];
   [image release]; [view release]; [pickers release]; [zones release];
   [clockControls release]; [pending release]; [systemZone release]; [configuredServer release];
   [super dealloc];
@@ -72,13 +128,16 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
 
 - (NSDatePicker *)picker:(NSView *)parent frame:(NSRect)frame style:(NSDatePickerStyle)style elements:(NSDatePickerElementFlags)elements
 {
-  NSDatePicker *picker = [[[NSDatePicker alloc] initWithFrame:frame] autorelease];
+  Class pickerClass = style == NSClockAndCalendarDatePickerStyle ? [DateGraphicalPicker class] : [NSDatePicker class];
+  NSDatePicker *picker = [[[pickerClass alloc] initWithFrame:frame] autorelease];
   [picker setDatePickerStyle:style]; [picker setDatePickerElements:elements];
+  [picker setDrawsBackground:YES];
+  [picker setBackgroundColor:[NSColor textBackgroundColor]];
+  if (style == NSTextFieldAndStepperDatePickerStyle) LayoutDateTextPicker(picker, frame);
   [picker setDateValue:[NSDate date]];
   if (style == NSClockAndCalendarDatePickerStyle && elements == NSYearMonthDayDatePickerElementFlag) {
     [picker setFont:[NSFont systemFontOfSize:11]];
-    NSSize size = [[picker cell] cellSize];
-    [picker setFrame:NSMakeRect(NSMidX(frame) - size.width / 2, NSMaxY(frame) - size.height, size.width, size.height)];
+    LayoutDateCalendar(picker);
   }
   [picker setTarget:self]; [picker setAction:@selector(dateChanged:)];
   [parent addSubview:picker];
@@ -101,9 +160,9 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   PrefsLabel(page, NSMakeRect(101, 350, 208, 20), @"Today’s Date", NSCenterTextAlignment);
   PrefsLabel(page, NSMakeRect(337, 350, 180, 20), @"Current Time", NSCenterTextAlignment);
   pickers = [@[
-    [self picker:page frame:NSMakeRect(129, 322, 152, 24) style:NSTextFieldAndStepperDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
-    [self picker:page frame:NSMakeRect(351, 322, 152, 24) style:NSTextFieldAndStepperDatePickerStyle elements:NSHourMinuteSecondDatePickerElementFlag],
-    [self picker:page frame:NSMakeRect(106, 131, 198, 182) style:NSClockAndCalendarDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
+    [self picker:page frame:DateTextAllocation style:NSTextFieldAndStepperDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
+    [self picker:page frame:TimeTextAllocation style:NSTextFieldAndStepperDatePickerStyle elements:NSHourMinuteSecondDatePickerElementFlag],
+    [self picker:page frame:CalendarAllocation style:NSClockAndCalendarDatePickerStyle elements:NSYearMonthDayDatePickerElementFlag],
     [self picker:page frame:NSMakeRect(363, 185, 128, 128) style:NSClockAndCalendarDatePickerStyle elements:NSHourMinuteSecondDatePickerElementFlag]
   ] retain];
   revert = PrefsButton(page, NSMakeRect(227, 92, 84, 28), @"Revert", self, @selector(revertTime:));
@@ -123,7 +182,7 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
 
 - (void)buildZonePage:(NSView *)page
 {
-  NSTextField *hint = PrefsLabel(page, NSMakeRect(12, 384, 604, 34),
+  NSTextField *hint = PrefsLabel(page, NSMakeRect(12, 372, 604, 30),
       @"To select a time zone, click the map near your location and choose a city from the Closest City menu.", NSCenterTextAlignment);
   [hint setFont:[NSFont systemFontOfSize:11]];
   [[hint cell] setWraps:YES];
@@ -175,18 +234,27 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   }
 }
 
+/* Most visits use only the pickers. Reading zone.tab, parsing the map
+ * and populating hundreds of city entries belong to the Time Zone tab. */
+- (void)preparePage:(NSTabViewItem *)item
+{
+  if (!map && [[item identifier] isEqual:@"Time Zone"]) [self buildZonePage:[item view]];
+  if (!clockControls && [[item identifier] isEqual:@"Clock"]) [self buildClockPage:[item view]];
+}
+
 - (NSView *)view
 {
   if (view) return view;
   view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, PrefsPaneWidth, 530)];
   tabs = PrefsTabs(view, 60);
   [self buildDatePage:PrefsTab(tabs, @"Date & Time")];
-  [self buildZonePage:PrefsTab(tabs, @"Time Zone")];
-  [self buildClockPage:PrefsTab(tabs, @"Clock")];
+  PrefsTab(tabs, @"Time Zone");
+  PrefsTab(tabs, @"Clock");
   lock = [PrefsLockButton lockInView:view target:self action:@selector(changeLock:)];
   NSString *selected = [[NSUserDefaults standardUserDefaults] stringForKey:@"DateTimeSelectedTab"];
   if (selected && [tabs indexOfTabViewItemWithIdentifier:selected] != NSNotFound)
     [tabs selectTabViewItemWithIdentifier:selected];
+  [self preparePage:[tabs selectedTabViewItem]];
   [tabs setDelegate:self];
   return view;
 }
@@ -196,10 +264,17 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   if (paneWindow == window) return;
   paneWindow = window;
   if (window) {
-    [self refreshSystem];
-    [self updateClockControls];
+    /* The date is available immediately. Read service status off the
+       main thread while the locked clock first appears. */
+    openingRequest = [NSObject new];
+    available = NO;
+    [self updateControls];
+    [self tick:nil];
+    if (clockControls) [self updateClockControls];
+    [NSThread detachNewThreadSelector:@selector(readOpeningState:) toTarget:self withObject:openingRequest];
     timer = [NSTimer scheduledTimerWithTimeInterval:1 target:self selector:@selector(tick:) userInfo:nil repeats:YES];
   } else {
+    DESTROY(openingRequest);
     [timer invalidate]; timer = nil;
     unlocked = NO;
     DESTROY(pending);
@@ -214,11 +289,50 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   return [output length] ? output : @"The change was not authorized or could not be applied.";
 }
 
-- (void)refreshSystem
+- (NSDictionary *)readSystemState:(NSObject *)request
 {
   BOOL ok;
   NSString *info = Run(@"/usr/bin/timedatectl", @[@"show", @"--property=Timezone", @"--property=NTP"], &ok);
-  available = ok && [[NSFileManager defaultManager] isExecutableFileAtPath:DateAdmin];
+  BOOL authorized = ok && [[NSFileManager defaultManager] isExecutableFileAtPath:DateAdmin];
+  NSString *enabled = Run(@"/usr/bin/systemctl", @[@"show", @"-p", @"LoadState", @"--value", @"systemd-timesyncd.service"], &ok);
+  BOOL loaded = ok && [enabled isEqual:@"loaded"];
+  NSString *configuration = [NSString stringWithContentsOfFile:@"/etc/systemd/timesyncd.conf.d/90-nextspace.conf" encoding:NSUTF8StringEncoding error:NULL];
+  NSString *value = DefaultServer;
+  for (NSString *line in [configuration componentsSeparatedByString:@"\n"]) {
+    if ([line hasPrefix:@"NTP="] && [line length] > 4) value = [line substringFromIndex:4];
+  }
+  return @{@"request":request, @"settings":info, @"available":@(authorized),
+           @"loaded":@(loaded), @"server":value};
+}
+
+- (void)readOpeningState:(NSObject *)request
+{
+  @autoreleasepool {
+    NSDictionary *reply = [self readSystemState:request];
+    [self performSelectorOnMainThread:@selector(finishOpening:) withObject:reply waitUntilDone:NO];
+  }
+}
+
+- (void)finishOpening:(NSDictionary *)reply
+{
+  /* A previous visit can finish after closing and reopening this pane. */
+  if ([reply objectForKey:@"request"] != openingRequest) return;
+  DESTROY(openingRequest);
+  [self applySystemState:reply];
+}
+
+- (void)refreshSystem
+{
+  DESTROY(openingRequest);
+  [self applySystemState:[self readSystemState:[NSNull null]]];
+}
+
+- (void)applySystemState:(NSDictionary *)reply
+{
+  available = [[reply objectForKey:@"available"] boolValue];
+  serverAvailable = [[reply objectForKey:@"loaded"] boolValue];
+  NSString *info = [reply objectForKey:@"settings"];
+  NSString *value = [reply objectForKey:@"server"];
   for (NSString *line in [info componentsSeparatedByString:@"\n"]) {
     if ([line hasPrefix:@"Timezone="]) {
       NSString *zone = [line substringFromIndex:9];
@@ -231,17 +345,10 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
       }
     } else if ([line hasPrefix:@"NTP="]) networkTime = [line hasSuffix:@"yes"];
   }
-  NSString *enabled = Run(@"/usr/bin/systemctl", @[@"show", @"-p", @"LoadState", @"--value", @"systemd-timesyncd.service"], &ok);
-  serverAvailable = ok && [enabled isEqual:@"loaded"];
-  NSString *configuration = [NSString stringWithContentsOfFile:@"/etc/systemd/timesyncd.conf.d/90-nextspace.conf" encoding:NSUTF8StringEncoding error:NULL];
-  NSString *value = DefaultServer;
-  for (NSString *line in [configuration componentsSeparatedByString:@"\n"]) {
-    if ([line hasPrefix:@"NTP="] && [line length] > 4) value = [line substringFromIndex:4];
-  }
   ASSIGN(configuredServer, value);
   refreshing = YES;
   NSString *cityName = [self cityTitle:systemZone];
-  for (NSComboBox *combo in @[server, city]) {
+  for (NSComboBox *combo in city ? @[server, city] : @[server]) {
     NSString *title = combo == server ? value : cityName;
     NSInteger index = [combo indexOfItemWithObjectValue:title];
     if (index >= 0 && index < [combo numberOfItems]) [combo selectItemAtIndex:index];
@@ -260,14 +367,49 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
   BOOL manual = editable && !networkTime;
   BOOL clockPage = [[[tabs selectedTabViewItem] identifier] isEqual:@"Clock"];
   [lock setHidden:clockPage];
-  [lock setEnabled:available];
-  [lock setUnlocked:unlocked message:available ? nil : @"System time settings are unavailable."];
+  [lock setEnabled:available || openingRequest != nil];
+  NSString *message = openingRequest ? @"Reading time settings…" : @"System time settings are unavailable.";
+  [lock setUnlocked:unlocked message:available ? nil : message];
   [automatic setEnabled:editable];
   [automatic setState:networkTime ? NSOnState : NSOffState];
   [server setEnabled:editable && networkTime && serverAvailable];
-  for (NSDatePicker *picker in pickers) [picker setEnabled:manual];
+  [self updatePickerEnabledState];
   [save setEnabled:manual && pending != nil]; [revert setEnabled:manual && pending != nil];
   [map setEnabled:editable]; [city setEnabled:editable];
+}
+
+- (void)dateThemeChanged:(NSNotification *)notification
+{
+  if ([pickers count] > 2) {
+    LayoutDateTextPicker(pickers[0], DateTextAllocation);
+    LayoutDateTextPicker(pickers[1], TimeTextAllocation);
+    LayoutDateCalendar(pickers[2]);
+  }
+  [self updatePickerEnabledState];
+}
+
+- (void)updatePickerEnabledState
+{
+  BOOL manual = available && unlocked && !networkTime;
+  for (NSDatePicker *picker in pickers) {
+    BOOL waitsForEdit = TigerDatePicker(picker) &&
+        [picker datePickerStyle] == NSClockAndCalendarDatePickerStyle;
+    BOOL enabled = manual && (!waitsForEdit || pending != nil);
+    if ([picker isEnabled] != enabled) [picker setEnabled:enabled];
+  }
+}
+
+- (BOOL)beginGraphicalDateEdit:(NSDatePicker *)sender
+{
+  if (!available || !unlocked || networkTime || ![sender dateValue]) return NO;
+  if (!pending) {
+    ASSIGN(pending, [sender dateValue]);
+    for (NSDatePicker *picker in pickers) {
+      if (picker != sender) [picker setDateValue:pending];
+    }
+    [self updateControls];
+  }
+  return YES;
 }
 
 - (void)tick:(NSTimer *)ignored
@@ -277,7 +419,7 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
     for (NSDatePicker *picker in pickers) [picker setDateValue:now];
   }
   NSTimeZone *zone = systemZone ? [NSTimeZone timeZoneWithName:systemZone] : nil;
-  if (zone) {
+  if (zoneLabel && zone) {
     NSString *title = [zone name];
     NSString *abbreviation = [zone abbreviation];
     if ([abbreviation length]) title = [NSString stringWithFormat:@"%@ (%@)", title, abbreviation];
@@ -318,6 +460,10 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
 
 - (void)changeLock:(id)sender
 {
+  /* During the first read the lock is the only actionable control.
+     Recheck the service before starting an explicit unlock. */
+  if (openingRequest) [self refreshSystem];
+  if (!available) return;
   if (unlocked) {
     if (![self shouldUnselect]) return;
     unlocked = NO;
@@ -389,10 +535,18 @@ static NSString *Run(NSString *path, NSArray *arguments, BOOL *succeeded)
 }
 
 - (BOOL)tabView:(NSTabView *)sender shouldSelectTabViewItem:(NSTabViewItem *)item { return [self shouldUnselect]; }
+- (void)tabView:(NSTabView *)sender willSelectTabViewItem:(NSTabViewItem *)item
+{
+  [self preparePage:item];
+}
+
 - (void)tabView:(NSTabView *)sender didSelectTabViewItem:(NSTabViewItem *)item
 {
   [[NSUserDefaults standardUserDefaults] setObject:[item identifier] forKey:@"DateTimeSelectedTab"];
-  if (paneWindow) [self refreshSystem];
+  if (!paneWindow) return;
+  if (clockControls && [[item identifier] isEqual:@"Clock"]) [self updateClockControls];
+  if (openingRequest) [self updateControls];
+  else [self refreshSystem];
 }
 
 - (void)updateClockControls

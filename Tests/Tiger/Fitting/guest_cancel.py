@@ -199,6 +199,70 @@ class Seat:
         image.save(png);raw.unlink()
         return image
 
+    def measure_frame_change(self, event, before, rect, label, timeout=2):
+        """Measure guest input to delivery of the first changed compositor frame.
+
+        Request unmodified desktop frames without the cursor. Read just the
+        observation rectangle while tracking. Encoding the full PNG, host
+        transfer and model queries all happen after the delivery timestamp.
+        """
+        head=self.head()
+        x,y,width,height=rect
+        scale=head["scale"]/120
+        box=tuple(round(v*scale) for v in (x,y,x+width,y+height))
+        left,top,right,bottom=box
+        reference=before.crop(box).convert("RGB")
+        raw=self.work/(label+".raw")
+        log=self.root/"capture.jsonl"
+        rows=[]
+        with log.open("rb") as frames:
+            frames.seek(0,os.SEEK_END)
+            start=time.monotonic_ns()
+            event()
+            sent=time.monotonic_ns()
+            deadline=start+int(timeout*1e9)
+            while time.monotonic_ns()<deadline:
+                with (self.root/"capture.fifo").open("w") as stream:
+                    stream.write(f"capture {head['name']} {raw}\n")
+                while True:
+                    line=frames.readline()
+                    if not line:
+                        if time.monotonic_ns()>deadline:
+                            raise RuntimeError("No compositor frame recorded for "+label)
+                        time.sleep(.0005)
+                        continue
+                    if not line.endswith(b"\n"):
+                        frames.seek(-len(line),os.SEEK_CUR)
+                        time.sleep(.0005)
+                        continue
+                    delivered=time.monotonic_ns()
+                    row=json.loads(line)
+                    if row.get("event")=="frame":
+                        break
+                    if row.get("event")=="failed":
+                        raise RuntimeError("Compositor capture failed for "+label)
+                stride=row["stride"]
+                if raw.stat().st_size!=stride*row["height"] or before.size!=(row["width"],row["height"]):
+                    raise RuntimeError("Output changed during presentation measurement")
+                if not (0<=left<right<=row["width"] and 0<=top<bottom<=row["height"]):
+                    raise ValueError("Measurement extends beyond the output")
+                with raw.open("rb") as data:
+                    data.seek(stride*(row["height"]-bottom if row["flags"]&1 else top))
+                    region=data.read(stride*(bottom-top))
+                sampled=Image.frombytes("RGB",(right-left,bottom-top),region[left*4:],"raw",
+                                        "BGRX",stride,-1 if row["flags"]&1 else 1)
+                changed=ImageChops.difference(reference,sampled).getbbox()
+                rows.append(dict(delivery_ns=delivered,changed_bounds=changed))
+                if changed:
+                    pixels=raw.read_bytes()
+                    frame=Image.frombytes("RGB",before.size,pixels,"raw","BGRX",stride,-1 if row["flags"]&1 else 1)
+                    assert sampled.tobytes()==frame.crop(box).tobytes()
+                    raw.unlink()
+                    return frame,dict(input_ns=start,acknowledged_ns=sent,frames=rows,
+                        first_changed_frame_ms=(delivered-start)/1e6,device_rect=box)
+                raw.unlink()
+        raise RuntimeError("No visible response to "+label)
+
     def rect(self,window,button):
         # windows reports the outer scene origin and server decoration insets.
         left,top=(window.get("frame_left",0),window.get("frame_top",0)) if window.get("server_decorated") else (0,0)
@@ -300,10 +364,19 @@ def resolve_appkit_modifier(seat,probe,preference_key,default,mask):
     candidates=dict.fromkeys((mapping.get(preference,mapping[default]),56,125,100,126,29,97))
     attempts=[]
     for modifier in candidates:
-        before=len(probe.rows)
-        seat.shortcut(modifier,88) # F12 has no editing side effects in the fixture.
-        probe.state()
-        flags=[row.get("flags",0) for row in probe.rows[before:] if row.get("event")=="key"]
+        # A state reply may arrive before the queued Wayland key event.
+        # Wait for the actual native F12 event for this physical modifier.
+        seat.yes(f"key {modifier} 1")
+        try:
+            time.sleep(.06);seat.key(88);time.sleep(.06)
+        finally:
+            seat.yes(f"key {modifier} 0")
+        flags=[]
+        deadline=time.monotonic()+2
+        while time.monotonic()<deadline:
+            row=probe.read(.1)
+            if row and row.get("event")=="key" and (row.get("characters")=="" or row.get("code")==96):
+                flags.append(row.get("flags",0));break
         attempts.append({"physical_key":modifier,"flags":flags})
         if any(value&mask for value in flags):return modifier,attempts
     raise RuntimeError(f'No physical key produced AppKit modifier {mask}: {attempts}')
