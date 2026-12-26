@@ -27,6 +27,9 @@
 #import "Fitted/ProgressRenderer.h"
 #import "Fitted/SpinnerRenderer.h"
 #import "Fitted/LevelRenderer.h"
+#import "Fitted/RoundedFill.h"
+#import "Fitted/DatePickerRenderer.h"
+#import "Fitted/SquareBezel.h"
 #import "Fitted/ImageWellRenderer.h"
 #import "Fitted/ColorWellRenderer.h"
 #import "Fitted/MenuSurface.h"
@@ -265,7 +268,7 @@ static void invalidateControls(NSView *view, NXTTigerTheme *theme)
     for (NSCell *cell in [(NSMatrix *)view cells])
       if ([theme supportsCheckbox:cell]||[theme supportsDisclosure:cell]) { [view setNeedsDisplay:YES]; break; }
   }
-  if([view isKindOfClass:[NSColorWell class]]||[view isKindOfClass:[NSLevelIndicator class]]||[view isKindOfClass:[NSProgressIndicator class]]||[view isKindOfClass:[NSStepper class]]||[view isKindOfClass:[NSSlider class]]||[view isKindOfClass:[NSSegmentedControl class]]||
+  if([view isKindOfClass:[NSColorWell class]]||[view isKindOfClass:[NSLevelIndicator class]]||[view isKindOfClass:[NSDatePicker class]]||[view isKindOfClass:[NSProgressIndicator class]]||[view isKindOfClass:[NSStepper class]]||[view isKindOfClass:[NSSlider class]]||[view isKindOfClass:[NSSegmentedControl class]]||
      ([view isKindOfClass:[NSImageView class]]&&[[(NSImageView *)view cell] class]==[NSImageCell class])||
      ([view isKindOfClass:[NSComboBox class]]&&[theme comboThemeForCell:[(NSComboBox *)view cell]])||
      [view isKindOfClass:[NSTokenField class]]||
@@ -2005,6 +2008,238 @@ static const uint8_t tokenCompletionSelectionRGB[3]={56,117,215};
   }
   [NSGraphicsContext restoreGraphicsState];return result;
 }
+
+- (id)datePickerThemeForCell:(NSDatePickerCell *)cell
+{
+  return [cell class]==[NSDatePickerCell class]&&
+    [cell datePickerStyle]<=NSClockAndCalendarDatePickerStyle&&
+    [cell controlTint]!=NSClearControlTint&&
+    ![cell allowsEmptyDate]&&![cell displaysWeekOfYear]&&
+    [[cell formatter] isKindOfClass:[NSDateFormatter class]]?self:nil;
+}
+
+- (NSFont *)datePickerFontForCell:(NSDatePickerCell *)cell
+{
+  NSFont *font=[cell font];
+  CGFloat size=[font pointSize];
+  if(!font||[[font fontName] isEqual:[[NSFont systemFontOfSize:size] fontName]]){
+    if(!font||fabs(size-[NSFont systemFontSize])<.01)size=13;
+    return [NSFont fontWithName:@"GoRegular" size:size]?:[NSFont systemFontOfSize:size];
+  }
+  return font;
+}
+
+static NSMutableData *datePickerDeviceBacking(NSGraphicsContext *context,NSRect allocation,int w,int h,CGFloat density)
+{
+  NSRect measure=allocation;
+  measure.size=NSMakeSize((w+.0001)/density,(h+.0001)/density);
+  NSDictionary *read=[context respondsToSelector:@selector(GSReadRectAtBackingScale:)]?
+    [context GSReadRectAtBackingScale:measure]:nil;
+  NSSize backingSize=[[read objectForKey:@"Size"] sizeValue];
+  NSData *backingPixels=[read objectForKey:@"Data"];
+  int bw=backingSize.width,bh=backingSize.height;
+  if(bw<w||bh<h||backingPixels.length!=(NSUInteger)bw*bh*4)return nil;
+  NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+  uint8_t *pixels=[rendered mutableBytes];
+  const uint8_t *source=[backingPixels bytes];
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+    memcpy(pixels+3*((size_t)y*w+x),source+4*((size_t)y*bw+x),3);
+  return rendered;
+}
+
+- (BOOL)drawDatePickerRoundedFill:(NSRect)frame radius:(CGFloat)radius clip:(NSRect)clip
+  color:(NSColor *)color view:(NSView *)view
+{
+  NSColor *device=[color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!device||[device alphaComponent]!=1||NSIsEmptyRect(frame)||NSIsEmptyRect(clip))return NO;
+  CGFloat density=[[view window] backingScaleFactor]?:1;
+  int p=round(density*4),q=4;
+  if(density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  NSRect logical=NSIntegralRect(frame);
+  int width=NSWidth(logical),height=NSHeight(logical),w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,logical);
+  NSMutableData *pixels=datePickerDeviceBacking(context,allocation,w,h,density);
+  if(!pixels)return NO;
+  CGFloat x=NSMinX(frame)-NSMinX(logical),y=[view isFlipped]?NSMinY(frame)-NSMinY(logical):NSMaxY(logical)-NSMaxY(frame);
+  CGFloat left=NSMinX(clip)-NSMinX(logical),right=NSMaxX(clip)-NSMinX(logical);
+  uint8_t ink[]={lround([device redComponent]*255),lround([device greenComponent]*255),lround([device blueComponent]*255)};
+  uint8_t *rgb=[pixels mutableBytes];
+  if(!NXTTigerRasterRoundedFillOverDevice(x,y,NSWidth(frame),NSHeight(frame),radius,left,right,
+      width,height,p,q,ink,rgb,rgb))return NO;
+  return paintLayer(context,pixels,allocation,w,h,3,density);
+}
+
+- (CGFloat)datePickerTextAdvance:(NSString *)text pointSize:(NSInteger)size bold:(BOOL)bold
+{
+  double advance;
+  return NXTTigerDatePickerTextAdvance([text UTF8String],size,bold,&advance)?advance:-1;
+}
+
+- (BOOL)drawDatePickerText:(NSString *)text atX:(CGFloat)x baseline:(CGFloat)baseline
+  alignment:(NSTextAlignment)alignment pointSize:(NSInteger)size bold:(BOOL)bold
+  snap:(BOOL)snap roundAdvance:(BOOL)roundAdvance color:(NSColor *)color view:(NSView *)view
+{
+  NSColor *device=[color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!device)return NO;
+  if([device alphaComponent]==0)return YES;
+  if([device alphaComponent]!=1)return NO;
+  double advance;
+  if(!NXTTigerDatePickerTextAdvance([text UTF8String],size,bold,&advance))return NO;
+  if(![text length])return YES;
+  CGFloat density=[[view window] backingScaleFactor]?:1;
+  int p=round(density*4),q=4;
+  if(density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  CGFloat start=x-(alignment==NSRightTextAlignment?advance:alignment==NSCenterTextAlignment?advance/2:0);
+  if(snap)start=floor(start);
+  CGFloat left=floor(start)-2;
+  int logicalWidth=ceil(start+advance+2)-left,logicalHeight=18;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  CGFloat top=[view isFlipped]?baseline-13:baseline-(logicalHeight-13);
+  NSRect allocation=alignedLayer(context,NSMakeRect(left,top,logicalWidth,logicalHeight));
+  NSMutableData *rendered=datePickerDeviceBacking(context,allocation,w,h,density);
+  if(!rendered)return NO;
+  uint8_t *pixels=[rendered mutableBytes];
+  uint8_t ink[]={lround([device redComponent]*255),lround([device greenComponent]*255),lround([device blueComponent]*255)};
+  if(!NXTTigerRasterDatePickerText([text UTF8String],size,bold,start-left,13,roundAdvance,
+      logicalWidth,logicalHeight,ink,p,q,pixels,pixels))return NO;
+  return paintLayer(context,rendered,allocation,w,h,3,density);
+}
+
+- (BOOL)drawDatePickerBezel:(NSDatePickerCell *)cell frame:(NSRect)frame
+                      view:(NSView *)view editable:(BOOL)editable focused:(BOOL)focused
+{
+  CGFloat density=[[view window] backingScaleFactor]?:1;
+  int p=round(density*4),q=4,pad=NXTTigerSquareBezelPad;
+  if(NSWidth(frame)<4||NSHeight(frame)<4||NSWidth(frame)>4088||NSHeight(frame)>4088||
+      density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  int logicalWidth=ceil(NSWidth(frame))+2*pad,logicalHeight=ceil(NSHeight(frame))+2*pad;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(frame,-pad,-pad));
+  NSControlTint tint=[cell controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  BOOL fill=[cell drawsBackground]&&color!=nil;
+  /* Preserve explicitly supplied translucent or pattern colors through AppKit's
+   * ordinary background fill. The procedural bezel composes over that backing. */
+  if([cell drawsBackground]&&(!color||[color alphaComponent]<1)){
+    [[cell backgroundColor] set];NSRectFill(frame);fill=NO;
+  }
+  int red=color?lround([color redComponent]*255):0,green=color?lround([color greenComponent]*255):0,
+      blue=color?lround([color blueComponent]*255):0;
+  NSData *backing=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:4*1024*1024];}
+  BOOL bezeled=[cell isBezeled],bordered=[cell isBordered],graphite=tint==NSGraphiteControlTint;
+  NSArray *key=@[@(NSWidth(frame)),@(NSHeight(frame)),@(p),@(editable),@(bezeled),@(bordered),@(focused),
+      @(graphite),@(fill),@(red),@(green),@(blue),backing];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterSquareBezel(NSWidth(frame),NSHeight(frame),editable,bezeled,bordered,
+       focused,graphite,fill,red,green,blue,p,q,[backing bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  /* The rasterizer preserves unfocused padding. A second logical
+   * clipping pass here discards partially covered native rows and the
+   * antialiasing of a half-point border at integral HiDPI densities. */
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (BOOL)drawDatePickerOpticalLayer:(NSInteger)mark frame:(NSRect)frame view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor]?:1;
+  int p=round(density*4),q=4,width=mark<0?122:mark==NXTTigerDatePickerClockCenter?8:12,
+      height=mark<0?123:width;
+  if(density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  BOOL center=mark==NXTTigerDatePickerClockCenter;
+  /* NSImage's stock half-point draw encloses the logical destination before
+   * sampling it. The generated dial and center use that same allocation. */
+  NSRect destination=(mark<0||center)?NSIntegralRect(frame):frame;
+  BOOL expandX=NSWidth(destination)>width,expandY=NSHeight(destination)>height;
+  width+=expandX;height+=expandY;
+  int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];NSRect allocation=alignedLayer(context,destination);
+  NSData *pixels=nil;
+  if(center){
+    NSMutableData *rendered=datePickerDeviceBacking(context,allocation,w,h,density);
+    if(!rendered)return NO;
+    uint8_t *rgb=[rendered mutableBytes];
+    if(!NXTTigerRasterDatePickerMarkOverDevice(mark,expandX,expandY,p,q,rgb,rgb))return NO;
+    pixels=rendered;
+  }else{
+    NSData *backing=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+    if(mark<0){
+      NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+      if(!NXTTigerRasterDatePickerClockFaceInRect(expandX,expandY,p,q,[backing bytes],[rendered mutableBytes]))return NO;
+      pixels=rendered;
+    }else{
+      static NSCache *cache;
+      if(!cache){cache=[NSCache new];[cache setTotalCostLimit:4*1024*1024];}
+      NSArray *key=@[@(mark),@(p),backing];
+      pixels=[cache objectForKey:key];
+      if(!pixels){
+        NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+        if(!NXTTigerRasterDatePickerMark(mark,p,q,[backing bytes],[rendered mutableBytes]))return NO;
+        [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+      }
+    }
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (BOOL)drawDatePickerMark:(NSInteger)mark frame:(NSRect)frame view:(NSView *)view
+{
+  return [self drawDatePickerOpticalLayer:mark frame:frame view:view];
+}
+
+- (void)prepareDatePickerClock:(NSRect)face forWindow:(NSWindow *)window
+{
+  CGFloat scale=[window backingScaleFactor];
+  int p=(int)lround(scale*4);
+  if(scale<1||scale>2||fabs((CGFloat)p/4.-scale)>.001)return;
+  NSColor *base=[[window backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!base||[base alphaComponent]<1)return;
+  NSRect destination=NSIntegralRect(face);
+  uint8_t paper[3]={lround(255*[base redComponent]),lround(255*[base greenComponent]),
+                    lround(255*[base blueComponent])};
+  NXTTigerPrepareDatePickerClock(NSWidth(destination)>122,NSHeight(destination)>123,p,4,paper);
+}
+
+- (BOOL)drawDatePickerClockFace:(NSRect)frame view:(NSView *)view
+{
+  return [self drawDatePickerOpticalLayer:-1 frame:frame view:view];
+}
+
+- (BOOL)drawDatePickerClockHands:(NSRect)clock hour:(double)hour minute:(double)minute
+  second:(double)second showSeconds:(BOOL)seconds view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor]?:1;
+  if(density<1||density>2||fabs(density*4-round(density*4))>.001||
+     NSWidth(clock)!=122||NSHeight(clock)!=123)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect logical=NSIntegralRect(clock),allocation=alignedLayer(context,logical);
+  int w=ceil(NSWidth(logical)*density),h=ceil(NSHeight(logical)*density);
+  NSMutableData *back=datePickerDeviceBacking(context,allocation,w,h,density);
+  if(!back)return NO;
+  double cx=(NSMidX(clock)-NSMinX(logical))*density;
+  double cy=([view isFlipped]?NSMidY(clock)-NSMinY(logical):NSMaxY(logical)-NSMidY(clock))*density;
+  if(!NXTTigerRasterDatePickerHands(hour,minute,second,seconds,density,cx,cy,w,h,[back mutableBytes]))return NO;
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,back,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];
+  return result;
+}
+
+
 
 - (id)levelThemeForCell:(NSCell *)cell
 {

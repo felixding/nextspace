@@ -228,8 +228,24 @@ static BOOL accessibleProgress(id object)
     [object respondsToSelector:@selector(nxsThemedProgress)]&&[object nxsThemedProgress];
 }
 
+@interface NSDatePicker (NXTTigerDatePickerAccessibility)
+- (BOOL)nxsThemedDatePicker;
+- (NSString *)accessibilityLabel;
+- (BOOL)nxsAccessibilitySetDateValue:(NSDate *)date;
+- (NSArray *)accessibilityActionNames;
+- (BOOL)accessibilityPerformShowMenu;
+@end
+
+static BOOL accessibleDatePicker(id object)
+{
+  return [object isKindOfClass:[NSDatePicker class]]&&[object respondsToSelector:@selector(nxsThemedDatePicker)]&&[object nxsThemedDatePicker];
+}
+
 static double accessibleCurrentValue(id object)
 {
+  if(accessibleDatePicker(object)){
+    NSDate *date=[object dateValue];return date?[date timeIntervalSince1970]:NAN;
+  }
   if(accessibleProgress(object)){
     NSNumber *value=[object accessibilityValue];
     return value?[value doubleValue]:NAN;
@@ -245,7 +261,7 @@ static BOOL nativeAccessibilityFocused(id object)
 
 static BOOL accessibleValueControl(id object)
 {
-  return accessibleSlider(object)||accessibleScroller(object)||accessibleStepper(object)||accessibleProgress(object);
+  return accessibleSlider(object)||accessibleScroller(object)||accessibleStepper(object)||accessibleProgress(object)||accessibleDatePicker(object);
 }
 
 @interface NSSearchField (NXTTigerSearchAccessibility)
@@ -575,6 +591,7 @@ NXT_VALUE_PROPERTIES("readwrite")
   if(accessibleSlider(object))return ATSPI_ROLE_SLIDER;
   if(accessibleScroller(object))return ATSPI_ROLE_SCROLL_BAR;
   if(accessibleStepper(object))return ATSPI_ROLE_SPIN_BUTTON;
+  if(accessibleDatePicker(object))return ATSPI_ROLE_DATE_EDITOR;
   if(accessibleProgress(object))return ATSPI_ROLE_PROGRESS_BAR;
   if(accessibleSegmentGroup(object))return ATSPI_ROLE_PANEL;
   if (accessibleChoice(object)) {
@@ -598,6 +615,7 @@ NXT_VALUE_PROPERTIES("readwrite")
   if(accessibleSegmentGroup(object))return @"Segments";
   if(accessibleScroller(object))return [object toolTip]?:@"Scroll bar";
   if(accessibleStepper(object))return [object toolTip]?:@"Stepper";
+  if(accessibleDatePicker(object))return [object accessibilityLabel];
   if(accessibleProgress(object))return [object toolTip]?:@"Progress indicator";
   if(accessibleSlider(object))return [object accessibilityLabel]?:([object toolTip]?:@"Slider");
   if ([object respondsToSelector:@selector(title)])return [object title]?:@"";
@@ -615,6 +633,7 @@ NXT_VALUE_PROPERTIES("readwrite")
   }
   if(accessibleComboPart(object)&&[object itemRow]==-2)return @[];
   if(accessibleProgress(object))return @[];
+  if(accessibleDatePicker(object))return [[object accessibilityActionNames] containsObject:NSAccessibilityShowMenuAction]?@[@"show menu"]:@[];
   if(accessibleValueControl(object))return @[@"increment",@"decrement"];
   if(accessibleSegmentGroup(object))return @[];
   if (accessibleChoice(object)) {
@@ -652,7 +671,10 @@ static GVariant *property(GDBusConnection *connection,const gchar *sender,const 
     if (!strcmp(name,"Description"))return g_variant_new_string(accessibleImageWell(node->object)?[([node->object toolTip]?:@"") UTF8String]:(accessibleColorWell(node->object)?[[node->object accessibilityValue] UTF8String]?:"":""));
     if (!strcmp(name,"Parent"))return [node->bridge reference:node->parent];
     if (!strcmp(name,"ChildCount"))return g_variant_new_int32((gint)[node->children count]);
-    if (!strcmp(name,"Locale"))return g_variant_new_string("C");
+    if (!strcmp(name,"Locale")){
+      NSString *locale=accessibleDatePicker(node->object)?[[node->object locale] localeIdentifier]:nil;
+      return g_variant_new_string([locale UTF8String]?:"C");
+    }
     if (!strcmp(name,"AccessibleId"))return g_variant_new_string([node->path UTF8String]);
   } else if(!strcmp(interface,selectionInterface)&&accessiblePaneGroup(node->object)&&!strcmp(name,"NSelectedChildren"))
     return g_variant_new_int32([node->object selectedTabViewItem]?1:0);
@@ -670,13 +692,24 @@ static GVariant *property(GDBusConnection *connection,const gchar *sender,const 
   }
   if (!strcmp(interface,valueInterface)&&accessibleValueControl(node->object)) {
     id control=node->object;BOOL scroll=accessibleScroller(control),progress=accessibleProgress(control);
-    double minimum=scroll||progress?0.:[control minValue],maximum=scroll||progress?1.:[control maxValue];
+    BOOL date=accessibleDatePicker(control);
+    double minimum,maximum;
+    if(date){
+      NSDate *minDate=[control minDate],*maxDate=[control maxDate];
+      minimum=minDate?[minDate timeIntervalSince1970]:-G_MAXDOUBLE;
+      maximum=maxDate?[maxDate timeIntervalSince1970]:G_MAXDOUBLE;
+    }else{
+      minimum=scroll||progress?0.:[control minValue];maximum=scroll||progress?1.:[control maxValue];
+    }
     double current=accessibleCurrentValue(control);
     if(!strcmp(name,"MinimumValue"))return g_variant_new_double(minimum);
     if(!strcmp(name,"MaximumValue"))return g_variant_new_double(maximum);
-    if(!strcmp(name,"MinimumIncrement"))return g_variant_new_double(scroll?.025:accessibleProgress(control)?0.:accessibleStepper(control)?[control increment]:accessibleLevel(control)?1.:(maximum-minimum)/20.);
+    if(!strcmp(name,"MinimumIncrement"))return g_variant_new_double(date?0.:scroll?.025:accessibleProgress(control)?0.:accessibleStepper(control)?[control increment]:accessibleLevel(control)?1.:(maximum-minimum)/20.);
     if(!strcmp(name,"CurrentValue"))return g_variant_new_double(current);
-    if(!strcmp(name,"Text"))return g_variant_new_string([[NSString stringWithFormat:@"%g",current] UTF8String]);
+    if(!strcmp(name,"Text")){
+      NSString *display=date?[control stringValue]:[NSString stringWithFormat:@"%g",current];
+      return g_variant_new_string([display UTF8String]?:"");
+    }
   }
   if(!strcmp(interface,textInterface)&&NXTTigerAccessibleText(node->object)){
     GVariant *result=NXTTigerTextProperty(node->object,name);if(result)return result;
@@ -696,7 +729,9 @@ static gboolean set_property(GDBusConnection *connection,const gchar *sender,con
     id control=node->object;
     double number=g_variant_get_double(value);
     BOOL accepted=NO;
-    if(accessibleScroller(control)||accessibleStepper(control))
+    if(accessibleDatePicker(control)){
+      if(isfinite(number))accepted=[control nxsAccessibilitySetDateValue:[NSDate dateWithTimeIntervalSince1970:number]];
+    }else if(accessibleScroller(control)||accessibleStepper(control))
       accepted=[control nxsAccessibilitySetValue:number];
     else if(accessibleLevel(control))
       accepted=[control nxsAccessibilitySetLevelValue:number];
@@ -771,6 +806,9 @@ static GVariant *nodeStates(NXTAccessibleNode *node)
       if([node->object isIndeterminate]&&[node->object nxsProgressRunning])state_bit(bits,ATSPI_STATE_BUSY);
     }else if(accessibleColorWell(node->object)){
       if(enabled&&[node->object acceptsFirstResponder])state_bit(bits,ATSPI_STATE_FOCUSABLE);
+     }else if(accessibleDatePicker(node->object)){
+      if(enabled)state_bit(bits,ATSPI_STATE_EDITABLE);
+      if(enabled&&[node->object acceptsFirstResponder])state_bit(bits,ATSPI_STATE_FOCUSABLE);
     }else if(!accessibleStepper(node->object)&&!accessibleStepperArrow(node->object)&&!accessibleSearchButton(node->object))state_bit(bits,ATSPI_STATE_FOCUSABLE);
     if ([node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON) {
       if ([node->object state]==NSOnState)state_bit(bits,ATSPI_STATE_CHECKED);
@@ -809,7 +847,8 @@ static GVariant *nodeInterfaces(NXTAccessibleNode *node)
   }else if ([node role]==ATSPI_ROLE_PUSH_BUTTON || [node role]==ATSPI_ROLE_CHECK_BOX || [node role]==ATSPI_ROLE_RADIO_BUTTON || [node role]==ATSPI_ROLE_COMBO_BOX || [node role]==ATSPI_ROLE_COLOR_CHOOSER) {
     g_variant_builder_add(&b,"s",actionInterface);
     g_variant_builder_add(&b,"s",componentInterface);
-  }else if ([node role]==ATSPI_ROLE_PROGRESS_BAR){
+   }else if ([node role]==ATSPI_ROLE_PROGRESS_BAR||[node role]==ATSPI_ROLE_DATE_EDITOR){
+    if(accessibleDatePicker(node->object)&&[[node actions] count])g_variant_builder_add(&b,"s",actionInterface);
     g_variant_builder_add(&b,"s",componentInterface);
     g_variant_builder_add(&b,"s",valueInterface);
   } else if ([node role]==ATSPI_ROLE_SLIDER||[node role]==ATSPI_ROLE_SCROLL_BAR||[node role]==ATSPI_ROLE_SPIN_BUTTON){
@@ -864,7 +903,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
       else if ((!strcmp(name,"GetRoleName")||!strcmp(name,"GetLocalizedRoleName"))&&accessiblePaneItem(node->object))
         result=g_variant_new("(s)","page tab");
       else if (!strcmp(name,"GetRoleName") || !strcmp(name,"GetLocalizedRoleName"))
-        result=g_variant_new("(s)",accessibleImageWell(node->object)?"image":NXTTigerAccessibleText(node->object)?([node role]==ATSPI_ROLE_ENTRY?"entry":"text"):button?([node role]==ATSPI_ROLE_COLOR_CHOOSER?"color chooser":[node role]==ATSPI_ROLE_CHECK_BOX?"check box":[node role]==ATSPI_ROLE_RADIO_BUTTON?"radio button":[node role]==ATSPI_ROLE_COMBO_BOX?"combo box":[node role]==ATSPI_ROLE_SLIDER?"slider":[node role]==ATSPI_ROLE_SCROLL_BAR?"scroll bar":[node role]==ATSPI_ROLE_SPIN_BUTTON?"spin button":[node role]==ATSPI_ROLE_PROGRESS_BAR?"progress bar":[node role]==ATSPI_ROLE_PANEL?"panel":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
+        result=g_variant_new("(s)",accessibleImageWell(node->object)?"image":accessibleDatePicker(node->object)?"date editor":NXTTigerAccessibleText(node->object)?([node role]==ATSPI_ROLE_ENTRY?"entry":"text"):button?([node role]==ATSPI_ROLE_COLOR_CHOOSER?"color chooser":[node role]==ATSPI_ROLE_CHECK_BOX?"check box":[node role]==ATSPI_ROLE_RADIO_BUTTON?"radio button":[node role]==ATSPI_ROLE_COMBO_BOX?"combo box":[node role]==ATSPI_ROLE_SLIDER?"slider":[node role]==ATSPI_ROLE_SCROLL_BAR?"scroll bar":[node role]==ATSPI_ROLE_SPIN_BUTTON?"spin button":[node role]==ATSPI_ROLE_PROGRESS_BAR?"progress bar":[node role]==ATSPI_ROLE_PANEL?"panel":"push button"):[node role]==ATSPI_ROLE_FRAME?"frame":"application");
       else if (!strcmp(name,"GetState")) {
         result=g_variant_new("(@au)",nodeStates(node));
       } else if (!strcmp(name,"GetInterfaces")) {
@@ -873,6 +912,12 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
       else if (!strcmp(name,"GetAttributes")) {
         GVariantBuilder b;g_variant_builder_init(&b,G_VARIANT_TYPE("a{ss}"));
         if(accessibleSearchField(node->object))g_variant_builder_add(&b,"{ss}","xml-roles","searchbox");
+        if(accessibleDatePicker(node->object)){
+          NSDatePicker *picker=node->object;
+          g_variant_builder_add(&b,"{ss}","date-time-components",[[NSString stringWithFormat:@"%lu",(unsigned long)[picker datePickerElements]] UTF8String]);
+          g_variant_builder_add(&b,"{ss}","date-picker-mode",[picker datePickerMode]==NSRangeDateMode?"range":"single");
+          g_variant_builder_add(&b,"{ss}","time-zone",[[[picker timeZone] name] UTF8String]?:"");
+        }
         if(accessibleOutlineRow(node->object)){
           NSString *level=[NSString stringWithFormat:@"%ld",(long)[[node->object accessibilityDisclosureLevelAttribute] integerValue]+1];
           g_variant_builder_add(&b,"{ss}","level",[level UTF8String]);
@@ -940,7 +985,7 @@ static void method(GDBusConnection *connection,const gchar *sender,const gchar *
           else if(accepted&&accessibleSlider(node->object)){
             NSSlider *slider=node->object;
             accepted=index==0?[slider accessibilityPerformIncrement]:[slider accessibilityPerformDecrement];
-          }else if(accepted&&accessibleImageWell(node->object))accepted=[node->object accessibilityPerformShowMenu];
+          }else if(accepted&&(accessibleImageWell(node->object)||accessibleDatePicker(node->object)))accepted=[node->object accessibilityPerformShowMenu];
           else if(accepted)accepted=(index==0?[node->object accessibilityPerformPress]:[node->object accessibilityPerformShowMenu]);
           result=g_variant_new("(b)",accepted);
         } else if(!strcmp(name,"GetName")||!strcmp(name,"GetDescription")||!strcmp(name,"GetLocalizedName"))
@@ -1212,7 +1257,7 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
   }
   BOOL secure=accessibleSecureField(view),text=NXTTigerAccessibleText(view),combo=accessibleCombo(view);
   if(accessibleImageWell(view)||([view isKindOfClass:[NSButton class]] && [(NSButton *)view isAccessibilityElement])||accessibleColorWell(view)||accessibleValueControl(view)||text||secure) {
-    NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/%@_%llx",combo?@"combo":accessibleImageWell(view)?@"image":secure?@"password":text?@"text":accessibleColorWell(view)?@"colorwell":accessibleSlider(view)?@"slider":accessibleScroller(view)?@"scroller":accessibleStepper(view)?@"stepper":accessibleProgress(view)?@"progress":@"button",(unsigned long long)(uintptr_t)view];
+    NSString *path=[NSString stringWithFormat:@"/org/a11y/atspi/accessible/%@_%llx",combo?@"combo":accessibleImageWell(view)?@"image":secure?@"password":text?@"text":accessibleColorWell(view)?@"colorwell":accessibleSlider(view)?@"slider":accessibleScroller(view)?@"scroller":accessibleStepper(view)?@"stepper":accessibleDatePicker(view)?@"date":accessibleProgress(view)?@"progress":@"button",(unsigned long long)(uintptr_t)view];
     NXTAccessibleNode *node=[self addObject:view path:path parent:parent->path];
     [seen addObject:path];[parent->children addObject:path];
     BOOL showing=![view isHiddenOrHasHiddenAncestor] && [[view window] isVisible];
@@ -1336,6 +1381,13 @@ static const GDBusInterfaceVTable cacheVtable={cacheMethod,NULL,NULL,{0}};
       [node->lastImageName release];node->lastImageName=[name copy];
       BOOL enabled=[(NSImageView *)view isEnabled];
       if(node->enabledKnown&&node->lastEnabled!=enabled){[self emitState:"enabled" value:enabled node:node];[self emitState:"sensitive" value:enabled node:node];}
+      node->lastEnabled=enabled;node->enabledKnown=YES;
+    }
+    if(accessibleDatePicker(view)){
+      BOOL enabled=[(NSDatePicker *)view isEnabled];
+      if(node->enabledKnown&&node->lastEnabled!=enabled){
+        [self emitState:"enabled" value:enabled node:node];[self emitState:"sensitive" value:enabled node:node];
+      }
       node->lastEnabled=enabled;node->enabledKnown=YES;
     }
     if(accessibleValueControl(view)){
