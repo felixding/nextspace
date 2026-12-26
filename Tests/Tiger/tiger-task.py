@@ -16,6 +16,7 @@ PRIVATE = ROOT / '.build/tiger'
 REFERENCE = PRIVATE / 'reference'
 EVIDENCE = REFERENCE / '.aqua-tab-input'
 TASKS = {
+    'stock-date-picker-reference': 'stock-date-picker/replay.py',
     'stock-disclosure-reference': 'stock-disclosure/replay.py',
     'stock-token-field-reference': 'stock-token-field/replay.py',
     'stock-token-field-quartz': 'stock-token-field/quartz.py',
@@ -454,6 +455,21 @@ def verify(name):
             verify_pin(".aqua-tab-input/"+item)
         if runpy.run_path(str(EVIDENCE / TASKS[name]))["verify"]() is not True:
             raise RuntimeError("Original secure field replay did not pass")
+    elif name == "stock-date-picker-reference":
+        for path in ("stock-date-picker/replay.py", "pane-caption-proof/machine.py", "pane-caption-proof/trace.py",
+                     "brushed-metal/unfocused-shadow/inspect-macho.py"):
+            verify_pin(".aqua-tab-input/"+path)
+        verify_pin("preview/tiger_iso.py")
+        for pane_input in ("DateTime.macho", "TimePref.keyedobjects.nib", "blue-native.log",
+                           "graphite-native.log", "blue-title-audit.json", "graphite-title-audit.json",
+                           "original-graphical-visual-states.json"):
+            verify_pin(".aqua-tab-input/stock-date-picker/"+pane_input)
+        for capture in sorted((EVIDENCE/"stock-date-picker").glob("*.png")):
+            verify_pin(".aqua-tab-input/stock-date-picker/"+capture.name)
+        os.environ.setdefault("LIBUNICORN_PATH", str(EVIDENCE / "scroller-trace"))
+        replay = Path(__file__).resolve().parent / "Tools/replays/stock-date-picker/replay.py"
+        if runpy.run_path(str(replay))["verify"](REFERENCE) is not True:
+            raise RuntimeError("Original date picker replay did not pass")
     elif name == "stock-level-reference":
         for item in ("replay.py","verify-fixture.py","shadow-replay.py","intel-8h1619-levels.ppm",
                      "intel-8h1619-levels-extended.ppm.gz","intel-8h1619-level-key.ppm.gz"):

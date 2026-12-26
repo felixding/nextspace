@@ -12253,6 +12253,403 @@
       "sha256": "4a28659d1d8a339108d532782d6109f954329cb781e7de2a781ee118fa2f58a5",
       "size": 6539
     },
+    ".aqua-tab-input/stock-date-picker/DateTime.macho": {
+      "sha256": "3c6b00ef82a8639df9836327a2767a0c32ce62b19964658250572ac1226e12de",
+      "size": 69812
+    },
+    ".aqua-tab-input/stock-date-picker/TimePref.keyedobjects.nib": {
+      "sha256": "7de495968e50c4fc29f7815cd5ea8f566bbfd03fd6c28d00bea34b82e66b974d",
+      "size": 14211
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-back.png": {
+      "sha256": "7ebfd674c6f9ace97747cb751270f2488bc4ccaab3d5f3d0b72a1d8d826da941",
+      "size": 294404
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-cancel.png": {
+      "sha256": "7ebfd674c6f9ace97747cb751270f2488bc4ccaab3d5f3d0b72a1d8d826da941",
+      "size": 294404
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-day.png": {
+      "sha256": "b3c49860de84854ce4e677c193b0711041bea88397ed0efd20573ee8009289cb",
+      "size": 293648
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-held.png": {
+      "sha256": "6beabb9f50fa61569ddfab2270f73cbd941d9867d8435bd42af6883ee735cc9d",
+      "size": 294585
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-home.png": {
+      "sha256": "7ebfd674c6f9ace97747cb751270f2488bc4ccaab3d5f3d0b72a1d8d826da941",
+      "size": 294404
+    },
+    ".aqua-tab-input/stock-date-picker/blue-calendar-next.png": {
+      "sha256": "2f6e303d009c480b13582d79ced56dd350d5a0aeb048ea8d7cbc1f8b727f3f3e",
+      "size": 295872
+    },
+    ".aqua-tab-input/stock-date-picker/blue-clock-click.png": {
+      "sha256": "b3c49860de84854ce4e677c193b0711041bea88397ed0efd20573ee8009289cb",
+      "size": 293648
+    },
+    ".aqua-tab-input/stock-date-picker/blue-clock-dragged.png": {
+      "sha256": "c09df02b64d7b84d25dc4fb1d0549d0024c4639e57b29a2a0524139451b8ea02",
+      "size": 293445
+    },
+    ".aqua-tab-input/stock-date-picker/blue-clock-meridiem.png": {
+      "sha256": "966a2a632d399c41752c7137e73ab1451834dbb9b7a94919145c52edd5ccc53c",
+      "size": 293612
+    },
+    ".aqua-tab-input/stock-date-picker/blue-clock-released.png": {
+      "sha256": "8cadfde7d3a11d8fc85e74933271cc6028c326bfcb570c8ed4abe1362984fc17",
+      "size": 293721
+    },
+    ".aqua-tab-input/stock-date-picker/blue-custom-context-dismissed.png": {
+      "sha256": "966a2a632d399c41752c7137e73ab1451834dbb9b7a94919145c52edd5ccc53c",
+      "size": 293612
+    },
+    ".aqua-tab-input/stock-date-picker/blue-custom-context.png": {
+      "sha256": "1fe7fbd656fd2e36bb238631dff2acab83c5e6daf74b7290486b2904180d257e",
+      "size": 297549
+    },
+    ".aqua-tab-input/stock-date-picker/blue-graphics-black.png": {
+      "sha256": "1e612545d4fb07cbfe174353dc5190765613b1d742d598ef038c2243a432e62b",
+      "size": 366640
+    },
+    ".aqua-tab-input/stock-date-picker/blue-graphics-blue.png": {
+      "sha256": "11509fdd1b19b181ee23dc2d7efeb2a7a58ae9ccd7b23c0660299a366fe93d36",
+      "size": 377126
+    },
+    ".aqua-tab-input/stock-date-picker/blue-graphics-neutral.png": {
+      "sha256": "1c6295c0f6dec0adcf7e4805f948c1a9891d4118d8f01150a54b68a5a8657b21",
+      "size": 372426
+    },
+    ".aqua-tab-input/stock-date-picker/blue-graphics-pale.png": {
+      "sha256": "3dace97b7318c7e6de65776dddae0728938a6e77dc6ea4c62e3b102f094c231e",
+      "size": 376921
+    },
+    ".aqua-tab-input/stock-date-picker/blue-graphics-white.png": {
+      "sha256": "720a00f963fe9ac7680b2d9121d70b6fdfa434cc0549227added8e0ad6d8c446",
+      "size": 373752
+    },
+    ".aqua-tab-input/stock-date-picker/blue-interaction-initial.png": {
+      "sha256": "9662737986d53aecc9aaf2b0cac9ea921faf86c8bc92e6109a188a6661606535",
+      "size": 294529
+    },
+    ".aqua-tab-input/stock-date-picker/blue-materials-black.png": {
+      "sha256": "85d277abca5bf52b178aa16ea79707deba214f8cab9d2cd76a875790c8c9bca3",
+      "size": 284925
+    },
+    ".aqua-tab-input/stock-date-picker/blue-materials-blue.png": {
+      "sha256": "ed5092961720b6126f39132a389233658e883eccb65686b157b2015b22c6d241",
+      "size": 285928
+    },
+    ".aqua-tab-input/stock-date-picker/blue-materials-neutral.png": {
+      "sha256": "5bcbcf4951c1f7e65b2701584759fe1e530951fb70c48bc24d6b63d4f41d2e7e",
+      "size": 284674
+    },
+    ".aqua-tab-input/stock-date-picker/blue-materials-pale.png": {
+      "sha256": "308e41295a91af8a707bc93fccf8df24495715f977bf7c86be0a3f045ac9510e",
+      "size": 285556
+    },
+    ".aqua-tab-input/stock-date-picker/blue-materials-white.png": {
+      "sha256": "83b01ba5398a5bfcff3f95abb7903b9af2a37fce51bd752a18356cf09d1fceb6",
+      "size": 285061
+    },
+    ".aqua-tab-input/stock-date-picker/blue-native.log": {
+      "sha256": "fd3aa59765c903096c60b45e213df9db8f1f28a49a15923448f1ea7b7ffbe945",
+      "size": 258157
+    },
+    ".aqua-tab-input/stock-date-picker/blue-phase-materials-black.png": {
+      "sha256": "52fa938a075b1edad512d9920d9ae2ea3e59f5e156ce016a7f46f9f39219b995",
+      "size": 325472
+    },
+    ".aqua-tab-input/stock-date-picker/blue-phase-materials-blue.png": {
+      "sha256": "846a39e9c17e38aad81c792585bb42299293f6b3fe34ca8bb06af0c1556551d8",
+      "size": 327858
+    },
+    ".aqua-tab-input/stock-date-picker/blue-phase-materials-neutral.png": {
+      "sha256": "73c14bfbdbdb0418d1bba9378a6410319258beac5f7e495f9fae66df84566acc",
+      "size": 324808
+    },
+    ".aqua-tab-input/stock-date-picker/blue-phase-materials-pale.png": {
+      "sha256": "d0813ed319d4a3576a527c03b676313dbca5dbf3ad017a4a2b5812e0750b5aae",
+      "size": 327088
+    },
+    ".aqua-tab-input/stock-date-picker/blue-phase-materials-white.png": {
+      "sha256": "f78195cc59fa79d0d5a840e80cc1928c34a2377f478a25fb53029900994e06ae",
+      "size": 325773
+    },
+    ".aqua-tab-input/stock-date-picker/blue-range-black.png": {
+      "sha256": "4f317c9d5fc3ed3380bcf99a69bee80a79fb0e6fa8073ed18e366c91ad7b4359",
+      "size": 367832
+    },
+    ".aqua-tab-input/stock-date-picker/blue-range-blue.png": {
+      "sha256": "bb18b085050488e00dbd9584797cb317ebd54d21b0437c9158a6493d1c31019a",
+      "size": 373312
+    },
+    ".aqua-tab-input/stock-date-picker/blue-range-neutral.png": {
+      "sha256": "fa853da3d9dfdc4ce8205593052fcdc933763e9e953fe91d531dd82f30d59778",
+      "size": 370597
+    },
+    ".aqua-tab-input/stock-date-picker/blue-range-pale.png": {
+      "sha256": "c402c3ff7370419cbe1fdc85f83b10734fa88a7df0bbca6b59d5396ffeeeca3c",
+      "size": 373306
+    },
+    ".aqua-tab-input/stock-date-picker/blue-range-white.png": {
+      "sha256": "225be60ff4c27cc38072ae2cdc4fafa75b5f2acb0f290bda33c97cd614904494",
+      "size": 371262
+    },
+    ".aqua-tab-input/stock-date-picker/blue-stock-context.png": {
+      "sha256": "cde02a9a6e0c64149cf38606550d84b3b24a9da1e7db6a641a5637e3a6022245",
+      "size": 293633
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-back-field.png": {
+      "sha256": "ebd5776d98849a02890ced671e1a57766725af98c0f130d98d69abde2a8c81ea",
+      "size": 297230
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-black.png": {
+      "sha256": "66ffe00cbd6ec02af787061897187e799c02c4f62a87fce31adf8cc978ba6015",
+      "size": 290149
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-blue.png": {
+      "sha256": "1176380d8901bbaf3f81c22c8c2b52189eb8e2f631eac3d1bb3eea7ef315f12c",
+      "size": 297467
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-focused.png": {
+      "sha256": "c0152c7206a6893c0064d25ce7226989e3506b06d8d5cd53b4e82e3a04e1d699",
+      "size": 297485
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-neutral.png": {
+      "sha256": "9363af486359755cb4089a3803e52f7029d36584b8043e07f90c30fdb38c6911",
+      "size": 296935
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-next-field.png": {
+      "sha256": "9dcfb5d1b4b09756f58e57310986a49f425ed6e7087681a226a0b955d7dc7e24",
+      "size": 297257
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-pale.png": {
+      "sha256": "48a19a6e5ad767118df5608d3ae14c7d7e4bd439262868dff31ddc53191c88d7",
+      "size": 297867
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-step-key.png": {
+      "sha256": "ebd5776d98849a02890ced671e1a57766725af98c0f130d98d69abde2a8c81ea",
+      "size": 297230
+    },
+    ".aqua-tab-input/stock-date-picker/blue-text-white.png": {
+      "sha256": "43906c6ef942056bbe91206f540a2d19dc56004b708bb0ad686cb99e1a9f00ec",
+      "size": 297012
+    },
+    ".aqua-tab-input/stock-date-picker/blue-title-audit.json": {
+      "sha256": "1777efe765eca4a88efefb6c8e352c08af336de172f086c4472915a7952861de",
+      "size": 2903
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-back.png": {
+      "sha256": "0e5c1cade438d9cb5f88026e62c4301a1c4f0e5753b41e528d5caf1a4e51b87c",
+      "size": 294698
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-cancel.png": {
+      "sha256": "0e5c1cade438d9cb5f88026e62c4301a1c4f0e5753b41e528d5caf1a4e51b87c",
+      "size": 294698
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-day.png": {
+      "sha256": "4fd130dd11303e6296dc0696f357217f3e2c882327a1cc4cf2da0ec10d32fea6",
+      "size": 293935
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-held.png": {
+      "sha256": "2e93397aa8038180b4ac5c359c9f9b3d4f7acec7351a5881cfbb2979f0d758db",
+      "size": 294879
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-home.png": {
+      "sha256": "0e5c1cade438d9cb5f88026e62c4301a1c4f0e5753b41e528d5caf1a4e51b87c",
+      "size": 294698
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-calendar-next.png": {
+      "sha256": "c7a8390021f44b7929af5f23675df495ffd6c0c631f4ef0d4d77ca84a466094b",
+      "size": 296059
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-clock-click.png": {
+      "sha256": "4fd130dd11303e6296dc0696f357217f3e2c882327a1cc4cf2da0ec10d32fea6",
+      "size": 293935
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-clock-dragged.png": {
+      "sha256": "74eb2c9b519b7f00a82d841bbbc86c810b2c2ebac19e31d0ca070d32e1086a44",
+      "size": 293742
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-clock-meridiem.png": {
+      "sha256": "2a6764d18f1bb5c041f858f78846af555b441e8fd4cbb4f4828568d1ba52c4fe",
+      "size": 293919
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-clock-released.png": {
+      "sha256": "25bd4faa6e499aa13eb31fef7b07a278b70906c6c7ef33342c066ffa369c3686",
+      "size": 294004
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-custom-context-dismissed.png": {
+      "sha256": "2a6764d18f1bb5c041f858f78846af555b441e8fd4cbb4f4828568d1ba52c4fe",
+      "size": 293919
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-custom-context.png": {
+      "sha256": "76ec0271897b35ab3ee33483889ac2a10aa29c42dc9b11f71e838701234fa5be",
+      "size": 297865
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-graphics-black.png": {
+      "sha256": "a9debb936a4d4327718f0d2bca1275ed4cca731be7556726efbd28867ed81472",
+      "size": 366777
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-graphics-blue.png": {
+      "sha256": "abf13fb1632ca371e964379202cfec66847d901a088e7f4206737f2932c6d481",
+      "size": 377271
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-graphics-neutral.png": {
+      "sha256": "f34caebbd9b8cd1a957b842c9c6bfcd3c0a9ca21f3e18b1c586a19db62fcc531",
+      "size": 372552
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-graphics-pale.png": {
+      "sha256": "f2d335a43057508aba507b3991c10b9ccdfc24c07b2ad55f380bb6486ce760f2",
+      "size": 377058
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-graphics-white.png": {
+      "sha256": "d946d1997959753821c48d833702777754dac620800bed0e5bb1b8dbfe742723",
+      "size": 373901
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-interaction-initial.png": {
+      "sha256": "0e5c1cade438d9cb5f88026e62c4301a1c4f0e5753b41e528d5caf1a4e51b87c",
+      "size": 294698
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-materials-black.png": {
+      "sha256": "df2bbf43914e1f67cb8a64d9833c3e5a82a1bea246ff9257c9dad24ad62429df",
+      "size": 285064
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-materials-blue.png": {
+      "sha256": "dcd7a2c50b8ef8471ced535c30c39481914abd9561beb07675a39336dc1dba94",
+      "size": 286071
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-materials-neutral.png": {
+      "sha256": "588ec6268e7eb9024914eb7f4bf0e0a4809e4d8801b2b5de7803965b0f0bdd2a",
+      "size": 284813
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-materials-pale.png": {
+      "sha256": "a92afd4f0d6d12b3c4ced68047b5c3323bbf744492982f0e8c781cf842b8d9f9",
+      "size": 285698
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-materials-white.png": {
+      "sha256": "e726ad215de0d348d77c9f71ac3766ae3abd5449af387569c59c7480c9942089",
+      "size": 285213
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-native.log": {
+      "sha256": "ce2c4b842fd85b722b251040fc32e0b6e0cce78d9ab982293ea5055bf226da4e",
+      "size": 176348
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-range-black.png": {
+      "sha256": "483e4b864facacce09e0a1b2412167db013bd36ae8dd7fc7549081e3cb88388c",
+      "size": 367966
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-range-blue.png": {
+      "sha256": "21877aa5d9b111c643e09842a5582fa0bff12513a03410fa1d068ac57ebb23cc",
+      "size": 373454
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-range-neutral.png": {
+      "sha256": "8a4e29d2f22994770daf837e487319eae49c96925573bcb305ec2ac83a940a90",
+      "size": 370733
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-range-pale.png": {
+      "sha256": "0c92c2b873039d5b9f0f32f256b44928495aadda4bbdf0582b9ad47156ccfc81",
+      "size": 373448
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-range-white.png": {
+      "sha256": "c5b224af90741aeef64b142599b3d0e856d6552862c75ea54a7b1bb40484f8b8",
+      "size": 371391
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-stock-context.png": {
+      "sha256": "d62c24821355ae5c4646fbc7bd8d18dc8b5dfe5bf9283478985b6aa789cfa7b4",
+      "size": 293957
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-back-field.png": {
+      "sha256": "9ab2f7cda35a00b94d32938eebe82b6ce76d005f2e10c92789557c1dab68af1a",
+      "size": 297437
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-black.png": {
+      "sha256": "7750ddea062dbe8e7823c904c02cc933d7c361aa2e75e632d0f8648ffd633d8e",
+      "size": 290205
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-blue.png": {
+      "sha256": "9863e74297640979c2a3cee3b14c034a40a71a2beb5174343be32632092ba992",
+      "size": 297663
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-focused.png": {
+      "sha256": "e847c35fe7efb28b61cc0c6f904d03bb706b14542df877875bf83f8f57d60f85",
+      "size": 297689
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-neutral.png": {
+      "sha256": "b469127139c6a2d67dc3725ba4789d5101a02d475f20ffde4a773afa584f38ca",
+      "size": 297088
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-next-field.png": {
+      "sha256": "627030b15c573d8f37cef8cf2438773f8fb1e1a460c728f90a92c1385aeb5642",
+      "size": 297457
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-pale.png": {
+      "sha256": "3b8d08bb779afecc0a63cc1ccb5bd911a207779d58674bfcb8835b97fe4a0a67",
+      "size": 297923
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-step-key.png": {
+      "sha256": "9ab2f7cda35a00b94d32938eebe82b6ce76d005f2e10c92789557c1dab68af1a",
+      "size": 297437
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-text-white.png": {
+      "sha256": "f90138b8631932ac0fa1e6a7e4feb5ccec1d800d33b47e9e392823c8b83ed859",
+      "size": 296999
+    },
+    ".aqua-tab-input/stock-date-picker/graphite-title-audit.json": {
+      "sha256": "719623fb7ce94087e96a105504dda19bfd9b97ad77323be18d7bac64f1ddd14b",
+      "size": 3055
+    },
+    ".aqua-tab-input/stock-date-picker/original-clock-before.png": {
+      "sha256": "292bceb586626b86437414b1f1048e93bffa709946e2a97e140ac29a853d9531",
+      "size": 366915
+    },
+    ".aqua-tab-input/stock-date-picker/original-clock-pending.png": {
+      "sha256": "ebbe33905e9b9ebb8d47c68ad13aab4480c98b128056a1376608f711cfcc4f20",
+      "size": 367260
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-frozen.png": {
+      "sha256": "d0b0a53e0fd06a0cab3b96dd436b354fc8c9ae71d18555455f4a2f59647af76d",
+      "size": 366713
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-initial.png": {
+      "sha256": "5500b78b5f6a3c94ee6ef56ccac97769efa78eeecaa5f98a3716567d1aff60bf",
+      "size": 366769
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-navigation.png": {
+      "sha256": "46cfb91d93f1cbe167b1b8a00161c93d8d5e1f770c579853fdc39c4d17a610eb",
+      "size": 366714
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-restored.png": {
+      "sha256": "d9d5088d070e92d496a4a8c32dd2fe206552b1ba5167d5b8c44dffcaa7bae8d1",
+      "size": 367032
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-reverted.png": {
+      "sha256": "636cb7e2aee44b2a4237fbedb2269f4fbeef78f644e83bf7988ca04c72f490ad",
+      "size": 366896
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-selected.png": {
+      "sha256": "cfb809ef9847c358cbd435c0993560efb18f3b2098cb057a5d2fd45d454f03a7",
+      "size": 366595
+    },
+    ".aqua-tab-input/stock-date-picker/original-date-time-today-selection.png": {
+      "sha256": "6ce21e89907687df84e1e34903c410c11819160a9f77b14057aa11504da5afe5",
+      "size": 367276
+    },
+    ".aqua-tab-input/stock-date-picker/original-graphical-visual-states.json": {
+      "sha256": "e03b7d20f742148fc87f905f7e009b86ea1db89f3ce4bca308baf563511e4146",
+      "size": 1281
+    },
+    ".aqua-tab-input/stock-date-picker/original-identity.png": {
+      "sha256": "275e564448b3bf3f9f7dcd625d00a5175ab7bbe2872451233c4f64212ccffa50",
+      "size": 323639
+    },
+    ".aqua-tab-input/stock-date-picker/replay.py": {
+      "sha256": "fa6a7e8b7e4c5fb914ec49fd2729a9ac57f0d1b2faf43ccf0dbcfe948340347a",
+      "size": 41548,
+      "tracked": "Tests/Tiger/Tools/replays/stock-date-picker/replay.py"
+    },
     ".aqua-tab-input/stock-disclosure/captures/behavior-1-outline-accessibility.png": {
       "sha256": "d9424f31a8bcf728499a2e1a94ae6d3ccdf1b1e3b3f364b8eeab81cb916ca262",
       "size": 423552

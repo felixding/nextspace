@@ -1,0 +1,335 @@
+{
+  "name": "date-picker-optical-marks",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.appkit_image_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Tests/Tiger/Fitting/appkit_image_reference.py": "f5fc505dda14cba82ae7893733652d0d52508ddd2fe42845f02dca3f23c6ea71",
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c"
+  },
+  "composition_export": {
+    "symbol": "date_picker_marks",
+    "order": [
+      "back",
+      "next",
+      "home",
+      "back_held",
+      "next_held",
+      "home_held",
+      "clock_center"
+    ]
+  },
+  "cases": [
+    {
+      "id": "back",
+      "name": "NSDatePickerCalendarArrowLeft",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarArrowLeft",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "bc7c5e6874ff81e3a20cbb861d28ffc2d6840a2ad60870818df3823723a1836b",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "back_sha256": "2cb2f23675c9ba72b4b9a9a332af5a8e31335dec7e1a20d9d8d31b47c71b8f61"
+      },
+      "layers": [
+        {
+          "profile": "back",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "bc7c5e6874ff81e3a20cbb861d28ffc2d6840a2ad60870818df3823723a1836b",
+        "125": "355e256d820fc788ba7785a100f75a787d650627652e7511b1adfa519a36fbcd",
+        "150": "5a2b21c77d1e7bbfa58d88f82c34da1efb5ceb70bd0aae0200ab86a36342415a",
+        "175": "b7b8fb8c663e23af0606f57c682a6b629e6c55cafec40bd9a608ad603060ca22",
+        "200": "e31048972a290b36a04dc695d59013eedec47244207fc2076eb5272ab258c794"
+      }
+    },
+    {
+      "id": "next",
+      "name": "NSDatePickerCalendarArrowRight",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarArrowRight",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "189d4047c6a0f33b2b8684cd4b0bad5f2f871f664b2193add450dbaccc67f0c9",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "next_sha256": "31f4b46c978aaf3229df202f891d76ab1379ec574b208f695c05f5b211b8a39a"
+      },
+      "layers": [
+        {
+          "profile": "next",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "189d4047c6a0f33b2b8684cd4b0bad5f2f871f664b2193add450dbaccc67f0c9",
+        "125": "7531bfb17b2f16c3a25ca567e11578e29df8a2d8779a127c4ea3b337308766b3",
+        "150": "8ff91da28fc305031e5c4f2b9b241457bbf48c9490e910c5c65ac5408c8fd5b3",
+        "175": "cc74607be83bc4774510b6e17143935d0dd4c0aafa4b2e7bbd83e1b4d42840ae",
+        "200": "0e704c430dab1c45537687e9bfc5f3e4c17494758f7b04c1865a153367a31159"
+      }
+    },
+    {
+      "id": "home",
+      "name": "NSDatePickerCalendarHome",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarHome",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "19edcb6fb559f768aaca40ec91e91dc2357aa936c68b3a4a07664e838df5937b",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "home_sha256": "59bb8051d9e1b90effa5e9d165e3d51321cd261a5b2b13f6e508b14bdf46520e"
+      },
+      "layers": [
+        {
+          "profile": "home",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "19edcb6fb559f768aaca40ec91e91dc2357aa936c68b3a4a07664e838df5937b",
+        "125": "1272ed9f18c7311cc28003beea9b8ae8db91617439ac5fb25d174d3d85713f83",
+        "150": "81fb602721d6669ddd32178ed5f77fba5574c4428f8bc88fcae8d25c314b3a85",
+        "175": "1bcb946225bfac6204eb05cfb853f8933becc3eea2ab8e7c2d01618714561ca1",
+        "200": "76f354481bcd9f22ffde2e74f55007ea596a03c31b7a199f71d22bb04ecfaf20"
+      }
+    },
+    {
+      "id": "back_held",
+      "name": "NSDatePickerCalendarArrowColorLeft",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarArrowColorLeft",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "0b585140128fcd27631721a58208b91175ead6db87708c7fd2f54c183b82052d",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "back_held_sha256": "305f55160418c0f89ea765adf891b25607805932bfe3d7b2afe082708f729cde"
+      },
+      "layers": [
+        {
+          "profile": "back_held",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0b585140128fcd27631721a58208b91175ead6db87708c7fd2f54c183b82052d",
+        "125": "f7a6fdf80c0f4acd2875956846ffb8060f5ac1e89b6af174b844af7323d366c0",
+        "150": "5b554bc8ad7f72530b51c76dfc68c5774e8c01830771be66b129f694983d9abd",
+        "175": "e833cc12ee1da88b275e3d0eb5c6889f37a75f6e7844a0a232f8b336867df686",
+        "200": "565e35e76452f7cd473e7c7d001d9748fded07c91210e1a9ba83517d174ebbdf"
+      }
+    },
+    {
+      "id": "next_held",
+      "name": "NSDatePickerCalendarArrowColorRight",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarArrowColorRight",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "d3f7aa957aff86db4d03c34189635ff40ee0145587f5ca50a88d3ba23fe115d8",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "next_held_sha256": "2135237962ba48ae70a5292a46ee379fe341352b2240e60e24f12e1da7430c18"
+      },
+      "layers": [
+        {
+          "profile": "next_held",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d3f7aa957aff86db4d03c34189635ff40ee0145587f5ca50a88d3ba23fe115d8",
+        "125": "da1c089acef1246ca5b73cab075f7531388c125904c5ee4da248164bfc3d8ede",
+        "150": "8ad7622c236ab4ff4a3a4c38875e2794d8a342b95082ca34195f227281ff7399",
+        "175": "417313db1fdd334f4712531449fc3cebc7871b8747d01c77c5f7d851dac16bef",
+        "200": "0bcce21c7c719005daf17c96222e50833ab71cc1f2a3c62d7b7fa02f3939f7cf"
+      }
+    },
+    {
+      "id": "home_held",
+      "name": "NSDatePickerCalendarColorHome",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "image_name": "NSDatePickerCalendarColorHome",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "16f253297ada92c430abda0ab0385a668140310f1c7ecf8abad4ae2f591c3cb6",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "home_held_sha256": "38cbdd04febde86b0be3ee00950053028d8829913b483a26ad976040e59e87df"
+      },
+      "layers": [
+        {
+          "profile": "home_held",
+          "cap_widths": [
+            6,
+            1,
+            5
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 12
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "16f253297ada92c430abda0ab0385a668140310f1c7ecf8abad4ae2f591c3cb6",
+        "125": "08508f984e6269a4ba5294b40aca734df65320c17bbf111ac60529ed501703ce",
+        "150": "b92ef185a317019c0a1301891a60a62ef72dd4b050e573133a16413a67ec5efe",
+        "175": "2fb478603b6e9c692ca3996e6c22ad489513deb4b2bcb194ddb408b50fdcc18e",
+        "200": "6aa5fbc5acc869cb68adf610faef50bd26be447a1bc4039514b44b5dc869ab83"
+      }
+    },
+    {
+      "id": "clock_center",
+      "name": "NSDatePickerClockCenter",
+      "cell_size": [
+        8,
+        8
+      ],
+      "reference": {
+        "image_name": "NSDatePickerClockCenter",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "e1c2a24111279f52388b2bb2275320ed196365bed143b87525c8ed844343078d",
+        "backdrop_sha256": "493d52f3c26d5ebef032e0cfe0f5220e341c21defed74978940821a2392f8994",
+        "clock_center_sha256": "611b56d5dcaf8d5de9a926ca67a66691e116783bcd751797a69008be26f56991"
+      },
+      "layers": [
+        {
+          "profile": "clock_center",
+          "cap_widths": [
+            4,
+            1,
+            3
+          ],
+          "origin": [
+            0,
+            0
+          ],
+          "width": 8
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e1c2a24111279f52388b2bb2275320ed196365bed143b87525c8ed844343078d",
+        "125": "f7d6ad2aba843b2364500dbd0d8c5be3139ebb2edeee6b42c0c1673779d7820c",
+        "150": "211db3721b7b22d083f6c65e86066b43cd788699d1e32547b3c90000e7cd2a7a",
+        "175": "2b8081c897d0ec928d30388364fbcb0824271b25a62c9707f1ff04a928cb2e7f",
+        "200": "92251203437654c2bf10cc28b8c4bb66e1df5f7f3abc09635279e88b7d1a4e73"
+      }
+    }
+  ]
+}

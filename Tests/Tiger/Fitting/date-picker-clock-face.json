@@ -1,0 +1,303 @@
+{
+  "name": "date-picker-clock-face",
+  "model": "native-analytic-with-learned-residual",
+  "model_adapter": "Fitting.vector_labels",
+  "reference_adapter": "Fitting.appkit_image_reference",
+  "vector_labels": {
+    "font": "Libraries/gnustep/tiger-theme/Resources/Go-Medium.ttf",
+    "generated": "Libraries/NativeUI/Tiger/Fitted/date_picker_clock_labels.h",
+    "glyphs": [
+      {
+        "text": "1",
+        "ink_rect": [
+          56.43149620729271,
+          14.229108800531865,
+          2.3213014874878106,
+          7.891480974852556
+        ]
+      },
+      {
+        "text": "2",
+        "ink_rect": [
+          61.478904329173204,
+          14.49604880239895,
+          5.07305108139358,
+          7.645763322175905
+        ]
+      },
+      {
+        "text": "1",
+        "ink_rect": [
+          36.50783316957873,
+          20.81809801290493,
+          2.126993954591518,
+          7.870081329797522
+        ]
+      },
+      {
+        "text": "1",
+        "ink_rect": [
+          41.45499458830338,
+          20.893538905621334,
+          2.7091230359445415,
+          7.6503959476227745
+        ]
+      },
+      {
+        "text": "1",
+        "ink_rect": [
+          80.46626019153655,
+          20.085034129086377,
+          2.494018158533135,
+          7.698813255849513
+        ]
+      },
+      {
+        "text": "2",
+        "ink_rect": [
+          94.91734115342591,
+          34.32109528715892,
+          5.089214043604136,
+          7.642127601253744
+        ]
+      },
+      {
+        "text": "1",
+        "ink_rect": [
+          21.342472687550085,
+          36.25901056130115,
+          2.0665284662090344,
+          7.904270104948418
+        ]
+      },
+      {
+        "text": "0",
+        "ink_rect": [
+          25.569176309839957,
+          36.392502259732765,
+          5.495934014269186,
+          7.850963682066596
+        ]
+      },
+      {
+        "text": "9",
+        "ink_rect": [
+          15.440478922634345,
+          56.041646330846845,
+          5.670941507876818,
+          7.814584476383882
+        ]
+      },
+      {
+        "text": "3",
+        "ink_rect": [
+          101.48470652070921,
+          56.18750827148572,
+          4.707841398555834,
+          7.79422390419535
+        ]
+      },
+      {
+        "text": "8",
+        "ink_rect": [
+          21.439718265989303,
+          77.02914962967326,
+          5.284293670660014,
+          7.8257156018809315
+        ]
+      },
+      {
+        "text": "4",
+        "ink_rect": [
+          93.92674088047556,
+          77.31354667832156,
+          5.984561745839702,
+          7.521042394550709
+        ]
+      },
+      {
+        "text": "7",
+        "ink_rect": [
+          37.63142127014489,
+          91.84888766023634,
+          4.9969247003594885,
+          7.546639868383496
+        ]
+      },
+      {
+        "text": "5",
+        "ink_rect": [
+          79.14800938958594,
+          91.8497677086502,
+          5.493926532591019,
+          7.226489137263211
+        ]
+      },
+      {
+        "text": "6",
+        "ink_rect": [
+          57.656297655159634,
+          97.44163682518055,
+          5.5434225402114095,
+          7.866430599796913
+        ]
+      }
+    ],
+    "outline_adjustments": [
+      {
+        "glyph": "1",
+        "axis": 0,
+        "indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "value": 0.28
+      },
+      {
+        "glyph": "1",
+        "axis": 0,
+        "indices": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "value": 0.83
+      }
+    ],
+    "outline_seed": "Tests/Tiger/Fitting/fixtures/date-picker-clock/numeral-geometry.json"
+  },
+  "installed_layer": {
+    "sources": [
+      "DatePickerRenderer.c",
+      "CapComposition.c",
+      "CapLayer.c",
+      "ProceduralCaption.c",
+      "RoundedLayer.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c",
+      "ProceduralButton.c"
+    ],
+    "entry_point": "NXTTigerRasterDatePickerClockFace",
+    "arguments": []
+  },
+  "cases": [
+    {
+      "id": "neutral",
+      "name": "neutral",
+      "cell_size": [
+        122,
+        123
+      ],
+      "reference": {
+        "image_name": "NSDatePickerClockFace",
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "bdb3dcaaf9cb9960c0a0def8fcb6787e3470c1eec3480b6afe08099ef13fb823",
+        "backdrop_sha256": "1bccbea03b3734698d4f698461719adc2d75bd4b946832a3e9a331a04b1a0998"
+      },
+      "expected_native_sha256": {
+        "100": "bdb3dcaaf9cb9960c0a0def8fcb6787e3470c1eec3480b6afe08099ef13fb823",
+        "125": "538c6aee4afa957c3dd1f63de7bdb8d94c8d665c568213b6c7d1dcc890c7713d",
+        "150": "f27a18ba22e3c1dbd776385708711b87909837b3f37b6aec9a1f8ab4d5446f7c",
+        "175": "6fd59bf191f66924479509e5f4efee5660ffe98f6251aa6a4348f35b6d7a5e15",
+        "200": "fde9bb1e356aa1c1cc81f2fa660022eaab5d31c34dc24a909a077ce02f35e5fb"
+      }
+    },
+    {
+      "id": "white",
+      "name": "white",
+      "cell_size": [
+        122,
+        123
+      ],
+      "reference": {
+        "image_name": "NSDatePickerClockFace",
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "d08a8063dea443113bb5fe3c11de15101a8e4bdf04adb9537fe9edb2c9aa1e4c",
+        "backdrop_sha256": "84335a43d9584c4decb9a6396c9666cfd2184b7ad24a652ccbfe521e68d31689"
+      },
+      "expected_native_sha256": {
+        "100": "d08a8063dea443113bb5fe3c11de15101a8e4bdf04adb9537fe9edb2c9aa1e4c",
+        "125": "3a822a690b02a8f3009ffaa23595f8ea82909dbae58960915c5af1ade28b6a75",
+        "150": "76e2a19e8a5697e07a212343b7971682c991e4ec864d256976f3eed41b79c94a",
+        "175": "9c8f82f9918558b25ec7b477bd4a632aa4811a968d15797d2ae660286f9013a7",
+        "200": "9bc88950a9f518614180f85457359a65f4331a96ed6be67107e4f9553d18d158"
+      }
+    },
+    {
+      "id": "blue",
+      "name": "blue",
+      "cell_size": [
+        122,
+        123
+      ],
+      "reference": {
+        "image_name": "NSDatePickerClockFace",
+        "background": [
+          207,
+          224,
+          241
+        ],
+        "provenance": "original AppKit shared-image replay",
+        "sha256": "c4152bb154ded23ca5d442dd3e8ca4698bd505a093caa3b13b34f500504a1d60",
+        "backdrop_sha256": "1878d38dd15fe235a6ae0ad900ee1df1f1d6faddd3dcd935d32c4fe35f45d810"
+      },
+      "expected_native_sha256": {
+        "100": "c4152bb154ded23ca5d442dd3e8ca4698bd505a093caa3b13b34f500504a1d60",
+        "125": "1c12835fa11091bb7828abd419b6a6fbfc48cdaae8072e289e099c71a7041e66",
+        "150": "8bac25995e9dce82139be77d00ad39df368d9b59f49b129f5c69674f9775d129",
+        "175": "b46d293db9615ab7fdb25c1555d07dfb6ef77851ad3c83dc5a048bb3732f1dba",
+        "200": "4e695ab2482a512a93878a301f5ad72620e025ae190edee2b4a173faae5e0764"
+      }
+    }
+  ],
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/DatePickerRenderer.c": "08673c017008b582b3d09f5fa37f826cc2d89134460a25bbf4e88c2079fea321",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
+    "Libraries/NativeUI/Tiger/Fitted/DatePickerRenderer.h": "7dac4ea0bae2e947b0573336dad2146e3e7a518316373a12ddcbe8d55990cd81",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/date_picker_marks_cap_parameters.h": "4fd0a02a78c012433f6d957a435ab90ab869c0e6ec149fcc0a2d3958ea09a7f4",
+    "Libraries/NativeUI/Tiger/Fitted/date_picker_clock_labels.h": "3ca0ed99bddde845eb4232fa29b38fef2fb46b10977531b0fb7e61a918d437aa",
+    "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+    "Libraries/gnustep/tiger-theme/Resources/Go-Medium.ttf": "e687b22d748d54f9fa10dbae599d08ae31f0b305f8bea52fb2d3639c1565ae78",
+    "Tests/Tiger/Fitting/fixtures/date-picker-clock/ink-fit.json": "a96e0cb8489cdd02b9d8c6b0c4b3d838e9237d475d3c824d158e8da85a40a66f",
+    "Tests/Tiger/Fitting/residual.py": "4a53b2a075de9e9dc957129c5fc745e3ad0458a812689456754c9c85645eb9cc",
+    "Tests/Tiger/Fitting/vector_labels.py": "cbfb92e3ce4d1745fa10cf1615d220f72cd9185c46b4dd91fae81ef362b3cceb",
+    "Tests/Tiger/Fitting/caption.py": "1968f62a193198d3ea613e57017195e05b61b8247971196a92d559d4f627cd43",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/appkit_image_reference.py": "f5fc505dda14cba82ae7893733652d0d52508ddd2fe42845f02dca3f23c6ea71",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/date_picker_clock_optics.h": "611a1a5dc5cf9628d456a5913b41b090c496b3cc437ae28c8beceab362f1b96f",
+    "Tests/Tiger/Fitting/fixtures/date-picker-clock/optical-parameters.json": "1b3d368c882d420b5b5d42493ecb66832eda4e31f91ba95f321b9a2fe6c7d1be",
+    "Tests/Tiger/Fitting/fixtures/date-picker-clock/numeral-geometry.json": "189f513322baba03e4bd788b75d614dd05fbbdd2c9881144cf2e829df1764e63"
+  },
+  "optical_parameters": {
+    "residual": "Tests/Tiger/Fitting/fixtures/date-picker-clock/ink-fit.json",
+    "source": "Tests/Tiger/Fitting/fixtures/date-picker-clock/optical-parameters.json",
+    "generated": "Libraries/NativeUI/Tiger/Fitted/date_picker_clock_optics.h"
+  }
+}
