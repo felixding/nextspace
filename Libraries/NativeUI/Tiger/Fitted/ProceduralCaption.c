@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "CaptionLayer.h"
 typedef NXTTigerCaptionPoint Point;
@@ -21,16 +22,6 @@ static double primitive(double t)
 {
     double v=clamp(t,0,1);
     return .5*v*v+fmax(0,t-1);
-}
-static double edge_area(Point a,Point b,int px,int py)
-{
-    double vx=b.x-a.x,vy=b.y-a.y;
-    if(fabs(vy)<=1e-10)return 0;
-    double t0=(py-a.y)/vy,t1=(py+1-a.y)/vy;
-    double lo=clamp(fmin(t0,t1),0,1),hi=clamp(fmax(t0,t1),0,1);
-    double xa=a.x+vx*lo-px,xb=a.x+vx*hi-px,step=xb-xa;
-    double avg=fabs(step)>1e-7?(primitive(xb)-primitive(xa))/step:clamp((xa+xb)*.5,0,1);
-    return vy*(hi-lo)*avg;
 }
 static Point point_at(const Segment *s,double t,double scale,double offset_x,double offset_y)
 {
@@ -70,23 +61,87 @@ static bool render_caption(uint8_t *gray,int width,int height,double scale,doubl
         }
         g->last=count;
     }
-    for(int py=0;py<height;py++)for(int px=0;px<width;px++) {
-        double outside=1;
-        for(size_t glyph=0;glyph<glyph_count;glyph++) {
-            const Glyph *g=glyphs+glyph;
-            if(px+1<=g->left||px>=g->right||py+1<=g->top||py>=g->bottom)continue;
-            double area=0;
-            for(size_t k=g->first;k<g->last;k++) {
-                const Edge *e=edges+k;
-                if(py+1<=fmin(e->a.y,e->b.y)||py>=fmax(e->a.y,e->b.y))continue;
-                area+=edge_area(e->a,e->b,px,py);
-            }
-            outside*=1-clamp(fabs(area),0,1);
-        }
-        double ink=pow(clamp(1-outside,0,1),gamma);
-        size_t i=(size_t)py*width+px;
-        gray[i]=(uint8_t)lround(gray[i]*(1-ink));
+    /* Bin each oriented segment into the rows that it crosses. Each
+     * sample sees exactly the same ordered edges and ink multiplication.
+     * Keep the edge intersection storage local to one glyph, even on a wide surface. */
+    typedef struct { double a,b,height; } RowEdge;
+    size_t *rows=malloc(((size_t)height+1)*sizeof(*rows));
+    double *area=malloc((size_t)width*sizeof(*area));
+    RowEdge *spans=NULL;size_t capacity=0;
+    size_t needed=(size_t)height*width;
+    if((needed/width)!=(size_t)height||needed>SIZE_MAX/sizeof(double)){
+        free(rows);free(area);free(edges);return false;
     }
+    double *outside=malloc(needed*sizeof(*outside));
+    if(!outside||!rows||!area){free(edges);free(rows);free(outside);free(area);return false;}
+    for(size_t i=0;i<needed;i++)outside[i]=1.;
+    for(size_t glyph=0;glyph<glyph_count;glyph++){
+        const Glyph *g=glyphs+glyph;
+        int first=(int)clamp(floor(g->left),0,width),last=(int)clamp(ceil(g->right),0,width);
+        int top=(int)clamp(floor(g->top),0,height),bottom=(int)clamp(ceil(g->bottom),0,height);
+        if(first>=last||top>=bottom)continue;
+        memset(rows+top,0,(size_t)(bottom-top)*sizeof(*rows));
+        for(size_t k=g->first;k<g->last;k++){
+            const Edge *e=edges+k;
+            if(fabs(e->b.y-e->a.y)<=1e-10)continue;
+            int lo=(int)clamp(floor(fmin(e->a.y,e->b.y)),top,bottom);
+            int hi=(int)clamp(ceil(fmax(e->a.y,e->b.y)),lo,bottom);
+            for(int y=lo;y<hi;y++)rows[y]++;
+        }
+        size_t total=0;
+        for(int y=top;y<bottom;y++){
+            size_t length=rows[y];
+            rows[y]=total;total+=length;
+        }
+        if(total>capacity){
+            if(total>SIZE_MAX/sizeof(*spans)){
+                free(spans);free(area);free(outside);free(rows);free(edges);
+                return false;
+            }
+            RowEdge *grown=realloc(spans,total*sizeof(*spans));
+            if(!grown){
+                free(spans);free(area);free(outside);free(rows);free(edges);
+                return false;
+            }
+            capacity=total;spans=grown;
+        }
+        for(size_t k=g->first;k<g->last;k++){
+            const Edge *e=edges+k;
+            double vx=e->b.x-e->a.x,vy=e->b.y-e->a.y;
+            if(fabs(vy)<=1e-10)continue;
+            int low=(int)clamp(floor(fmin(e->a.y,e->b.y)),top,bottom);
+            int high=(int)clamp(ceil(fmax(e->a.y,e->b.y)),low,bottom);
+            for(int y=low;y<high;y++){
+                double t0=(y-e->a.y)/vy,t1=(y+1-e->a.y)/vy;
+                double lo=clamp(fmin(t0,t1),0,1),hi=clamp(fmax(t0,t1),0,1);
+                spans[rows[y]++]=(RowEdge){e->a.x+vx*lo,e->a.x+vx*hi,vy*(hi-lo)};
+            }
+        }
+        for(int py=top;py<bottom;py++){
+            for(int px=first;px<last;px++)area[px]=0.;
+            size_t begin=py==top?0:rows[py-1];
+            for(size_t i=begin;i<rows[py];i++){
+                RowEdge edge=spans[i];
+                int limit=(int)clamp(ceil(fmax(edge.a,edge.b)),first,last);
+                for(int px=first;px<limit;px++){
+                    double xa=edge.a-px,xb=edge.b-px,step=xb-xa;
+                    double avg=fabs(step)>1e-7?(primitive(xb)-primitive(xa))/step:clamp((xa+xb)*.5,0,1);
+                    area[px]+=edge.height*avg;
+                }
+            }
+            for(int px=first;px<last;px++)
+                outside[(size_t)py*width+px]*=1-clamp(fabs(area[px]),0,1);
+        }
+    }
+    for(int py=0;py<height;py++){
+        for(int px=0;px<width;px++){
+            size_t i=(size_t)py*width+px;
+            if(outside[i]==1.&&gamma>0.)continue;
+            double ink=pow(clamp(1-outside[i],0,1),gamma);
+            gray[i]=(uint8_t)lround(gray[i]*(1-ink));
+        }
+    }
+    free(outside);free(area);free(rows);free(spans);
     free(edges);
     return true;
 }

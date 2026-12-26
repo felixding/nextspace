@@ -10,16 +10,16 @@
     "sha256": "197d9f3703b4c00af609178876a8d73e396f64fe438b2c871778566632374be3"
   },
   "input_sha256": {
-    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "6a1dd2dfcec302a5809a44c173a7c22e478a02b49f8925b43e4db584d365858c",
     "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
     "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "da67225dae67f46bd07ee643a4b2f8658c7caa49b7b1343032689f9c05819e4f",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "d6d15698a8fdc956bbc26bf996feaf8072fc8517e5bfcab8c99b2eeb4f839c11",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "a16b371119ef11687ce8837d63b83b69a4b469298b0478fcf64cf84a903b213f",
     "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
     "Tests/Tiger/Fitting/token_caption_reference.py": "96fd3abc12085b818487486a94464e23c301da2da5c657fbaf659c0a52a474f8",
-    "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-    "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
+    "Tests/Tiger/Fitting/caption_model.py": "e8ca543e3caf9924b534a9499f256b6c1d7e47b3f0b8517166e677c8b8ccd9cb",
+    "Tests/Tiger/Fitting/vector_caption.py": "336562873374b258c21ec742575fe03e87ae098db7222b93de2a8827266024c3",
     "Tests/Tiger/Fitting/caption.py": "1968f62a193198d3ea613e57017195e05b61b8247971196a92d559d4f627cd43",
     "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f"
   },

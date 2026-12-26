@@ -4,6 +4,8 @@ import math
 
 import numpy as np
 import torch
+from scipy import sparse
+from scipy.optimize import least_squares, linprog
 
 from . import caption
 from .common import DOUBLE, UINT8
@@ -162,6 +164,218 @@ def glyph_score(points,topology,ink,gamma):
     return int(np.count_nonzero(delta)),int(np.square(delta).sum()),int(abs(delta).max())
 
 
+def simplify_sampled_outline(points,topology,tolerance=.02):
+    """Condense a normalized sampled contour before a new independent fit.
+
+    Only already polygonized outlines are simplified. The result is a seed,
+    and the complete original coverage and crossing tests still run.
+    """
+    if not all(topology['on']):return points,topology
+    def simplify_open(vertices):
+        if len(vertices)<=2:return vertices
+        direction=vertices[-1]-vertices[0];length=float(direction@direction)
+        if length<1e-16:distance=np.linalg.norm(vertices-vertices[0],axis=1)
+        else:
+            fraction=np.clip((vertices-vertices[0])@direction/length,0,1)
+            distance=np.linalg.norm(vertices-(vertices[0]+fraction[:,None]*direction),axis=1)
+        index=int(np.argmax(distance))
+        if distance[index]<tolerance:return vertices[[0,-1]]
+        return np.concatenate([simplify_open(vertices[:index+1])[:-1],simplify_open(vertices[index:])])
+    vertices=np.asarray(points);output=[];ends=[];first=0
+    for last in topology['ends']:
+        contour=vertices[first:last+1]
+        keep=np.r_[True,np.linalg.norm(np.diff(contour,axis=0),axis=1)>1e-8]
+        contour=contour[keep]
+        if len(contour)>1 and np.linalg.norm(contour[0]-contour[-1])<1e-8:contour=contour[:-1]
+        if len(contour)>3:
+            contour=np.roll(contour,-int(np.argmin(contour[:,0])),axis=0)
+            other=int(np.argmax(np.linalg.norm(contour-contour[0],axis=1)))
+            a=simplify_open(contour[:other+1]);b=simplify_open(np.concatenate([contour[other:],contour[:1]]))
+            simplified=np.concatenate([a[:-1],b[:-1]])
+            if len(simplified)>=3:contour=simplified
+        output.extend(contour.tolist());ends.append(len(output)-1);first=last+1
+    return output,{'on':[1]*len(output),'ends':ends}
+
+
+def area_derivatives(points, topology, bounds):
+    """Return oriented pixel areas and their exact boundary derivatives.
+
+    Intersect each sampled quadratic edge with the pixel and integrate the
+    linear vertex displacement against its normal. This avoids differentiating
+    the entire pixel-by-edge tensor separately for each rounding constraint.
+    """
+    matrix, links = caption.polygon_matrices(topology["on"],topology["ends"],32)
+    vertices=matrix@np.asarray(points)
+    following=vertices[links]
+    x,y=vertices.T
+    dx,dy=(following-vertices).T
+    x0,y0,x1,y1=bounds
+    X,Y=np.meshgrid(np.arange(x0,x1),np.arange(y0,y1))
+    X=X.ravel()[:,None];Y=Y.ravel()[:,None]
+
+    def clip_axis(position,delta,pixel):
+        nonzero=abs(delta)>1e-10
+        safe=np.where(nonzero,delta,1.)
+        start=(pixel-position)/safe;end=(pixel+1-position)/safe
+        inside=(position>=pixel)&(position<=pixel+1)
+        return (np.where(nonzero,np.minimum(start,end),np.where(inside,0.,1.)),
+                np.where(nonzero,np.maximum(start,end),np.where(inside,1.,0.)))
+
+    ylow,yhigh=clip_axis(y,dy,Y)
+    low=np.clip(ylow,0,1);high=np.clip(yhigh,0,1)
+    interval=np.maximum(0.,high-low)
+    a=x+dx*low-X;b=x+dx*high-X;span=b-a
+    def primitive(value):return .5*np.clip(value,0,1)**2+np.maximum(value-1.,0.)
+    average=np.divide(primitive(b)-primitive(a),span,out=np.clip((a+b)/2,0,1),where=abs(span)>1e-7)
+    area=np.sum(dy*interval*average,axis=1)
+
+    xlow,xhigh=clip_axis(x,dx,X)
+    low=np.maximum(0,np.maximum(xlow,ylow));high=np.minimum(1,np.minimum(xhigh,yhigh))
+    interval=np.maximum(0,high-low)
+    weight_b=np.where(interval>0,interval*(high+low)*.5,0.)
+    weight_a=interval-weight_b
+    derivative_x=(weight_a*dy)@matrix+(weight_b*dy)@matrix[links]
+    derivative_y=-(weight_a*dx)@matrix-(weight_b*dx)@matrix[links]
+    return area,np.stack([derivative_x,derivative_y],axis=2).reshape(len(area),-1)
+
+
+def fit_rounding_intervals(points,topology,ink,gamma,passes=12):
+    """Repair a nearly exact independent outline using the rounding intervals.
+
+    The fitting constraints move vector vertices, preserve the contour's
+    topology, and use the same continuous signed area as the native painter.
+    """
+    p=np.asarray(points,dtype=float).copy()
+    _,_,_,_,_,_,x0,x1,y0,y1=glyph_model(points,topology,ink)
+    bounds=x0,y0,x1,y1
+    target=ink[y0:y1,x0:x1].ravel().astype(float)
+    area,_=area_derivatives(p,topology,bounds)
+    orientation=np.sign(area.sum())
+    if orientation==0:return points,glyph_score(points,topology,ink,gamma),outline_crossings(points,topology)
+    lower=(np.clip(target-.49,0,255)/255)**(1/gamma)
+    upper=(np.clip(target+.49,0,255)/255)**(1/gamma)
+    lower[target==0]=-upper[target==0];upper[target==255]=1.01
+
+    def measure(outline):
+        area,jacobian=area_derivatives(outline,topology,bounds)
+        delta=np.abs(np.floor(np.clip(abs(area),0,1)**gamma*255+.5)-target)
+        score=(int(np.count_nonzero(delta)),int(np.square(delta).sum()),int(delta.max()))
+        return score,orientation*area,orientation*jacobian
+
+    def residual(area):
+        return np.maximum(np.maximum(lower-area,area-upper),0).sum()
+
+    current,area,J=measure(p)
+    best=(current,p.copy())
+    crossings=outline_crossings(p,topology)
+    if crossings:return points,current,crossings
+    for _ in range(passes):
+        if current[0]==0:break
+        # A missing edge can be separated from a pixel by a fraction of a
+        # point. Move the nearest portion of the existing contour into contact
+        # before forming the local linear constraints.
+        gaps=np.flatnonzero((target>0)&(area<lower)&(np.max(abs(J),axis=1)<1e-8))
+        for index in gaps[:3]:
+            y,x=divmod(index,x1-x0)
+            center=np.array([x+x0+.5,y+y0+.5]);distance=np.linalg.norm(p-center,axis=1)
+            nearest=p[np.argmin(distance)];direction=center-nearest
+            if np.linalg.norm(direction)<1e-8:continue
+            direction/=np.linalg.norm(direction)
+            candidates=[]
+            for radius in (.45,.8,1.2):
+                influence=np.exp(-.5*(distance/radius)**2)[:,None]
+                for movement in (.08,.15,.27,.45,.7):
+                    q=p+direction*influence*movement
+                    score,a,j=measure(q)
+                    if abs(j[index]).max()>1e-8 and not outline_crossings(q,topology):
+                        candidates.append((residual(a),score,q,a,j))
+            if candidates:
+                _,current,p,area,J=min(candidates,key=lambda candidate:candidate[:2])
+        active=np.max(abs(J),axis=1)>1e-9
+        if not np.any(active):break
+        derivative=sparse.csr_matrix(J[active]);n,dimensions=derivative.shape
+        I=sparse.eye(n);U=sparse.eye(dimensions)
+        Z=sparse.csr_matrix((n,dimensions));ZZ=sparse.csr_matrix((dimensions,n))
+        constraints=sparse.bmat([[derivative,-I,Z],[-derivative,-I,Z],
+            [U,ZZ,-U],[-U,ZZ,-U]],format="csr")
+        rhs=np.r_[upper[active]-area[active],area[active]-lower[active],np.zeros(dimensions*2)]
+        cost=np.r_[np.zeros(dimensions),np.ones(n),np.full(dimensions,.00015)]
+        solution=linprog(cost,A_ub=constraints,b_ub=rhs,
+            bounds=[(-.13,.13)]*dimensions+[(0,None)]*(n+dimensions),method="highs")
+        if solution.x is None:break
+        move=solution.x[:dimensions].reshape(p.shape)
+        accepted=False;loss=residual(area)
+        for fraction in (1.,.5,.25,.125):
+            q=p+fraction*move;score,a,j=measure(q)
+            if (score<current or residual(a)<loss-1e-8) and not outline_crossings(q,topology):
+                p,current,area,J=q,score,a,j;accepted=True;break
+        if current<best[0]:best=(current,p.copy())
+        if not accepted:break
+    # Check the original signed-area evaluator. The derivative solver is a
+    # fitting accelerator, never an alternate acceptance rasterizer.
+    fitted=best[1].tolist()
+    return fitted,glyph_score(fitted,topology,ink,gamma),outline_crossings(fitted,topology)
+
+
+def repair_rounding_intervals(points,topology,ink,gamma,score,crossings):
+    if crossings and score[0]<=6:
+        clean,clean_topology=split_crossing_edges(points,topology)
+        clean_score=glyph_score(clean,clean_topology,ink,gamma)
+        if not outline_crossings(clean,clean_topology):
+            points,topology,score,crossings=clean,clean_topology,clean_score,0
+    if score[0]>0 and (score[0]<=12 or score[2]<=48) and not crossings:
+        fitted,after,crossings_after=fit_rounding_intervals(points,topology,ink,gamma)
+        if (after[0],crossings_after,after[1])<(score[0],crossings,score[1]):
+            points,score,crossings=fitted,after,crossings_after
+            print(f"  Refined vector rounding intervals: {score[0]} differences",flush=True)
+    return points,topology,score,crossings
+
+
+def fit_glyph_analytic(points,topology,ink,gamma):
+    """Fit the independent contour with the analytic signed-area Jacobian.
+
+    The bounded least-squares solve handles geometric displacements before
+    the same exact rounding-interval and contour verification.
+    """
+    start=np.asarray(points,dtype=float)
+    initial=start.ravel()
+    _,_,_,_,_,_,x0,x1,y0,y1=glyph_model(start,topology,ink)
+    bounds=x0,y0,x1,y1
+    desired=(ink[y0:y1,x0:x1].ravel().astype(float)/255)**(1/gamma)
+    area,_=area_derivatives(start,topology,bounds)
+    orientation=np.sign(area.sum())
+    if orientation==0:return points,topology,glyph_score(points,topology,ink,gamma),outline_crossings(points,topology)
+    dimensions=initial.size
+    rows=[];first=0
+    for last in topology['ends']:
+        for index in range(first,last+1):
+            previous=last if index==first else index-1
+            for axis in (0,1):
+                row=np.zeros(dimensions)
+                row[2*index+axis]=1.;row[2*previous+axis]=-1.
+                rows.append(row*np.sqrt(.00003))
+        first=last+1
+    regular=np.concatenate([np.eye(dimensions)*np.sqrt(.00001),np.array(rows)],axis=0)
+    cache={}
+    def measure(values):
+        if 'values' not in cache or not np.array_equal(values,cache['values']):
+            area,J=area_derivatives(values.reshape(-1,2),topology,bounds)
+            cache.update(values=values.copy(),area=orientation*area,jacobian=orientation*J)
+        return cache['area'],cache['jacobian']
+    def residual(values):
+        area,_=measure(values)
+        return np.r_[area-desired,regular@(values-initial)]
+    def jacobian(values):
+        _,J=measure(values)
+        return np.concatenate([J,regular],axis=0)
+    result=least_squares(residual,initial,jac=jacobian,max_nfev=60,ftol=1e-8,gtol=1e-9,xtol=1e-8,
+        bounds=(initial-1.25,initial+1.25),tr_solver='lsmr')
+    fitted=result.x.reshape(-1,2).tolist()
+    score=glyph_score(fitted,topology,ink,gamma);crossings=outline_crossings(fitted,topology)
+    fitted,topology,score,crossings=repair_rounding_intervals(fitted,topology,ink,gamma,score,crossings)
+    return fitted,topology,score,crossings
+
+
 def fit_glyph(points,topology,ink,gamma,maximum_iterations=(150,200,200),regularization=1.):
     """Optimize signed geometric area before applying the rasterizer's clamp.
 
@@ -296,6 +510,7 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
     gamma=seed["gamma"] if seed is not None else independent["gamma"]
     result={"points":[],"contours":[],"gamma":gamma,"glyph_fits":[]}
     spacing=settings.get("preferred_contour_spacing",[.75]*len(text))
+    analytic=settings.get("analytic_area_fit",False)
     recover_saturation=settings.get("recover_saturation",False)
     if len(spacing)!=len(text) or any(not .4<=v<=1.1 for v in spacing):
         raise ValueError("Invalid independent glyph contour spacing")
@@ -308,6 +523,12 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
             points=seed["points"][index];topology=seed["contours"][index]
             score=glyph_score(points,topology,ink,gamma)
             crossings=outline_crossings(points,topology)
+            if analytic and (score[0] or crossings) and len(points)<=320:
+                fitted,fit_topology,fit_score,fit_crossings=fit_glyph_analytic(points,topology,ink,gamma)
+                if (fit_score[0],fit_crossings,fit_score[1])<(score[0],crossings,score[1]):
+                    points,topology,score,crossings=fitted,fit_topology,fit_score,fit_crossings
+            if analytic:
+                points,topology,score,crossings=repair_rounding_intervals(points,topology,ink,gamma,score,crossings)
             if score[0] or crossings:
                 points,topology,score,crossings=recover_outline(points,topology,ink,gamma,recover_saturation)
             if recover_saturation and score[0]==0 and crossings:
@@ -335,6 +556,22 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
                 result["glyph_fits"].append({"glyph":character,"source":"signed-area-seed-fit","score":score,"crossings":crossings})
                 continue
             best=((score[0],crossings,score[1],score[2]),points,topology,None,score,crossings)
+        if analytic:
+            densities=tuple(dict.fromkeys((spacing[index],.75,.6,1.,.48)))
+            gammas=(gamma,.95,1.05) if len(text)==1 else (gamma,)
+            exact=False
+            for trialGamma in gammas:
+                for density in densities:
+                    glyph=refine_contours({'points':[independent['points'][index]],
+                        'contours':[independent['contours'][index]],'gamma':trialGamma},density)
+                    points,topology,score,crossings=fit_glyph_analytic(glyph['points'][0],glyph['contours'][0],ink,trialGamma)
+                    if score[0]==0 and crossings==0:
+                        result['points'].append(points);result['contours'].append(topology);result['gamma']=trialGamma
+                        result['glyph_fits'].append({'glyph':character,'source':'analytic-area-font-fit','spacing':density,'score':score,'crossings':crossings})
+                        print(f"Analytic glyph {character!r}, contour spacing {density:g}: exact independent outline",flush=True)
+                        exact=True;break
+                if exact:break
+            if exact:continue
         # Subdivision adds geometric degrees of freedom to the same licensed
         # outline. Try alternate subdivisions when the first fit gets stuck.
         for density in dict.fromkeys((spacing[index],.75,.6,1.,.48)):

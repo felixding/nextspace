@@ -2,6 +2,7 @@
 import ctypes
 from fractions import Fraction
 import json
+from pathlib import Path
 import re
 
 import numpy as np
@@ -21,6 +22,34 @@ def export_caption(case, output, seed):
     return header
 
 
+def adjacent_caption_seed(case, output):
+    """Use a preceding independent outline as a translated fitting seed.
+
+    The previous case has its own native receipt. Each phase still runs the
+    same full comparison and is free to fit its own hinted contours.
+    """
+    phase=case.get('caption_phase_seed')
+    if phase is None:return None
+    previous=phase['case']
+    if not isinstance(previous,str) or Path(previous).name!=previous or previous in ('.','..'):
+        raise ValueError('Invalid adjacent caption phase case')
+    directory=output.parent/previous
+    receipt=directory/'fit-receipt.json';parameters=directory/'caption-fit.json'
+    if not receipt.is_file() or not parameters.is_file():return None
+    result=json.loads(receipt.read_text())
+    if result.get('status')!='passed' or result.get('model')!='standalone-caption':return None
+    offset=np.asarray(phase['translation'],dtype=float)
+    if offset.shape!=(2,) or not np.isfinite(offset).all() or np.any(abs(offset)>1):
+        raise ValueError('Invalid adjacent caption phase translation')
+    seed=json.loads(parameters.read_text())
+    points=[];contours=[]
+    for outline,topology in zip(seed['points'],seed['contours']):
+        if len(outline)>240:outline,topology=vector_caption.simplify_sampled_outline(outline,topology)
+        points.append((np.asarray(outline)+offset).tolist());contours.append(topology)
+    seed['points']=points;seed['contours']=contours
+    return seed
+
+
 def fit_model(case, root, arrays, output, seeds, resolve_source):
     ink=arrays['ink'];glyphs=arrays['glyph_ink'];backdrop=arrays['backdrop']
     production=resolve_source('Libraries/NativeUI/Tiger/Fitted')
@@ -28,7 +57,8 @@ def fit_model(case, root, arrays, output, seeds, resolve_source):
     basis_header=output/'color_caption.h'
     basis_header.write_text('static const double caption_gamma=1;\nstatic const Segment segments[]={{{0,0},{0,0},{0,0},true}};\nstatic const size_t glyph_ends[]={1};\n')
     basis=compile_library(output,'caption-basis.dylib',[resolve_source('Tests/Tiger/Fitting/ColorCaption.c')],(output,production))
-    fitted=vector_caption.fit_caption(resolve_source(case['font']['path']),case['caption'],glyphs,case.get('caption_fit',{}),seeds.get('caption'))
+    seed=seeds.get('caption') or adjacent_caption_seed(case,output)
+    fitted=vector_caption.fit_caption(resolve_source(case['font']['path']),case['caption'],glyphs,case.get('caption_fit',{}),seed)
     fitted=vector_caption.refine_quantized_caption(basis,fitted,ink)
     fitted=vector_caption.normalize_caption(fitted)
     header=export_caption(case,output,fitted)

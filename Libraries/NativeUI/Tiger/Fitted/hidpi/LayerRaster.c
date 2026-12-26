@@ -72,9 +72,9 @@ static bool conserve_channels(const uint8_t *logical,uint8_t *samples,
             }
             if(source[c]==c)unique++;
         }
-        /* Compact RGB wells also amortize the existing channel workers.
-         * Keep the smallest layers synchronous. */
-        bool parallel=unique>1&&m>=2048&&m<=4000000;
+        /* Large panes can share the same channel workers as small wells.
+         * Cap the parallel working set at 27M samples across the planes. */
+        bool parallel=unique>1&&m>=2048&&m<=27000000u/unique;
         ChannelConservation tasks[4];pthread_t threads[4];bool launched[4]={false};
         int remaining=unique;
         for(int c=0;c<channels;c++)if(source[c]==c){
@@ -122,6 +122,47 @@ bool NXTTigerRasterLayer(int width,int height,int channels,int p,int q,
         }
         uint8_t value=(2*sum+q*q)/(2*q*q);
         if(q>1&&(value==0||value==255)) {
+            bool solid=true;
+            for(int ay=y*q/p;ay<height&&ay<=((y+1)*q-1)/p;ay++)
+                for(int ax=x*q/p;ax<width&&ax<=((x+1)*q-1)/p;ax++)
+                    if(logical[((size_t)ay*width+ax)*channels+c]!=value)solid=false;
+            if(!solid)value=value==0?1:254;
+        }
+        output[((size_t)y*w+x)*channels+c]=value;
+    }
+    free(logical);free(samples);return ok;
+}
+
+/* A large continuous optical surface can use a bounded independent sample
+ * grid. The grid is generated from its geometry and its logical-cell
+ * integrals are conserved before integrating each native footprint. */
+bool NXTTigerRasterLayerWithGrid(int width,int height,int channels,int p,int q,int maximum,
+                                NXTTigerLayerDraw draw,void *context,uint8_t *output)
+{
+    if(width<=0||height<=0||channels<=0||!output||!draw||q<1||p<q||maximum<2||maximum>8)return false;
+    NXTTigerReduceScale(&p,&q);
+    if(p>8)return false;
+    if(q==1||p<=maximum)return NXTTigerRasterLayer(width,height,channels,p,q,draw,context,output);
+    int factor=maximum,sw=width*factor,sh=height*factor;
+    int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+    size_t n=(size_t)width*height,m=(size_t)sw*sh;
+    uint8_t *logical=malloc(n*channels),*samples=malloc(m*channels);
+    bool ok=logical&&samples&&draw(context,1,logical)&&draw(context,factor,samples);
+    if(ok)ok=conserve_channels(logical,samples,width,height,factor,channels);
+    if(ok&&channels==4)conserve_premultiplied(samples,width,height,factor);
+    int side=q*factor,area=side*side;
+    if(ok)for(int y=0;y<h;y++)for(int x=0;x<w;x++)for(int c=0;c<channels;c++){
+        unsigned sum=0;
+        int left=x*side,right=(x+1)*side,top=y*side,bottom=(y+1)*side;
+        for(int sy=top/p;sy<=(bottom-1)/p;sy++){
+            int wy=((sy+1)*p<bottom?(sy+1)*p:bottom)-(sy*p>top?sy*p:top);
+            for(int sx=left/p;sx<=(right-1)/p;sx++){
+                int wx=((sx+1)*p<right?(sx+1)*p:right)-(sx*p>left?sx*p:left);
+                sum+=wx*wy*samples[((size_t)(sy<sh?sy:sh-1)*sw+(sx<sw?sx:sw-1))*channels+c];
+            }
+        }
+        uint8_t value=(2*sum+area)/(2*area);
+        if(value==0||value==255){
             bool solid=true;
             for(int ay=y*q/p;ay<height&&ay<=((y+1)*q-1)/p;ay++)
                 for(int ax=x*q/p;ax<width&&ax<=((x+1)*q-1)/p;ax++)
