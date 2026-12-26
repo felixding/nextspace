@@ -33,6 +33,7 @@
 #import "PrefsController.h"
 #import "PrefsControls.h"
 
+NSString *const PrefsPaneSizeDidChangeNotification = @"PrefsPaneSizeDidChangeNotification";
 static NSString * const overviewTitle = @"System Preferences";
 enum {
   toolbarHeight = 36,
@@ -929,6 +930,8 @@ static NSSize paneArtworkOffset(NSImage *image)
   [self buildSearchIndex];
   [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(screenParametersChanged:)
     name:NSApplicationDidChangeScreenParametersNotification object:NSApp];
+  [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(paneSizeChanged:)
+    name:PrefsPaneSizeDidChangeNotification object:nil];
   return self;
 }
 
@@ -1146,6 +1149,12 @@ static NSSize paneArtworkOffset(NSImage *image)
     [focusedPane scrollRectToVisible:[focusedPane bounds]];
     [window makeFirstResponder:focusedPane];
   }
+}
+
+- (void)paneSizeChanged:(NSNotification *)notification
+{
+  NSView *view = [notification object];
+  if (view == [[page subviews] firstObject]) [self fitView:view animated:NO completion:nil];
 }
 
 - (void)screenParametersChanged:(NSNotification *)notification

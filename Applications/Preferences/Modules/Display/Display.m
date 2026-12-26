@@ -57,6 +57,7 @@
 #import <AppKit/NSTabViewItem.h>
 
 static NSString *const DisplayDockVisibilityDidChange = @"DisplayDockVisibilityDidChange";
+static const CGFloat displayTabHeaderHeight = 34;
 
 @interface DisplayPrefs ()
 - (void)selectDisplay:(OSEDisplay *)display;
@@ -365,6 +366,12 @@ static void placeDisplayControl(NSView *control, NSView *parent, NSRect frame)
     [content setFrameOrigin:NSMakePoint(floor((NSWidth([tabs contentRect]) - NSWidth([content frame])) / 2),
                                         floor((NSHeight([tabs contentRect]) - NSHeight([content frame])) / 2))];
   }
+  NSSize size = [view frame].size;
+  CGFloat height = NSMaxY([tabs frame]) + (available ? displayTabHeaderHeight : 0);
+  if (size.height != height) {
+    [view setFrameSize:NSMakeSize(size.width, height)];
+    [[NSNotificationCenter defaultCenter] postNotificationName:PrefsPaneSizeDidChangeNotification object:view];
+  }
 }
 
 - (void)selectDisplayTab:(id)sender
@@ -383,8 +390,7 @@ static void placeDisplayControl(NSView *control, NSView *parent, NSRect frame)
 {
   NSView *body = view;
   NSSize size = [body frame].size;
-  CGFloat header = isCompanion ? 0 : 34;
-  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, size.width, size.height + 40 + header)];
+  view = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, size.width, size.height + 40)];
   [body setFrameOrigin:NSMakePoint(0, 40)];
   [view addSubview:body];
   if (!isCompanion) {
@@ -395,6 +401,7 @@ static void placeDisplayControl(NSView *control, NSView *parent, NSRect frame)
     [tabSelector setLabel:@"Arrangement" forSegment:1]; [tabSelector setWidth:118 forSegment:1];
     [tabSelector setSelectedSegment:0];
     [tabSelector setTarget:self]; [tabSelector setAction:@selector(selectDisplayTab:)];
+    [tabSelector setHidden:YES];
     [view addSubview:tabSelector];
   }
   placeDisplayControl(dockBtn, view, NSMakeRect(12, 8, 250, 26));

@@ -32,6 +32,9 @@
 #import <Foundation/NSUserDefaults.h>
 #import <AppKit/NSApplication.h>
 
+// Post with the pane's root view after its preferred size changes.
+extern NSString *const PrefsPaneSizeDidChangeNotification;
+
 @protocol PrefsModule <NSObject>
 
 - (NSString *)buttonCaption;

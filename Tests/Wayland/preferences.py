@@ -216,6 +216,20 @@ def run(executable, probe, env, command, query, processes, artifacts):
         theme_request.write_text(json.dumps(dict(action="theme", **changes)))
         return query("--display-request", str(theme_request))
 
+    def check_date_icon(theme):
+        # The artwork center is above the narrow hit rectangle of an ordinary
+        # Tiger push button. An overview tile must accept that click in either theme.
+        controls = query("--preferences-icon", "Date & Time")
+        overview = until(lambda: w if (w := window("System Preferences")) and
+                         w["height"] == controls["target_height"] else None,
+                         f"Preferences overview in {theme}")
+        x, y = controls["slot_center"]
+        x = round(overview["x"] + x)
+        y = round(overview["y"] + overview["height"] - y)
+        assert command(f"hit {x} {y}")["id"] == overview["id"]
+        assert command(f"pointer {x} {y}")["ok"] and command("button 272")["ok"]
+        until(lambda: window("Date & Time"), f"Date & Time artwork opens in {theme}")
+
     initial_theme = request_theme()
     assert initial_theme["theme"] == "nextstep" and "mode" not in initial_theme
     assert font["theme"]["selection"] == "NeXTSTEP" and font["theme"]["nextstep_enabled"]
@@ -232,9 +246,11 @@ def run(executable, probe, env, command, query, processes, artifacts):
                 assert request_theme(theme="tiger")["theme"] == "tiger"
                 invalid = request_theme(theme="aqua")
                 assert invalid["error"] and invalid["theme"] == "tiger"
+                check_date_icon("Tiger")
                 changed = query("--preferences-action", "Font", "themeSelector", "0")["controls"]["theme"]
                 assert changed["selection"] == "NeXTSTEP" and changed["tiger_enabled"]
                 assert request_theme()["theme"] == "nextstep"
+                check_date_icon("NeXTSTEP")
         finally:
             request_theme(theme="nextstep")
     else:

@@ -41,13 +41,6 @@ static NSTextField *Label(NSView *parent, NSRect frame, NSString *title, BOOL sm
   return field;
 }
 
-static NSButton *Button(NSView *parent, NSRect frame, NSString *title, id target, SEL action)
-{
-  NSButton *button = PrefsButton(parent, frame, title, target, action);
-  [button setBezelStyle:NSRoundedBezelStyle];
-  return button;
-}
-
 static NSPopUpButton *Popup(NSView *parent, NSRect frame, NSArray *titles, id target, SEL action)
 {
   NSPopUpButton *popup = [[[NSPopUpButton alloc] initWithFrame:frame pullsDown:NO] autorelease];
@@ -220,7 +213,7 @@ static NSString *LanguageLocale(NSString *language)
   Column(languageList, @"language", @"", 254, NO, NO);
   [languageList registerForDraggedTypes:@[LanguageRow]];
   [languageList setDraggingSourceOperationMask:NSDragOperationMove forLocal:YES];
-  Button(page, NSMakeRect(20, 18, 105, 26), @"Edit List…", self, @selector(editLanguages:));
+  PrefsButton(page, NSMakeRect(20, 18, 105, 26), @"Edit List…", self, @selector(editLanguages:));
   languageNotice = Label(page, NSMakeRect(330, 298, 272, 84), @"", YES);
   regionNotice = Label(page, NSMakeRect(330, 218, 272, 65), @"", YES);
   Label(page, NSMakeRect(330, 87, 272, 20), @"Order for sorted lists:", NO);
@@ -269,9 +262,9 @@ static NSString *LanguageLocale(NSString *language)
   NSPanel *panel = [[[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, size.width, size.height)
                                styleMask:NSTitledWindowMask backing:NSBackingStoreBuffered defer:NO] autorelease];
   [panel setTitle:title];
-  NSButton *cancel = Button([panel contentView], NSMakeRect(size.width-174, 10, 76, 26), @"Cancel", self, @selector(endPanel:));
+  NSButton *cancel = PrefsButton([panel contentView], NSMakeRect(size.width-174, 10, 76, 26), @"Cancel", self, @selector(endPanel:));
   [cancel setTag:NSModalResponseCancel]; [cancel setKeyEquivalent:@"\e"];
-  NSButton *ok = Button([panel contentView], NSMakeRect(size.width-88, 10, 76, 26), @"OK", self, @selector(endPanel:));
+  NSButton *ok = PrefsButton([panel contentView], NSMakeRect(size.width-88, 10, 76, 26), @"OK", self, @selector(endPanel:));
   [ok setTag:NSModalResponseOK]; [ok setKeyEquivalent:@"\r"];
   [panel setDefaultButtonCell:[ok cell]];
   return panel;
@@ -307,10 +300,10 @@ static NSString *LanguageLocale(NSString *language)
   Column(replacementList, @"replace", @"Replace", 111, YES, NO);
   Column(replacementList, @"with", @"With", 112, YES, NO);
   [replacementList reloadData];
-  Button(page, NSMakeRect(20, 18, 27, 26), @"+", self, @selector(addReplacement:));
-  removeReplacement = Button(page, NSMakeRect(47, 18, 27, 26), @"−", self, @selector(removeReplacement:));
+  PrefsButton(page, NSMakeRect(20, 18, 27, 26), @"+", self, @selector(addReplacement:));
+  removeReplacement = PrefsButton(page, NSMakeRect(47, 18, 27, 26), @"−", self, @selector(removeReplacement:));
   [removeReplacement setEnabled:NO];
-  Button(page, NSMakeRect(165, 18, 131, 26), @"Restore Defaults", self, @selector(restoreReplacements:));
+  PrefsButton(page, NSMakeRect(165, 18, 131, 26), @"Restore Defaults", self, @selector(restoreReplacements:));
   [Label(page, NSMakeRect(310, 394, 92, 20), @"Spelling:", NO) setAlignment:NSRightTextAlignment];
   spelling = Popup(page, NSMakeRect(406, 390, 196, 26), @[@"Automatic by Language"], self, @selector(changeTextOption:));
   NSArray *spellLanguages = [[NSSpellChecker sharedSpellChecker] availableLanguages];
@@ -432,15 +425,15 @@ static void FillRegions(NSPopUpButton *popup, BOOL all, NSArray *preferred)
   calendar = Popup(page, NSMakeRect(438, 359, 165, 26), CalendarNames(), self, @selector(changeFormatOption:));
   [Label(page, NSMakeRect(332, 335, 100, 20), @"First weekday:", YES) setAlignment:NSRightTextAlignment];
   firstDay = Popup(page, NSMakeRect(438, 331, 165, 26), @[@"Sunday", @"Monday", @"Tuesday", @"Wednesday", @"Thursday", @"Friday", @"Saturday"], self, @selector(changeFormatOption:));
-  NSButton *dates = Button(page, NSMakeRect(486, 270, 117, 26), @"Customize…", self, @selector(customizeFormats:));
+  NSButton *dates = PrefsButton(page, NSMakeRect(486, 270, 117, 26), @"Customize…", self, @selector(customizeFormats:));
   [dates setTag:0];
   timeExamples = [[self examplesIn:page title:@"Times" frame:NSMakeRect(17, 154, 298, 90) count:4] retain];
-  NSButton *times = Button(page, NSMakeRect(486, 184, 117, 26), @"Customize…", self, @selector(customizeFormats:));
+  NSButton *times = PrefsButton(page, NSMakeRect(486, 184, 117, 26), @"Customize…", self, @selector(customizeFormats:));
   [times setTag:1];
   numberExamples = [[self examplesIn:page title:@"Numbers" frame:NSMakeRect(17, 54, 298, 75) count:2] retain];
   [Label(page, NSMakeRect(334, 110, 98, 20), @"Currency:", NO) setAlignment:NSRightTextAlignment];
   currency = Popup(page, NSMakeRect(438, 105, 165, 26), [NSLocale commonISOCurrencyCodes], self, @selector(changeFormatOption:));
-  NSButton *numbers = Button(page, NSMakeRect(486, 65, 117, 26), @"Customize…", self, @selector(customizeFormats:));
+  NSButton *numbers = PrefsButton(page, NSMakeRect(486, 65, 117, 26), @"Customize…", self, @selector(customizeFormats:));
   [numbers setTag:2];
   [Label(page, NSMakeRect(18, 17, 128, 20), @"Measurement units:", YES) setAlignment:NSRightTextAlignment];
   units = Popup(page, NSMakeRect(149, 13, 166, 26), @[@"US", @"Metric"], self, @selector(changeFormatOption:));
@@ -659,7 +652,7 @@ static void FillRegions(NSPopUpButton *popup, BOOL all, NSArray *preferred)
   Label(page, NSMakeRect(306, 403, 296, 20), @"Input source shortcuts", NO);
   toggleShortcut = Label(page, NSMakeRect(306, 378, 296, 19), @"", YES);
   nextShortcut = Label(page, NSMakeRect(306, 355, 296, 19), @"", YES);
-  keyboardShortcuts = Button(page, NSMakeRect(438, 319, 164, 26), @"Keyboard Shortcuts…", self, @selector(editInputShortcuts:));
+  keyboardShortcuts = PrefsButton(page, NSMakeRect(438, 319, 164, 26), @"Keyboard Shortcuts…", self, @selector(editInputShortcuts:));
   Label(page, NSMakeRect(306, 298, 296, 20), @"Input source options", NO);
   NSButtonCell *radio = [[[NSButtonCell alloc] init] autorelease];
   [radio setButtonType:NSRadioButton];
