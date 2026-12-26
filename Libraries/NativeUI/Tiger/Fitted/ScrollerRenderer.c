@@ -7,8 +7,9 @@
 
 NXTTigerScrollerInterval NXTTigerScrollerPart(int length,bool enabled,float value,float proportion,int part)
 {
-    if(length<60)return (NXTTigerScrollerInterval){0,0};
+    if(length<8)return (NXTTigerScrollerInterval){0,0};
     if(!enabled)return part==6?(NXTTigerScrollerInterval){0,length}:(NXTTigerScrollerInterval){0,0};
+    if(length<60)return (NXTTigerScrollerInterval){0,0};
     int track=length-34;
     int knob=(int)floorf(track*fmaxf(0,fminf(proportion,1)));
     if(knob<26)knob=26;
@@ -64,7 +65,7 @@ static bool render(int length,bool horizontal,bool enabled,bool active,float val
 bool NXTTigerRasterScroller(int length,bool horizontal,bool enabled,bool active,float value,float proportion,
     int pressedPart,int p,int q,const uint8_t *background,uint8_t *rgb)
 {
-    if(length<60||length>4096||p<1||q<1||!background||!rgb)return false;
+    if(length<(enabled?60:8)||length>4096||p<1||q<1||!background||!rgb)return false;
     if(horizontal)return render(length,true,enabled,active,value,proportion,pressedPart,p,q,background,rgb);
     int w=(length*p+q-1)/q,h=(15*p+q-1)/q;
     uint8_t *paper=malloc((size_t)length*15*3),*pixels=malloc((size_t)w*h*3);

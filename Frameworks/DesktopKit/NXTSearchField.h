@@ -2,7 +2,7 @@
 
 #import <AppKit/NSSearchField.h>
 
-// A native search field with the NEXTSPACE desktop appearance.
+// A native search field with an attached, keyboard-navigable result list.
 @interface NXTSearchField : NSSearchField
 
 // Passing nil ends the search. An empty list keeps Return routed to the search action.

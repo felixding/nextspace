@@ -1,0 +1,1554 @@
+--- a/Source/NSTextFieldCell.m
++++ b/Source/NSTextFieldCell.m
+@@ -57,6 +57,11 @@
+ 
+ static char nxsFieldEditorDefaults;
+ 
++@interface NSTextFieldCell (NXTFieldEditorAppearance)
++- (BOOL)nxsUsesTigerFieldEditor;
++- (void)nxsConfigureTigerFieldEditor:(NSText *)textObject active:(BOOL)themed;
++@end
++
+ @implementation NSTextFieldCell
+ 
+ + (void) initialize
+@@ -233,22 +238,54 @@
+   GSTheme *theme=[self nxsFieldBounds:frame]?[[GSTheme theme] selectedFieldThemeForCell:self]:nil;
+   if([view isKindOfClass:[NSTextField class]]){
+     NSText *editing=[(NSTextField *)view currentEditor];
+-    if(editing&&theme){
+-      if([editing drawsBackground])[editing setDrawsBackground:NO];
+-      NSView *clip=[editing superview];
+-      if([clip isKindOfClass:[NSClipView class]]&&[(NSClipView *)clip drawsBackground])
+-        [(NSClipView *)clip setDrawsBackground:NO];
+-    }else if(editing&&objc_getAssociatedObject(editing,&nxsFieldEditorDefaults)){
+-      if(![editing drawsBackground])[editing setDrawsBackground:[self drawsBackground]];
+-      NSView *clip=[editing superview];
+-      if([clip isKindOfClass:[NSClipView class]]&&![(NSClipView *)clip drawsBackground])
+-        [(NSClipView *)clip setDrawsBackground:YES];
+-    }
++    [self nxsConfigureTigerFieldEditor:editing active:theme!=nil];
+     if(theme&&[theme drawField:self frame:frame view:view]){
+       [self drawInteriorWithFrame:frame inView:view];return;
+     }
+   }
+   [super drawWithFrame:frame inView:view];
++}
++
++- (BOOL)nxsUsesTigerFieldEditor
++{
++  return [self nxsThemedSquareField];
++}
++
++/* The same field editor can move between square and search fields and stay
++ * attached while Appearance changes. Restore its original attributes before
++ * returning it to another cell. */
++- (void)nxsConfigureTigerFieldEditor:(NSText *)textObject active:(BOOL)themed
++{
++  if(![textObject isKindOfClass:[NSTextView class]])return;
++  NSTextView *editor=(NSTextView *)textObject;
++  NSTextContainer *container=[editor textContainer];
++  NSView *clip=[editor superview];
++  NSDictionary *defaults=objc_getAssociatedObject(editor,&nxsFieldEditorDefaults);
++  if(themed){
++    if(!defaults){
++      defaults=@{@"padding":@([container lineFragmentPadding]),
++        @"inset":[NSValue valueWithSize:[editor textContainerInset]],
++        @"selection":[editor selectedTextAttributes]?:@{},@"caret":[editor insertionPointColor]?:[NSColor textColor]};
++      objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,defaults,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++      [container setLineFragmentPadding:2];[editor setTextContainerInset:NSZeroSize];
++      [editor setInsertionPointColor:[NSColor blackColor]];
++      NSMutableDictionary *selected=[NSMutableDictionary dictionaryWithDictionary:[editor selectedTextAttributes]?:@{}];
++      [selected setObject:[NSColor colorWithDeviceRed:181./255 green:213./255 blue:1 alpha:1] forKey:NSBackgroundColorAttributeName];
++      [editor setSelectedTextAttributes:selected];
++    }
++    if([editor drawsBackground])[editor setDrawsBackground:NO];
++    if([clip isKindOfClass:[NSClipView class]]&&[(NSClipView *)clip drawsBackground])
++      [(NSClipView *)clip setDrawsBackground:NO];
++  }else if(defaults){
++    [editor setDrawsBackground:[self drawsBackground]];
++    if([clip isKindOfClass:[NSClipView class]]&&![(NSClipView *)clip drawsBackground])
++      [(NSClipView *)clip setDrawsBackground:YES];
++    [container setLineFragmentPadding:[defaults[@"padding"] doubleValue]];
++    [editor setTextContainerInset:[defaults[@"inset"] sizeValue]];
++    [editor setSelectedTextAttributes:defaults[@"selection"]];
++    [editor setInsertionPointColor:defaults[@"caret"]];
++    objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
+ }
+ 
+ - (NSText *) setUpFieldEditorAttributes: (NSText *)textObject
+@@ -257,36 +294,13 @@
+   [textObject setDrawsBackground: _textfieldcell_draws_background];
+   [textObject setBackgroundColor: _background_color];
+   [textObject setTextColor: _text_color];
+-  if([self nxsThemedSquareField]&&[textObject isKindOfClass:[NSTextView class]]){
+-    NSTextView *editor=(NSTextView *)textObject;
+-    NSTextContainer *container=[editor textContainer];
+-    if(!objc_getAssociatedObject(editor,&nxsFieldEditorDefaults)){
+-      NSDictionary *defaults=@{@"padding":@([container lineFragmentPadding]),
+-        @"inset":[NSValue valueWithSize:[editor textContainerInset]],
+-        @"selection":[editor selectedTextAttributes]?:@{},@"caret":[editor insertionPointColor]?:[NSColor textColor]};
+-      objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,defaults,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+-    }
+-    [container setLineFragmentPadding:2];[editor setTextContainerInset:NSZeroSize];
+-    [editor setDrawsBackground:NO];
+-    [editor setInsertionPointColor:[NSColor blackColor]];
+-    NSMutableDictionary *selected=[NSMutableDictionary dictionaryWithDictionary:[editor selectedTextAttributes]?:@{}];
+-    [selected setObject:[NSColor colorWithDeviceRed:181./255 green:213./255 blue:1 alpha:1] forKey:NSBackgroundColorAttributeName];
+-    [editor setSelectedTextAttributes:selected];
+-  }
++  [self nxsConfigureTigerFieldEditor:textObject active:[self nxsUsesTigerFieldEditor]];
+   return textObject;
+ }
+ 
+ - (void)endEditing:(NSText *)textObject
+ {
+-  NSDictionary *defaults=objc_getAssociatedObject(textObject,&nxsFieldEditorDefaults);
+-  if(defaults&&[textObject isKindOfClass:[NSTextView class]]){
+-    NSTextView *editor=(NSTextView *)textObject;
+-    [editor setDrawsBackground:[self drawsBackground]];
+-    [[editor textContainer] setLineFragmentPadding:[defaults[@"padding"] doubleValue]];
+-    [editor setTextContainerInset:[defaults[@"inset"] sizeValue]];
+-    [editor setSelectedTextAttributes:defaults[@"selection"]];[editor setInsertionPointColor:defaults[@"caret"]];
+-    objc_setAssociatedObject(editor,&nxsFieldEditorDefaults,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+-  }
++  [self nxsConfigureTigerFieldEditor:textObject active:NO];
+   [super endEditing:textObject];
+ }
+ 
+--- a/Source/NSSearchFieldCell.m
++++ b/Source/NSSearchFieldCell.m
+@@ -30,15 +30,35 @@
+ */
+ 
+ #import <Foundation/NSArray.h>
++#import <Foundation/NSAffineTransform.h>
++#import <Foundation/NSTimer.h>
++#import <Foundation/NSRunLoop.h>
++#import <Foundation/NSDate.h>
++#import <objc/runtime.h>
++#include <math.h>
+ #import <Foundation/NSException.h>
+ #import <Foundation/NSNotification.h>
+ #import <Foundation/NSString.h>
+ #import <Foundation/NSUserDefaults.h>
+ 
+ #import "AppKit/NSApplication.h"
++#import "AppKit/NSAccessibility.h"
+ #import "AppKit/NSButtonCell.h"
++#import "AppKit/NSBezierPath.h"
++#import "AppKit/NSClipView.h"
++#import "AppKit/NSColor.h"
+ #import "AppKit/NSEvent.h"
++#import "AppKit/NSTextView.h"
++#import "AppKit/NSGraphics.h"
++#import "AppKit/NSGraphicsContext.h"
++#import "AppKit/NSFont.h"
++#import "AppKit/NSAttributedString.h"
++#import "AppKit/NSStringDrawing.h"
++#import "AppKit/NSKeyValueBinding.h"
++#import "GNUstepGUI/GSTheme.h"
++#import "GSBindingHelpers.h"
+ #import "AppKit/NSImage.h"
++#import "AppKit/NSCustomImageRep.h"
+ #import "AppKit/NSMenu.h"
+ #import "AppKit/NSMenuView.h"
+ #import "AppKit/NSPopUpButtonCell.h"
+@@ -50,6 +70,72 @@
+ 
+ #define ICON_WIDTH	16
+ 
++@interface GSTheme (NXTTigerSearch)
++- (GSTheme *)tigerPushButtonTheme;
++- (BOOL)active;
++- (id)searchFieldThemeForCell:(NSSearchFieldCell *)cell;
++- (NSRect)searchFieldTextRect:(NSSearchFieldCell *)cell bounds:(NSRect)bounds;
++- (NSRect)searchFieldButtonRect:(NSSearchFieldCell *)cell bounds:(NSRect)bounds clear:(BOOL)clear;
++- (NSSize)searchFieldSize:(NSSearchFieldCell *)cell bounds:(NSRect)bounds textWidth:(CGFloat)width;
++- (BOOL)drawSearchField:(NSSearchFieldCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++@interface NSMenuView (NXTSearchMenuTracking)
++- (void)nxsTrackOpenedPopup;
++@end
++@interface NSSearchField (NXTSearchAccessibility)
++- (id)accessibilitySearchButton;
++- (id)accessibilityClearButton;
++- (NSArray *)accessibilityChildren;
++@end
++@interface NSTextFieldCell (NXTFieldEditorAppearance)
++- (void)nxsConfigureTigerFieldEditor:(NSText *)editor active:(BOOL)themed;
++- (void)_drawEditorWithFrame:(NSRect)frame inView:(NSView *)view;
++- (BOOL)_sendActionFrom:(id)sender;
++- (NSAttributedString *)_drawAttributedString;
++@end
++/* The search menu uses the existing shared AppKit popup, with its own anchor
++ * and no implicitly selected search result. */
++@interface NXTSearchMenuCell : NSPopUpButtonCell
++- (BOOL)nxsIsSearchMenu;
++@end
++@implementation NXTSearchMenuCell
++- (BOOL)nxsIsSearchMenu {return YES;}
++@end
++static char nxsSearchTimer, nxsSearchPopup;
++static NSString *const nxsSearchAutosaveNotification=@"NSAutosavedRecentsChangedNotification";
++
++// The rounded-bezel search style groups the editor and its accessories in one
++// frame. The NeXTSTEP theme draws that frame with its standard square border.
++static BOOL nxsDefaultSearchAccessory(NSButtonCell *button, NSString *name)
++{
++  if (!button) return YES;
++  NSImage *image = [button image];
++  NSImage *alternate = [button alternateImage];
++  return image && [button class] == [NSButtonCell class] &&
++    ([image isEqual:[NSImage imageNamed:name]] || [[image name] isEqualToString:name]) &&
++    (!alternate || alternate == image);
++}
++
++static CGFloat nxsSearchAccessoryWidth(NSRect bounds)
++{
++  return MIN(NSWidth(bounds) / 3, MIN(28, MAX(20, NSHeight(bounds) + 2)));
++}
++
++static NSColor *nxsSearchHintColor(void)
++{
++  return [[NSColor controlTextColor] blendedColorWithFraction:0.42
++                                                    ofColor:[NSColor textBackgroundColor]];
++}
++
++@interface NSSearchFieldCell (NXTTigerSearchInternals)
++- (void)nxsCancelPartialSearch;
++- (BOOL)nxsThemedSearchField;
++- (NSString *)nxsSearchQuery;
++- (void)nxsSearchControlWillDeallocate;
++- (void)nxsDismissSearchMenu;
++- (BOOL)nxsSendSearchRecordingRecent:(BOOL)recent;
++@end
++
+ @interface NSSearchFieldCell (Private)
+ 
+ - (NSMenu *) _buildTemplate;
+@@ -57,12 +143,70 @@
+ - (void) _clearSearches: (id)sender;
+ - (void) _loadSearches;
+ - (void) _saveSearches;
++- (void) nxsOpenSearchMenuForEvent:(NSEvent *)event;
++- (void)nxsAutosaveChanged:(NSNotification *)notification;
++- (NSMenu *)nxsMenuFromTemplate:(NSInteger *)selectedIndex;
+ 
+ @end /* NSSearchFieldCell Private */
+ 
+ 
+ @implementation NSSearchFieldCell
+ 
++// Defer scale, centering and image orientation to the native button cell.
++// The action, target and customized images on the live accessory remain its own.
+++ (BOOL)nxsDrawFindGlyph:(NSCustomImageRep *)rep
++{
++  NSBezierPath *glyph = [NSBezierPath bezierPathWithOvalInRect:NSMakeRect(1.6, 4, 6.5, 6.5)];
++  [glyph moveToPoint:NSMakePoint(7.2, 5)];
++  [glyph lineToPoint:NSMakePoint(10.5, 1.7)];
++  [glyph setLineWidth:1.35];
++  [glyph setLineCapStyle:NSRoundLineCapStyle];
++  [nxsSearchHintColor() setStroke];
++  [glyph stroke];
++  return YES;
++}
++
+++ (BOOL)nxsDrawCancelGlyph:(NSCustomImageRep *)rep
++{
++  NSBezierPath *glyph = [NSBezierPath bezierPath];
++  [glyph moveToPoint:NSMakePoint(3, 3)];
++  [glyph lineToPoint:NSMakePoint(9, 9)];
++  [glyph moveToPoint:NSMakePoint(9, 3)];
++  [glyph lineToPoint:NSMakePoint(3, 9)];
++  [glyph setLineWidth:1.35];
++  [glyph setLineCapStyle:NSRoundLineCapStyle];
++  [nxsSearchHintColor() setStroke];
++  [glyph stroke];
++  return YES;
++}
++
++- (void)nxsDrawAccessory:(NSButtonCell *)button frame:(NSRect)frame inView:(NSView *)view
++{
++  BOOL clear = button == _cancel_button_cell;
++  static NSImage *findImage, *cancelImage;
++  NSImage **icon = clear ? &cancelImage : &findImage;
++  if (!*icon)
++    {
++      SEL draw = clear ? @selector(nxsDrawCancelGlyph:) : @selector(nxsDrawFindGlyph:);
++      NSSize size = NSMakeSize(12, 12);
++      NSCustomImageRep *rep = [[NSCustomImageRep alloc] initWithDrawSelector:draw delegate:[NSSearchFieldCell class]];
++      [rep setSize:size];
++      *icon = [[NSImage alloc] initWithSize:size];
++      [*icon setCacheMode:NSImageCacheNever];
++      [*icon addRepresentation:rep];
++      [rep release];
++    }
++  NSButtonCell *drawing = [button copy];
++  [drawing setImage:*icon];
++  [drawing setImageScaling:NSImageScaleProportionallyDown];
++  [drawing drawWithFrame:frame inView:view];
++  [drawing release];
++}
++
+++ (void)initialize
++{
++  if(self==[NSSearchFieldCell class])[self exposeBinding:@"recentSearches"];
++}
+ 
+ - (id) initTextCell: (NSString*)aString
+ {
+@@ -92,6 +236,9 @@
+       //_recent_searches = [[NSMutableArray alloc] init];
+       //_recents_autosave_name = nil;
+       _max_recents = 10;
++      if([self class]==[NSSearchFieldCell class]){
++        [self setScrollable:YES];[self setWraps:NO];[self setUsesSingleLineMode:YES];[self setAllowsUndo:YES];
++      }
+       [self _loadSearches];
+     }
+ 
+@@ -100,6 +247,8 @@
+ 
+ - (void) dealloc
+ {
++  [self nxsSearchControlWillDeallocate];
++  [[NSNotificationCenter defaultCenter] removeObserver:self];
+   RELEASE(_cancel_button_cell);
+   RELEASE(_search_button_cell);
+   RELEASE(_recent_searches);
+@@ -115,22 +264,337 @@
+ 
+   c->_cancel_button_cell = [_cancel_button_cell copyWithZone: zone];
+   c->_search_button_cell = [_search_button_cell copyWithZone: zone];
++  if([_cancel_button_cell target]==self)[c->_cancel_button_cell setTarget:c];
++  if([_search_button_cell target]==self)[c->_search_button_cell setTarget:c];
+   c->_recent_searches = [_recent_searches mutableCopyWithZone: zone];
+   c->_recents_autosave_name = [_recents_autosave_name copyWithZone: zone];
+   c->_menu_template = [_menu_template copyWithZone: zone];
+-
++  if(c->_recents_autosave_name)
++    [[NSNotificationCenter defaultCenter] addObserver:c selector:@selector(nxsAutosaveChanged:) name:nxsSearchAutosaveNotification object:nil];
+   return c;
+ }
+ 
++/* Keep the normal search cell, editor and accessory target/action API. The
++ * selected theme supplies the independently fitted stock materials and the
++ * original height-based geometry. */
++- (GSTheme *)nxsSearchTheme
++{
++  GSTheme *theme=[[GSTheme theme] tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(searchFieldThemeForCell:)]&&
++    [theme searchFieldThemeForCell:self]?theme:nil;
++}
++
++- (BOOL)nxsThemedSearchField {return [self nxsSearchTheme]!=nil;}
++
++- (BOOL)nxsNeXTStepSearchField
++{
++  NSView *view = [self controlView];
++  return [self class] == [NSSearchFieldCell class] && (!view || [view isKindOfClass:[NSSearchField class]]) &&
++    ![[[GSTheme theme] tigerPushButtonTheme] active] &&
++    [self isBezeled] && [self bezelStyle] == NSTextFieldRoundedBezel && [self drawsBackground] &&
++    ![self searchMenuTemplate] &&
++    nxsDefaultSearchAccessory(_search_button_cell, @"GSSearch") &&
++    nxsDefaultSearchAccessory(_cancel_button_cell, @"GSStop");
++}
++- (BOOL)nxsUsesNativeSearchActions
++{
++  return [self nxsThemedSearchField] || [self nxsNeXTStepSearchField];
++}
++
++- (BOOL)nxsUsesTigerFieldEditor {return [self nxsThemedSearchField];}
++
++- (NSString *)nxsSearchQuery
++{
++  NSText *editor=[(NSControl *)_control_view currentEditor];
++  return editor?[editor string]:[super stringValue];
++}
++
++- (CGFloat)nxsSearchTextHeight
++{
++  NSFont *font=[self font];CGFloat points=[font pointSize];
++  if(fabs(points-13)<.01)return 17;
++  if(fabs(points-12)<.01)return 16;
++  if(fabs(points-11)<.01)return 14;
++  if(fabs(points-9)<.01)return [[self nxsSearchQuery] length]?11:12;
++  return MAX(1,ceil([font ascender]-[font descender]+[font leading]));
++}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[self nxsSearchTheme];
++  return theme?[theme searchFieldTextRect:self bounds:bounds]:[super drawingRectForBounds:bounds];
++}
++
++- (NSRect)titleRectForBounds:(NSRect)bounds
++{
++  if ([self nxsThemedSearchField]) return [self drawingRectForBounds:bounds];
++  NSRect title = [super titleRectForBounds:bounds];
++  if ([self nxsNeXTStepSearchField])
++    {
++      NSFont *font = [self font];
++      CGFloat lineHeight = ceil([font ascender] - [font descender] + [font leading]);
++      title = NSInsetRect(title, 0, MAX(0, floor((NSHeight(title) - lineHeight) / 2)));
++    }
++  return title;
++}
++
++- (NSSize)cellSizeForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[self nxsSearchTheme];
++  if(!theme)return [super cellSizeForBounds:bounds];
++  return [theme searchFieldSize:self bounds:bounds textWidth:MAX(4,[[self _drawAttributedString] size].width)];
++}
++
++- (void)nxsDrawSearchInterior:(NSRect)frame inView:(NSView *)view
++{
++  NSText *editor=[(NSControl *)view currentEditor];
++  if(editor){[self _drawEditorWithFrame:frame inView:view];return;}
++  NSRect clip=[self drawingRectForBounds:frame];
++  NSRect text=NSInsetRect(clip,2,0);
++  if(NSWidth(text)<=0||NSHeight(text)<=0)return;
++  NSAttributedString *label=[self _drawAttributedString];
++  if(![label length])return;
++  [NSGraphicsContext saveGraphicsState];NSRectClip(clip);
++  NSRange first=[[label string] rangeOfComposedCharacterSequenceAtIndex:0];
++  NSAttributedString *initial=[label attributedSubstringFromRange:first];
++  // The original narrow clipping path still draws the first glyph.
++  if([initial size].width>NSWidth(text))[initial drawAtPoint:text.origin];
++  else [label drawInRect:text];
++  [NSGraphicsContext restoreGraphicsState];
++}
++
++- (NSSize)cellSize
++{
++  if(![self nxsThemedSearchField])return [super cellSize];
++  NSRect bounds=[_control_view bounds];
++  if(NSHeight(bounds)<=0){
++    NSControlSize size=[self controlSize];
++    bounds.size.height=size==NSSmallControlSize?19:size==NSMiniControlSize?15:22;
++  }
++  return [self cellSizeForBounds:bounds];
++}
++
++- (void)setEnabled:(BOOL)flag
++{
++  [super setEnabled:flag];
++  if([self class]==[NSSearchFieldCell class]){
++    [_search_button_cell setEnabled:flag];[_cancel_button_cell setEnabled:flag];
++    if(!flag){[self nxsCancelPartialSearch];[self nxsDismissSearchMenu];}
++  }
++}
++
++- (void)nxsCancelPartialSearch
++{
++  NSTimer *timer=objc_getAssociatedObject(self,&nxsSearchTimer);
++  [timer invalidate];
++  objc_setAssociatedObject(self,&nxsSearchTimer,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++}
++
++- (BOOL)nxsSendSearchRecordingRecent:(BOOL)recent
++{
++  NSControl *view=(NSControl *)_control_view;
++  if(![self isEnabled]||!view)return NO;
++  if(recent){
++    [self nxsCancelPartialSearch];
++    [self addToRecentSearches:[self nxsSearchQuery]];
++  }
++  RETAIN(view);RETAIN(self);
++  @try {return [view sendAction:[self action] to:[self target]];}
++  @finally {RELEASE(view);RELEASE(self);}
++}
++
++- (void)nxsPartialSearch:(NSTimer *)timer
++{
++  if(timer!=objc_getAssociatedObject(self,&nxsSearchTimer))return;
++  RETAIN(self);
++  [self nxsCancelPartialSearch];
++  NSTextView *editor=(NSTextView *)[(NSControl *)_control_view currentEditor];
++  if([self nxsUsesNativeSearchActions]&&![self sendsWholeSearchString]&&[editor isKindOfClass:[NSTextView class]]&&
++     ![editor hasMarkedText]&&[[editor string] length])
++    [self nxsSendSearchRecordingRecent:NO];
++  RELEASE(self);
++}
++
++- (void)nxsSearchTextDidChange
++{
++  [self nxsCancelPartialSearch];
++  if(![self isEnabled])return;
++  NSString *query=[self nxsSearchQuery];
++  [_control_view setNeedsDisplay:YES];
++  if(!query.length){[self nxsSendSearchRecordingRecent:NO];return;}
++  if([self sendsWholeSearchString])return;
++  NSTimeInterval delay=[self sendsSearchStringImmediately]?0:MAX(.2,.5-.1*(query.length-1));
++  NSTimer *timer=[NSTimer timerWithTimeInterval:delay target:self selector:@selector(nxsPartialSearch:) userInfo:nil repeats:NO];
++  objc_setAssociatedObject(self,&nxsSearchTimer,timer,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSDefaultRunLoopMode];
++  [[NSRunLoop currentRunLoop] addTimer:timer forMode:NSModalPanelRunLoopMode];
++}
++
++- (BOOL)nxsActivateSearchButton:(BOOL)clear
++{
++  NSButtonCell *button=clear?_cancel_button_cell:_search_button_cell;
++  NSControl *view=(NSControl *)_control_view;
++  if(!view||![self isEnabled]||![button isEnabled]||!button||
++     (clear&&![[self nxsSearchQuery] length]))return NO;
++  if(!clear&&_menu_template){
++    [self performSelector:@selector(nxsDeferredSearchMenu:) withObject:nil afterDelay:0
++        inModes:@[NSDefaultRunLoopMode,NSModalPanelRunLoopMode]];return YES;
++  }
++  RETAIN(self);RETAIN(view);RETAIN(button);
++  @try {
++    [button setHighlighted:YES];[view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++    NSDate *deadline=[NSDate dateWithTimeIntervalSinceNow:.1];
++    BOOL sent=[view sendAction:[button action] to:[button target]];
++    if([deadline timeIntervalSinceNow]>0)[[NSRunLoop currentRunLoop] runUntilDate:deadline];
++    return sent;
++  } @finally {
++    [button setHighlighted:NO];[view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++    RELEASE(button);RELEASE(view);RELEASE(self);
++  }
++}
++
++- (NSButtonCell *)nxsSearchButtonForEvent:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view
++{
++  NSPoint point=[view convertPoint:[event locationInWindow] fromView:nil];
++  if(_search_button_cell&&[view mouse:point inRect:[self searchButtonRectForBounds:frame]])
++    return _search_button_cell;
++  if(_cancel_button_cell&&[[self nxsSearchQuery] length]&&
++     [view mouse:point inRect:[self cancelButtonRectForBounds:frame]])
++    return _cancel_button_cell;
++  return nil;
++}
++
++- (BOOL)nxsTrackSearchButton:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view
++{
++  if(![self isEnabled])return YES;
++  NSButtonCell *button=[self nxsSearchButtonForEvent:event frame:frame view:view];
++  if(!button)return NO;
++  if(![button isEnabled])return YES;
++  BOOL clear=button==_cancel_button_cell;
++  NSRect hit=clear?[self cancelButtonRectForBounds:frame]:[self searchButtonRectForBounds:frame];
++  [self setControlView:view];
++  if(!clear&&_menu_template){[self nxsOpenSearchMenuForEvent:event];return YES;}
++  RETAIN(self);RETAIN(view);RETAIN(button);
++  @try {
++    BOOL inside=YES,released=NO;
++    [button setHighlighted:YES];[view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++    while([view window]&&[self isEnabled]&&[button isEnabled]){
++      NSEvent *next=[NSApp nextEventMatchingMask:NSLeftMouseDraggedMask|NSMouseMovedMask|NSLeftMouseUpMask
++            untilDate:[NSDate distantFuture] inMode:NSEventTrackingRunLoopMode dequeue:YES];
++      if(!next)break;
++      if([next type]==NSLeftMouseUp){released=YES;break;}
++      BOOL now=[view mouse:[view convertPoint:[next locationInWindow] fromView:nil] inRect:hit];
++      if(now!=inside){
++        inside=now;[button setHighlighted:inside];[view setNeedsDisplay:YES];
++        [[view window] displayIfNeeded];[[view window] flushWindow];
++      }
++    }
++    if(released&&inside&&[view window]&&[self isEnabled]&&[button isEnabled])
++      [(NSControl *)view sendAction:[button action] to:[button target]];
++  } @finally {
++    [button setHighlighted:NO];[view setNeedsDisplay:YES];[[view window] displayIfNeeded];[[view window] flushWindow];
++    RELEASE(button);RELEASE(view);RELEASE(self);
++  }
++  return YES;
++}
++
++- (void)nxsDeferredSearchMenu:(id)sender
++{
++  [self nxsOpenSearchMenuForEvent:nil];
++}
++
++- (void)nxsDismissSearchMenu
++{
++  NSPopUpButtonCell *popup=objc_getAssociatedObject(self,&nxsSearchPopup);
++  if([[[popup menu] window] isVisible])[popup dismissPopUp];
++  objc_setAssociatedObject(self,&nxsSearchPopup,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++}
++
++- (void)nxsSearchControlWillDeallocate
++{
++  [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(nxsDeferredSearchMenu:) object:nil];
++  [self nxsCancelPartialSearch];[self nxsDismissSearchMenu];
++  [[NSNotificationCenter defaultCenter] removeObserver:self name:NSTextDidChangeNotification object:nil];
++}
++
++- (void)setObjectValue:(id)value
++{
++  BOOL oldLength=_cell.contents_is_attributed_string?[[(NSAttributedString *)_contents string] length]>0:[_contents length]>0;
++  [super setObjectValue:value];
++  BOOL nonempty=_cell.contents_is_attributed_string?[[(NSAttributedString *)_contents string] length]>0:[_contents length]>0;
++  if(oldLength!=nonempty&&[self nxsUsesNativeSearchActions])[_control_view setNeedsDisplay:YES];
++}
++
++- (NSString *)accessibilitySubroleAttribute {return NSAccessibilitySearchFieldSubrole;}
++- (id)accessibilitySearchButtonAttribute {return [(id)_control_view accessibilitySearchButton];}
++- (id)accessibilityClearButtonAttribute {return [(id)_control_view accessibilityClearButton];}
++- (NSArray *)accessibilityChildrenAttribute {return [(id)_control_view accessibilityChildren]?:@[];}
++- (BOOL)accessibilityIsSubroleAttributeSettable {return NO;}
++- (BOOL)accessibilityIsSearchButtonAttributeSettable {return NO;}
++- (BOOL)accessibilityIsClearButtonAttributeSettable {return NO;}
++- (BOOL)accessibilityIsChildrenAttributeSettable {return NO;}
++- (BOOL)accessibilityIsChildFocusable:(id)child {return NO;}
++
+ - (BOOL) isOpaque
+ {
++  if([self nxsThemedSearchField])return NO;
+   // only if all components are opaque
+   return [super isOpaque] && [_cancel_button_cell isOpaque] &&
+       [_search_button_cell isOpaque];
+ }
+ 
++- (void)nxsDrawNeXTStepSearchField:(NSRect)frame inView:(NSView *)view editor:(NSText *)editor
++{
++  if (NSIsEmptyRect(frame)) return;
++  NSColor *face = [self isEnabled] ? [self backgroundColor] : [NSColor controlBackgroundColor];
++  [face setFill];
++  NSRectFill([super drawingRectForBounds:frame]);
++  [[GSTheme theme] drawBorderType:NSBezelBorder frame:frame view:view];
++
++  NSRect text = [self searchTextRectForBounds:frame];
++  BOOL nonempty = [[self nxsSearchQuery] length] != 0;
++  if (editor)
++    {
++      // The field paints one continuous background, including its empty placeholder.
++      if ([editor drawsBackground]) [editor setDrawsBackground:NO];
++      NSView *clip = [editor superview];
++      if ([clip isKindOfClass:[NSClipView class]] && [(NSClipView *)clip drawsBackground])
++        [(NSClipView *)clip setDrawsBackground:NO];
++    }
++  if (editor || nonempty) [super drawInteriorWithFrame:text inView:view];
++  if (!nonempty)
++    {
++      NSAttributedString *placeholder = [self placeholderAttributedString];
++      NSString *placeholderString = [self placeholderString];
++      if (!placeholder && placeholderString)
++        placeholder = [[[NSAttributedString alloc] initWithString:placeholderString
++          attributes:@{NSFontAttributeName:[self font], NSForegroundColorAttributeName:nxsSearchHintColor()}] autorelease];
++      [placeholder drawInRect:[self titleRectForBounds:text]];
++    }
++
++  [NSGraphicsContext saveGraphicsState];
++  NSRectClip(frame);
++  if (_search_button_cell)
++    [self nxsDrawAccessory:_search_button_cell frame:[self searchButtonRectForBounds:frame] inView:view];
++  if (_cancel_button_cell && nonempty)
++    [self nxsDrawAccessory:_cancel_button_cell frame:[self cancelButtonRectForBounds:frame] inView:view];
++  [NSGraphicsContext restoreGraphicsState];
++}
++
+ - (void) drawWithFrame: (NSRect)cellFrame inView: (NSView*)controlView
+ {
++  GSTheme *theme=[self nxsSearchTheme];
++  [self setControlView:controlView];
++  NSText *editor=[(NSControl *)controlView currentEditor];
++  [self nxsConfigureTigerFieldEditor:editor active:theme!=nil];
++  if(theme&&[theme drawSearchField:self frame:cellFrame view:controlView]){
++    [self nxsDrawSearchInterior:cellFrame inView:controlView];return;
++  }
++  if ([self nxsNeXTStepSearchField])
++    {
++      [self nxsDrawNeXTStepSearchField:cellFrame inView:controlView editor:editor];
++      return;
++    }
+   [_search_button_cell drawWithFrame: [self searchButtonRectForBounds: cellFrame]
+ 		       inView: controlView];
+   [super drawWithFrame: [self searchTextRectForBounds: cellFrame]
+@@ -148,6 +612,7 @@
+ - (void) setSendsWholeSearchString: (BOOL)flag
+ {
+   _sends_whole_search_string = flag;
++  if(flag)[self nxsCancelPartialSearch];
+ }
+ 
+ - (BOOL) sendsSearchStringImmediately
+@@ -177,11 +642,15 @@
+     }
+ 
+   _max_recents = max;
++  if([self nxsUsesNativeSearchActions]&&[_recent_searches count]>max){
++    [_recent_searches removeObjectsInRange:NSMakeRange(max,[_recent_searches count]-max)];
++    [self _saveSearches];
++  }
+ }
+ 
+ - (NSArray *) recentSearches
+ {
+-  return _recent_searches;
++  return [self nxsUsesNativeSearchActions]?[NSArray arrayWithArray:_recent_searches?:@[]]:_recent_searches;
+ }
+ 
+ - (NSString *) recentsAutosaveName
+@@ -191,7 +660,9 @@
+ 
+ - (void) setRecentsAutosaveName: (NSString*)name
+ {
+-  ASSIGN(_recents_autosave_name, name);
++  [[NSNotificationCenter defaultCenter] removeObserver:self name:nxsSearchAutosaveNotification object:nil];
++  ASSIGNCOPY(_recents_autosave_name, name);
++  if(name)[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(nxsAutosaveChanged:) name:nxsSearchAutosaveNotification object:nil];
+   [self _loadSearches];
+ }
+ 
+@@ -199,14 +670,12 @@
+ {
+   NSInteger max;
+   NSMutableArray *mutableSearches;
++  if(!searches)searches=@[];
+ 
+   max = [self maximumRecents];
+   if ([searches count] > max)
+     {
+-      id buffer[max];
+-
+-      [searches getObjects: buffer range: NSMakeRange(0, max)];
+-      mutableSearches = [[NSMutableArray alloc] initWithObjects: buffer count: max];
++      mutableSearches = [[NSMutableArray alloc] initWithArray:[searches subarrayWithRange:NSMakeRange(0,max)]];
+     }
+   else
+     {
+@@ -219,6 +688,17 @@
+ 
+ - (void) addToRecentSearches: (NSString*)searchTerm
+ {
++  if([self nxsUsesNativeSearchActions]){
++    if(!searchTerm.length||![self maximumRecents])return;
++    if(!_recent_searches)_recent_searches=[NSMutableArray new];
++    NSUInteger existing=[_recent_searches indexOfObject:searchTerm];
++    if(existing==0)return;
++    if(existing!=NSNotFound)[_recent_searches removeObjectAtIndex:existing];
++    [_recent_searches insertObject:[[searchTerm copy] autorelease] atIndex:0];
++    if([_recent_searches count]>[self maximumRecents])
++      [_recent_searches removeObjectsInRange:NSMakeRange([self maximumRecents],[_recent_searches count]-[self maximumRecents])];
++    [self _saveSearches];return;
++  }
+   if (!_recent_searches)
+     {
+       ASSIGN(_recent_searches, [NSMutableArray array]);
+@@ -238,6 +718,7 @@
+ 
+ - (void) setSearchMenuTemplate: (NSMenu*)menu
+ {
++  [self nxsDismissSearchMenu];
+   ASSIGN(_menu_template, menu);
+   if (menu)
+     {
+@@ -247,8 +728,9 @@
+     }
+   else
+     {
+-      [self resetSearchButtonCell];
+-    }
++      if(_search_button_cell)[self resetSearchButtonCell];
++    }
++  [_control_view setNeedsDisplay:YES];
+ }
+ 
+ - (NSButtonCell*) cancelButtonCell
+@@ -259,6 +741,7 @@
+ - (void) setCancelButtonCell: (NSButtonCell*)cell
+ {
+   ASSIGN(_cancel_button_cell, cell);
++  [_control_view setNeedsDisplay:YES];
+ }
+ 
+ - (NSButtonCell*) searchButtonCell
+@@ -269,6 +752,7 @@
+ - (void) setSearchButtonCell: (NSButtonCell*)cell
+ {
+   ASSIGN(_search_button_cell, cell);
++  [_control_view setNeedsDisplay:YES];
+ }
+ 
+ - (void) resetCancelButtonCell
+@@ -276,6 +760,7 @@
+   NSButtonCell *c;
+ 
+   c = [self cancelButtonCell];
++  if(!c){c=[[NSButtonCell alloc] initImageCell:nil];[self setCancelButtonCell:c];RELEASE(c);}
+   // configure the button
+   [c setButtonType: NSMomentaryChangeButton];
+   [c setBezelStyle: NSRegularSquareBezelStyle];
+@@ -295,6 +780,7 @@
+   NSButtonCell *c;
+ 
+   c = [self searchButtonCell];
++  if(!c){c=[[NSButtonCell alloc] initImageCell:nil];[self setSearchButtonCell:c];RELEASE(c);}
+   // configure the button
+   [c setButtonType: NSMomentaryChangeButton];
+   [c setBezelStyle: NSRegularSquareBezelStyle];
+@@ -312,6 +798,13 @@
+ 
+ - (NSRect) cancelButtonRectForBounds: (NSRect)rect
+ {
++  GSTheme *theme=[self nxsSearchTheme];
++  if(theme)return [theme searchFieldButtonRect:self bounds:rect clear:YES];
++  if ([self nxsNeXTStepSearchField])
++    {
++      CGFloat width = nxsSearchAccessoryWidth(rect);
++      return NSMakeRect(NSMaxX(rect) - width, NSMinY(rect), width, NSHeight(rect));
++    }
+   NSRect part, clear;
+ 
+   NSDivideRect(rect, &clear, &part, ICON_WIDTH, NSMaxXEdge);
+@@ -320,6 +813,16 @@
+ 
+ - (NSRect) searchTextRectForBounds: (NSRect)rect
+ {
++  GSTheme *theme=[self nxsSearchTheme];
++  if(theme)return [theme searchFieldTextRect:self bounds:rect];
++  if ([self nxsNeXTStepSearchField])
++    {
++      CGFloat width = nxsSearchAccessoryWidth(rect);
++      CGFloat leading = _search_button_cell ? width : 4;
++      CGFloat trailing = _cancel_button_cell ? width : 4;
++      return NSMakeRect(NSMinX(rect) + leading, NSMinY(rect),
++                        MAX(0, NSWidth(rect) - leading - trailing), NSHeight(rect));
++    }
+   NSRect search, text, clear, part;
+ 
+   if (!_search_button_cell)
+@@ -347,6 +850,10 @@
+ 
+ - (NSRect) searchButtonRectForBounds: (NSRect)rect
+ {
++  GSTheme *theme=[self nxsSearchTheme];
++  if(theme)return [theme searchFieldButtonRect:self bounds:rect clear:NO];
++  if ([self nxsNeXTStepSearchField])
++    return NSMakeRect(NSMinX(rect), NSMinY(rect), nxsSearchAccessoryWidth(rect), NSHeight(rect));
+   NSRect search, part;
+ 
+   NSDivideRect(rect, &search, &part, ICON_WIDTH, NSMinXEdge);
+@@ -360,7 +867,7 @@
+ 		 event: (NSEvent*)theEvent
+ {
+   // constrain to visible text area
+-  [super editWithFrame: [self searchTextRectForBounds: aRect]
++  [super editWithFrame: ([self nxsThemedSearchField]?aRect:[self searchTextRectForBounds: aRect])
+ 	        inView: controlView
+ 	        editor: textObject
+ 	      delegate: anObject
+@@ -369,7 +876,9 @@
+ 
+ - (void) endEditing: (NSText *)editor
+ {
+-  [self addToRecentSearches: [[[editor string] copy] autorelease]];
++  [self nxsCancelPartialSearch];
++  if(![self nxsUsesNativeSearchActions])
++    [self addToRecentSearches: [[[editor string] copy] autorelease]];
+   [super endEditing: editor];
+   [[NSNotificationCenter defaultCenter]
+       removeObserver: self
+@@ -385,7 +894,7 @@
+ 		  length: (NSInteger)selLength
+ {
+   // constrain to visible text area
+-  [super selectWithFrame: [self searchTextRectForBounds: aRect]
++  [super selectWithFrame: ([self nxsThemedSearchField]?aRect:[self searchTextRectForBounds: aRect])
+ 	          inView: controlView
+ 	          editor: textObject
+ 	        delegate: anObject
+@@ -403,6 +912,9 @@
+ 	     ofView: (NSView *)controlView
+        untilMouseUp: (BOOL)untilMouseUp
+ {
++  if([self nxsThemedSearchField]){
++    [self nxsTrackSearchButton:event frame:cellFrame view:controlView];return YES;
++  }
+   NSRect rect;
+   NSPoint thePoint;
+   NSPoint location = [event locationInWindow];
+@@ -452,6 +964,7 @@
+ 
+ - (void) textDidChange: (NSNotification *)notification
+ {
++  if([self nxsUsesNativeSearchActions])return; // The stock field's delegate path owns this notification.
+   NSText *textObject;
+ 
+   [_control_view setNeedsDisplay: YES];
+@@ -469,8 +982,34 @@
+   [NSApp sendAction: [self action] to: [self target] from: _control_view];
+ }
+ 
++- (void)performClick:(id)sender
++{
++  if ([self nxsUsesNativeSearchActions])
++    {
++      [self nxsCancelPartialSearch];
++      if ([[self nxsSearchQuery] length]) [self nxsSendSearchRecordingRecent:YES];
++      else if ([self nxsNeXTStepSearchField]) [(NSTextField *)_control_view selectText:sender];
++      return;
++    }
++  [super performClick:sender];
++}
++
++- (BOOL)_sendActionFrom:(id)sender
++{
++  if([self nxsUsesNativeSearchActions])return [self nxsSendSearchRecordingRecent:YES];
++  return [super _sendActionFrom:sender];
++}
++
+ - (void) clearSearch: (id)sender
+ {
++  if([self nxsUsesNativeSearchActions]){
++    [self nxsCancelPartialSearch];
++    if(![self isEnabled]||![[self nxsSearchQuery] length])return;
++    NSText *editor=[(NSControl *)_control_view currentEditor];
++    if(editor&&[self isEditable]){[editor selectAll:self];[editor delete:self];}
++    else if(!editor){[self setStringValue:@""];[_control_view setNeedsDisplay:YES];[self nxsSendSearchRecordingRecent:NO];}
++    return;
++  }
+   [self setStringValue: @""];
+   [_control_view setNeedsDisplay: YES];
+   [NSApp sendAction: [self action] to: [self target] from: _control_view];
+@@ -585,17 +1124,13 @@
+   return AUTORELEASE(template);
+ }
+ 
+-- (void) _openPopup: (id)sender
++- (NSMenu *)nxsMenuFromTemplate:(NSInteger *)selectedIndex
+ {
+   NSMenu *template;
+   NSMenu *popupmenu;
+-  NSMenuView *mr;
+-  NSRect cellFrame;
+   NSInteger i;
+   NSInteger recentCount = [_recent_searches count];
+-  NSPopUpButtonCell *pbcell = [[NSPopUpButtonCell alloc] initTextCell: nil pullsDown: NO];
+   NSInteger selectedItemIndex = -1;
+-  NSInteger newSelectedItemIndex;
+ 
+   template = [self searchMenuTemplate];
+   popupmenu = [[NSMenu alloc] init];
+@@ -646,6 +1181,7 @@
+                                                          keyEquivalent:
+                                                                     [item keyEquivalent]];
+               [searchItem setTarget: self];
++              [searchItem setTag:NSSearchFieldRecentsMenuItemTag];
+             }
+         }
+       else // copy all other items without special tags from the template into the popup
+@@ -655,10 +1191,55 @@
+ 
+       if (newItem != nil)
+         {
++          if([self nxsThemedSearchField]&&![newItem action]&&
++             (tag==NSSearchFieldRecentsTitleMenuItemTag||tag==NSSearchFieldNoRecentsMenuItemTag))
++            [newItem setEnabled:NO];
+           [popupmenu addItem: newItem];
+         }
+     }
+ 
++  if(selectedIndex)*selectedIndex=selectedItemIndex;
++  return AUTORELEASE(popupmenu);
++}
++
++- (void)nxsOpenSearchMenuForEvent:(NSEvent *)event
++{
++  if(![self isEnabled]||!_menu_template||![_control_view window])return;
++  NSPopUpButtonCell *previous=objc_getAssociatedObject(self,&nxsSearchPopup);
++  if([[[previous menu] window] isVisible]){[self nxsDismissSearchMenu];return;}
++  [self nxsDismissSearchMenu];
++  NSMenu *menu=[self nxsMenuFromTemplate:NULL];
++  if(![menu numberOfItems])return;
++  NXTSearchMenuCell *popup=[[NXTSearchMenuCell alloc] initTextCell:@"" pullsDown:NO];
++  [popup setMenu:menu];[popup selectItemAtIndex:-1];
++  [popup setPreferredEdge:NSMinYEdge];
++  NSRect button=[self searchButtonRectForBounds:[_control_view bounds]];
++  NSRect anchor=NSMakeRect(NSMinX(button)+6,NSMaxY(button)+6,1,1);
++  objc_setAssociatedObject(self,&nxsSearchPopup,popup,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  RETAIN(self);NSView *view=RETAIN(_control_view);
++  @try {
++    if(event)[popup trackMouse:event inRect:anchor ofView:view untilMouseUp:YES];
++    else{
++      [popup attachPopUpWithFrame:anchor inView:view];
++      [[menu menuRepresentation] nxsTrackOpenedPopup];
++    }
++  } @finally {
++    [popup dismissPopUp];
++    if(objc_getAssociatedObject(self,&nxsSearchPopup)==popup)
++      objc_setAssociatedObject(self,&nxsSearchPopup,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    RELEASE(popup);RELEASE(view);RELEASE(self);
++  }
++}
++
++- (void) _openPopup: (id)sender
++{
++  if([self nxsThemedSearchField]){[self nxsOpenSearchMenuForEvent:nil];return;}
++  NSInteger selectedItemIndex=-1,newSelectedItemIndex;
++  NSMenu *template=[self searchMenuTemplate];
++  NSMenu *popupmenu=[self nxsMenuFromTemplate:&selectedItemIndex];
++  NSPopUpButtonCell *pbcell=[[NSPopUpButtonCell alloc] initTextCell:nil pullsDown:NO];
++  NSMenuView *mr;
++  NSRect cellFrame;
+   [pbcell setMenu: popupmenu];
+   [pbcell selectItemAtIndex: selectedItemIndex];
+   [pbcell setPreferredEdge: NSMinYEdge];
+@@ -684,7 +1265,6 @@
+           [[template itemAtIndex: newSelectedItemIndex] setState: NSOnState];
+         }
+     }
+-  AUTORELEASE(popupmenu);
+   AUTORELEASE(pbcell);
+ }
+ 
+@@ -692,6 +1272,10 @@
+ {
+   NSString *searchTerm = [sender title];
+ 
++  if([self nxsThemedSearchField]){
++    if(!searchTerm.length)return;
++    [self setStringValue:searchTerm];[self nxsSendSearchRecordingRecent:YES];return;
++  }
+   [self setStringValue: searchTerm];
+   [self performClick: self];  // do the search
+   [(id)_control_view selectText: self];
+@@ -700,6 +1284,12 @@
+ - (void) _clearSearches: (id)sender
+ {
+   [self setRecentSearches: [NSArray array]];
++  if([self nxsThemedSearchField]){
++    for(id object in @[self,_control_view?:self]){
++      GSKeyValueBinding *binding=[GSKeyValueBinding getBinding:@"recentSearches" forObject:object];
++      if(binding)[binding reverseSetValueFor:@"recentSearches"];
++    }
++  }
+ }
+ 
+ - (void) _loadSearches
+@@ -711,8 +1301,17 @@
+     {
+       list = [[NSUserDefaults standardUserDefaults]
+ 	         stringArrayForKey: name];
+-      [self setRecentSearches: list];
+-    }
++      if([self nxsUsesNativeSearchActions]){
++        NSMutableArray *copy=[[NSMutableArray alloc] initWithArray:list?:@[]];
++        if(copy.count>[self maximumRecents])[copy removeObjectsInRange:NSMakeRange([self maximumRecents],copy.count-[self maximumRecents])];
++        RELEASE(_recent_searches);_recent_searches=copy;
++      }else [self setRecentSearches: list];
++    }
++}
++
++- (void)nxsAutosaveChanged:(NSNotification *)notification
++{
++  if([self nxsUsesNativeSearchActions]&&[[notification object] isEqual:_recents_autosave_name])[self _loadSearches];
+ }
+ 
+ - (void) _saveSearches
+@@ -722,8 +1321,11 @@
+ 
+   if (name && list)
+     {
+-      [[NSUserDefaults standardUserDefaults]
+-          setObject: list forKey: name];
++      if([self nxsUsesNativeSearchActions]){
++        if(list.count)[[NSUserDefaults standardUserDefaults] setObject:list forKey:name];
++        else [[NSUserDefaults standardUserDefaults] removeObjectForKey:name];
++        [[NSNotificationCenter defaultCenter] postNotificationName:nxsSearchAutosaveNotification object:name];
++      }else [[NSUserDefaults standardUserDefaults] setObject:list forKey:name];
+     }
+ }
+ 
+--- a/Source/NSSearchField.m
++++ b/Source/NSSearchField.m
+@@ -29,9 +29,86 @@
+ 
+ #import <Foundation/NSString.h>
+ #import <Foundation/NSArray.h>
++#import <Foundation/NSNotification.h>
++#import <Foundation/NSDictionary.h>
+ 
+ #import "AppKit/NSSearchField.h"
+ #import "AppKit/NSSearchFieldCell.h"
++#import "AppKit/NSAccessibility.h"
++#import "AppKit/NSKeyValueBinding.h"
++#import "AppKit/NSButtonCell.h"
++#import "AppKit/NSTextView.h"
++#import "AppKit/NSEvent.h"
++#import "AppKit/NSWindow.h"
++
++@interface NSTextField (NXTSearchEditorCommands)
++- (BOOL)textView:(NSTextView *)editor doCommandBySelector:(SEL)command;
++@end
++
++@interface NSSearchFieldCell (NXTTigerSearchInternal)
++- (BOOL)nxsThemedSearchField;
++- (BOOL)nxsUsesNativeSearchActions;
++- (BOOL)nxsTrackSearchButton:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view;
++- (NSButtonCell *)nxsSearchButtonForEvent:(NSEvent *)event frame:(NSRect)frame view:(NSView *)view;
++- (BOOL)nxsActivateSearchButton:(BOOL)clear;
++- (BOOL)nxsSendSearchRecordingRecent:(BOOL)recent;
++- (void)nxsSearchControlWillDeallocate;
++- (void)nxsSearchTextDidChange;
++- (void)nxsCancelPartialSearch;
++- (NSString *)nxsSearchQuery;
++- (void)addToRecentSearches:(NSString *)text;
++- (void)clearSearch:(id)sender;
++@end
++
++/* These children are the actual search and clear button cells, exposed with
++ * field-relative geometry and the same action used by real input. */
++@interface NXTSearchAccessibilityButton : NSObject {
++  NSSearchField *field;
++  BOOL clear;
++}
++- (id)initWithSearch:(NSSearchField *)search clear:(BOOL)clears;
++- (BOOL)clearsSearch;
++@end
++@implementation NXTSearchAccessibilityButton
++- (id)initWithSearch:(NSSearchField *)search clear:(BOOL)clears
++{
++  if((self=[super init])){field=[search retain];clear=clears;}return self;
++}
++- (void)dealloc {[field release];[super dealloc];}
++- (BOOL)clearsSearch {return clear;}
++- (BOOL)nxsSearchFieldButton {return YES;}
++- (NSString *)title {return clear?@"Clear":@"Search";}
++- (NSString *)accessibilityRole {return NSAccessibilityButtonRole;}
++- (NSArray *)accessibilityActionNames {return @[NSAccessibilityPressAction];}
++- (BOOL)isAccessibilityElement {return YES;}
++- (BOOL)isAccessibilityFocused {return NO;}
++- (BOOL)grabFocus {return NO;}
++- (BOOL)isEnabled
++{
++  NSSearchFieldCell *cell=[field cell];NSButtonCell *button=clear?[cell cancelButtonCell]:[cell searchButtonCell];
++  return button&&[button isEnabled]&&[field isEnabled]&&(!clear||[[cell nxsSearchQuery] length]);
++}
++- (NSWindow *)window {return [field window];}
++- (BOOL)isHiddenOrHasHiddenAncestor {return [field isHiddenOrHasHiddenAncestor];}
++- (BOOL)accessibilityPerformPress
++{
++  if(![self isEnabled])return NO;
++  NSSearchFieldCell *cell=[field cell];
++  if([cell nxsUsesNativeSearchActions])return [cell nxsActivateSearchButton:clear];
++  NSButtonCell *button=clear?[cell cancelButtonCell]:[cell searchButtonCell];
++  [button performClickWithFrame:clear?[cell cancelButtonRectForBounds:[field bounds]]:[cell searchButtonRectForBounds:[field bounds]] inView:field];
++  return YES;
++}
++- (NSRect)screenRect:(BOOL)screen
++{
++  NSSearchFieldCell *cell=[field cell];
++  NSRect rect=clear?[cell cancelButtonRectForBounds:[field bounds]]:[cell searchButtonRectForBounds:[field bounds]];
++  rect=[field convertRect:rect toView:nil];
++  return screen?[[field window] convertRectToScreen:rect]:rect;
++}
++- (NSRect)accessibilityFrame {return [self screenRect:YES];}
++- (id)accessibilityParent {return field;}
++@end
+ 
+ /*
+  * Class variables
+@@ -49,6 +126,7 @@
+     {
+       [self setVersion: 1];
+       usedCellClass = [NSSearchFieldCell class];
++      [self exposeBinding:@"recentSearches"];
+     }
+ }
+ 
+@@ -80,6 +158,133 @@
+ - (void) setRecentsAutosaveName: (NSString*)name
+ {
+   [[self cell] setRecentsAutosaveName: name];
++}
++
++- (BOOL)nxsThemedSearchField
++{
++  return [_cell respondsToSelector:@selector(nxsThemedSearchField)]&&[(NSSearchFieldCell *)_cell nxsThemedSearchField];
++}
++
++- (BOOL)nxsUsesNativeSearchActions
++{
++  return [_cell respondsToSelector:@selector(nxsUsesNativeSearchActions)] &&
++    [(NSSearchFieldCell *)_cell nxsUsesNativeSearchActions];
++}
++
++- (void)setCell:(NSCell *)cell
++{
++  if(cell!=_cell&&[_cell respondsToSelector:@selector(nxsSearchControlWillDeallocate)]){
++    [(NSSearchFieldCell *)_cell nxsSearchControlWillDeallocate];
++    if([_cell controlView]==self)[_cell setControlView:nil];
++  }
++  [super setCell:cell];
++  if([cell isKindOfClass:[NSSearchFieldCell class]])[cell setControlView:self];
++}
++
++- (void)dealloc
++{
++  if([_cell respondsToSelector:@selector(nxsSearchControlWillDeallocate)]){
++    [(NSSearchFieldCell *)_cell nxsSearchControlWillDeallocate];
++    if([_cell controlView]==self)[_cell setControlView:nil];
++  }
++  [super dealloc];
++}
++
++- (BOOL)wantsDefaultClipping {return [self nxsThemedSearchField]?NO:[super wantsDefaultClipping];}
++
++- (BOOL)nxsAcceptsFirstResponderForMouseEvent:(NSEvent *)event
++{
++  if(![self nxsUsesNativeSearchActions])return YES;
++  // The embedded search and clear buttons preserve the existing responder.
++  return [(NSSearchFieldCell *)_cell nxsSearchButtonForEvent:event frame:[self bounds] view:self]==nil;
++}
++
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedSearchField]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-6,-6) toView:[self superview]]];
++}
++
++- (void)textDidBeginEditing:(NSNotification *)notification
++{
++  [super textDidBeginEditing:notification];
++  if([self nxsUsesNativeSearchActions])[self setNeedsDisplay:YES];
++}
++
++- (void)textDidChange:(NSNotification *)notification
++{
++  [super textDidChange:notification];
++  if([self nxsUsesNativeSearchActions])[(NSSearchFieldCell *)_cell nxsSearchTextDidChange];
++}
++
++- (void)textDidEndEditing:(NSNotification *)notification
++{
++  if([self nxsUsesNativeSearchActions]){
++    [(NSSearchFieldCell *)_cell nxsCancelPartialSearch];
++    if([[[notification userInfo] objectForKey:@"NSTextMovement"] integerValue]==NSReturnTextMovement)
++      [(NSSearchFieldCell *)_cell addToRecentSearches:[[notification object] string]];
++  }
++  [super textDidEndEditing:notification];
++  if([self nxsUsesNativeSearchActions])[self setNeedsDisplay:YES];
++}
++
++- (BOOL)textView:(NSTextView *)editor doCommandBySelector:(SEL)command
++{
++  if([super textView:editor doCommandBySelector:command])return YES;
++  if([self nxsUsesNativeSearchActions]&&
++     (command==@selector(cancelOperation:)||command==@selector(cancel:))&&[[editor string] length]){
++    [(NSSearchFieldCell *)_cell clearSearch:self];return YES;
++  }
++  return NO;
++}
++
++- (BOOL)abortEditing
++{
++  BOOL result=[super abortEditing];
++  if([self nxsUsesNativeSearchActions]&&result)[self setNeedsDisplay:YES];
++  return result;
++}
++
++- (void)performClick:(id)sender
++{
++  if([self nxsUsesNativeSearchActions]){[(NSSearchFieldCell *)_cell nxsSendSearchRecordingRecent:YES];return;}
++  [super performClick:sender];
++}
++
++- (BOOL)nxsSearchButtonPerformClick:(NSButtonCell *)button
++{
++  NSSearchFieldCell *cell=(NSSearchFieldCell *)_cell;
++  if(![self nxsUsesNativeSearchActions]||!button||
++     (button!=[cell searchButtonCell]&&button!=[cell cancelButtonCell]))return NO;
++  [cell nxsActivateSearchButton:button==[cell cancelButtonCell]];
++  return YES;
++}
++
++- (NSString *)accessibilityRole {return NSAccessibilityTextFieldRole;}
++- (NSString *)accessibilitySubrole {return NSAccessibilitySearchFieldSubrole;}
++- (BOOL)isAccessibilityElement {return YES;}
++- (NSArray *)accessibilityChildren
++{
++  NSSearchFieldCell *cell=(NSSearchFieldCell *)_cell;
++  NSMutableArray *result=[NSMutableArray arrayWithCapacity:2];
++  for(NSUInteger part=0;part<2;part++){
++    BOOL clear=part==1;
++    if(clear?([cell cancelButtonCell]&&[[cell nxsSearchQuery] length]):[cell searchButtonCell]!=nil)
++      [result addObject:[[[NXTSearchAccessibilityButton alloc] initWithSearch:self clear:clear] autorelease]];
++  }
++  return result;
++}
++
++- (id)accessibilitySearchButton
++{
++  for(id button in [self accessibilityChildren])if(![button clearsSearch])return button;
++  return nil;
++}
++- (id)accessibilityClearButton
++{
++  for(id button in [self accessibilityChildren])if([button clearsSearch])return button;
++  return nil;
+ }
+ 
+ //
+@@ -87,6 +292,11 @@
+ //
+ - (void) mouseDown: (NSEvent*)theEvent
+ {
++  if([self nxsUsesNativeSearchActions]){
++    if([self isEnabled]&&![(NSSearchFieldCell *)_cell nxsTrackSearchButton:theEvent frame:[self bounds] view:self])
++      [super mouseDown:theEvent];
++    return;
++  }
+   [[self cell] trackMouse: theEvent 
+                    inRect: [self bounds] 
+                    ofView: self 
+@@ -95,6 +305,7 @@
+ 
+ - (void) delete: (id)sender
+ {
++  if([self nxsUsesNativeSearchActions]){[(NSSearchFieldCell *)_cell clearSearch:sender];return;}
+   // this may need to do more (like send action), but start here...
+   [self setStringValue: @""];
+   [[self cell] performClick: self];
+--- a/Source/NSButtonCell.m
++++ b/Source/NSButtonCell.m
+@@ -88,6 +88,10 @@
+ 
+ /**<p> TODO Description</p>
+  */
++@interface NSView (NXTSearchButtonActivation)
++- (BOOL)nxsSearchButtonPerformClick:(NSButtonCell *)button;
++@end
++
+ @implementation NSButtonCell
+ 
+ /*
+@@ -1577,6 +1581,8 @@
+  */
+ - (void) performClickWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
++  if ([controlView respondsToSelector:@selector(nxsSearchButtonPerformClick:)]&&
++      [(id)controlView nxsSearchButtonPerformClick:self])return;
+   if (selectedButtonTheme(self))
+     {
+       if (![self isEnabled]) return;
+--- a/Source/NSMenuView.m
++++ b/Source/NSMenuView.m
+@@ -55,6 +55,10 @@
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GNUstepGUI/GSTitleView.h"
+ 
++@interface NSPopUpButtonCell (NXTSearchMenuAnchor)
++- (BOOL)nxsIsSearchMenu;
++@end
++
+ @interface GSTheme (NXTOpenMenu)
+ - (GSTheme *)selectedPopupThemeForCell:(NSCell *)cell;
+ - (CGFloat)popupMenuTitleWidth:(NSMenuItem *)item;
+@@ -439,6 +443,10 @@
+   if (cancelShortcutHighlight(self))
+     [self setNeedsDisplay: YES];
+ 
++  NSPopUpButtonCell *owner=[_attachedMenu _owningPopUp];
++  if(index>=0&&index<(NSInteger)[_items_link count]&&
++     [owner respondsToSelector:@selector(nxsIsSearchMenu)]&&[owner nxsIsSearchMenu]&&
++     ![[_items_link objectAtIndex:index] isEnabled])index=-1;
+   if (index == _highlightedItemIndex)
+     return;
+ 
+@@ -1304,8 +1312,10 @@
+       CGFloat height=[self totalHeight]+2*NXTPopupInset;
+       CGFloat preceding=0;
+       for (NSInteger i=0;i<selectedItemIndex&&i<items;i++)preceding+=[self heightForItem:i];
+-      CGFloat panelTop=NSMaxY(screenRect)-3+NXTPopupInset+preceding;
+-      NSRect panel=NSMakeRect(NSMinX(screenRect)-10,panelTop-height,_cellSize.width,height);
++      NSPopUpButtonCell *owner=[_attachedMenu _owningPopUp];
++      BOOL searchMenu=[owner respondsToSelector:@selector(nxsIsSearchMenu)]&&[owner nxsIsSearchMenu];
++      CGFloat panelTop=searchMenu?NSMaxY(screenRect):NSMaxY(screenRect)-3+NXTPopupInset+preceding;
++      NSRect panel=NSMakeRect(NSMinX(screenRect)-(searchMenu?0:10),panelTop-height,_cellSize.width,height);
+       NSRect work=[screen?:[NSScreen mainScreen] visibleFrame];
+       if(NSWidth(panel)<=NSWidth(work))
+         panel.origin.x=MAX(NSMinX(work),MIN(NSMaxX(work)-NSWidth(panel),panel.origin.x));
+@@ -1607,6 +1617,19 @@
+   while ([[target menu] attachedMenu] != nil)
+     target = [[[target menu] attachedMenu] menuRepresentation];
+   target->_keyboardNavigation = YES;
++  NSPopUpButtonCell *owner=[_attachedMenu _owningPopUp];
++  if([owner respondsToSelector:@selector(nxsIsSearchMenu)]&&[owner nxsIsSearchMenu]){
++    NSString *characters=[event charactersIgnoringModifiers];
++    if(characters.length)switch([characters characterAtIndex:0]){
++      case NSDownArrowFunctionKey:[target moveDown:nil];return;
++      case NSUpArrowFunctionKey:[target moveUp:nil];return;
++      case NSRightArrowFunctionKey:[target moveRight:nil];return;
++      case NSLeftArrowFunctionKey:[target moveLeft:nil];return;
++      case NSCarriageReturnCharacter:case NSNewlineCharacter:case NSEnterCharacter:
++        [target insertNewline:nil];return;
++      case 0x1b:[target cancelOperation:nil];return;
++    }
++  }
+   [target interpretKeyEvents: [NSArray arrayWithObject: event]];
+ }
+ 
+@@ -1709,6 +1732,10 @@
+   NSMenuView *view = [menu menuRepresentation];
+   [view detachSubmenu];
+   [view setHighlightedItemIndex: -1];
++  NSPopUpButtonCell *owner=[menu _owningPopUp];
++  if([owner respondsToSelector:@selector(nxsIsSearchMenu)]&&[owner nxsIsSearchMenu]){
++    [owner dismissPopUp];return;
++  }
+   if ([menu isTransient]) [menu closeTransient];
+   /* End the existing mouse tracking loop without selecting its hover row. */
+   NSEvent *release = [NSEvent mouseEventWithType: NSLeftMouseUp
+@@ -1810,7 +1837,7 @@
+     NSInterfaceStyleForKey(@"NSMenuInterfaceStyle", self);
+   NSEvent *original;
+   NSEventType type;
+-  BOOL firstPopupRelease = event == openingPopupPress;
++  BOOL firstPopupRelease = event != nil && event == openingPopupPress;
+   NSPoint popupStart = openingPopupPoint;
+ 
+   /*
+@@ -1822,6 +1849,13 @@
+   original = AUTORELEASE(RETAIN(event));
+ 
+   type = [event type];
++  if(event==nil){
++    // Accessibility can open a popup without a starting mouse press.
++    // Keep keyboard navigation until the pointer actually moves.
++    lastLocation=[_window mouseLocationOutsideOfEventStream];
++    [self setHighlightedItemIndex:-1];
++    _keyboardNavigation=YES;
++  }
+ 
+   /**
+    * The following event tracking run loop can run for a long time, during
+@@ -1884,6 +1918,10 @@
+       if (type == NSKeyDown)
+         {
+           [self keyDown: event];
++          if(original==nil){
++            lastLocation=[_window mouseLocationOutsideOfEventStream];
++            if([_window isVisible]){[_window displayIfNeeded];[_window flushWindow];}
++          }
+           if ([_attachedMenu _ownedByPopUp] && ![_window isVisible])
+             { [NSEvent stopPeriodicEvents]; return NO; }
+         }
+@@ -2307,6 +2345,13 @@
+    the menu will automatillay move when parts are outside the screen and 
+          the user move the mouse pointer to the edge of the screen.
+ */
++- (void)nxsTrackOpenedPopup
++{
++  [NSEvent startPeriodicEventsAfterDelay:.1 withPeriod:.01];
++  @try {[self trackWithEvent:nil];}
++  @finally {[NSEvent stopPeriodicEvents];}
++}
++
+ - (void) nxsMouseDownFromPopUp: (NSEvent *)event atScreenPoint:(NSPoint)point
+ {
+   openingPopupPress = event;
+--- a/Source/NSWindow.m
++++ b/Source/NSWindow.m
+@@ -124,6 +124,7 @@
+ @interface NSView (MoveToWindow)
+ // Normally this method is only used internally.
+ - (void) _viewWillMoveToWindow: (NSWindow*)newWindow;
++- (BOOL)nxsAcceptsFirstResponderForMouseEvent:(NSEvent *)event;
+ @end
+ 
+ @interface NSScreen (PrivateMethods)
+@@ -4182,7 +4183,10 @@
+                   if (_firstResponder != v && ![v isKindOfClass: [NSButton class]])
+                     {
+                       // Only try to set first responder, when the view wants it.
+-                      if ([v acceptsFirstResponder] && ![self makeFirstResponder: v])
++                      BOOL wantsFocus=[v acceptsFirstResponder];
++                      if(wantsFocus&&[v respondsToSelector:@selector(nxsAcceptsFirstResponderForMouseEvent:)])
++                        wantsFocus=[v nxsAcceptsFirstResponderForMouseEvent:theEvent];
++                      if (wantsFocus && ![self makeFirstResponder: v])
+                         {
+                           return;
+                         }
+--- a/Source/NSTextView.m
++++ b/Source/NSTextView.m
+@@ -202,14 +202,27 @@
+ 
+ @interface NSView (NXTTigerFieldEditor)
+ - (BOOL)nxsThemedSquareField;
++- (BOOL)nxsThemedSearchField;
+ - (BOOL)nxsThemedTextArea;
+ @end
+ 
+-static NSView *NXTSquareFieldOwner(NSTextView *view)
++static NSView *NXTFieldEditorOwner(NSTextView *view)
+ {
+   NSView *owner=[view superview];
+   if([owner isKindOfClass:[NSClipView class]])owner=[owner superview];
++  return owner;
++}
++
++static NSView *NXTSquareFieldOwner(NSTextView *view)
++{
++  NSView *owner=NXTFieldEditorOwner(view);
+   return [owner respondsToSelector:@selector(nxsThemedSquareField)]&&[owner nxsThemedSquareField]?owner:nil;
++}
++
++static NSView *NXTSearchFieldOwner(NSTextView *view)
++{
++  NSView *owner=NXTFieldEditorOwner(view);
++  return [owner respondsToSelector:@selector(nxsThemedSearchField)]&&[owner nxsThemedSearchField]?owner:nil;
+ }
+ 
+ static BOOL NXTSquareFieldEditor(NSTextView *view)
+@@ -227,7 +240,7 @@
+ 
+ static NSView *NXTComposedTextOwner(NSTextView *view)
+ {
+-  NSView *field=NXTSquareFieldOwner(view);
++  NSView *field=NXTSquareFieldOwner(view)?:NXTSearchFieldOwner(view);
+   return field?:NXTTextAreaOwner(view);
+ }
+ 
+@@ -1879,7 +1892,7 @@
+     [attributes setObject:color forKey:NSBackgroundColorAttributeName];
+     return attributes;
+   }
+-  if(NXTSquareFieldEditor(self)&&![_window isKeyWindow]){
++  if((NXTSquareFieldEditor(self)||NXTSearchFieldOwner(self))&&![_window isKeyWindow]){
+     NSMutableDictionary *attributes=[NSMutableDictionary dictionaryWithDictionary:_selectedTextAttributes?:@{}];
+     [attributes setObject:[NSColor colorWithDeviceWhite:212./255 alpha:1] forKey:NSBackgroundColorAttributeName];
+     return attributes;
+@@ -4141,7 +4154,10 @@
+ 			    color: (NSColor *)color
+ 			 turnedOn: (BOOL)flag
+ {
+-  if (_window == nil || NXTComposedTextOwner(self))
++  // The composed search field repaints its own substrate on blink. Erasing
++  // with the editor's solid white would cover the fractional focus boundary.
++  if (_window == nil || NXTSquareFieldEditor(self) || NXTTextAreaOwner(self) ||
++      (!flag && NXTSearchFieldOwner(self)))
+     {
+       return;
+     }
+--- a/Source/NSMenu.m
++++ b/Source/NSMenu.m
+@@ -66,6 +66,10 @@
+ #import "GSGuiPrivate.h"
+ #import "NSDocumentFrameworkPrivate.h"
+ #import "GNUstepGUI/GSTheme.h"
++
++@interface NSPopUpButtonCell (NXTSearchMenuValidation)
++- (BOOL)nxsIsSearchMenu;
++@end
+ 
+ /*
+   Drawing related:
+@@ -992,6 +996,13 @@
+   id	      validator = nil;
+   BOOL	      wasEnabled = [item isEnabled];
+   BOOL	      shouldBeEnabled;
++
++  // A search menu's section title has no action. A regular popup may use
++  // actionless items as selectable values, but the search template cannot.
++  if(action==NULL&&![item hasSubmenu]&&
++     [_popUpButtonCell respondsToSelector:@selector(nxsIsSearchMenu)]&&[_popUpButtonCell nxsIsSearchMenu]){
++    [item setEnabled:NO];return;
++  }
+ 
+   // If there is no action - there can be no validator for the item.
+   if (action)

@@ -19,15 +19,20 @@ class MenuRow(C.Structure):
               ('enabled',C.c_bool),('separator',C.c_bool)]
 
 
-def renderer(library,width,selected,highlighted,p,q):
+def renderer(library,width,selected,highlighted,p,q,titles=TITLES):
     get=library.NXTTigerMenuCaption
     get.argtypes=(C.c_char_p,);get.restype=C.c_void_p
-    rows=(MenuRow*len(TITLES))(*(MenuRow(get(title.encode()),index==highlighted,index==selected,True,False)
-                                 for index,title in enumerate(TITLES)))
+    captions=[get(title.encode()) for title in titles]
+    if any(not caption for caption in captions):
+        raise RuntimeError('Packaged menu caption is missing')
+    rows=(MenuRow*len(titles))(*(MenuRow(caption,index==highlighted,index==selected,True,False)
+                                 for index,caption in enumerate(captions)))
+    height=library.NXTTigerMenuHeight
+    height.argtypes=(C.POINTER(MenuRow),C.c_size_t);height.restype=C.c_int
     draw=library.NXTTigerRasterMenuPaper
     draw.argtypes=(C.c_int,C.POINTER(MenuRow),C.c_size_t,C.c_int,C.c_int,UINT8)
     draw.restype=C.c_bool
-    w=(int(width+32)*p+q-1)//q;h=(int(141+32)*p+q-1)//q
+    w=(int(width+32)*p+q-1)//q;h=(int(height(rows,len(rows))+32)*p+q-1)//q
     surface=np.empty((h,w,4),np.uint8)
     if not draw(width,rows,len(rows),p,q,surface.ctypes.data_as(UINT8)):
         raise RuntimeError('Packaged menu renderer rejected allocation')
@@ -47,6 +52,30 @@ def native_shadow(library,surface,scale):
     return out
 
 
+def render_composed_surface(library,observation,metadata,ratio):
+    geometry=dict(observation,**metadata)
+    paper=renderer(library,geometry['panel_width'],geometry.get('selected',-1),
+                   geometry.get('highlighted',-1),ratio.numerator,ratio.denominator,
+                   observation.get('titles',TITLES))
+    width,height=metadata['pixel_size']
+    if 'popup' in metadata and (height,width)!=paper.shape[:2]:
+        p,q=ratio.numerator,ratio.denominator
+        def padded(extent):
+            logical=extent*q//p
+            return ((logical+3)//4*4*p+q-1)//q
+        natural_height,natural_width=paper.shape[:2]
+        if (height,width)!=(padded(natural_height),padded(natural_width)):
+            raise ValueError('Native menu surface padding differs from its quarter-density allocation')
+        paper=np.pad(paper,((0,height-natural_height),(0,width-natural_width),(0,0)))
+    return paper,native_shadow(library,paper,ratio)
+
+
+def composed_menu(library,width,selected,highlighted,ratio,background,ranks,origin,titles=TITLES):
+    paper=renderer(library,width,selected,highlighted,ratio.numerator,ratio.denominator,titles)
+    shadow=native_shadow(library,paper,ratio)
+    return composite(paper,shadow,background,ranks,origin),paper,shadow
+
+
 def original_measurement(root,library,directory,ranks):
     # Cursor-free original keyboard-open frame and the immediately retained
     # focused, pressed closed control after Escape on the same original panel.
@@ -61,9 +90,7 @@ def original_measurement(root,library,directory,ranks):
         if sha256(path.read_bytes()).hexdigest()!=expected:raise RuntimeError('Original menu framebuffer changed')
         return np.asarray(Image.open(path).convert('RGB').crop((417,339,543,512))).copy()
     observed=capture('space-open-20');background=capture('space-escape-focus-20')
-    paper=renderer(library,94,4,4,1,1)
-    shadow=native_shadow(library,paper,Fraction(1))
-    rendered=composite(paper,shadow,background,ranks,(417,339))
+    rendered,_,_=composed_menu(library,94,4,4,Fraction(1),background,ranks,(417,339))
     write_png(directory/'original-open-menu.png',observed)
     write_png(directory/'reference-background.png',background)
     write_png(directory/'reproduced-original-menu.png',rendered)
@@ -79,7 +106,7 @@ def verify_installed(root,recipe,output,wait_seconds=0):
         if sha256((root/'Libraries/NativeUI/Tiger/Fitted'/name).read_bytes()).hexdigest()!=digest:
             raise RuntimeError('Current source does not contain the fitted export '+name)
     def compare(directory,result):
-        archive=root/'.build/native-ui/nextspace-browser-controls-update.tar.gz'
+        archive=installed.review_archive(root)
         with tarfile.open(archive,'r:gz') as package:
             member=next(m for m in package.getmembers() if m.name.endswith('/.build/native-ui/runtime-update/nextspace-compositor'))
             expected_compositor=sha256(package.extractfile(member).read()).hexdigest()
@@ -99,9 +126,8 @@ def verify_installed(root,recipe,output,wait_seconds=0):
                 actual=np.frombuffer((directory/(stem+'-crop.rgb')).read_bytes(),np.uint8).reshape(h,w,3)
                 background=np.frombuffer((directory/(stem+'-backdrop.rgb')).read_bytes(),np.uint8).reshape(h,w,3)
                 ratio=Fraction(meta['scale'],120)
-                rgba=renderer(library,meta['panel_width'],meta['selected'],meta['highlighted'],ratio.numerator,ratio.denominator)
-                shadow=native_shadow(library,rgba,ratio)
-                expected=composite(rgba,shadow,background,ranks,meta['crop_origin'])
+                expected,rgba,shadow=composed_menu(library,meta['panel_width'],meta['selected'],
+                    meta['highlighted'],ratio,background,ranks,meta['crop_origin'])
                 write_png(directory/(stem+'-shadow.png'),np.repeat(shadow[:,:,None],3,axis=2))
                 write_png(directory/(stem+'-surface.png'),rgba)
                 result['checks'].append(installed.native_layer_record(directory,stem,'installed_'+state+'_pixels',tag,actual,expected,meta))

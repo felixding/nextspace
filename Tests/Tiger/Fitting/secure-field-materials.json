@@ -1,0 +1,964 @@
+{
+  "name": "secure-field-optical-primitives",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.secure_field_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/parameters.h": "e4a169805b1b048b499a0aa29446587641d5b91ab1e905f133481cf760ca863f",
+    "Libraries/NativeUI/Tiger/Fitted/flat_parameters.h": "f101823cd19dc31232a53ea5580eb3abce00a928bd898a324b72865d519c5a5b",
+    "Libraries/NativeUI/Tiger/Fitted/caption_parameters.h": "cd5d126071d1b366828ae6a96d910536ebcf51560b7f4418e34afb569a4418b0",
+    "Libraries/NativeUI/Tiger/Fitted/held_caption_parameters.h": "80a41ec1592f1f1e56b6104906de1f52db178d58f057027c80ec76add3656c52",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/secure_field_reference.py": "2becf5ce2c005329023b0ec62dd46bcb1ac2da2548b349b7db349ee39c7a2a47",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a"
+  },
+  "composition_export": {
+    "symbol": "secure_field",
+    "order": [
+      "graphite",
+      "caps_lock",
+      "bullet_normal_0",
+      "bullet_normal_1",
+      "bullet_normal_2",
+      "bullet_dim_0",
+      "bullet_dim_1",
+      "bullet_dim_2",
+      "bullet_9_0",
+      "bullet_9_1",
+      "bullet_9_2",
+      "bullet_9_3",
+      "bullet_11_0",
+      "bullet_11_1",
+      "bullet_11_2",
+      "bullet_11_3",
+      "bullet_17_0",
+      "bullet_17_1",
+      "line_focus",
+      "paper_focus",
+      "round_mini_aqua",
+      "round_mini_graphite"
+    ]
+  },
+  "cases": [
+    {
+      "id": "graphite",
+      "name": "graphite",
+      "cell_size": [
+        11,
+        28
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "graphite",
+        "sha256": "42f0aacc9a81b2ce7e6c66858d4ae3986219abbf67e2f88b3d619d504ef4e1bf",
+        "backdrop_sha256": "bf8eed06da6d5c154abe7a9da0b4a56a4f6b3df6a0ce86d5ff85b01a45924920",
+        "graphite_sha256": "3fa7023899165b8824efab710b1c035ce1ead88d00e1385685d3e3c3c80969e4"
+      },
+      "layers": [
+        {
+          "profile": "graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 11,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "42f0aacc9a81b2ce7e6c66858d4ae3986219abbf67e2f88b3d619d504ef4e1bf",
+        "125": "fd79eaa0c3a9482da43cb8a854dd60bc4a8a834c98c4e0994c8e31bd14b98a5c",
+        "150": "c65894bb01ac77c963901968563162ea6a84b2d2804d05f8c9c6b0cc1759eb99",
+        "175": "ed9b0e75dce053b65e34a77b630ccfe557929916002001b9d50dc2d0521e4dcd",
+        "200": "e2494b0b2a7297dbd7742d03da80558ae176f9918a8aba8ad129cdc16ae5bdfc"
+      }
+    },
+    {
+      "id": "caps_lock",
+      "name": "caps_lock",
+      "cell_size": [
+        17,
+        17
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "caps_lock",
+        "sha256": "08e21d787b453e7a3c79b23923675ca1f6713c684c0a7db3a70b7b37bb510b86",
+        "backdrop_sha256": "8ad373cd4d5360608d746278af5942946b0bbf05615051d856b86949ca5d4fb9",
+        "caps_lock_sha256": "c161b5b16107c5078853f2eb38eaf876686e2d498b8cd51a051cf80ec1b0c2ee"
+      },
+      "layers": [
+        {
+          "profile": "caps_lock",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 17,
+          "cap_widths": [
+            0,
+            17,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "08e21d787b453e7a3c79b23923675ca1f6713c684c0a7db3a70b7b37bb510b86",
+        "125": "eb53ab11a003b3b59fb9bafa5ced327c83d54cd6bdc8783db61edbb1c0161e6e",
+        "150": "696695076b8da5d590cbce8dcd24ae5ba74f7387cfdec8aed52eb97c66078902",
+        "175": "cc511b30675c452428e30c3527c9b7f784b817b88e30534711354e487e0f405d",
+        "200": "7ee06c4e67766df00e1d23a3fcf17ad91dbd78eb5b0245afa840c69d168db971"
+      }
+    },
+    {
+      "id": "bullet_normal_0",
+      "name": "bullet_normal_0",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_normal_0",
+        "sha256": "4f1b2d96c4d0155d93bf53f1f8a1eff1b26816e53c82da2cd37e64c789d1d4d1",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_normal_0_sha256": "47d1f8d1eea0231fa4a29a7085d903c29a1e63230d575d7028d666f033d461a3"
+      },
+      "layers": [
+        {
+          "profile": "bullet_normal_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "4f1b2d96c4d0155d93bf53f1f8a1eff1b26816e53c82da2cd37e64c789d1d4d1",
+        "125": "d0817abb9c3019d546655ed7b7662fc12c142cf62a86d9054e392e53a9569fda",
+        "150": "bd74e55a7c98eae9da78aad9300a0bb9569046ffe953068985236d679d8ddae8",
+        "175": "e73e032aebaaed9b0cdba13375add5eca4a43632af6e5bb884e200bb659f7b3a",
+        "200": "a7ef7c2c1edffb1639dd0bcd8fe2cbf433640bfcd6dec83664b395ec1d05cbcf"
+      }
+    },
+    {
+      "id": "bullet_normal_1",
+      "name": "bullet_normal_1",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_normal_1",
+        "sha256": "8a6dce1a6537f47d394b3d47da981d8c66786a586d6c0f97c86c46d7845c2c6f",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_normal_1_sha256": "7decdadf1ccd58dc67eca7c1525fa4de695b488d07090b901ceb476d8377a13f"
+      },
+      "layers": [
+        {
+          "profile": "bullet_normal_1",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8a6dce1a6537f47d394b3d47da981d8c66786a586d6c0f97c86c46d7845c2c6f",
+        "125": "ea38e6394c5025b0e4f2d93862886ae55efe3e80f93372fbbeb6294bae1e820a",
+        "150": "db7963a5760f21501a52e9380769063d88494f82053b2f16d8b3edb05d5a27cd",
+        "175": "b8ef9e06d269c9252103f9756ce01cf24203440e5c9cead9fffd083e45c8d339",
+        "200": "a24217a45f9d609c1d3d6361fd30364385b0d6210ff7d6f58876410dcae6acbd"
+      }
+    },
+    {
+      "id": "bullet_normal_2",
+      "name": "bullet_normal_2",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_normal_2",
+        "sha256": "4507a17e69d401c6432c0a6a93c4723077ed9838771c3515556017f44ed02378",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_normal_2_sha256": "7e50ff6b1be1c551ebec999b75e8ea5146188c4bdc8ec1256b1b85736448dac6"
+      },
+      "layers": [
+        {
+          "profile": "bullet_normal_2",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "4507a17e69d401c6432c0a6a93c4723077ed9838771c3515556017f44ed02378",
+        "125": "554aac85d467b7c1d14a6bfb8c2f0c351a6d008eab253a7ee37f0739c965cc8a",
+        "150": "0af1f521632f5e4044129d6cbe0068ab82ff1f24d0dbb7256ae1381c85be974f",
+        "175": "d2ee1e63ce54a83995f9f2935ec17bcdaa559e9de4744bc27d46fac8c73fb9da",
+        "200": "7ae857a95a0548d49f7220048d518aebc0dd9cfa97dafdf44c2716305d3698ae"
+      }
+    },
+    {
+      "id": "bullet_dim_0",
+      "name": "bullet_dim_0",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_dim_0",
+        "sha256": "625f118dbf1eb8c6b00da6a90b41e4f7d5cc18a9c5efa369ddd12dc4f2d70d51",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_dim_0_sha256": "2d9b8a05399f95f98a71377dfae108b35f235791573938131ebe9ba09ebd4ae7"
+      },
+      "layers": [
+        {
+          "profile": "bullet_dim_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "625f118dbf1eb8c6b00da6a90b41e4f7d5cc18a9c5efa369ddd12dc4f2d70d51",
+        "125": "a13701cefff779fc64ab0800ca196f9f3c71c0c670c4d18b327fe4c5dac0ebc3",
+        "150": "080f651f22e910c068d1a617b4257aa2e4ab26dfac13e772ca5f184bf0e330bd",
+        "175": "4e99515d2fc6aaf3dbe2eecbb6dc0540672ae90ec05800fb998fe90bd14e722c",
+        "200": "24a351220d85c89600dd0a9ecb935d61e7aa00d2d2bb5b4892ab99d20afcfd4a"
+      }
+    },
+    {
+      "id": "bullet_dim_1",
+      "name": "bullet_dim_1",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_dim_1",
+        "sha256": "c3d0fff4918ea4ac85bc826cc552fa42ca2eadd2d8ea3e9d09ef8b6d6ff0d3b1",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_dim_1_sha256": "5d1e277240736adb82774ebb00b4a84aed4047ea2724f9b408f5352f0b5ac62c"
+      },
+      "layers": [
+        {
+          "profile": "bullet_dim_1",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c3d0fff4918ea4ac85bc826cc552fa42ca2eadd2d8ea3e9d09ef8b6d6ff0d3b1",
+        "125": "a06faae3345ab6107d7a558c55adf87f2e104734d9852fdef16f7fbdc2f29e83",
+        "150": "1b4e4a98e957806854cc2cb9707fdd6dffb1dd32582bda538b59b90dac0f5c0c",
+        "175": "17c70f942f39db9e241d860e14dbf157f367513e1456431c576d3677292b40e6",
+        "200": "dcd65d00138e1201774a81ecc5ef9ad0ce040ac4b810eb884b570167c6bd5d89"
+      }
+    },
+    {
+      "id": "bullet_dim_2",
+      "name": "bullet_dim_2",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_dim_2",
+        "sha256": "9ac2b96501eec69d2170cc5262c2c5b33580eee8a6158a2035348d448cf183fc",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_dim_2_sha256": "2af33ea080b94295df4ce2c41b49569509ae66e531533c8f9dea15d1bf4ecfbb"
+      },
+      "layers": [
+        {
+          "profile": "bullet_dim_2",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9ac2b96501eec69d2170cc5262c2c5b33580eee8a6158a2035348d448cf183fc",
+        "125": "f9333c5153e326ee19805ed9ad0cb8cc578bd4e3ad22a824b45ca5bd812b16de",
+        "150": "28d81d8b293fa04cfb817bfefd6fda2209697e5f5cedd8a4c245fa0d8fd78193",
+        "175": "5991b1b99a49300530cb05c328be699c4329fa33da8c81f2b94a73d135d01b17",
+        "200": "ff462d2186c2aa03c11796b76c890d168cb2b8d666fbbb91afd442dc46545063"
+      }
+    },
+    {
+      "id": "bullet_9_0",
+      "name": "bullet_9_0",
+      "cell_size": [
+        5,
+        4
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_9_0",
+        "sha256": "a06b7a7e7076c24992197454207daa0786c364f870295f1c15c987781cd8366a",
+        "backdrop_sha256": "629a5c51b535fbed8cf66fe66ca7d893116c7b7a851db41f079e929680540f58",
+        "bullet_9_0_sha256": "662aceaf2aa005585bb83c476d0a73be7ffa763e769c6441bc2729af43abf2c3"
+      },
+      "layers": [
+        {
+          "profile": "bullet_9_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            5,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a06b7a7e7076c24992197454207daa0786c364f870295f1c15c987781cd8366a",
+        "125": "a7c1ec68f6d2c84c424f760a20ec934aa8c067a1e36c17c4e47e29026a7fc6a1",
+        "150": "4d32c34ac8655e5f6517928e737ea90a25e9f346d74affcf870089194604faf6",
+        "175": "8ae66655a0f3c8a0fb2ab862b96f9a7950f2116b1d25fd79ba04f996b9a072e1",
+        "200": "2a286509683a8c0c1cc59b8cc4e0341313831fddaba425546a5daf5ecf6ccdff"
+      }
+    },
+    {
+      "id": "bullet_9_1",
+      "name": "bullet_9_1",
+      "cell_size": [
+        5,
+        4
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_9_1",
+        "sha256": "4dcb4d904390d77087d81a0da1eebc8e31e3322892e1ab81d21d2f92d79dade6",
+        "backdrop_sha256": "629a5c51b535fbed8cf66fe66ca7d893116c7b7a851db41f079e929680540f58",
+        "bullet_9_1_sha256": "55295f4bb7d8ba97c142351610ffa37b33d921d78605cb12099495ad6b6c277e"
+      },
+      "layers": [
+        {
+          "profile": "bullet_9_1",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            5,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "4dcb4d904390d77087d81a0da1eebc8e31e3322892e1ab81d21d2f92d79dade6",
+        "125": "0e6471ad2b21f351fc53a53e770f56e129a4c544e16a7638b150a0f9829c0ce9",
+        "150": "6ce8ac6fa41670352b35dcac9ad3aa6da5d0b2819b0b3fed4fe3808b168944e9",
+        "175": "ec40771dcd0fee2718027c4220b7e4591cc64c09a6b39b740614851361a28e6a",
+        "200": "50465a0f3a58474b5a6ba0e9348b28a1728182b60bb74622e2dc9f9d1ad8b48c"
+      }
+    },
+    {
+      "id": "bullet_9_2",
+      "name": "bullet_9_2",
+      "cell_size": [
+        5,
+        4
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_9_2",
+        "sha256": "71123234405674ee895e747984856ac6bd983b618cffbe16d29c799d67cee3c7",
+        "backdrop_sha256": "629a5c51b535fbed8cf66fe66ca7d893116c7b7a851db41f079e929680540f58",
+        "bullet_9_2_sha256": "b9697ffadb694fcefe93163803b800557a8230270912091cad68950acbd2ff4d"
+      },
+      "layers": [
+        {
+          "profile": "bullet_9_2",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            5,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "71123234405674ee895e747984856ac6bd983b618cffbe16d29c799d67cee3c7",
+        "125": "39038f6019e3f55d3334698607772dd486288e6bc72e8e82bfc6685dea32fa9f",
+        "150": "a97b8ff7f5f705ffa50da8b37b63e855804c8b8ae29be7d488a74dcf3e70c4bb",
+        "175": "ab0978bb098afbe94f9733dc0705031295e2fd77717eb4d36928ba3112757674",
+        "200": "545bfb7f1f87ccad4b493394b5f33333327022911706771373dad65b7d149583"
+      }
+    },
+    {
+      "id": "bullet_9_3",
+      "name": "bullet_9_3",
+      "cell_size": [
+        5,
+        4
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_9_3",
+        "sha256": "b17c0f11d9988c8a3fa27fb3f1dab7dcb04c7c56ae9838a4e0ec2de0d1cbcaf3",
+        "backdrop_sha256": "629a5c51b535fbed8cf66fe66ca7d893116c7b7a851db41f079e929680540f58",
+        "bullet_9_3_sha256": "1a3971c1578768b2f790dc1ee5cca4bed9b1a53bc8cd75e56344738374324808"
+      },
+      "layers": [
+        {
+          "profile": "bullet_9_3",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            5,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b17c0f11d9988c8a3fa27fb3f1dab7dcb04c7c56ae9838a4e0ec2de0d1cbcaf3",
+        "125": "2bcb95fa93b1631329aaa7ef2ed255ce8408b3e59c1258ad7c8c482b82523f0c",
+        "150": "7a804028273b0b01330d24a4f5134fcb317bdd6844aeed9982d3ddcd9b4cfcc9",
+        "175": "1dd964e5c860141cf2f12bd781caca433ba8769e42cefe43e75cb20b49231054",
+        "200": "78013ccf28dae1db7f33f8ff398bc3702a2156ffec15bbe3cebb249a4076f657"
+      }
+    },
+    {
+      "id": "bullet_11_0",
+      "name": "bullet_11_0",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_11_0",
+        "sha256": "48dff6df3bd0541f08bb8c7580d7b5c71a0ff6c23e7f824a5645cd05a2f33d15",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_11_0_sha256": "77006864f09c607181cf3303c7a04c4eb12de328d82d634b95f4c966e204a261"
+      },
+      "layers": [
+        {
+          "profile": "bullet_11_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "48dff6df3bd0541f08bb8c7580d7b5c71a0ff6c23e7f824a5645cd05a2f33d15",
+        "125": "17101dec363119552c18dc5440303a0f845040259c44f49ff9cc34365d0e6561",
+        "150": "63d9a7c46f446c8eacd9bdd56e4ba6ae8eaad4d006e7495bae86dfef33bcc6ca",
+        "175": "9cdbbc9915432895987f4d9e94a141fa105127dc3b53d922ea8ba0ae82dd95c6",
+        "200": "340032cd0a2c4cbbd2a39a2790eda42b28e0b0e18898594b4ae2feff0ca2fdd4"
+      }
+    },
+    {
+      "id": "bullet_11_1",
+      "name": "bullet_11_1",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_11_1",
+        "sha256": "a61eb5c2e9b1a3e13a564f5f0a8fd12c886d3f61e0831706a406c6f7d0cde6f2",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_11_1_sha256": "86418b728879ec2c1d8c8d32112df7b071aceb72a5d81dfa35a3a70845c8584d"
+      },
+      "layers": [
+        {
+          "profile": "bullet_11_1",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a61eb5c2e9b1a3e13a564f5f0a8fd12c886d3f61e0831706a406c6f7d0cde6f2",
+        "125": "4df15860aeb07c3f6d91f6ba47a44b37e4c93176ce329823cc00500ce989cb2a",
+        "150": "803da1653a6e5d48919ae40941be976ae35a8ad829bfa4269ba1c8ab1abd32c6",
+        "175": "4cbbe4305d6065941db16becdbd7eb1f81e6e555eefabde21890802e03eb5cae",
+        "200": "a28fd4a52b43d8acc94ce1fec9aa8a23ea691596decdcff721e99298d1fb44b3"
+      }
+    },
+    {
+      "id": "bullet_11_2",
+      "name": "bullet_11_2",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_11_2",
+        "sha256": "20f4085711510e9178e351f3ca43822cbc7db75dc0bed06d858a82717bea4e50",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_11_2_sha256": "43b008cc02e4d273a0f6cb0baf5090596256a6d470b8069ef4502d79321236c5"
+      },
+      "layers": [
+        {
+          "profile": "bullet_11_2",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "20f4085711510e9178e351f3ca43822cbc7db75dc0bed06d858a82717bea4e50",
+        "125": "f75cdd94bd668cfb0958c3bbc9aa7d95f2c28d7f2015573ecf6c9e056513564e",
+        "150": "0de2beca1f24cf918364224492e1d7112f63dc45a54e5c3ec91bd25366d393f0",
+        "175": "58e0b30e28fd55958f31fb168cc157abc2830d8ed192e2d9787f45df0d08ef02",
+        "200": "633ee4a51bb8d8d95e5124d4582911d344c3dd5d138024a4a701435d4999a2be"
+      }
+    },
+    {
+      "id": "bullet_11_3",
+      "name": "bullet_11_3",
+      "cell_size": [
+        6,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_11_3",
+        "sha256": "cdfd1ce1e0e17f1b25d3cdeab08ae4ee1ad281972a27356b50ad0bca52997400",
+        "backdrop_sha256": "4c4bc5fbd1fcf8600d4e40ff01c4a2173f3b4c70fc61aa3442b3900630376da4",
+        "bullet_11_3_sha256": "c0c6e8c1f4dbff4c5803cc16ffb20e99ca930633375b338f07020069dad4cf0a"
+      },
+      "layers": [
+        {
+          "profile": "bullet_11_3",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 6,
+          "cap_widths": [
+            0,
+            6,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "cdfd1ce1e0e17f1b25d3cdeab08ae4ee1ad281972a27356b50ad0bca52997400",
+        "125": "2d41f69b3ad95503e7005a579cb5fc0bab4978cd3e1b1bd838815b52dc0f29d7",
+        "150": "a2b766f98af4d080abdf872c4e40146b24a416bb86bcb2a5add219442cd782b5",
+        "175": "69037825e3cc75a43a2e69ddfa9ee2ddeaf556e86088a27b0957ef6edc285e72",
+        "200": "5e43102b29b95b4387a5283f7c1e3fea798cf269fe0ec882376f5edaad3ff418"
+      }
+    },
+    {
+      "id": "bullet_17_0",
+      "name": "bullet_17_0",
+      "cell_size": [
+        8,
+        7
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_17_0",
+        "sha256": "8ca581157f2b3ba39aac14a7ff1008c7634374b3052b84b43ee5b79f7a9047a4",
+        "backdrop_sha256": "d4aeb32717fdf59836f8b090ed470955826756e10de9db193f79fbe5794f110f",
+        "bullet_17_0_sha256": "827e12dc7ba53e24741508a429c1a9d8676a6b2a530fde8f9e3002a076a261b6"
+      },
+      "layers": [
+        {
+          "profile": "bullet_17_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 8,
+          "cap_widths": [
+            0,
+            8,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "8ca581157f2b3ba39aac14a7ff1008c7634374b3052b84b43ee5b79f7a9047a4",
+        "125": "4f9b6a93cf23d43d7aac69650112c24f7322ac487d539bc43d827c8f9fe84296",
+        "150": "ce46501b6a6c7c40440a2c28358aec814b8b7b1590ee80d6737cd8091dd350d8",
+        "175": "237abbc6879abd616151759b321c2514253d4d545d0960c031eb0aefa187b798",
+        "200": "d526da321a2beecbcfb47554ed718fc6e7c191c024be27bef65ae6b54d0fc85b"
+      }
+    },
+    {
+      "id": "bullet_17_1",
+      "name": "bullet_17_1",
+      "cell_size": [
+        8,
+        7
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "bullet_17_1",
+        "sha256": "9fa0196f7dfceb42ed5c2fc83cc02de2d2164c4a04fc7a3ea5ac91b292ab0210",
+        "backdrop_sha256": "d4aeb32717fdf59836f8b090ed470955826756e10de9db193f79fbe5794f110f",
+        "bullet_17_1_sha256": "2719acf0a6ce29b113d34208f0aed1df105c6e901be848477b29e804bc49ab49"
+      },
+      "layers": [
+        {
+          "profile": "bullet_17_1",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 8,
+          "cap_widths": [
+            0,
+            8,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "9fa0196f7dfceb42ed5c2fc83cc02de2d2164c4a04fc7a3ea5ac91b292ab0210",
+        "125": "2791540dca90c1e390902ec576fc04e61b9ff5894c02062631c8f4d78cdc3bfa",
+        "150": "5d4c99a2bc7e895c9f87d39932a5d111be7fb90fa1dac4ca763ad1ea19c156e0",
+        "175": "cfe926ed16bd43761c8e7c570c3a78ffb71dff8e4f8fb676b54cc41ca8b6ffe4",
+        "200": "4af09621460e61bd6f907f9bc264ad2ff987becd9ce5ba4e75062a49e1408ce4"
+      }
+    },
+    {
+      "id": "line_focus",
+      "name": "line_focus",
+      "cell_size": [
+        11,
+        28
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "line_focus",
+        "sha256": "c926387c45d8ee020185f01481564bff8727fa5c86fed11b799d0b36bcaf1af4",
+        "backdrop_sha256": "bf8eed06da6d5c154abe7a9da0b4a56a4f6b3df6a0ce86d5ff85b01a45924920",
+        "line_focus_sha256": "76a6bcc8bc49b56da5f7d334c211897715e9d8a9e179d14aa1b5bd6b6ff36261"
+      },
+      "layers": [
+        {
+          "profile": "line_focus",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 11,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "c926387c45d8ee020185f01481564bff8727fa5c86fed11b799d0b36bcaf1af4",
+        "125": "bfe8097a90ef3dea9c4be80031c3c495b0f5ee1f275b07a3563e843a82d34d7b",
+        "150": "688d1a30513802e722736e55425dd71be3242aec5ef238c3a945ab553ee73acd",
+        "175": "c13001a5dfdda15562a5b6c0044c4033292a01bc6ba7f1e3af4e92f4c820970a",
+        "200": "6816379f03875f8020546edededb1902c9d01caf148d0ba88740a440fefdf36f"
+      }
+    },
+    {
+      "id": "paper_focus",
+      "name": "paper_focus",
+      "cell_size": [
+        11,
+        28
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "paper_focus",
+        "sha256": "831951a960ab3b5340fe610d7c36fa80572d5888ffbe3e0eb067d8e226d08381",
+        "backdrop_sha256": "bf8eed06da6d5c154abe7a9da0b4a56a4f6b3df6a0ce86d5ff85b01a45924920",
+        "paper_focus_sha256": "298c19fdc4543c04daa2d0fa4bd552fad4bbf871fdeea99c69be382fbc013393"
+      },
+      "layers": [
+        {
+          "profile": "paper_focus",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 11,
+          "cap_widths": [
+            5,
+            1,
+            5
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "831951a960ab3b5340fe610d7c36fa80572d5888ffbe3e0eb067d8e226d08381",
+        "125": "facd50a46942760dc4e7fd7ff2b60696e84f840db5fd1ba0daf99ce3487323f1",
+        "150": "013a7962583d9518db80d15556f2846a1c39327d88aa48ff0859d7055761f427",
+        "175": "4ce9b16346dcdbe89cc24faf05eab8b5c6aec9bc398fc6660efef462e9cdeee9",
+        "200": "d77e4f2fcfe0af55629a8619453c36bc3424b10b31024c3ac9746e517b456fda"
+      }
+    },
+    {
+      "id": "round_mini_aqua",
+      "name": "round_mini_aqua",
+      "cell_size": [
+        39,
+        27
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "round_mini_aqua",
+        "sha256": "032d7c1e9a8c7cd87cd2444ff76fa5a42870e0a18daf8cb7f494b62081b9e2f0",
+        "backdrop_sha256": "3d5b6638fd9d1bab5e80dec28efa8870e6958730d31375034ca574112cfb673f",
+        "round_mini_aqua_sha256": "25774faef272feb526c9abb2e7a0d19ff54da32342565dd0f90273bf0058c16a"
+      },
+      "layers": [
+        {
+          "profile": "round_mini_aqua",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 39,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "032d7c1e9a8c7cd87cd2444ff76fa5a42870e0a18daf8cb7f494b62081b9e2f0",
+        "125": "8a8610ca7d4e4de50511534f8b84723045d990fe747a4d4b35f1e260a0ce60ea",
+        "150": "068e74b09e69fcbb1e34b7334a986b1219a96475a99f4455614f4e37008c8483",
+        "175": "a424a3cf79434f2a806c80332662d1106c5ce4b109ddeab2fb72357ef2e05e87",
+        "200": "7eb0a75498a867f5ab21746386fab9f5e10f64962ad4c27cf14b27df32a59b2a"
+      }
+    },
+    {
+      "id": "round_mini_graphite",
+      "name": "round_mini_graphite",
+      "cell_size": [
+        39,
+        27
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "material": "round_mini_graphite",
+        "sha256": "eb6ace7fef3355f2fb975f63c4682ecf10c7a8476a244a3092ae698e000bd75e",
+        "backdrop_sha256": "3d5b6638fd9d1bab5e80dec28efa8870e6958730d31375034ca574112cfb673f",
+        "round_mini_graphite_sha256": "06f57f160f052eef9622830e5913340b3e286342f7dadd192c385e66733651db"
+      },
+      "layers": [
+        {
+          "profile": "round_mini_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 39,
+          "cap_widths": [
+            19,
+            1,
+            19
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "eb6ace7fef3355f2fb975f63c4682ecf10c7a8476a244a3092ae698e000bd75e",
+        "125": "1503a1fbc76c8add4ee7cdf99248f3465b2288838cb44f82c04ddd9679c75a07",
+        "150": "c3538b24caf3296aabe994cd213452935828b1a199b3e13b16d5e4c66431fb58",
+        "175": "41f14aa532a078677a793396d3b96ea77a84dcd48404b90c093884850fca7018",
+        "200": "ef54df12b93fe3a5214aa8ecc4574a37df4e7c8050d2bea661abc42f90fac90d"
+      }
+    }
+  ]
+}
