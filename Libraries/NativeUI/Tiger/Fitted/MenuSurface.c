@@ -2,6 +2,7 @@
 #include "PeriodicLayer.h"
 #include "menu_periodic_layers.h"
 #include "menu_caption_layers.h"
+#include "token_context_caption_layers.h"
 #include "CoverageTransfer.h"
 #include "TranslucentSurface.h"
 #include "menu_mark_coverage.h"
@@ -10,11 +11,24 @@
 #include <stdlib.h>
 #include <string.h>
 
+static const NXTTigerCaptionModel *natural_caption(const char *title)
+{
+    for(size_t i=0;title&&i<sizeof(token_context_caption_models)/sizeof(token_context_caption_models[0]);i++)
+        if(strcmp(token_context_caption_models[i].title,title)==0)return token_context_caption_models+i;
+    return NULL;
+}
+
+int NXTTigerMenuNaturalCaptionWidth(const char *title)
+{
+    const NXTTigerCaptionModel *model=natural_caption(title);
+    return model?model->width-2:0;
+}
+
 const NXTTigerCaptionModel *NXTTigerMenuCaption(const char *title)
 {
     for(size_t i=0;title&&i<sizeof(menu_caption_models)/sizeof(menu_caption_models[0]);i++)
         if(strcmp(menu_caption_models[i].title,title)==0)return menu_caption_models+i;
-    return NULL;
+    return natural_caption(title);
 }
 
 static int row_height(const NXTTigerMenuRow *row)

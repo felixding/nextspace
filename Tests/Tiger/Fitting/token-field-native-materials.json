@@ -1,0 +1,3740 @@
+{
+  "name": "stock-token-field-analytic-renderer",
+  "model": "native-raster",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.token_reference",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/token_reference.py": "7ffc33b10411662743db756b784296d52652d8e26159ddd7fdba9d706bfc7a4c",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/TokenRenderer.c": "835067024b3de7c2175ab1cd883e390ebcdc9502220da5d0460de524f2076e9f",
+    "Libraries/NativeUI/Tiger/Fitted/TokenRenderer.h": "0a0845701ef0574ce2f2628a59fe8f41a2e0e076d8b1802ce2c56f23339b1e0e",
+    "Libraries/NativeUI/Tiger/Fitted/token_cap_parameters.h": "3abf4b81a8114a9afc5350fdc84461080d297b9fb715b1994bd80eace138d425",
+    "Libraries/NativeUI/Tiger/Fitted/token_caption_layers.h": "6600ab971c1a18125449e76ddba1ea3a7a739a579ac41e60519f5c5301c3bfed"
+  },
+  "cases": [
+    {
+      "id": "token-17-0-0",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 0,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "6dbb7f462502b9b747c06e206a8efa929bc66d2d8435ed781d952e27201ed16c",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "6dbb7f462502b9b747c06e206a8efa929bc66d2d8435ed781d952e27201ed16c",
+        "125": "0379577ca9cc1287ae0298f4cf825e4b3f596f1582e9b4fea321c50e2c861c1d",
+        "150": "1c43e87fec254032f7b87cbede552d29fb0ea656ecab045d2339884b93a7efae",
+        "175": "393d660f91d9eba79c719e2b723a836bfea92befa9f8e881634d0f56b02489f7",
+        "200": "9ef3b3a8c7c9c9c5bc2e28794546949f91f6b01879998c30430af4a52d863370"
+      }
+    },
+    {
+      "id": "token-17-0-1",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 0,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "640c1d13ad28ca262f920e8a50d8ca298e3df13f2c350952871dcf1bef2e33dd",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "640c1d13ad28ca262f920e8a50d8ca298e3df13f2c350952871dcf1bef2e33dd",
+        "125": "e838551e8d2b44dc672c85fa7fdee12e000196b9ffe467eb39d869fa3e9219f7",
+        "150": "6776ac34dbc20f46101b5ad4c962e7c19d37e21c38ed0281043c28ba2d64bf1e",
+        "175": "85e8ed03010dcc91968cb5fff9d57710222f2017514f4d5509fdec8f0f1811a9",
+        "200": "7e676de17120ddce0012512a2b75cd616c67142592947274a5804582dc1434d4"
+      }
+    },
+    {
+      "id": "token-17-0-2",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 0,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "2dbfd49127748ba4cc5aa330b2f45418098967dac74be3203055bfdd48238f48",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "2dbfd49127748ba4cc5aa330b2f45418098967dac74be3203055bfdd48238f48",
+        "125": "a130a3c2315efaa44ccc9eae616db1547063b4a48aa937986cb956a04a6a643c",
+        "150": "da5a7f0ab88261dc25ed89e3a76fef8c2ab0df67041616d90e50b3cb9614f893",
+        "175": "15c9cbefaec63b417cc3a58fa8243f4d07d511c56163d345cb07aef59fc19003",
+        "200": "ecbaffac06cfaf267dfe8177b9952d76a25a7d60431c43914b22abda947125b1"
+      }
+    },
+    {
+      "id": "token-17-0-3",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "19dc725e19226a9c3b6255fb28f7b19fbe92f2dc58b037bf0099b37a7ee84288",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "19dc725e19226a9c3b6255fb28f7b19fbe92f2dc58b037bf0099b37a7ee84288",
+        "125": "b2b8d0f68304acc17498f6fb91de3115a16f36b3876942f9ab6e7aa2b7757601",
+        "150": "631edfc29ddd840d9f874929686a81fab265ee9a8eda072dcbd901854a8a9f8f",
+        "175": "0d8ff7cbb832b2c88907dd78e926cb4ec26b3fd9398ba95156d614d26cc7f977",
+        "200": "da7ad963e928d6785d5b16ee194e51a36fdd141446113548e26da82e4bb8c6a9"
+      }
+    },
+    {
+      "id": "token-17-1-0",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 1,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "d21c5528440bb9bce1f761a8575a7c1b27b2d14af8be5b59989aabe70bc70e65",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "d21c5528440bb9bce1f761a8575a7c1b27b2d14af8be5b59989aabe70bc70e65",
+        "125": "4121f786081ede22136a74c6ad29ea767c2debfab3d327606cd0587a4af4118c",
+        "150": "4726b940d527033eb95e3a6c7e43e1ec6216d6ead09e85452b1473622c50f44a",
+        "175": "d88e2f33001b9701bf8df6820b3ae468bf54db00ed71ed8e205e83059f19be4a",
+        "200": "8cae3138981c2eecd96dca0cfb39ad80dee7d94affe719284517d22b986d466b"
+      }
+    },
+    {
+      "id": "token-17-1-1",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 1,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "6ef9823feb16f8d7305b451cfa705e583179614edd5d72e198c8a7e9f1237bc5",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "6ef9823feb16f8d7305b451cfa705e583179614edd5d72e198c8a7e9f1237bc5",
+        "125": "31301e917f97aa81229e092e20984ae8f95421a19f5657c497b8cdfa236f07d8",
+        "150": "bf851bfc0d4c9c5ded8d5e1b37dede330fc741786a9b9c56ce7f55aff438de62",
+        "175": "dc18e91ec682fdbd1ac8c80dcac69664b3029f171d81fe6e78d1c9f346fdb097",
+        "200": "39aaa4b22c8c9e4b214c86cb7f26043c618f2b33245f9707295ffa1bdf7ba5ab"
+      }
+    },
+    {
+      "id": "token-17-1-2",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 1,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "e5347277fa7f9023c98b2c7ca375b77c384843a552f97d055041f3718febe8c3",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "e5347277fa7f9023c98b2c7ca375b77c384843a552f97d055041f3718febe8c3",
+        "125": "aec56f0cfcd9ddd9a8d74be49a94f30766bf5265e31954e30de0c49318b456f4",
+        "150": "bf839f025b529a5d18736e11e61856ffd0b8fe65e04d37e6981c7740290c82c4",
+        "175": "ab737c11e0683d5744ea1b9f34d0fe4a0c3ca119d6e12ea2f0cc6dc272ca1794",
+        "200": "05c106d2911f746a99fc121bd1c3a3766aae9d3b2a2009fa6be7307a851c1a7a"
+      }
+    },
+    {
+      "id": "token-17-1-3",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "0d7efef02f9c3d060d7fd0523f7f25ff18893b70e869553ca2dd9ca1020da749",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "0d7efef02f9c3d060d7fd0523f7f25ff18893b70e869553ca2dd9ca1020da749",
+        "125": "864c69a916fd8244bc7b63255a351317f06792c37ff2e55daa2179367b634c8d",
+        "150": "d2bcaf3d7bd0bd0a67075c7395c217d23a32ed4afc10a210cf1edc5dff605f81",
+        "175": "8b529aeddff2659f87cb4a9632b98d7e41a711a3800c435ac5e6efdde1a92c4a",
+        "200": "10c6e459146de5f06b42c3f1cfcf0ee6aa7b67db237c096ca2f0526df6ed5360"
+      }
+    },
+    {
+      "id": "token-17-1-menu",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 1,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "44868f87ba0e5150cc1740db65baf3b06ad1e14bfa2cf52e7f94a8fded5b59b0",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "44868f87ba0e5150cc1740db65baf3b06ad1e14bfa2cf52e7f94a8fded5b59b0",
+        "125": "3d7437de0de20d2274794dabf9a1c42f9242caadd7486c18c0fed5d5c15313c8",
+        "150": "843aaba0740838742fb58e27b1128c999c396750f2425127ed74e5199c0772e2",
+        "175": "a3ab1b52f764803eba6125a12da05e63a091868862858fb925b0159ef2a7c86e",
+        "200": "d0208caaad58caefbf4cb004c302e47cb477c7796a05924c25ce96bbf73329bb"
+      }
+    },
+    {
+      "id": "token-17-1-color",
+      "cell_size": [
+        81,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 81,
+        "height": 17,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "e5c25d4ee26962a3f9f94813eac663c59a082276a793e0ccd4f36b1528122da6",
+        "backdrop_sha256": "2f8c8c756ba6cbc8dd5d2c35982c59d97696ed6ddbbce593c512dc08cfabd527"
+      },
+      "expected_native_sha256": {
+        "100": "e5c25d4ee26962a3f9f94813eac663c59a082276a793e0ccd4f36b1528122da6",
+        "125": "26c0790384e39c22267221dbc90ae290c66afa7ec53cf87551207c70c413e644",
+        "150": "29ecd86b83d19cc11b0302eaf502441e0b8b524e74b09b9eaa6815e5a8d2d0ce",
+        "175": "cf0f11e3a992d1d27452bc06290060193b388df3cdccaa7b6b9033d174c76225",
+        "200": "e01aa4eb9527d6c189b0372771ca05595a05a812ff7192c1c228180e6d85a97c"
+      }
+    },
+    {
+      "id": "token-17-2-0",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 2,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "87a0c582c0a52d057ea865dc665e0812005253c47a8ad08b93f3334b9d88a404",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "87a0c582c0a52d057ea865dc665e0812005253c47a8ad08b93f3334b9d88a404",
+        "125": "84048149e8c5dc5823e111fecaf3b23c33265bf86b6a7e7230174b5cbe6f0960",
+        "150": "aa63401f78b5809970c9f3d919207d7b04234a64715a49e4f540c8571b1a9c78",
+        "175": "66608c7e4dcbcb4d34f4c564191214222938fa356fa705d389fb39d807f76e3c",
+        "200": "7a44a26c23114baa4de8dbc87f6cea32a9a55e9a7079dca75def8aa8655ebfe1"
+      }
+    },
+    {
+      "id": "token-17-2-1",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 2,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "77f09f634e7b3ef0672cfa12060694a14c4354d7848fe9597dfd8a162c1f9da1",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "77f09f634e7b3ef0672cfa12060694a14c4354d7848fe9597dfd8a162c1f9da1",
+        "125": "f2a3b81f2b7421614bfd5d631757397842cc4f53132e2d63e6a1898be9da2c20",
+        "150": "382e729249407748697b1dcf111db0e0ac7462103bc855926d61778c6d6e5ebb",
+        "175": "944289edd242cefe4d5025567e387b5113122f29c075570656291c46bb5ec75a",
+        "200": "b6ac50584ab2e1f6a11c4595261b94cf7ed8710d21ab0c318dce613a066063ef"
+      }
+    },
+    {
+      "id": "token-17-2-2",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 2,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "7af8763c78c75939e5b5f4c385b07a5f7d9ed89430417b09371277e9752ee216",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "7af8763c78c75939e5b5f4c385b07a5f7d9ed89430417b09371277e9752ee216",
+        "125": "ac717e13d9d724646fad5ffb7359217c6bf9efe4ff38e3c0890bae0e92e6ed3b",
+        "150": "9e3f909c338d85349e5b00f4e9e1ceafca410d0d138e93f03181a7cf345274d2",
+        "175": "8e169bfe9a92d0da29a8a09c084cdc9e43ce543cbcd72f7d01ad145ad5a9da80",
+        "200": "3cef3f2fc185715ba6e43c6eea9637a37c822bf56a3d4cdc208d2911c339031b"
+      }
+    },
+    {
+      "id": "token-17-2-3",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "8e47f0c003655051ba551dd7934b5452d7af9c59a7b0a70cde7a3dd95f84efc8",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "8e47f0c003655051ba551dd7934b5452d7af9c59a7b0a70cde7a3dd95f84efc8",
+        "125": "9b7b361b9bb1ace97b2c72c2c2460756e55076ad378530471cd96aaeaf98a65e",
+        "150": "88c13524cc415d5dbe778490b29ecac8ec4af3a25cc349bac94e80504a7f7aca",
+        "175": "4a741b095cd5229fb2cf882ec4d85e72233dbac92525b8caafeb28c2902f2a27",
+        "200": "cdd6ae4e0d66691248628bf7d3d02ba52bb77a728d3b3226f55f90ad4a7a7f71"
+      }
+    },
+    {
+      "id": "token-17-2-menu",
+      "cell_size": [
+        58,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 58,
+        "height": 17,
+        "state": 2,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "0ed5dea54fb74a4c637d0d883f679c9b2007bfe36ca2f8b7e6c8b920fadd4332",
+        "backdrop_sha256": "e9700d67229d29f747895e06f214203225acc04960354275e618e21fb6adcb54"
+      },
+      "expected_native_sha256": {
+        "100": "0ed5dea54fb74a4c637d0d883f679c9b2007bfe36ca2f8b7e6c8b920fadd4332",
+        "125": "62bd405d52de3a3d2f5e841d9090d63234bc3b3f548be2ce17180061c8c5fcce",
+        "150": "e638d43e61e86d5e62ed3ac7b5389e444e95afe8456d8d0b25c27dd580c4ca3a",
+        "175": "02c5c4a6ab9a7fb2b2507fb52287dfda5dcc3d23e79d2d2bef6c43ee68f67ecc",
+        "200": "529fa3913faa505cc031fbb1f539f3b4a00bfde8ccffd826b331eeba7f8383b6"
+      }
+    },
+    {
+      "id": "token-17-2-color",
+      "cell_size": [
+        81,
+        17
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 81,
+        "height": 17,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-regular-blank-hover.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-regular-blank-selected.png",
+            "crop": [
+              128,
+              181,
+              51,
+              17
+            ]
+          }
+        ],
+        "sha256": "b56fbe0a44c60a23d3961582b88d631cd5f47d2f6c3c05611e0c3cf19e58e5e1",
+        "backdrop_sha256": "2f8c8c756ba6cbc8dd5d2c35982c59d97696ed6ddbbce593c512dc08cfabd527"
+      },
+      "expected_native_sha256": {
+        "100": "b56fbe0a44c60a23d3961582b88d631cd5f47d2f6c3c05611e0c3cf19e58e5e1",
+        "125": "3dcea37fa81a2b60cde8980c1f06bf2eacb6c9473761fb167e94639301847768",
+        "150": "98b5c5f6e8fc04fca92084929fea69ed8289e68c7d894723ea7690700d952fc1",
+        "175": "b15c874435650b2c79ca30fd8fa62aa33f369f8768bb754420124bd80194645d",
+        "200": "bdfd93a33d447e150b2107f495887fdce5e7d46f73a0024e4a97c3756b36dec4"
+      }
+    },
+    {
+      "id": "token-14-0-0",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 0,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "5a235820e3c51db1fa4791cf13aeae918d3d6d78414a0f76bdda25d58ffc7eef",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "5a235820e3c51db1fa4791cf13aeae918d3d6d78414a0f76bdda25d58ffc7eef",
+        "125": "441a46551b9cb13d0facdc93e482b52697640c2ec0d68ce0b691fd2e4c4d15ad",
+        "150": "a9f7817f2e5faf833f51e305a299f0f2a435890f6a9bde683f616785c70a23ee",
+        "175": "67ea1c4bf2415c14a4a23621ac04f7dcae233e82193cd690da12ffe124262e78",
+        "200": "d9ebcc8d1059d5d29797ebc5136fa77fbf88d769b0bb6b11469b25cbb15f55ca"
+      }
+    },
+    {
+      "id": "token-14-0-1",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 0,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "0fc155fb2ff88e1e8174492b056b36d629b522d56de5f3cd4a73202a45cacc35",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "0fc155fb2ff88e1e8174492b056b36d629b522d56de5f3cd4a73202a45cacc35",
+        "125": "3ae5f5b40d97c0842e736279b696376f8cf972e5d0cba69e9963fe01ed4797f5",
+        "150": "31490d48664335ca3ecba1fce243d6b40b5cde4f16b1642757dffde4fcc07cc8",
+        "175": "bc68bc334fa1710208764cb6217e9280c462eb91b67fbd5e45ec770c4f37f0c4",
+        "200": "69ff7d304a9cadbe5c446074be725e8ce359609a1a3d9908c45e3a3261b70bf0"
+      }
+    },
+    {
+      "id": "token-14-0-2",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 0,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "a2480238f4e26c700a50643c4753cddb33d5b9911402fde810839e72b738131b",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "a2480238f4e26c700a50643c4753cddb33d5b9911402fde810839e72b738131b",
+        "125": "43961edf864b7f3853e0f21d2bdb4f9a516dfe5a1c95098778b11fd47ec1db8b",
+        "150": "eb3f0910b2bc0fdaf7109ca9c5b6a99e4d2f82e79b02eeef5b36ad513709863e",
+        "175": "0c7080fa632018696709be66c662862739e2f093094e0d62b0a8633609c5a5d5",
+        "200": "4ceecf0c75fbfdbdd872bc41458a432152ea9ac47246c12eb51e87c77058851e"
+      }
+    },
+    {
+      "id": "token-14-0-3",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "03b680f5d841f240e6e6cd1b05a5f28ae662e56d2b75d8856cb15f5806916bcc",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "03b680f5d841f240e6e6cd1b05a5f28ae662e56d2b75d8856cb15f5806916bcc",
+        "125": "8cb59e9ac6e403e0f83f246f6131f6d6f0d176807c7baaadcd0ee4b46e7e1113",
+        "150": "0af0770805a9aeff6f161ad06e7e5e23858e0bcdf920a451b24d040eef302a67",
+        "175": "ebb7ea97598fcb5efddcc4786cfdceeb7dc5bfdf7e41faac6e8f9e42fbfac55c",
+        "200": "26eb6418dbb2fdd7b3ca4125dbf8f687748cedf014cb1a10fb35a4b92309b5d7"
+      }
+    },
+    {
+      "id": "token-14-1-0",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 1,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "c86ed2beb03bcc8f2630253aee8edb656e8cf98d015b73fe2dbff52b9e3b6551",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "c86ed2beb03bcc8f2630253aee8edb656e8cf98d015b73fe2dbff52b9e3b6551",
+        "125": "09a14885f8703f3069e9a6ffe36a7c83e0d7374804a492e444cc81e2a3ba16ad",
+        "150": "a475e8da090504a06a59a62b83ecdda7071d748e10a5be55820276140d84c799",
+        "175": "fabce99160f70d8702062e9e3ad15febb1f9da7389e6e64766b890f74be794ab",
+        "200": "b39de5ec3b8329f5c9a69f3eba2c4eb1643f620e957e2bae0a611d48788df469"
+      }
+    },
+    {
+      "id": "token-14-1-1",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 1,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "88853c0e73bdd29571e550a9c6838ca74e0cfb9759393b5d5eea6d014deeb74a",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "88853c0e73bdd29571e550a9c6838ca74e0cfb9759393b5d5eea6d014deeb74a",
+        "125": "c680769a85e5d2f61f41fad671944302d92dab256a7576f4a4ba2f22163d54eb",
+        "150": "d9f8065e8d16467208533b44e1ed55d5552cf749cff6b35c6c665f0e63919cb7",
+        "175": "9701db7ab013218cbac86e26ab2735418c2bcab4f4044e5e1e22ddb6fbfedebc",
+        "200": "07ceba5fc2f93344f9fe1043f6000dad6aadb41bc594eeb2199ded158a467158"
+      }
+    },
+    {
+      "id": "token-14-1-2",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 1,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "deff8be17d684ae7f00ffc9a79de3403b8b59ba7cfea54b5e7d4ba27f4d146b2",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "deff8be17d684ae7f00ffc9a79de3403b8b59ba7cfea54b5e7d4ba27f4d146b2",
+        "125": "1c1a73be2ada1a46417974e0a2c553619194f9940749fbd786296495ff89371c",
+        "150": "1a9bedb5975686a59574471354ec10ebbd916ad172f355359583cb87913616d9",
+        "175": "5652fa4ed66d36220b210199e7ce5e318d9b9b51e183e5740559d81698dd6789",
+        "200": "104943404e270edb8a0321477747996065773389516d607df0f80d2f29a8a88c"
+      }
+    },
+    {
+      "id": "token-14-1-3",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "091e529ad796abda88b04effff1d7a0bc62441fed1a6f9e6589a0a7a2dfead1f",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "091e529ad796abda88b04effff1d7a0bc62441fed1a6f9e6589a0a7a2dfead1f",
+        "125": "70b4aed7ba3341d1b702ee4cfeefb38c23a96c91a493799b2f4d6a6e74d825a1",
+        "150": "a7ca30de509fa9610bafc9cbabe85b4dd1bbd50fbe8c0bb134f07510e3a3c26e",
+        "175": "7532ac5803a0d12c6084bb21f2abeffd8fb6568fa27b98a5cc3bb9e1f05d1fd2",
+        "200": "fab51873e507eb7c964b70d20681cdeffcd3e51a4a808c55e44a9a7eb7288a60"
+      }
+    },
+    {
+      "id": "token-14-1-color",
+      "cell_size": [
+        71,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 71,
+        "height": 14,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "01831835316f57838a810a2ce7ed43adcee52e868558b693325fc087ffad2aec",
+        "backdrop_sha256": "dc16e84180cd97013292cf9d4fc9958174b35e03bec233e3d8f44f6542f1fce9"
+      },
+      "expected_native_sha256": {
+        "100": "01831835316f57838a810a2ce7ed43adcee52e868558b693325fc087ffad2aec",
+        "125": "fe76df644d1d7653d5e3043d11ecc17b81db87c9b733b357904ed04b23b7c77f",
+        "150": "bcee8db5b7d332041108c6d6332ec47698fab22e77e9f50bd70a719b5e516375",
+        "175": "f8abb442bed4ffc404fef8d9e6c14f76fbb7d7f4921f75bf6e1656499d09b49d",
+        "200": "9f3ec210cde5d18b8b9a8c1155767a23e6b507fbd963c5070b8edc533a3d155d"
+      }
+    },
+    {
+      "id": "token-14-2-0",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 2,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "f0c46a922797fccce6a99f7d6a63cc38bf4061602d61f0938a214c767c21d77a",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "f0c46a922797fccce6a99f7d6a63cc38bf4061602d61f0938a214c767c21d77a",
+        "125": "8cc09bb06b442fdc723eff254f2126dfffb915a15046d448dd7afaab3000de97",
+        "150": "63f9af0a829d3ccbd3d7f0bf990094d408ecf533f3e82556530c6e66707a98e9",
+        "175": "acbd8f681d3b2d3e27f35298cd48f5845e828bc1efbfdfe2dedee1ec1ddaf316",
+        "200": "3e3a5a92fbe469729a724e4b01dd237d755a0a6d74f408d4ffbbccc5e339a05e"
+      }
+    },
+    {
+      "id": "token-14-2-1",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 2,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "83f1a83e6062b7a3bb5537a231d2e2ab1e5fe9a58d19f4a672c352ecaf58a68c",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "83f1a83e6062b7a3bb5537a231d2e2ab1e5fe9a58d19f4a672c352ecaf58a68c",
+        "125": "69a0145a559fec8bcd6f3abbba3f433c98b291cbd1bb5fc7ce334bb7b0c2a919",
+        "150": "94af3959369e4d406f83e3614b0d7fe816a49287c043d51e0e1f63f6f2e3148e",
+        "175": "87e2f2d84cd1b3f2bf8adf4fc4ac52e6b934f2330c8f3015747b7e7cc0d42468",
+        "200": "0884dc2f4fbf760fdb5f90ef5aa4ea7d50af058090a8da604a9fc2f411a44cf7"
+      }
+    },
+    {
+      "id": "token-14-2-2",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 2,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "bbb69707123b5ad827fd90c38b1dbf932a8a9a65b2d95f97d21f018c542ea157",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "bbb69707123b5ad827fd90c38b1dbf932a8a9a65b2d95f97d21f018c542ea157",
+        "125": "2db148618b879d427893d1949a5baadac4f7a6fc8f9c4556540a1b2929a1fddd",
+        "150": "5bb7361e7a87129e3758e63441aca4f12187095c8c57bdd71bab63b81378ce85",
+        "175": "ea10ea579bce5202b801b015322a419513713b39fbc707013bc774f3395262a1",
+        "200": "e331bce207e937e63d253b47acc4f8b891c15ae381fe9245d8e871a6109df0d7"
+      }
+    },
+    {
+      "id": "token-14-2-3",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "46379a8bd7e51e4e2e62e0a9d5fdcf25d070733cb33647db9114c1c99d736784",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "46379a8bd7e51e4e2e62e0a9d5fdcf25d070733cb33647db9114c1c99d736784",
+        "125": "cf2597bfd00f212733c2c9fcf0aabf04c62b52b4767e17d817a1feedbcdd60ae",
+        "150": "5305a87dde394acbebc417ea57672509554c9997fe75b6e792dda35624710326",
+        "175": "43a59e0d4d08e4c2227b9beccc9f168227aa51e3eb14ac5c64f617ef7f88bc29",
+        "200": "7a29e11157bcde8388face6754dd737188036bda31b8803ccbe772e169067384"
+      }
+    },
+    {
+      "id": "token-14-2-color",
+      "cell_size": [
+        71,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 71,
+        "height": 14,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "51d14e1c5233a67a012711c9cfe36da339b04e4753c4fa9c16051e2824dc920e",
+        "backdrop_sha256": "dc16e84180cd97013292cf9d4fc9958174b35e03bec233e3d8f44f6542f1fce9"
+      },
+      "expected_native_sha256": {
+        "100": "51d14e1c5233a67a012711c9cfe36da339b04e4753c4fa9c16051e2824dc920e",
+        "125": "044ee9b262a561f72157cf74acf32ddd5ef7930a64617d5e39d99d58250b6ce4",
+        "150": "480caf60f9bf3523c36820e824ca4bf77031da4d50cd54b2b7bcb8246354d290",
+        "175": "7a3e95983a93bc5aad7fd3c6a517d5661d5add563d63a5b27304f18c3c121e08",
+        "200": "ce94ac897daadeb6fa15842a28716c7026fd6f9273282447b5201348921b057b"
+      }
+    },
+    {
+      "id": "token-11-0-0",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 0,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "d577dc2a6c0354e08e3288fe7c69e38b6d3464d88b72709fd1e743719ed5e918",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "d577dc2a6c0354e08e3288fe7c69e38b6d3464d88b72709fd1e743719ed5e918",
+        "125": "381e911e9551ed8bf09f999345865a7d88369d03a48a0278d7298b5bcf39a4ce",
+        "150": "4e13186679c9c95b1ebf0f49fff96a6aee14d5d76c36099c43734adf41543b78",
+        "175": "bcd4ab5cdb7ee6b771e244fcfa97fb5b52aecfc2295d075667b7d42fa71b13ba",
+        "200": "e9dafec42052e871450dd51d71d571b41e443d96cded226cd8973f98f270ccad"
+      }
+    },
+    {
+      "id": "token-11-0-1",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 0,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "2593e3a11a4727162dab754165df468cc370fd0693dd7117cb93fa3161cf2d6e",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "2593e3a11a4727162dab754165df468cc370fd0693dd7117cb93fa3161cf2d6e",
+        "125": "e71804fe4e1e2e9ade9208b44d1e95446919a051b436387be3d4bb04d7cbe69b",
+        "150": "583007df9761275e6f898b963155559d60e7513b8b6bb73557eff988949f8f6e",
+        "175": "b55efa04fe4a5c42e181128df52a21b5c734dbda4c2193d6fe85259429f404ac",
+        "200": "a92dc9472cbe8746aad9c2bbe316bfcd485e1ccf78b3a1b55933c2a28a35c461"
+      }
+    },
+    {
+      "id": "token-11-0-2",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 0,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "45db2a326e2b21b8bb14e307ea2a9b48447a2dc621ee2bc30ae1c4a32c66fc13",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "45db2a326e2b21b8bb14e307ea2a9b48447a2dc621ee2bc30ae1c4a32c66fc13",
+        "125": "a6ef67e54b8ad04f4d4884c4eaddea6f37e053026e5d263d6c01fc6f2f8e5db9",
+        "150": "55138b4db2f3b2eae80717a16233327c8d4c1e7e546b734e38099cee2024c6d5",
+        "175": "61520b58a1184691f9783ed72f049e38fbf7bca7e59b0ee212838c1f7db450fb",
+        "200": "46612509f373eaae2fe86c06aac12422cd8cdd76a5cf27827c506b6711f5642a"
+      }
+    },
+    {
+      "id": "token-11-0-3",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "ed882cc3c7990c3ab0d70e8e9636656a8abd4215aa1c5cee21dabf7dd33bd1f4",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "ed882cc3c7990c3ab0d70e8e9636656a8abd4215aa1c5cee21dabf7dd33bd1f4",
+        "125": "6bda90d8384a6d7767aa45a81b6cb5547ade9a1557b43487c3ea1193736b31f9",
+        "150": "09600e977d21d61efb04439ba6d306a3050d92ce775f207c83a33fac4e41a759",
+        "175": "6e527f4ca5dadd63f94d06926e19bc61c623c63892daff84a1d221523cdef264",
+        "200": "43fbed5501c27d89b05bd277d520143e3825f278fc941c99d6ddc2560827bf69"
+      }
+    },
+    {
+      "id": "token-11-1-0",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 1,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "d86f746fbb06fcba2f8604865a56850964148a1c23d3c60c74530c6f922c8579",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "d86f746fbb06fcba2f8604865a56850964148a1c23d3c60c74530c6f922c8579",
+        "125": "811e157226a603139ff954c968dc496c0d1d1752c7f91a06ca9cf2d6a732d42a",
+        "150": "637f0d7af8362f8be4bf79052d1bf341fd147a5ca3828f0f4c4bc80edef94921",
+        "175": "c4bcb827dd2a0c226407db703e9d7ca5ec5307d45f8eeaa8c8274abab0170420",
+        "200": "8cbf0c45123edb6f005104520372bacf5e8547ca411e7469546610fe520fd2d5"
+      }
+    },
+    {
+      "id": "token-11-1-1",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 1,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "6d02e4a6698aaee6530d1e435e8dea73dfda12aebbe00741448ac30cb0db608e",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "6d02e4a6698aaee6530d1e435e8dea73dfda12aebbe00741448ac30cb0db608e",
+        "125": "ec86dd9bef0a782ed3b22b45b644eb4e2bb825babb51fa974519ee5e4a934265",
+        "150": "78cc41e68a8e4809f49bfeab67f3a2fc48c1f4e98eb2798066448957d615fb4c",
+        "175": "c9b7e907660755023e072c056699a97163f365a5fe1460581c373585a9075a97",
+        "200": "6d8524de3cc53c75d40a56c654f5a7de583cca97795877b4f7d1b45f1b9bb456"
+      }
+    },
+    {
+      "id": "token-11-1-2",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 1,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "4cdb97a72689498f6f28825d0c1c22bb807fa491fde81adb64798a49c7d512e8",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "4cdb97a72689498f6f28825d0c1c22bb807fa491fde81adb64798a49c7d512e8",
+        "125": "08ce74156e7c23a8a76d01cda5a746e6ab5555cdea537761d784ede2751447ac",
+        "150": "03585bc42d3ba9f4aa0860ae199eb9bff18ea5be92a8a2c18185838d6ce0a3ae",
+        "175": "a449a57eb61acbbf4fde788e8423f7a2719c06af45d0a3bdc3baf0f70a5488b8",
+        "200": "638cd7766cc5a9dc2a226c02e0466f4ddc20978e276d1e6f13b461ca3c8a122d"
+      }
+    },
+    {
+      "id": "token-11-1-3",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "7af3cc12e1d04545cdad54ecaf2d9cf930e19f2710b51a097fa8ccbec369ba1b",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "7af3cc12e1d04545cdad54ecaf2d9cf930e19f2710b51a097fa8ccbec369ba1b",
+        "125": "e56614900c8732020205515b9410d6065375720006a37f0e5fc11feb7bd0e91b",
+        "150": "1b48332313595f2c7cccf206146fac5c29bd51b47cf5dd763c9a78e832824c26",
+        "175": "7835e530ced2f7d7aceaa9a144c049bc2e94f6c75b6df013e833c7d5148323fc",
+        "200": "7a82d27ca380dc117c1dc5db38eecfaf3d580c5446cc165185ee8c96cde3cdb5"
+      }
+    },
+    {
+      "id": "token-11-1-menu",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 1,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "4f8bce6182e02cfa6e5f796a43bf6ee4f57f3d52ccbdd4e8bfce92c9100f3594",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "4f8bce6182e02cfa6e5f796a43bf6ee4f57f3d52ccbdd4e8bfce92c9100f3594",
+        "125": "6234ff9daf5d8d3d3f635c28bf72dadcb66632ab3a5322ab93eefbe9606c851e",
+        "150": "95a07c1c1c014f3e6f8c9a46af337aa2ef669ef086c1ccf9b5d0afa7982c653f",
+        "175": "c51e85fe28acff7f2605fb917d829319d9c73871032251aa9b5f24db3544588a",
+        "200": "acf040719cb6808fef3d1cea10bdb1a3340911e9973a579a30dfea4e84fc78dc"
+      }
+    },
+    {
+      "id": "token-11-1-color",
+      "cell_size": [
+        87,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 87,
+        "height": 11,
+        "state": 1,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "5b8f056d4c2bf250fbe9ff1fc56a1cdaf9b0d6b8d790f421ba6caf3e429c5655",
+        "backdrop_sha256": "c9520fc5286f2542e9edc142d6cd959117ff6356e3b30e40018f13e06658cdb8"
+      },
+      "expected_native_sha256": {
+        "100": "5b8f056d4c2bf250fbe9ff1fc56a1cdaf9b0d6b8d790f421ba6caf3e429c5655",
+        "125": "c0eaf137bc6d7789811a367955dbde360cd2dc5f37b6594c425f5ee4e62d5939",
+        "150": "5569a2c1336dde9baa4a59d1ad0692f9691e01cf963c184cb5327567952c0ebf",
+        "175": "a3e13ba66c03525d3f070cc37dd0cc8ece69527d2d5d37ddb632b649a850ec9f",
+        "200": "f048662778a19866a2a4e7c11ecd7fbe0de15f7149e8cb2fccc6da1ebae224d2"
+      }
+    },
+    {
+      "id": "token-11-2-0",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 2,
+        "joined": 0,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original binary replay",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "sha256": "231b50f7e2e9dbef8efd66e0e213e06043249b81e6e6e057d9039f9f1a502598",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "231b50f7e2e9dbef8efd66e0e213e06043249b81e6e6e057d9039f9f1a502598",
+        "125": "0df5de7583aa0ae71c557924fc085cd20870608be258009688843800fae7a9c1",
+        "150": "a619804d1af39ee04931ea9ab996b618c7b9a2b4d1ab2a90d0b36d0694ca1342",
+        "175": "c5a5a9d2c2e76b549322e3850028616819ac1a1ec7bb01afaa705cd53014bd4d",
+        "200": "4f7b5bc2142bebb20778ed0d9878205e2cba6e31281a027bedfb90eafad6c029"
+      }
+    },
+    {
+      "id": "token-11-2-1",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 2,
+        "joined": 1,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "71d1e5d0ea69c13821e28d30089b68941e49b7157dbc73303935abc6225d894a",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "71d1e5d0ea69c13821e28d30089b68941e49b7157dbc73303935abc6225d894a",
+        "125": "3f03b87de4441622df5189196e77e691e3bff218f00dab1109471310ca064e7a",
+        "150": "dc2a9444a66d500a6947117e22352383bf17102ff5003ac4d09b5418b8fef360",
+        "175": "b8a2dd41da8aa5b0f48801355da338b24553370b4e7ad0ca315da21086237488",
+        "200": "6bd1d321437a767ed7a8d2a4db99725c2c0aa3d1b52fa7f5312df87662d6d4b3"
+      }
+    },
+    {
+      "id": "token-11-2-2",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 2,
+        "joined": 2,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "2ab34a32a2cfae64b3102771b16dd0a755b7b3536c13053857415d40d75301cb",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "2ab34a32a2cfae64b3102771b16dd0a755b7b3536c13053857415d40d75301cb",
+        "125": "8869844fb5179e00a8d7b5958c32f8b165c394fee292cd9402ed8cca755ff683",
+        "150": "014b2526c30bcf1ebd6ce8d31c8b5b3ec3efdef73266c34589636be8313f1c44",
+        "175": "d9abda81f58f075127c2dbb1f5d7f4a256ba97c802bbafcea3fe7a39f2f7aff0",
+        "200": "5a0e5165c44aea8effc8db52b489d253d62f741d88d388b0ee8b0a3c45275c65"
+      }
+    },
+    {
+      "id": "token-11-2-3",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "6663ebe754529f546f43a5c9fce7b1a71947f29b9a592107b0522070f74e19ff",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "6663ebe754529f546f43a5c9fce7b1a71947f29b9a592107b0522070f74e19ff",
+        "125": "a248d22b82afd023e19ac1d9dd8a4f49ea2b08a535159a917daa1e2e0da635be",
+        "150": "00d4aff4520798e321072ae6118008f3454ed6e79f4a3e2ec84554a8497578eb",
+        "175": "3068f0e878826d164e0da098a55906591834ef588036e48b8c93c7106d3f77d0",
+        "200": "c8bdee14243f96ed692c6a224111d48b1bba6b2fa4eb00095e09133fd7d1d40d"
+      }
+    },
+    {
+      "id": "token-11-2-menu",
+      "cell_size": [
+        64,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 64,
+        "height": 11,
+        "state": 2,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "fef58688f9baca127fd3fadfc3d97f58f2417241ef66b679ff95a7139a5d6b76",
+        "backdrop_sha256": "a895bdb50ef26f16155279503b8d8720b0f5f1babd3c1a77a6520cc1ea8eb172"
+      },
+      "expected_native_sha256": {
+        "100": "fef58688f9baca127fd3fadfc3d97f58f2417241ef66b679ff95a7139a5d6b76",
+        "125": "a60d26529e54e1f5884db1da223a724ec3b06c6d760672f471ffde759b377d06",
+        "150": "cc7aac4c04b1e6905cb062bfcb0f2e250b833466fe3bce641ce00c3ea4a93688",
+        "175": "3c473f7c72891de671e751d78f04aba7cbc59fd91d28b73003e470f0df5bd120",
+        "200": "bb4d6773c1c702071c9c24bbc288f6819aaa7a79ee3db0f691c1141c33ee4d29"
+      }
+    },
+    {
+      "id": "token-11-2-color",
+      "cell_size": [
+        87,
+        11
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 87,
+        "height": 11,
+        "state": 2,
+        "joined": 3,
+        "menu": false,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-mini-blank-hover.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-mini-blank-selected.png",
+            "crop": [
+              128,
+              324,
+              46,
+              11
+            ]
+          }
+        ],
+        "sha256": "e1af8b4f847e653243fc00cb0f8d3c4e15aedafd701086f12844393da179f0b2",
+        "backdrop_sha256": "c9520fc5286f2542e9edc142d6cd959117ff6356e3b30e40018f13e06658cdb8"
+      },
+      "expected_native_sha256": {
+        "100": "e1af8b4f847e653243fc00cb0f8d3c4e15aedafd701086f12844393da179f0b2",
+        "125": "5f106031125fb3fa5c669b597e481c0928779034418c18d31a358059a821bc65",
+        "150": "afda51f63527448bade6a9a0cd94db02a5d7cb9d8bef2a749e21335ffa95f158",
+        "175": "09bf999cadbc5799c64795c106dd6e4b41dda4ca48d116351892ce3065432055",
+        "200": "c558b1cb643b485737a16be11e1f9f3e556acfb331a6fe8c187b39cdeb31c264"
+      }
+    },
+    {
+      "id": "field-17-11-0-0",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "1ad0a965b8d663f80a5eedf9b3399f0eac59953af418ad4300b4ca8c91207149",
+        "backdrop_sha256": "43c56edd5d797c0fe6ae55c3722c373127770a05407cec713740cc060054e731"
+      },
+      "expected_native_sha256": {
+        "100": "1ad0a965b8d663f80a5eedf9b3399f0eac59953af418ad4300b4ca8c91207149",
+        "125": "213baaa9314b52028822ef14339ad9e05792f355bea0371c38d2ecc67dd637b6",
+        "150": "605e5ebcf78f423238361e4d0571936dd45b2b4b940ad9b543cf6f52fdc47bc0",
+        "175": "e894e55d05814bd258d2a0197e85920c6c66741c296e536fdafe17f8500bf4a6",
+        "200": "c59a20d747772f2868a99a845dbb5a34f3a3fbdc76582007f10a6d5498cffe94"
+      }
+    },
+    {
+      "id": "field-17-00-0-0",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": false,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "a70821c0fae5141f7c7db612e419e50c37dedb7da6c5bbed23809edc9c23e6a7",
+        "backdrop_sha256": "43c56edd5d797c0fe6ae55c3722c373127770a05407cec713740cc060054e731"
+      },
+      "expected_native_sha256": {
+        "100": "a70821c0fae5141f7c7db612e419e50c37dedb7da6c5bbed23809edc9c23e6a7",
+        "125": "d7ba6f2f2ef2d05aa1872a882953278f5393459bf9be8f6ef413432bee737199",
+        "150": "ea203dad99154c1f830288dcde699a6e405423bd74d55375ab132536d144f26e",
+        "175": "a211bbf778d5f02f998ac3d8b36a974e30d3e9f2dc66fb34f8f0865a0ed1a1e6",
+        "200": "903dd1ee9b6d33a22e69fc8efe3de1705731ec2ec9146ec5801d452b27b65dd6"
+      }
+    },
+    {
+      "id": "field-17-10-0-0",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": true,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "a70821c0fae5141f7c7db612e419e50c37dedb7da6c5bbed23809edc9c23e6a7",
+        "backdrop_sha256": "43c56edd5d797c0fe6ae55c3722c373127770a05407cec713740cc060054e731"
+      },
+      "expected_native_sha256": {
+        "100": "a70821c0fae5141f7c7db612e419e50c37dedb7da6c5bbed23809edc9c23e6a7",
+        "125": "d7ba6f2f2ef2d05aa1872a882953278f5393459bf9be8f6ef413432bee737199",
+        "150": "ea203dad99154c1f830288dcde699a6e405423bd74d55375ab132536d144f26e",
+        "175": "a211bbf778d5f02f998ac3d8b36a974e30d3e9f2dc66fb34f8f0865a0ed1a1e6",
+        "200": "903dd1ee9b6d33a22e69fc8efe3de1705731ec2ec9146ec5801d452b27b65dd6"
+      }
+    },
+    {
+      "id": "field-17-11-1-0",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "a612e4de2d6d022d553852f2f4554e2f4c5fe2ebfb19743bf572a2b124fbc504",
+        "backdrop_sha256": "43c56edd5d797c0fe6ae55c3722c373127770a05407cec713740cc060054e731"
+      },
+      "expected_native_sha256": {
+        "100": "a612e4de2d6d022d553852f2f4554e2f4c5fe2ebfb19743bf572a2b124fbc504",
+        "125": "5adaa64d9f073ba16c186253bbe53b553c12cd6dbdf051a230571506248f04c3",
+        "150": "1dc9f9e5e64d016b2213a1229117caf7119ec7ef95270f89e8495fcd01bf6dea",
+        "175": "fd4d0b0aa6e87b49373f848ed9b94844f67cc2f739b7bc9fe80db4d93f3a0d8e",
+        "200": "b726e90ee708e85a3e36e83c55c60b44ff9c7149076e1459eec5e164c8ca3c58"
+      }
+    },
+    {
+      "id": "field-17-11-6-0",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": true,
+        "editable": true,
+        "tint": 6,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "e082469dfc78b58a54d7c9880287a9d375eeccb6ba51195b2697cf66c8dc404f",
+        "backdrop_sha256": "4b36733672920de1254ee4913df4334d95d5b781591dd9b3021396607bfbc85b"
+      },
+      "expected_native_sha256": {
+        "100": "e082469dfc78b58a54d7c9880287a9d375eeccb6ba51195b2697cf66c8dc404f",
+        "125": "78771f094ee5634cc4468344bb33fa5f23cae0992873b0a613f027bc70ce7842",
+        "150": "e6b821ef7f6675f56d58562253ea449f97f1b940287cb2265cc200a21768e52c",
+        "175": "97a5c3610794d9c38240a73b266d5eb5220b75818acf1af892e52d671ce7d610",
+        "200": "7fa695d9df8003bf1c669388674681a2186f8e056339428cbda7440a51b57c0b"
+      }
+    },
+    {
+      "id": "field-17-11-1-1",
+      "cell_size": [
+        102,
+        23
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 96,
+        "height": 17,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": 7,
+        "caret_y": 6,
+        "caret_height": 12,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "6df02bda5b17acefb12ba6bea339910f6a573f3c4f3ddc0078fcdc8c2d545d66",
+        "backdrop_sha256": "43c56edd5d797c0fe6ae55c3722c373127770a05407cec713740cc060054e731"
+      },
+      "expected_native_sha256": {
+        "100": "6df02bda5b17acefb12ba6bea339910f6a573f3c4f3ddc0078fcdc8c2d545d66",
+        "125": "67fc02ac2c52a3d379a5a51d509f34bbe0cfba65cd8bafeb48b903cffd4e9080",
+        "150": "01d1e2db3fa3f7a43e41171b5d977c43670375130432434310024c1f4cd28603",
+        "175": "979b08ed54c78a81872b37438ed6be7b0300237e976a5b1d10d49581c35aed0f",
+        "200": "2a6c294c64e07100e9849e441a5348d52a61e2806eee978bb3ce289a3f56509b"
+      }
+    },
+    {
+      "id": "field-22-11-0-0",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "bb522d64f91c7822d0bff092ac7f8296b9ef32e15a85ab873a02d77af972f661",
+        "backdrop_sha256": "9979581b173295cd0bb60f7691ddef9865aa89a0f26b27d40c2c43037eeea3b9"
+      },
+      "expected_native_sha256": {
+        "100": "bb522d64f91c7822d0bff092ac7f8296b9ef32e15a85ab873a02d77af972f661",
+        "125": "1639e5f66cc898444eda94bf00b998f928a2b3e78f50f5d0a3d7c803b2e59a8b",
+        "150": "3b340290e50397578c3da92e96ea8bbf1d46ea624ff75d72af60c06af58f18b0",
+        "175": "7650527e3d12a760fd38701fffd052fa09b355564722926ffd57990b06e01486",
+        "200": "3a5705730e65cc1757bd77b378f812c3059c76edd013f107d862da03c0d6ce1d"
+      }
+    },
+    {
+      "id": "field-22-00-0-0",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": false,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "d02b3eed58a267b80f0d832915db70dd853a1719f814bc43ae27f30aae2c2aa3",
+        "backdrop_sha256": "9979581b173295cd0bb60f7691ddef9865aa89a0f26b27d40c2c43037eeea3b9"
+      },
+      "expected_native_sha256": {
+        "100": "d02b3eed58a267b80f0d832915db70dd853a1719f814bc43ae27f30aae2c2aa3",
+        "125": "1b13c2aba03216bb74d1cf6e5b168b818c389dd826e5c43f5973881a0dcc8509",
+        "150": "b86105469b2495ad77616e0d84c2c621d025e89107a37159a83d12b24071c6c3",
+        "175": "9fa91471e6b92863602f1923a73e1735b58849572726d3f60084aecb6469caab",
+        "200": "f51e0a89c32821f67fcbade69b1efa6d43e82a3f6b297efe71ab89ac9d819d1a"
+      }
+    },
+    {
+      "id": "field-22-10-0-0",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": true,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "d02b3eed58a267b80f0d832915db70dd853a1719f814bc43ae27f30aae2c2aa3",
+        "backdrop_sha256": "9979581b173295cd0bb60f7691ddef9865aa89a0f26b27d40c2c43037eeea3b9"
+      },
+      "expected_native_sha256": {
+        "100": "d02b3eed58a267b80f0d832915db70dd853a1719f814bc43ae27f30aae2c2aa3",
+        "125": "1b13c2aba03216bb74d1cf6e5b168b818c389dd826e5c43f5973881a0dcc8509",
+        "150": "b86105469b2495ad77616e0d84c2c621d025e89107a37159a83d12b24071c6c3",
+        "175": "9fa91471e6b92863602f1923a73e1735b58849572726d3f60084aecb6469caab",
+        "200": "f51e0a89c32821f67fcbade69b1efa6d43e82a3f6b297efe71ab89ac9d819d1a"
+      }
+    },
+    {
+      "id": "field-22-11-1-0",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "fd80f2294c757f656dac18948ecc28f4887e59216b17813f8851e7e06aa45b35",
+        "backdrop_sha256": "9979581b173295cd0bb60f7691ddef9865aa89a0f26b27d40c2c43037eeea3b9"
+      },
+      "expected_native_sha256": {
+        "100": "fd80f2294c757f656dac18948ecc28f4887e59216b17813f8851e7e06aa45b35",
+        "125": "d460bb2847c937e54feb3a469e4e97f3cf8139ceff77e8a727266ae5b3b4329b",
+        "150": "43ea17351633573a374ca8ef868443872436caf0079ac1afdd3fbb5d2de5d92a",
+        "175": "9ba7ac21977e8cd58b5cf1865be42e6b33d562fe4bfdcdfccea65eab2413d61e",
+        "200": "50eea80e82b70a98e4b27d8bba12b21a17f22f0d2002948aec518048ccc05f84"
+      }
+    },
+    {
+      "id": "field-22-11-6-0",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "tint": 6,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "da36377a96a992d15c400544f3f751c5a8364ffa81e2fb82a4aee51d64820e6a",
+        "backdrop_sha256": "8adebd4fcfee1991ef63303c236085303e94b5b5db530a25c06c5157ea284a8b"
+      },
+      "expected_native_sha256": {
+        "100": "da36377a96a992d15c400544f3f751c5a8364ffa81e2fb82a4aee51d64820e6a",
+        "125": "9f22fb63640c57cfc86900cbdb38dac29ec9137dd5809d113f8735a86b42fd43",
+        "150": "5d80ccbc066f8cabcbebc2381b9df3db271c6cbb25e675de54d22bfa7bc32ef1",
+        "175": "d07ab183de7c9f11902f9f420838351e437ae9ca43ba09dbd282638096c134f1",
+        "200": "e5b383187c5959bb4c8712772f638b6272d5fa482c364886b5fc62d38ad31c09"
+      }
+    },
+    {
+      "id": "field-22-11-1-1",
+      "cell_size": [
+        138,
+        28
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 132,
+        "height": 22,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": 7,
+        "caret_y": 6,
+        "caret_height": 15,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "9433eff7ed202585e5b66898fea3a3668854aa197b956d5ebcf31f787696fcdb",
+        "backdrop_sha256": "9979581b173295cd0bb60f7691ddef9865aa89a0f26b27d40c2c43037eeea3b9"
+      },
+      "expected_native_sha256": {
+        "100": "9433eff7ed202585e5b66898fea3a3668854aa197b956d5ebcf31f787696fcdb",
+        "125": "9e07fd3716385460be035a6ad1ed8a797b46c641da8f5750efb809c4f7f1ca39",
+        "150": "260d1afa2f513e6d0755ed77cb3bfae7665291ac9ff94ec0a1148a19cb38bb0c",
+        "175": "18a5408a84187dc1d1286b47ed028aba7a171e5e5ffc856fec4a0583b252932c",
+        "200": "46c0b09640d4db20df385343b00825a4f9fc53c0805d4c37b725c9eef071dbb7"
+      }
+    },
+    {
+      "id": "field-48-11-0-0",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "a9c53b3095f20f7b70cdb42714ee0a54849087f065539ca702ff107545ce6df4",
+        "backdrop_sha256": "407eeebc19e2e1415df97509569c6548c5e2c4e86297871296ff61cecf16c03b"
+      },
+      "expected_native_sha256": {
+        "100": "a9c53b3095f20f7b70cdb42714ee0a54849087f065539ca702ff107545ce6df4",
+        "125": "72faffd778888075497308951e46fa04156924d34d17a58751d8e4c4c265cd21",
+        "150": "8fdf5816412a38d4b4c6a7a4b93001f165c00960f4c44fe1a63cebf49b7b9765",
+        "175": "f1123557d705c10c4a86ad2d0b46807188d87636f00fa427fd7d1c91ea029933",
+        "200": "9a297d7f4c0c83ccf4fbb85f2bef888410d519082cda30fda67f86eb108ce870"
+      }
+    },
+    {
+      "id": "field-48-00-0-0",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": false,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "8212ad83d22775572c9d514929f80b3f74b8db689d77f17cdbac2f7ece9af7c7",
+        "backdrop_sha256": "407eeebc19e2e1415df97509569c6548c5e2c4e86297871296ff61cecf16c03b"
+      },
+      "expected_native_sha256": {
+        "100": "8212ad83d22775572c9d514929f80b3f74b8db689d77f17cdbac2f7ece9af7c7",
+        "125": "4d40904a940091b021f3eb4d1331c81d438f685075c2df7203f18817eeb42d45",
+        "150": "96436296ec60b4bb28e9e5a6d87f2288a9b0978b569c6b5a63c2d81be37bf1f1",
+        "175": "2c768cc146c391505ea3368aec2d95fdec05657520dbdd78fbeafc2a5ac430df",
+        "200": "00edce8e454ff25f94c727e1393fe3ccbb5d634aa5df7055af3ff57a1b77b546"
+      }
+    },
+    {
+      "id": "field-48-10-0-0",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": true,
+        "editable": false,
+        "tint": 0,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "8212ad83d22775572c9d514929f80b3f74b8db689d77f17cdbac2f7ece9af7c7",
+        "backdrop_sha256": "407eeebc19e2e1415df97509569c6548c5e2c4e86297871296ff61cecf16c03b"
+      },
+      "expected_native_sha256": {
+        "100": "8212ad83d22775572c9d514929f80b3f74b8db689d77f17cdbac2f7ece9af7c7",
+        "125": "4d40904a940091b021f3eb4d1331c81d438f685075c2df7203f18817eeb42d45",
+        "150": "96436296ec60b4bb28e9e5a6d87f2288a9b0978b569c6b5a63c2d81be37bf1f1",
+        "175": "2c768cc146c391505ea3368aec2d95fdec05657520dbdd78fbeafc2a5ac430df",
+        "200": "00edce8e454ff25f94c727e1393fe3ccbb5d634aa5df7055af3ff57a1b77b546"
+      }
+    },
+    {
+      "id": "field-48-11-1-0",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "c20bd773b8a85cf45bb5b30f3897eb2aa4030fa7e92ed839f5c4f1593270d1df",
+        "backdrop_sha256": "407eeebc19e2e1415df97509569c6548c5e2c4e86297871296ff61cecf16c03b"
+      },
+      "expected_native_sha256": {
+        "100": "c20bd773b8a85cf45bb5b30f3897eb2aa4030fa7e92ed839f5c4f1593270d1df",
+        "125": "d11c578cef5fcdb8b33b28e36164d96a9bf615e33f758ef8448ac3764469cc40",
+        "150": "dc6bf798f581b3bfbe711b1b3d74874877cdc6f1d9d1474b210f9406bd316807",
+        "175": "1cbcf446b9860cdaf1a7e44ef7fb43b92c83912d4d221f15daa2618ad09a9868",
+        "200": "cf07266fb578a2932ee87d88a7ab5ce99fd48c3e45094ffa114e0f971846480d"
+      }
+    },
+    {
+      "id": "field-48-11-6-0",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": true,
+        "editable": true,
+        "tint": 6,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          47,
+          121,
+          208
+        ],
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "55d39b0c67a0ece48500c4466d7c0b27fb3f2d189fc507299f883fafb77faa00",
+        "backdrop_sha256": "528e4c18be80ea79d94f03252865e0949604e3e9d6489ee1ce7ddb4b713d67e7"
+      },
+      "expected_native_sha256": {
+        "100": "55d39b0c67a0ece48500c4466d7c0b27fb3f2d189fc507299f883fafb77faa00",
+        "125": "35d7e4a304da2014ef5a749591a5e6e1569c1e9bebb982bb04e94d71885f4213",
+        "150": "c34e114ae04f4bc02ebba9b699fe44043d406612a7524bcb34c6db5267bdf350",
+        "175": "ea22483263ef1a8fc87f9e5dc64ed21cf40fc9b244afb80f19c616102665c751",
+        "200": "0e0f9b78a72768324c5a3f5f8b1e72845e82a61bae7ebc1f4892a0ab27695538"
+      }
+    },
+    {
+      "id": "field-48-11-1-1",
+      "cell_size": [
+        182,
+        54
+      ],
+      "reference": {
+        "mode": 0,
+        "width": 176,
+        "height": 48,
+        "enabled": true,
+        "editable": true,
+        "tint": 1,
+        "state": 0,
+        "joined": 3,
+        "menu": false,
+        "background": [
+          236,
+          236,
+          236
+        ],
+        "caret_x": 7,
+        "caret_y": 6,
+        "caret_height": 15,
+        "provenance": "original binary replay",
+        "caption": "",
+        "sha256": "fbe25f3048eb9f739c49804eccf14b083b97050abaf53b22f24b18809df71e7e",
+        "backdrop_sha256": "407eeebc19e2e1415df97509569c6548c5e2c4e86297871296ff61cecf16c03b"
+      },
+      "expected_native_sha256": {
+        "100": "fbe25f3048eb9f739c49804eccf14b083b97050abaf53b22f24b18809df71e7e",
+        "125": "9626f1f4a8c78919390ccea22bd62031e1c9f293a2b8da99989759e152b79720",
+        "150": "d4feb32592b64ba778bb76917d57b60b9866ad337c716f7e91e0680b4f64c328",
+        "175": "dabe4046ccca2de4aa00550c650adbbda4291da3f537b7003ae60b13dd00bf13",
+        "200": "514c7aa56a83bc1c6d21983e3b89139ff63ef97cceff418647ed01256a90acd2"
+      }
+    },
+    {
+      "id": "token-14-1-menu",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 1,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "small_arrow_captures": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover-menu.png",
+            "crop": [
+              274,
+              253,
+              48,
+              14
+            ],
+            "state": 1,
+            "width": 48,
+            "background": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected-menu.png",
+            "crop": [
+              274,
+              253,
+              48,
+              14
+            ],
+            "state": 2,
+            "width": 48,
+            "background": [
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "f3be36f9b8a8da9416e316a1ceb6cca023543499c6e6305d970de9e9c00acb23",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "f3be36f9b8a8da9416e316a1ceb6cca023543499c6e6305d970de9e9c00acb23",
+        "125": "247a863abec90dfdf39b0046c7acd28389c5c298a7100bd44a976e0ee0b61de7",
+        "150": "9ef0b3821b7b5953748ad0251cb02af1907a9b6266d021ea90c5bf14d8c84b63",
+        "175": "0b06cf25d9e26068021522d22b3d0d66235f26d5a7247be33b002b2d699c13d9",
+        "200": "73617fbdf104ac746ef5896e9f8cfd281ad8f84e8a9d9b8b3200e4079e057029"
+      }
+    },
+    {
+      "id": "token-14-2-menu",
+      "cell_size": [
+        48,
+        14
+      ],
+      "reference": {
+        "mode": 1,
+        "width": 48,
+        "height": 14,
+        "state": 2,
+        "joined": 3,
+        "menu": true,
+        "enabled": true,
+        "editable": true,
+        "tint": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "provenance": "original native ink-state calibrated geometry",
+        "caret_x": -1,
+        "caret_y": 0,
+        "caret_height": 0,
+        "caption": "",
+        "small_arrow_captures": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover-menu.png",
+            "crop": [
+              274,
+              253,
+              48,
+              14
+            ],
+            "state": 1,
+            "width": 48,
+            "background": [
+              255,
+              255,
+              255
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected-menu.png",
+            "crop": [
+              274,
+              253,
+              48,
+              14
+            ],
+            "state": 2,
+            "width": 48,
+            "background": [
+              255,
+              255,
+              255
+            ]
+          }
+        ],
+        "round_observations": [
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/tokens-blank-idle.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/direct-token-small-blank-hover.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          },
+          {
+            "path": ".aqua-tab-input/stock-token-field/frames/token-small-blank-selected.png",
+            "crop": [
+              128,
+              253,
+              48,
+              14
+            ]
+          }
+        ],
+        "sha256": "383639292f0b80d1069d1f997808489cacfdf850bc0193e2b975c39ceee7bf54",
+        "backdrop_sha256": "09780029bf766fe57408349c1504b28d53f750c6bbcd2a41699056a6e03bdc9c"
+      },
+      "expected_native_sha256": {
+        "100": "383639292f0b80d1069d1f997808489cacfdf850bc0193e2b975c39ceee7bf54",
+        "125": "fd87d409a2b79a240604cd44494cfab2a0995c5f9543f4a28cc1dfcc98dde13f",
+        "150": "8a56b703bda31f64081ee0d8d223564d87fbd186e933761036719c32a7bd3afb",
+        "175": "3834cea2322903b31d861fe52d8694b62fd750f3778ba0cfbff17d3bcb94e42e",
+        "200": "64419b199a86b6771403be0bd58efec363bab1e69d40c0223b45a19df4781c4e"
+      }
+    }
+  ],
+  "installed_layer": {
+    "sources": [
+      "TokenRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "entry_point": "NXTTigerRasterTokenControl",
+    "arguments": [
+      {
+        "field": "mode",
+        "type": "int"
+      },
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "state",
+        "type": "int"
+      },
+      {
+        "field": "joined",
+        "type": "int"
+      },
+      {
+        "field": "menu",
+        "type": "bool"
+      },
+      {
+        "field": "enabled",
+        "type": "bool"
+      },
+      {
+        "field": "editable",
+        "type": "bool"
+      },
+      {
+        "field": "tint",
+        "type": "int"
+      },
+      {
+        "field": "caret_x",
+        "type": "int"
+      },
+      {
+        "field": "caret_y",
+        "type": "int"
+      },
+      {
+        "field": "caret_height",
+        "type": "int"
+      },
+      {
+        "field": "caption",
+        "type": "utf8"
+      }
+    ]
+  }
+}

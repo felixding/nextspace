@@ -21,9 +21,9 @@
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
         "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.c": "1ce123f53d68620558f292aeab2c42afb42c98afaadf425d468a309524da1bca",
         "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.h": "bfcaf21aa4490bd826466ea07a907e5ccd22e5ea63e131c03e2f4ebe5d425eaf",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
       },
       "reference": {
@@ -59,9 +59,9 @@
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
         "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.c": "1ce123f53d68620558f292aeab2c42afb42c98afaadf425d468a309524da1bca",
         "Libraries/NativeUI/Tiger/Fitted/PeriodicLayer.h": "bfcaf21aa4490bd826466ea07a907e5ccd22e5ea63e131c03e2f4ebe5d425eaf",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
       },
       "reference": {
@@ -91,13 +91,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -141,13 +141,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -191,13 +191,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -241,13 +241,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -291,13 +291,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -341,13 +341,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -391,13 +391,13 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
@@ -441,20 +441,20 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/ColorCaption.c": "80179c25a76bdc13f011bbe9b09928a646de81ce4db55b0254806981b12ea93f",
         "Tests/Tiger/Fitting/caption_model.py": "b04e68d20e27f342de8736dd6d57854beaf9c08106821dc47f8e00751cfcb31f",
-        "Tests/Tiger/Fitting/vector_caption.py": "0b530208aabeb053c55c60b2de230c917feb801e46a17597aaafa17d094b2b48",
+        "Tests/Tiger/Fitting/vector_caption.py": "639a207f5c0c23cb7413fb7de4d834ccd2bc2db9830df098abee3d2c6fcdbab9",
         "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.c": "256698fec3486dcae9e35876582864baea2a3a6950611b71c343b40d5d4952e4",
         "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee"
       },
       "id": "mark",
       "name": "menu-caption-7",
-      "title": "✓",
-      "caption": "√",
+      "title": "\u2713",
+      "caption": "\u221a",
       "cell_size": [
         12,
         12
@@ -496,9 +496,9 @@
         "Tests/Tiger/Fitting/menu_reference.py": "7afaf591e8c6c9b2d335af3202c5252ae9e6fdd4b507754547087a6aa1cd28ee",
         "Libraries/NativeUI/Tiger/Fitted/CoverageTransfer.c": "656e4a175e143e251b9fe04fc212fc62d48829b8b0bbb5f495360f2b0629eea5",
         "Libraries/NativeUI/Tiger/Fitted/CoverageTransfer.h": "788c2c946424b8d4805f3fe5c5bff108805e54ad6476c48895620682789316be",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "8fe0353c39a6ad6418d459b5650310939246e6bdcaf6c93c5706b4b41ceb45d8",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
-        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "f4c8291d7cec9c265d6bad519438ba47829d322f5f6825f9d099f890d63eaeae",
+        "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
         "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b"
       },
       "reference": {
@@ -540,8 +540,8 @@
       "input_sha256": {
         "Tests/Tiger/Fitting/compositor_reference.py": "c7c65d13b7fdd71055467c83390f2de0edb59dda849df08ae66c0ef8827c2ece",
         "Tests/Tiger/Fitting/compositor_model.py": "a724414c0ff1d6ea7553dc39a59d1ece8872807f5a772b99634f9336e14a4c22",
-        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.c": "c9a67e8c1b15beae7e871ef15dbb3a137633e14852d1a9d4e3bc32fc7443ba75",
-        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h": "ec5c965df618c1c0f3864a48748457b803fd3151b3f9989e0616d85ee32834e0"
+        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.c": "ea6e8c753d46e2e82e03fb13d7d0f19dc9eaed92fd1814a62063b9a1b25eb9b8",
+        "Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h": "179fd6ee1d1996a7726443c293e5bfd3c5356f699bde4d718282b19d7fb403af"
       },
       "expected_native_sha256": {
         "100": "594f5478d5d730aac42e3fd708303eb96e17cee32ad27a494ce7797f61965376",

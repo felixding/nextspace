@@ -13,6 +13,7 @@ typedef struct {
     bool selected,checked,enabled,separator;
 } NXTTigerMenuRow;
 const NXTTigerCaptionModel *NXTTigerMenuCaption(const char *);
+int NXTTigerMenuNaturalCaptionWidth(const char *);
 int NXTTigerMenuHeight(const NXTTigerMenuRow *,size_t);
 bool NXTTigerRasterMenuPaper(int,const NXTTigerMenuRow *,size_t,int,int,uint8_t *);
 bool NXTTigerRasterMenu(int,const NXTTigerMenuRow *,size_t,int,int,uint8_t *);
