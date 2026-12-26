@@ -167,6 +167,17 @@
   return [_resultTitles count] ? [_resultsTable selectedRow] : -1;
 }
 
+// The field remains the first responder while arrows navigate results.
+// Expose the complete selected title, independent of the column width.
+- (NSString *)accessibilityLabel
+{
+  NSInteger row = [self selectedResultIndex];
+  if (row >= 0 && (NSUInteger)row < [_resultTitles count]) {
+    return [_resultTitles objectAtIndex:row];
+  }
+  return [self toolTip] ?: [[self cell] placeholderString];
+}
+
 - (void)displayResultOverlay
 {
   if ([_resultTitles count] && [_resultsView window] && ![_resultsView isHidden]) {
