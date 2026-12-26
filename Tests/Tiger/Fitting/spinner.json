@@ -1,0 +1,6673 @@
+{
+  "name": "stock-spinning-progress",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.sprite_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c"
+  },
+  "composition_export": {
+    "symbol": "spinner",
+    "order": [
+      "regular_active_0",
+      "regular_active_1",
+      "regular_active_2",
+      "regular_active_3",
+      "regular_active_4",
+      "regular_active_5",
+      "regular_active_6",
+      "regular_active_7",
+      "regular_active_8",
+      "regular_active_9",
+      "regular_active_10",
+      "regular_active_11",
+      "regular_inactive_0",
+      "regular_inactive_1",
+      "regular_inactive_2",
+      "regular_inactive_3",
+      "regular_inactive_4",
+      "regular_inactive_5",
+      "regular_inactive_6",
+      "regular_inactive_7",
+      "regular_inactive_8",
+      "regular_inactive_9",
+      "regular_inactive_10",
+      "regular_inactive_11",
+      "small_active_0",
+      "small_active_1",
+      "small_active_2",
+      "small_active_3",
+      "small_active_4",
+      "small_active_5",
+      "small_active_6",
+      "small_active_7",
+      "small_active_8",
+      "small_active_9",
+      "small_active_10",
+      "small_active_11",
+      "small_inactive_0",
+      "small_inactive_1",
+      "small_inactive_2",
+      "small_inactive_3",
+      "small_inactive_4",
+      "small_inactive_5",
+      "small_inactive_6",
+      "small_inactive_7",
+      "small_inactive_8",
+      "small_inactive_9",
+      "small_inactive_10",
+      "small_inactive_11",
+      "regular18_active_0",
+      "regular18_active_1",
+      "regular18_active_2",
+      "regular18_active_3",
+      "regular18_active_4",
+      "regular18_active_5",
+      "regular18_active_6",
+      "regular18_active_7",
+      "regular18_active_8",
+      "regular18_active_9",
+      "regular18_active_10",
+      "regular18_active_11",
+      "regular18_inactive_0",
+      "regular18_inactive_1",
+      "regular18_inactive_2",
+      "regular18_inactive_3",
+      "regular18_inactive_4",
+      "regular18_inactive_5",
+      "regular18_inactive_6",
+      "regular18_inactive_7",
+      "regular18_inactive_8",
+      "regular18_inactive_9",
+      "regular18_inactive_10",
+      "regular18_inactive_11",
+      "small18_active_0",
+      "small18_active_1",
+      "small18_active_2",
+      "small18_active_3",
+      "small18_active_4",
+      "small18_active_5",
+      "small18_active_6",
+      "small18_active_7",
+      "small18_active_8",
+      "small18_active_9",
+      "small18_active_10",
+      "small18_active_11",
+      "small18_inactive_0",
+      "small18_inactive_1",
+      "small18_inactive_2",
+      "small18_inactive_3",
+      "small18_inactive_4",
+      "small18_inactive_5",
+      "small18_inactive_6",
+      "small18_inactive_7",
+      "small18_inactive_8",
+      "small18_inactive_9",
+      "small18_inactive_10",
+      "small18_inactive_11"
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-spinner-reference",
+      "stock-progress-services"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_regular_active_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_active_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_clock_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_clock_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_active_clock_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_clock_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_clock_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_active_clock_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "timer_animation",
+        "all_scales": true
+      },
+      {
+        "name": "stopped_visibility",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_focus",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_value",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_active_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular18_inactive_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_active_phase_11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_5_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_7_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_9_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_10_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small18_inactive_phase_11_pixels",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterSpinner",
+    "sources": [
+      "SpinnerRenderer.c",
+      "ResizedCap.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "guest_adapter": "guest_progress.py",
+    "arguments": [
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "size",
+        "type": "int"
+      },
+      {
+        "field": "active",
+        "type": "bool"
+      },
+      {
+        "field": "phase",
+        "type": "int"
+      }
+    ],
+    "states": [
+      {
+        "id": "regular_active",
+        "case": "regular_active",
+        "operation": "installed_regular_active_pixels",
+        "phase": 0
+      },
+      {
+        "id": "regular_active_phase_1",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "regular_active_phase_2",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "regular_active_phase_3",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "regular_active_phase_4",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "regular_active_phase_5",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "regular_active_phase_6",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "regular_active_phase_7",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "regular_active_phase_8",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "regular_active_phase_9",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "regular_active_phase_10",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "regular_active_phase_11",
+        "case": "regular_active",
+        "operation": "installed_regular_active_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "regular_inactive",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_pixels",
+        "phase": 0
+      },
+      {
+        "id": "regular_inactive_phase_1",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "regular_inactive_phase_2",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "regular_inactive_phase_3",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "regular_inactive_phase_4",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "regular_inactive_phase_5",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "regular_inactive_phase_6",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "regular_inactive_phase_7",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "regular_inactive_phase_8",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "regular_inactive_phase_9",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "regular_inactive_phase_10",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "regular_inactive_phase_11",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "small_active",
+        "case": "small_active",
+        "operation": "installed_small_active_pixels",
+        "phase": 0
+      },
+      {
+        "id": "small_active_phase_1",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "small_active_phase_2",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "small_active_phase_3",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "small_active_phase_4",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "small_active_phase_5",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "small_active_phase_6",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "small_active_phase_7",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "small_active_phase_8",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "small_active_phase_9",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "small_active_phase_10",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "small_active_phase_11",
+        "case": "small_active",
+        "operation": "installed_small_active_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "small_inactive",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_pixels",
+        "phase": 0
+      },
+      {
+        "id": "small_inactive_phase_1",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "small_inactive_phase_2",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "small_inactive_phase_3",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "small_inactive_phase_4",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "small_inactive_phase_5",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "small_inactive_phase_6",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "small_inactive_phase_7",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "small_inactive_phase_8",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "small_inactive_phase_9",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "small_inactive_phase_10",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "small_inactive_phase_11",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "mini_active",
+        "case": "mini_active",
+        "operation": "installed_mini_active_pixels",
+        "phase": 0
+      },
+      {
+        "id": "mini_active_phase_1",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "mini_active_phase_2",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "mini_active_phase_3",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "mini_active_phase_4",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "mini_active_phase_5",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "mini_active_phase_6",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "mini_active_phase_7",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "mini_active_phase_8",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "mini_active_phase_9",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "mini_active_phase_10",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "mini_active_phase_11",
+        "case": "mini_active",
+        "operation": "installed_mini_active_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "mini_inactive",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_pixels",
+        "phase": 0
+      },
+      {
+        "id": "mini_inactive_phase_1",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "mini_inactive_phase_2",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "mini_inactive_phase_3",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "mini_inactive_phase_4",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "mini_inactive_phase_5",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "mini_inactive_phase_6",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "mini_inactive_phase_7",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "mini_inactive_phase_8",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "mini_inactive_phase_9",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "mini_inactive_phase_10",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "mini_inactive_phase_11",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "regular_active_clock_0",
+        "case": "regular_active",
+        "operation": "installed_regular_active_clock_0_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "regular_active_clock_1",
+        "case": "regular_active",
+        "operation": "installed_regular_active_clock_1_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "regular_active_clock_2",
+        "case": "regular_active",
+        "operation": "installed_regular_active_clock_2_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "small_active_clock_0",
+        "case": "small_active",
+        "operation": "installed_small_active_clock_0_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "small_active_clock_1",
+        "case": "small_active",
+        "operation": "installed_small_active_clock_1_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "small_active_clock_2",
+        "case": "small_active",
+        "operation": "installed_small_active_clock_2_pixels",
+        "phase_candidates": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "regular18_active",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_pixels",
+        "phase": 0
+      },
+      {
+        "id": "regular18_active_phase_1",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "regular18_active_phase_2",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "regular18_active_phase_3",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "regular18_active_phase_4",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "regular18_active_phase_5",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "regular18_active_phase_6",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "regular18_active_phase_7",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "regular18_active_phase_8",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "regular18_active_phase_9",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "regular18_active_phase_10",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "regular18_active_phase_11",
+        "case": "regular18_active",
+        "operation": "installed_regular18_active_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "regular18_inactive",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_pixels",
+        "phase": 0
+      },
+      {
+        "id": "regular18_inactive_phase_1",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "regular18_inactive_phase_2",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "regular18_inactive_phase_3",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "regular18_inactive_phase_4",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "regular18_inactive_phase_5",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "regular18_inactive_phase_6",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "regular18_inactive_phase_7",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "regular18_inactive_phase_8",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "regular18_inactive_phase_9",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "regular18_inactive_phase_10",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "regular18_inactive_phase_11",
+        "case": "regular18_inactive",
+        "operation": "installed_regular18_inactive_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "small18_active",
+        "case": "small18_active",
+        "operation": "installed_small18_active_pixels",
+        "phase": 0
+      },
+      {
+        "id": "small18_active_phase_1",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "small18_active_phase_2",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "small18_active_phase_3",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "small18_active_phase_4",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "small18_active_phase_5",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "small18_active_phase_6",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "small18_active_phase_7",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "small18_active_phase_8",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "small18_active_phase_9",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "small18_active_phase_10",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "small18_active_phase_11",
+        "case": "small18_active",
+        "operation": "installed_small18_active_phase_11_pixels",
+        "phase": 11
+      },
+      {
+        "id": "small18_inactive",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_pixels",
+        "phase": 0
+      },
+      {
+        "id": "small18_inactive_phase_1",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_1_pixels",
+        "phase": 1
+      },
+      {
+        "id": "small18_inactive_phase_2",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_2_pixels",
+        "phase": 2
+      },
+      {
+        "id": "small18_inactive_phase_3",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_3_pixels",
+        "phase": 3
+      },
+      {
+        "id": "small18_inactive_phase_4",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_4_pixels",
+        "phase": 4
+      },
+      {
+        "id": "small18_inactive_phase_5",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_5_pixels",
+        "phase": 5
+      },
+      {
+        "id": "small18_inactive_phase_6",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_6_pixels",
+        "phase": 6
+      },
+      {
+        "id": "small18_inactive_phase_7",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_7_pixels",
+        "phase": 7
+      },
+      {
+        "id": "small18_inactive_phase_8",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_8_pixels",
+        "phase": 8
+      },
+      {
+        "id": "small18_inactive_phase_9",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_9_pixels",
+        "phase": 9
+      },
+      {
+        "id": "small18_inactive_phase_10",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_10_pixels",
+        "phase": 10
+      },
+      {
+        "id": "small18_inactive_phase_11",
+        "case": "small18_inactive",
+        "operation": "installed_small18_inactive_phase_11_pixels",
+        "phase": 11
+      }
+    ],
+    "spinning": true
+  },
+  "cases": [
+    {
+      "id": "regular_active",
+      "name": "spinner-regular_active",
+      "cell_size": [
+        32,
+        32
+      ],
+      "reference": {
+        "width": 32,
+        "height": 32,
+        "size": 0,
+        "active": true,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              64,
+              548,
+              32,
+              32
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              114,
+              548,
+              32,
+              32
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              164,
+              548,
+              32,
+              32
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              214,
+              548,
+              32,
+              32
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              264,
+              548,
+              32,
+              32
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              314,
+              548,
+              32,
+              32
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              364,
+              548,
+              32,
+              32
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              414,
+              548,
+              32,
+              32
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              464,
+              548,
+              32,
+              32
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              514,
+              548,
+              32,
+              32
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              564,
+              548,
+              32,
+              32
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              614,
+              548,
+              32,
+              32
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+        "crop": [
+          64,
+          548,
+          32,
+          32
+        ],
+        "sha256": "70799005dafe5fa130b38c864e81b24627fdd16aaa4e96833ba2953ab1bd5bef",
+        "backdrop_sha256": "1a7493ff2f2bde5f78405d46eb01abfeaea9b0a95fa5b6cec211b05faa0cf1d3",
+        "regular_active_0_sha256": "b953dfa5ac1fca107297f3922dbd3a28a10ff44319a66201b6d274a0a4bb8beb",
+        "regular_active_1_sha256": "00f6c54f85423a9a896bcc2bba801bd00aed112817b69b7c1ec6d9e7ddda89f7",
+        "regular_active_2_sha256": "62e880cd50b18bfec4f3248b454d435a4c6e76fa6cd15a092c0ededc26ebe054",
+        "regular_active_3_sha256": "8094e94f42dee94022d06f95a25f9464ade0d0857fdc92be1d5f8c1e56780bc8",
+        "regular_active_4_sha256": "67f98c8873a9592fd054054c819da63e3b8ba184d7f8540ca2a149e14b860325",
+        "regular_active_5_sha256": "13f07eb0ec866447a44b794fd79f12ea45537ea0aadd4334cd15085b729eb604",
+        "regular_active_6_sha256": "3530117522f0fbf6a4caa6f8acbaf575a601f05fd341ac85f9a0a7e876e2145f",
+        "regular_active_7_sha256": "bd06a0b5b36661de4151514b5ffa0ca3f48930abb6e8599257f0c385f884a78c",
+        "regular_active_8_sha256": "1913a6920eef590c5f8f76ae45dcb03d0ee168f58361e9ef88ccefdd390998c1",
+        "regular_active_9_sha256": "6f912761f2a125a3feee9384f6e81b401354407188fabcad34626ba30162a811",
+        "regular_active_10_sha256": "11786e53116e6f3ff63daa99fc80db3f42a81c1900af9621268444ed25f98821",
+        "regular_active_11_sha256": "f4455896cfe7bd220e182950da438ff3d33ebf6ae8594bc81ee88ce57aaa451e",
+        "phase_0_sha256": "70799005dafe5fa130b38c864e81b24627fdd16aaa4e96833ba2953ab1bd5bef",
+        "phase_1_sha256": "6cbbf36c3757a1fd8bcebcdf1fd4e12481dbb79e533f3906374de3d048054430",
+        "phase_2_sha256": "57ac92d8d7e0bd5a62ec161f0acaf135a62636ad7671142e102dd341cdfebc01",
+        "phase_3_sha256": "ee4caa3327f9c2267b3a398c36f715bff61139ae371c8c5efcd24e8418b5bbad",
+        "phase_4_sha256": "fa627dc67779936b3c7583acbd8a5a08e24e17bf8b3581ea9acbc996e729fa57",
+        "phase_5_sha256": "f08824ded57266b6f403a24ec9a1f9915d05b3235e3e8bb9aa3c7193d65b1f1a",
+        "phase_6_sha256": "367663b12d93d7d58fb52d29911c2697128d939bb85ed313091e8d123706391a",
+        "phase_7_sha256": "f97c9c6505d304b014687eade3763e4ac88c820ebd31300db86f917cf39480db",
+        "phase_8_sha256": "4d52f9c39a24c81b5f544e5f63d16e4e61993209581c79d16adf48eee40c8022",
+        "phase_9_sha256": "801ad293fc48aa020710d29d4a2361cfa4e632065e5370534c6adec446c5b472",
+        "phase_10_sha256": "97dd891e9d7bd2e260bca1988f922ddb218dd3bed67938361d7f1c2a8ad240b5",
+        "phase_11_sha256": "a9a368dc3e395782f7ab7d51c8332b0839afc8965063f23d46b181f5e0cb5202"
+      },
+      "materials": {
+        "regular_active_0": {
+          "resource": 392,
+          "frame": 0
+        },
+        "regular_active_1": {
+          "resource": 392,
+          "frame": 1
+        },
+        "regular_active_2": {
+          "resource": 392,
+          "frame": 2
+        },
+        "regular_active_3": {
+          "resource": 392,
+          "frame": 3
+        },
+        "regular_active_4": {
+          "resource": 392,
+          "frame": 4
+        },
+        "regular_active_5": {
+          "resource": 392,
+          "frame": 5
+        },
+        "regular_active_6": {
+          "resource": 392,
+          "frame": 6
+        },
+        "regular_active_7": {
+          "resource": 392,
+          "frame": 7
+        },
+        "regular_active_8": {
+          "resource": 392,
+          "frame": 8
+        },
+        "regular_active_9": {
+          "resource": 392,
+          "frame": 9
+        },
+        "regular_active_10": {
+          "resource": 392,
+          "frame": 10
+        },
+        "regular_active_11": {
+          "resource": 392,
+          "frame": 11
+        }
+      },
+      "layers": [
+        {
+          "profile": "regular_active_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 32,
+          "cap_widths": [
+            0,
+            32,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "regular_active_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_active_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "70799005dafe5fa130b38c864e81b24627fdd16aaa4e96833ba2953ab1bd5bef",
+        "125": "0e4154bb7ad2fb5dbce4a5f7e615cadecacb8bb6dc7d0f38adf00e91b7a3e6a9",
+        "150": "8953131a6389f12f284b51f0031bdceaf0c95ea7be31b09a68e43abe9fb970d1",
+        "175": "2596f4685e77bb8632455f7318c0a6abaa6c2b6bda51ec670b8c7ff8f17bea1d",
+        "200": "60606024f8857298912c1776cfae7e1060f4201af1f6fa21efa6989a25fab979"
+      },
+      "expected_animation_sha256": {
+        "100": "6a009c80c2281ed80438c138ade3998e558b41ed4d4ecf40e47cd50e7e12a56d",
+        "125": "aa687ae8fa3b2dce379f9efa4d99f5413b6860df426b0a944288256543e4c596",
+        "150": "c025221fad5877f835987cc68fd6f22a5f710cf781c18ec7204c94f5f7de5f67",
+        "175": "41b9b5bbbc1cc820dc97391bfce3182760feee6d2c4b5bc7974cc0f6d73d61ab",
+        "200": "d9d8e914ff67e869f9ceb7abade453f1d649f14aac91aa71ccff5ffde933ae7c"
+      }
+    },
+    {
+      "id": "regular_inactive",
+      "name": "spinner-regular_inactive",
+      "cell_size": [
+        32,
+        32
+      ],
+      "reference": {
+        "width": 32,
+        "height": 32,
+        "size": 0,
+        "active": false,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              64,
+              548,
+              32,
+              32
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              114,
+              548,
+              32,
+              32
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              164,
+              548,
+              32,
+              32
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              214,
+              548,
+              32,
+              32
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              264,
+              548,
+              32,
+              32
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              314,
+              548,
+              32,
+              32
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              364,
+              548,
+              32,
+              32
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              414,
+              548,
+              32,
+              32
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              464,
+              548,
+              32,
+              32
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              514,
+              548,
+              32,
+              32
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              564,
+              548,
+              32,
+              32
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              614,
+              548,
+              32,
+              32
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+        "crop": [
+          64,
+          548,
+          32,
+          32
+        ],
+        "sha256": "a0e944aecebb0a830961f6725513cfa56a4501e7613e8f9828fc4c3362133a49",
+        "backdrop_sha256": "1a7493ff2f2bde5f78405d46eb01abfeaea9b0a95fa5b6cec211b05faa0cf1d3",
+        "regular_inactive_0_sha256": "d2aede6a71a4fa0c7679046a4d1687192680eaa7f4af9d989e1af910cf38c14c",
+        "regular_inactive_1_sha256": "1ec69b3499d7a37651d3c60de0028fc4898257dfb8b8a5747d82bcc2928e2a4f",
+        "regular_inactive_2_sha256": "596569c79646cc18258cade52122767e332ebaddd729edec441b0ca1204ed509",
+        "regular_inactive_3_sha256": "9410b3f843e53b72e56f6f560df1a0b3258137aae0aa3316c3dfecfdb82eeee0",
+        "regular_inactive_4_sha256": "644be2366c0851ac911fe597cd1faeb52ad9735ef5c18a6741bfb1c99ae9bfb4",
+        "regular_inactive_5_sha256": "d62f143092d5138a08c902e977d6891c3f04d18601ed21bd260335735058eee7",
+        "regular_inactive_6_sha256": "40fd1c5c146a68851d93c8dfe56686b5013e95a84e3f0cd7bdd2aa8358834800",
+        "regular_inactive_7_sha256": "285325e16f33adf84641ff8b5d40ee68ee64ff18dfe6f012455d8282808420cd",
+        "regular_inactive_8_sha256": "edeac2f39b16c970ac1a1be9818005cceaa995ecae94b8a583c2c03afc35cbfa",
+        "regular_inactive_9_sha256": "74aac0ba0118c4a781f7df9c653110d463f0ce550aa65cadf5f8432748f4bc62",
+        "regular_inactive_10_sha256": "dd1428a7143a6536f23a88f8328c19b5f6bcbeb716e47bfd608cba6f1b9fd2bc",
+        "regular_inactive_11_sha256": "8082a5e025782cd5ead7ea1e382ad0f587cde0d4aa7ac30e0882fb4f954e4c06",
+        "phase_0_sha256": "a0e944aecebb0a830961f6725513cfa56a4501e7613e8f9828fc4c3362133a49",
+        "phase_1_sha256": "c8c0d25479bfe47b1230999f4ee3fa338877952230b36e2bc3ff2313e12c56c0",
+        "phase_2_sha256": "5abc3b7a630f14afc7c2c7bcdfcdf82d4b258c5fe35f33e36fe7d52fa0fdb2ac",
+        "phase_3_sha256": "458a0d899e83e2d4de2aa2366aeed1e728e5dfbcfdf1cc6e30bfb4f8679f4bd7",
+        "phase_4_sha256": "9494840f40b330dad22232a2d0b470eb6e808aa1b348a8baa9f7911ab830bcb2",
+        "phase_5_sha256": "6b300ac8ca6c24727100579c70911d8287fdb633a862ab124fc3c372d5cf03a9",
+        "phase_6_sha256": "978f281c35243ef2d143fe9220bde6b62acd4e4ada1aac49e1ba90f84fb3da16",
+        "phase_7_sha256": "f2d6bfd5fabad4981b86a301a280af7b81399f0077126d6277a58263fe7e011d",
+        "phase_8_sha256": "cee38c3363406ceb951667bf3203c90b646a764deac4ceb635d953361322dfa4",
+        "phase_9_sha256": "8fd52c0d8b2a5cbbc1a47fac81043d71fa3092da8611b4198fecdee954e2dd32",
+        "phase_10_sha256": "4c1e0da9b239a80897014fd4e504a7c200f6b12a30997753ea6a9cd91047eb1b",
+        "phase_11_sha256": "d31507f576a90dabbcf113c2a4a7379b01e644337d73152cd2e7de0c79771e53"
+      },
+      "materials": {
+        "regular_inactive_0": {
+          "resource": 392,
+          "frame": 12
+        },
+        "regular_inactive_1": {
+          "resource": 392,
+          "frame": 13
+        },
+        "regular_inactive_2": {
+          "resource": 392,
+          "frame": 14
+        },
+        "regular_inactive_3": {
+          "resource": 392,
+          "frame": 15
+        },
+        "regular_inactive_4": {
+          "resource": 392,
+          "frame": 16
+        },
+        "regular_inactive_5": {
+          "resource": 392,
+          "frame": 17
+        },
+        "regular_inactive_6": {
+          "resource": 392,
+          "frame": 18
+        },
+        "regular_inactive_7": {
+          "resource": 392,
+          "frame": 19
+        },
+        "regular_inactive_8": {
+          "resource": 392,
+          "frame": 20
+        },
+        "regular_inactive_9": {
+          "resource": 392,
+          "frame": 21
+        },
+        "regular_inactive_10": {
+          "resource": 392,
+          "frame": 22
+        },
+        "regular_inactive_11": {
+          "resource": 392,
+          "frame": 23
+        }
+      },
+      "layers": [
+        {
+          "profile": "regular_inactive_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 32,
+          "cap_widths": [
+            0,
+            32,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "regular_inactive_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular_inactive_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 32,
+            "cap_widths": [
+              0,
+              32,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "a0e944aecebb0a830961f6725513cfa56a4501e7613e8f9828fc4c3362133a49",
+        "125": "9f34af843343198c01e12c5f2f54d7184f27e9df0153c3f93822e716f2650c8b",
+        "150": "02a373e04b385a9056f728d7403ff7becf1d94d783a2be17e9fe98825efed9fd",
+        "175": "0d0eac0d7e7c43af3e5b29d6579f8f2c3e684ba1146466109849ebca121b2445",
+        "200": "ffba972bc6199692027607abab020ae7fe725bee16c491ba39daa61850bea62b"
+      },
+      "expected_animation_sha256": {
+        "100": "d3723673dbef167e650e67db29f8535ba9396ec97bfc4142e7d74d146b3a4b50",
+        "125": "549ae7300bb689d6d5698af7a50398f9d3570e50b766499b05edc88d1e40e496",
+        "150": "41e352d0c12742a3d21a32089fdec9b5654c8941fa17fe0c2055ccc0c7cf67fa",
+        "175": "6a1ba5f19c3c71e82f143a19dd119b4baf6c8cf1617303e04af2da961ef4c1b3",
+        "200": "8434574f7d38711448fba8239827e3331eccc0502bb511f4d87a3defdc81d9fb"
+      }
+    },
+    {
+      "id": "small_active",
+      "name": "spinner-small_active",
+      "cell_size": [
+        16,
+        16
+      ],
+      "reference": {
+        "width": 16,
+        "height": 16,
+        "size": 1,
+        "active": true,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              64,
+              598,
+              16,
+              16
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              114,
+              598,
+              16,
+              16
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              164,
+              598,
+              16,
+              16
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              214,
+              598,
+              16,
+              16
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              264,
+              598,
+              16,
+              16
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              314,
+              598,
+              16,
+              16
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              364,
+              598,
+              16,
+              16
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              414,
+              598,
+              16,
+              16
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              464,
+              598,
+              16,
+              16
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              514,
+              598,
+              16,
+              16
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              564,
+              598,
+              16,
+              16
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              614,
+              598,
+              16,
+              16
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+        "crop": [
+          64,
+          598,
+          16,
+          16
+        ],
+        "sha256": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "backdrop_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+        "small_active_0_sha256": "7adb512eb921c2f97f9f698de959aa52ba339774926dadd40dc09a83e07a77f4",
+        "small_active_1_sha256": "62439a61d9cdb98a47d778a8870cd37fb0737153a3f5c910c5cb4e9416c2c57a",
+        "small_active_2_sha256": "34a4dd1d83ff6d2225d39c701738913faef83bface2de62d42bc573671698408",
+        "small_active_3_sha256": "3ededbdaf495fce4903db4beed68351b115c54fdc46ebe4006e72de44391b5fb",
+        "small_active_4_sha256": "c9b4793aa48c0df6631995fec7b55c83ba66bc3613eb4c4fe61244731bdf6eda",
+        "small_active_5_sha256": "8f5df8b55c704027c363ed030ab11c1c1062b205d4ab162b63b5892688974386",
+        "small_active_6_sha256": "c89a7a5d0b1e9475ed2136eb79e49e7ce17a72d55331bb6feacea3d77e97ed24",
+        "small_active_7_sha256": "ed9c2dd1233fd2bdef226e2e6c41fa81c7630da1addef86b0d3af20287d0b593",
+        "small_active_8_sha256": "5de07f45f62f9af2b8096c64e9e106f30fbbb096627ac0a4ce4a27a728b4a229",
+        "small_active_9_sha256": "65c1ef1301e99629524da957b167890b6672fa5ad736f939f0739cb745398060",
+        "small_active_10_sha256": "91c5c087fec844d3be31352cc5930973d876cf34bedf936d65edaa3fab8b8253",
+        "small_active_11_sha256": "18c07b33c2ba351017ae9363cc7fa48fbad6e4a3d9c0fbad516e574c2f8229c9",
+        "phase_0_sha256": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "phase_1_sha256": "f8a315f495249cb6a8688da790206a78a823e7294bf39d3296e7173cc792bb43",
+        "phase_2_sha256": "8c941b24a9b8df7cd7bc4a1c093ebfa66191842c2fefd0426711fa92a31cc438",
+        "phase_3_sha256": "b011d569318cddce5341b73b8a14bc7bd61884f78ec22d82675f1969e83b75f8",
+        "phase_4_sha256": "661c4f9af481c410a118873d4fb6e476c40b42090ea289cfd0305149e3b1f09e",
+        "phase_5_sha256": "18db93c4d395b50cec8276c5a9213e51ef3629fa901221a732ecca31f499b1bf",
+        "phase_6_sha256": "9c1408872c59549efcf00626ece0a2dfe2aacc01f0f680442973620049d3b5d8",
+        "phase_7_sha256": "406f5e4481a6df2380762df6d3db18bfcb2be2c7a7b93040727dacd0eae11ea7",
+        "phase_8_sha256": "65fa71d7056a698f84338cc2c02c91fc79e47a2c51448de8692dead55db2fa30",
+        "phase_9_sha256": "5f107989f1679d6bb667c03bd027a30c7849da2139101437ad780599ff38d661",
+        "phase_10_sha256": "9da7b748a5a3541ed80ba4d4980ef3310fdeeaada756944d7ccd978a61beb59d",
+        "phase_11_sha256": "1f2e5073b32115c963f12c8f7b251974a5ef5bddf3b40d6da398db6c13ee3f3d"
+      },
+      "materials": {
+        "small_active_0": {
+          "resource": 390,
+          "frame": 0
+        },
+        "small_active_1": {
+          "resource": 390,
+          "frame": 1
+        },
+        "small_active_2": {
+          "resource": 390,
+          "frame": 2
+        },
+        "small_active_3": {
+          "resource": 390,
+          "frame": 3
+        },
+        "small_active_4": {
+          "resource": 390,
+          "frame": 4
+        },
+        "small_active_5": {
+          "resource": 390,
+          "frame": 5
+        },
+        "small_active_6": {
+          "resource": 390,
+          "frame": 6
+        },
+        "small_active_7": {
+          "resource": 390,
+          "frame": 7
+        },
+        "small_active_8": {
+          "resource": 390,
+          "frame": 8
+        },
+        "small_active_9": {
+          "resource": 390,
+          "frame": 9
+        },
+        "small_active_10": {
+          "resource": 390,
+          "frame": 10
+        },
+        "small_active_11": {
+          "resource": 390,
+          "frame": 11
+        }
+      },
+      "layers": [
+        {
+          "profile": "small_active_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 16,
+          "cap_widths": [
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small_active_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "125": "e66865389c2ed7621d2050af725d01cb1d05f13aa804a63f4b70321300c7443d",
+        "150": "9b84892911c8cd144eaa0ae936e844465fd479a7afdd17ec0016195fd1defc9f",
+        "175": "f31512e587e6376791c26cf95301b06f2b9d3eb73175ac789686d5eebf436753",
+        "200": "1ea660669eb4487272db471b6c9673581cba43b02adfff35e798224e0e6ae612"
+      },
+      "expected_animation_sha256": {
+        "100": "0762657ce5b4295962e5a9a9ae8f75aa8c462fd96e470c6684f94ff8f5922ae8",
+        "125": "1d46869d3e1d5bd62c4d3c461e4150504441c2db8f72f1ddbd4e8f59cad5d6a4",
+        "150": "679111b6e8b8fe2ecb74811f9149965cfb0f9cfdb9dfdf12c5961074e2befe97",
+        "175": "7d295971d5d14b4d336b078bdbaf1adedf4e3c70e1dd3d3c9aea02623fd1b869",
+        "200": "f1401828c8158cd6d9b609e2f980b20afdb34e4608c089cf982920734cd6e491"
+      }
+    },
+    {
+      "id": "small_inactive",
+      "name": "spinner-small_inactive",
+      "cell_size": [
+        16,
+        16
+      ],
+      "reference": {
+        "width": 16,
+        "height": 16,
+        "size": 1,
+        "active": false,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              64,
+              598,
+              16,
+              16
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              114,
+              598,
+              16,
+              16
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              164,
+              598,
+              16,
+              16
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              214,
+              598,
+              16,
+              16
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              264,
+              598,
+              16,
+              16
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              314,
+              598,
+              16,
+              16
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              364,
+              598,
+              16,
+              16
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              414,
+              598,
+              16,
+              16
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              464,
+              598,
+              16,
+              16
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              514,
+              598,
+              16,
+              16
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              564,
+              598,
+              16,
+              16
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              614,
+              598,
+              16,
+              16
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+        "crop": [
+          64,
+          598,
+          16,
+          16
+        ],
+        "sha256": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "backdrop_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+        "small_inactive_0_sha256": "0734695dfbd2fb4c01967d1db9112ab87ccaa5bd2dbae5c19e6c50ea24437d85",
+        "small_inactive_1_sha256": "6a6e86ed27c6593c60c3b7c9e266f9547ef3d4627c8cdb432bee08b36437e885",
+        "small_inactive_2_sha256": "8788bf73bdbd35d5419ff9414ab87c031e4906017cf679ad0a564e3ea5b6fc2e",
+        "small_inactive_3_sha256": "ffd3254284b0e4ebf86db7c6355764eea19402b74d5e554cc53fe7178aed7557",
+        "small_inactive_4_sha256": "53486d99372b9f9da2a542145acf38ec810410b0f6d37e66dadc3a630b8a8387",
+        "small_inactive_5_sha256": "da92107a3e5690863eca20ca06be6902ec2882b8f256bfd575111cdd3a1f50c5",
+        "small_inactive_6_sha256": "02e3ce22d508ebc27b367fa55c04c85c1883c519901c0d6acff6062307998aeb",
+        "small_inactive_7_sha256": "e5a751592e336fe20fd6074a3ed37409033ad096e2b06f875b33ebaa296c8f27",
+        "small_inactive_8_sha256": "747a96a1273fb7a51e9abd75ade6947b2a675e90aa7a3852bcdb192c9f5ee360",
+        "small_inactive_9_sha256": "f409f145c65695d300e53ef4c396960408b82a04202d418d29cdee232d1f8173",
+        "small_inactive_10_sha256": "2da535209730fb62619da2e4c27561d32ddb1b5e8f0feed320d532687e174f3c",
+        "small_inactive_11_sha256": "9e392d51c8be64dd532e5d18051f7bc9e7b7e526307210b258b059fdc097535e",
+        "phase_0_sha256": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "phase_1_sha256": "ec4439d18121ae554cc6ed9df0e6ab1ce0b6883a567b06b67b7f4a0aeff2c52f",
+        "phase_2_sha256": "a554ff9b552566667fca4cb0899e0001582440414f5dfcaac464da460c65b3c9",
+        "phase_3_sha256": "6a3452234d51d52764523dbafe831cce61d0322898de206d36c8d976840c2723",
+        "phase_4_sha256": "eb87c958ffefe403bbbd565847a7f6fc93e645b1bc49995d09e067a67cc72fa0",
+        "phase_5_sha256": "08e89e4d3238881e132ba9ece43f9ba6614f1c98b3d46e6edf6d8a9c248cbc5c",
+        "phase_6_sha256": "6dabacd64767c0703aef7e51648db2249a5ff40edc71121f3edae9bda84445bb",
+        "phase_7_sha256": "c236d0a7f447f3521171ba49bcc345e7bd1226bcefbd9e66e3585bb2a0edf2e8",
+        "phase_8_sha256": "d65303b6898afea2c34e365fdff1db3306539c53a81d55690f648892c1a49252",
+        "phase_9_sha256": "b6da602976e05f3494153386cde07ba4be2874385401839fa3bb1d6a82743600",
+        "phase_10_sha256": "0353780b304ed829b06aa18a514f415d555dd0d3315e122a7241ebcea6d02725",
+        "phase_11_sha256": "1f50d5a24b09bfcf7ed4d213d9ddb8087bfbe5e2e0351c072cffc18d73cc552b"
+      },
+      "materials": {
+        "small_inactive_0": {
+          "resource": 390,
+          "frame": 12
+        },
+        "small_inactive_1": {
+          "resource": 390,
+          "frame": 13
+        },
+        "small_inactive_2": {
+          "resource": 390,
+          "frame": 14
+        },
+        "small_inactive_3": {
+          "resource": 390,
+          "frame": 15
+        },
+        "small_inactive_4": {
+          "resource": 390,
+          "frame": 16
+        },
+        "small_inactive_5": {
+          "resource": 390,
+          "frame": 17
+        },
+        "small_inactive_6": {
+          "resource": 390,
+          "frame": 18
+        },
+        "small_inactive_7": {
+          "resource": 390,
+          "frame": 19
+        },
+        "small_inactive_8": {
+          "resource": 390,
+          "frame": 20
+        },
+        "small_inactive_9": {
+          "resource": 390,
+          "frame": 21
+        },
+        "small_inactive_10": {
+          "resource": 390,
+          "frame": 22
+        },
+        "small_inactive_11": {
+          "resource": 390,
+          "frame": 23
+        }
+      },
+      "layers": [
+        {
+          "profile": "small_inactive_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 16,
+          "cap_widths": [
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small_inactive_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "125": "cb9ae2f1fddfff3ec67ac8776de6c67f53d8caeaefee1e6e68cd79ff9c8f82e8",
+        "150": "f32998be89777d7ac45349c598625c359c47580081148dd3ba039727e1028687",
+        "175": "1bfe6511fe448a5c7a026a93497d49923bc02c4f74ab8d8104b02276303680ea",
+        "200": "522f4e542d85dc5c9e4a233ecf5f37c38c65ef648a3d8193ef0dd1c61e38f038"
+      },
+      "expected_animation_sha256": {
+        "100": "0a6f142a65d1c9fee5e6bceb61247c50f3e8d152e73e85e499360c2451afb6a7",
+        "125": "391866f6e5f51afbd5acfc3218a653ede7b039d3bcae34b14137629a6df72365",
+        "150": "1f6636be7d647c63c18e42a80bf2950f92ca6054cfa19e76d13eb321c2eb3eb9",
+        "175": "cbf8e097890c5c66b6676c7a7acb349567109f9806192b4c348e7a67034bf7e1",
+        "200": "2e417d6f4756a7e7efe6d4446955953ab0e4b5731557652938c3ea38705ca590"
+      }
+    },
+    {
+      "id": "mini_active",
+      "name": "spinner-mini_active",
+      "cell_size": [
+        16,
+        16
+      ],
+      "reference": {
+        "width": 16,
+        "height": 16,
+        "size": 2,
+        "active": true,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              64,
+              598,
+              16,
+              16
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              114,
+              598,
+              16,
+              16
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              164,
+              598,
+              16,
+              16
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              214,
+              598,
+              16,
+              16
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              264,
+              598,
+              16,
+              16
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              314,
+              598,
+              16,
+              16
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              364,
+              598,
+              16,
+              16
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              414,
+              598,
+              16,
+              16
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              464,
+              598,
+              16,
+              16
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              514,
+              598,
+              16,
+              16
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              564,
+              598,
+              16,
+              16
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              614,
+              598,
+              16,
+              16
+            ]
+          }
+        },
+        "sha256": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "backdrop_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+        "small_active_0_sha256": "7adb512eb921c2f97f9f698de959aa52ba339774926dadd40dc09a83e07a77f4",
+        "small_active_1_sha256": "62439a61d9cdb98a47d778a8870cd37fb0737153a3f5c910c5cb4e9416c2c57a",
+        "small_active_2_sha256": "34a4dd1d83ff6d2225d39c701738913faef83bface2de62d42bc573671698408",
+        "small_active_3_sha256": "3ededbdaf495fce4903db4beed68351b115c54fdc46ebe4006e72de44391b5fb",
+        "small_active_4_sha256": "c9b4793aa48c0df6631995fec7b55c83ba66bc3613eb4c4fe61244731bdf6eda",
+        "small_active_5_sha256": "8f5df8b55c704027c363ed030ab11c1c1062b205d4ab162b63b5892688974386",
+        "small_active_6_sha256": "c89a7a5d0b1e9475ed2136eb79e49e7ce17a72d55331bb6feacea3d77e97ed24",
+        "small_active_7_sha256": "ed9c2dd1233fd2bdef226e2e6c41fa81c7630da1addef86b0d3af20287d0b593",
+        "small_active_8_sha256": "5de07f45f62f9af2b8096c64e9e106f30fbbb096627ac0a4ce4a27a728b4a229",
+        "small_active_9_sha256": "65c1ef1301e99629524da957b167890b6672fa5ad736f939f0739cb745398060",
+        "small_active_10_sha256": "91c5c087fec844d3be31352cc5930973d876cf34bedf936d65edaa3fab8b8253",
+        "small_active_11_sha256": "18c07b33c2ba351017ae9363cc7fa48fbad6e4a3d9c0fbad516e574c2f8229c9",
+        "phase_0_sha256": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "phase_1_sha256": "f8a315f495249cb6a8688da790206a78a823e7294bf39d3296e7173cc792bb43",
+        "phase_2_sha256": "8c941b24a9b8df7cd7bc4a1c093ebfa66191842c2fefd0426711fa92a31cc438",
+        "phase_3_sha256": "b011d569318cddce5341b73b8a14bc7bd61884f78ec22d82675f1969e83b75f8",
+        "phase_4_sha256": "661c4f9af481c410a118873d4fb6e476c40b42090ea289cfd0305149e3b1f09e",
+        "phase_5_sha256": "18db93c4d395b50cec8276c5a9213e51ef3629fa901221a732ecca31f499b1bf",
+        "phase_6_sha256": "9c1408872c59549efcf00626ece0a2dfe2aacc01f0f680442973620049d3b5d8",
+        "phase_7_sha256": "406f5e4481a6df2380762df6d3db18bfcb2be2c7a7b93040727dacd0eae11ea7",
+        "phase_8_sha256": "65fa71d7056a698f84338cc2c02c91fc79e47a2c51448de8692dead55db2fa30",
+        "phase_9_sha256": "5f107989f1679d6bb667c03bd027a30c7849da2139101437ad780599ff38d661",
+        "phase_10_sha256": "9da7b748a5a3541ed80ba4d4980ef3310fdeeaada756944d7ccd978a61beb59d",
+        "phase_11_sha256": "1f2e5073b32115c963f12c8f7b251974a5ef5bddf3b40d6da398db6c13ee3f3d",
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+        "crop": [
+          64,
+          598,
+          16,
+          16
+        ]
+      },
+      "materials": {
+        "small_active_0": {
+          "resource": 390,
+          "frame": 0
+        },
+        "small_active_1": {
+          "resource": 390,
+          "frame": 1
+        },
+        "small_active_2": {
+          "resource": 390,
+          "frame": 2
+        },
+        "small_active_3": {
+          "resource": 390,
+          "frame": 3
+        },
+        "small_active_4": {
+          "resource": 390,
+          "frame": 4
+        },
+        "small_active_5": {
+          "resource": 390,
+          "frame": 5
+        },
+        "small_active_6": {
+          "resource": 390,
+          "frame": 6
+        },
+        "small_active_7": {
+          "resource": 390,
+          "frame": 7
+        },
+        "small_active_8": {
+          "resource": 390,
+          "frame": 8
+        },
+        "small_active_9": {
+          "resource": 390,
+          "frame": 9
+        },
+        "small_active_10": {
+          "resource": 390,
+          "frame": 10
+        },
+        "small_active_11": {
+          "resource": 390,
+          "frame": 11
+        }
+      },
+      "layers": [
+        {
+          "profile": "small_active_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 16,
+          "cap_widths": [
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small_active_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_active_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "f8967ba3d11de1820d8a7e06f843059f13d82ec6c0f0164f75aed6916b85c625",
+        "125": "e66865389c2ed7621d2050af725d01cb1d05f13aa804a63f4b70321300c7443d",
+        "150": "9b84892911c8cd144eaa0ae936e844465fd479a7afdd17ec0016195fd1defc9f",
+        "175": "f31512e587e6376791c26cf95301b06f2b9d3eb73175ac789686d5eebf436753",
+        "200": "1ea660669eb4487272db471b6c9673581cba43b02adfff35e798224e0e6ae612"
+      },
+      "expected_animation_sha256": {
+        "100": "0762657ce5b4295962e5a9a9ae8f75aa8c462fd96e470c6684f94ff8f5922ae8",
+        "125": "1d46869d3e1d5bd62c4d3c461e4150504441c2db8f72f1ddbd4e8f59cad5d6a4",
+        "150": "679111b6e8b8fe2ecb74811f9149965cfb0f9cfdb9dfdf12c5961074e2befe97",
+        "175": "7d295971d5d14b4d336b078bdbaf1adedf4e3c70e1dd3d3c9aea02623fd1b869",
+        "200": "f1401828c8158cd6d9b609e2f980b20afdb34e4608c089cf982920734cd6e491"
+      }
+    },
+    {
+      "id": "mini_inactive",
+      "name": "spinner-mini_inactive",
+      "cell_size": [
+        16,
+        16
+      ],
+      "reference": {
+        "width": 16,
+        "height": 16,
+        "size": 2,
+        "active": false,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              64,
+              598,
+              16,
+              16
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              114,
+              598,
+              16,
+              16
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              164,
+              598,
+              16,
+              16
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              214,
+              598,
+              16,
+              16
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              264,
+              598,
+              16,
+              16
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              314,
+              598,
+              16,
+              16
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              364,
+              598,
+              16,
+              16
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              414,
+              598,
+              16,
+              16
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              464,
+              598,
+              16,
+              16
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              514,
+              598,
+              16,
+              16
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              564,
+              598,
+              16,
+              16
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              614,
+              598,
+              16,
+              16
+            ]
+          }
+        },
+        "sha256": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "backdrop_sha256": "069af124b2f3cf012a5020a5fbb99a474031f732f11b3429aac3f1e6beb13aab",
+        "small_inactive_0_sha256": "0734695dfbd2fb4c01967d1db9112ab87ccaa5bd2dbae5c19e6c50ea24437d85",
+        "small_inactive_1_sha256": "6a6e86ed27c6593c60c3b7c9e266f9547ef3d4627c8cdb432bee08b36437e885",
+        "small_inactive_2_sha256": "8788bf73bdbd35d5419ff9414ab87c031e4906017cf679ad0a564e3ea5b6fc2e",
+        "small_inactive_3_sha256": "ffd3254284b0e4ebf86db7c6355764eea19402b74d5e554cc53fe7178aed7557",
+        "small_inactive_4_sha256": "53486d99372b9f9da2a542145acf38ec810410b0f6d37e66dadc3a630b8a8387",
+        "small_inactive_5_sha256": "da92107a3e5690863eca20ca06be6902ec2882b8f256bfd575111cdd3a1f50c5",
+        "small_inactive_6_sha256": "02e3ce22d508ebc27b367fa55c04c85c1883c519901c0d6acff6062307998aeb",
+        "small_inactive_7_sha256": "e5a751592e336fe20fd6074a3ed37409033ad096e2b06f875b33ebaa296c8f27",
+        "small_inactive_8_sha256": "747a96a1273fb7a51e9abd75ade6947b2a675e90aa7a3852bcdb192c9f5ee360",
+        "small_inactive_9_sha256": "f409f145c65695d300e53ef4c396960408b82a04202d418d29cdee232d1f8173",
+        "small_inactive_10_sha256": "2da535209730fb62619da2e4c27561d32ddb1b5e8f0feed320d532687e174f3c",
+        "small_inactive_11_sha256": "9e392d51c8be64dd532e5d18051f7bc9e7b7e526307210b258b059fdc097535e",
+        "phase_0_sha256": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "phase_1_sha256": "ec4439d18121ae554cc6ed9df0e6ab1ce0b6883a567b06b67b7f4a0aeff2c52f",
+        "phase_2_sha256": "a554ff9b552566667fca4cb0899e0001582440414f5dfcaac464da460c65b3c9",
+        "phase_3_sha256": "6a3452234d51d52764523dbafe831cce61d0322898de206d36c8d976840c2723",
+        "phase_4_sha256": "eb87c958ffefe403bbbd565847a7f6fc93e645b1bc49995d09e067a67cc72fa0",
+        "phase_5_sha256": "08e89e4d3238881e132ba9ece43f9ba6614f1c98b3d46e6edf6d8a9c248cbc5c",
+        "phase_6_sha256": "6dabacd64767c0703aef7e51648db2249a5ff40edc71121f3edae9bda84445bb",
+        "phase_7_sha256": "c236d0a7f447f3521171ba49bcc345e7bd1226bcefbd9e66e3585bb2a0edf2e8",
+        "phase_8_sha256": "d65303b6898afea2c34e365fdff1db3306539c53a81d55690f648892c1a49252",
+        "phase_9_sha256": "b6da602976e05f3494153386cde07ba4be2874385401839fa3bb1d6a82743600",
+        "phase_10_sha256": "0353780b304ed829b06aa18a514f415d555dd0d3315e122a7241ebcea6d02725",
+        "phase_11_sha256": "1f50d5a24b09bfcf7ed4d213d9ddb8087bfbe5e2e0351c072cffc18d73cc552b",
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+        "crop": [
+          64,
+          598,
+          16,
+          16
+        ]
+      },
+      "materials": {
+        "small_inactive_0": {
+          "resource": 390,
+          "frame": 12
+        },
+        "small_inactive_1": {
+          "resource": 390,
+          "frame": 13
+        },
+        "small_inactive_2": {
+          "resource": 390,
+          "frame": 14
+        },
+        "small_inactive_3": {
+          "resource": 390,
+          "frame": 15
+        },
+        "small_inactive_4": {
+          "resource": 390,
+          "frame": 16
+        },
+        "small_inactive_5": {
+          "resource": 390,
+          "frame": 17
+        },
+        "small_inactive_6": {
+          "resource": 390,
+          "frame": 18
+        },
+        "small_inactive_7": {
+          "resource": 390,
+          "frame": 19
+        },
+        "small_inactive_8": {
+          "resource": 390,
+          "frame": 20
+        },
+        "small_inactive_9": {
+          "resource": 390,
+          "frame": 21
+        },
+        "small_inactive_10": {
+          "resource": 390,
+          "frame": 22
+        },
+        "small_inactive_11": {
+          "resource": 390,
+          "frame": 23
+        }
+      },
+      "layers": [
+        {
+          "profile": "small_inactive_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 16,
+          "cap_widths": [
+            0,
+            16,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small_inactive_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small_inactive_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 16,
+            "cap_widths": [
+              0,
+              16,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "5d99b616dc13eeea436dd011f89616e26e84e56d5252329037ef7a0dded6944a",
+        "125": "cb9ae2f1fddfff3ec67ac8776de6c67f53d8caeaefee1e6e68cd79ff9c8f82e8",
+        "150": "f32998be89777d7ac45349c598625c359c47580081148dd3ba039727e1028687",
+        "175": "1bfe6511fe448a5c7a026a93497d49923bc02c4f74ab8d8104b02276303680ea",
+        "200": "522f4e542d85dc5c9e4a233ecf5f37c38c65ef648a3d8193ef0dd1c61e38f038"
+      },
+      "expected_animation_sha256": {
+        "100": "0a6f142a65d1c9fee5e6bceb61247c50f3e8d152e73e85e499360c2451afb6a7",
+        "125": "391866f6e5f51afbd5acfc3218a653ede7b039d3bcae34b14137629a6df72365",
+        "150": "1f6636be7d647c63c18e42a80bf2950f92ca6054cfa19e76d13eb321c2eb3eb9",
+        "175": "cbf8e097890c5c66b6676c7a7acb349567109f9806192b4c348e7a67034bf7e1",
+        "200": "2e417d6f4756a7e7efe6d4446955953ab0e4b5731557652938c3ea38705ca590"
+      }
+    },
+    {
+      "id": "regular18_active",
+      "name": "spinner-regular18_active",
+      "cell_size": [
+        18,
+        18
+      ],
+      "reference": {
+        "width": 18,
+        "height": 18,
+        "size": 0,
+        "active": true,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              64,
+              490,
+              18,
+              18
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              114,
+              490,
+              18,
+              18
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              164,
+              490,
+              18,
+              18
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              214,
+              490,
+              18,
+              18
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              264,
+              490,
+              18,
+              18
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              314,
+              490,
+              18,
+              18
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              364,
+              490,
+              18,
+              18
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              414,
+              490,
+              18,
+              18
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              464,
+              490,
+              18,
+              18
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              514,
+              490,
+              18,
+              18
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              564,
+              490,
+              18,
+              18
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              614,
+              490,
+              18,
+              18
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+        "crop": [
+          64,
+          490,
+          18,
+          18
+        ],
+        "sha256": "f93e5ae90bf8665b3a15a5de4c667d147fdce7260a326664984c2247f8b869c1",
+        "backdrop_sha256": "00cc8f66aeb3b1dc57dae14daa349fe7c60bba43d1741a5bb1240c2ddcebaf13",
+        "regular18_active_0_sha256": "bbd45441863837da7ac3aea6b66bec4122af9e5088c964662b61aaa45575a5c2",
+        "regular18_active_1_sha256": "81db971333e096755072643deb50b32f4835894d5fda7d998a6fcdd60a63b22b",
+        "regular18_active_2_sha256": "000b78c9e3b04b889f6a3fe6e68ef1d67c42ebe790c384c69078f1471e53196a",
+        "regular18_active_3_sha256": "1563bad62e46d48fb1890ecb185a85c49337fa4ba2e5935d53e36e5f47a99c4b",
+        "regular18_active_4_sha256": "468a6917f00959b1faeb5caf255157a8521958f0baf014e88b594c7b1bb7ada0",
+        "regular18_active_5_sha256": "43cdcc9519b611e188f718463c51068fb17810895d9aa06e5183876e604ff5e5",
+        "regular18_active_6_sha256": "eef401d250a31ff156b3d7fa58716d5945b41376ff18978f29e85ccf545d0bd9",
+        "regular18_active_7_sha256": "5894ee4748b877229ea0bd9ad717ea7b7cdb7462d073c9cbf4c026073aa50dc8",
+        "regular18_active_8_sha256": "7daa006b11727cefb1e5be70a21ff04704b4093415226ba01e505dee706c28f3",
+        "regular18_active_9_sha256": "2f17e86d1eba596b35b1b6ad6e938901be65f021d3fc7e40546562c7f37d3ecb",
+        "regular18_active_10_sha256": "afe7176e1b05f05c450335a0dec0989731fcc733bb0ec76005e23aaf4a25382b",
+        "regular18_active_11_sha256": "20d61a8cb52829809dee866479158617aa07b786856a86f979808f7fe9091ca4",
+        "phase_0_sha256": "f93e5ae90bf8665b3a15a5de4c667d147fdce7260a326664984c2247f8b869c1",
+        "phase_1_sha256": "e5272381f2c298d53428a14639577cbb00a6a04197b00024e84126596c088485",
+        "phase_2_sha256": "d4652149a0d8de88d533b81548a8694f430ee05f678dde4b43104e38e7604ada",
+        "phase_3_sha256": "d8a5c5999d94e3749483683e90f6269587149b1e7214423550c9d64b42c7c514",
+        "phase_4_sha256": "b0f816d869be9c01d8cae90e548665ff82405c37f658ec62875659e32d67e9da",
+        "phase_5_sha256": "9eeb7e702a029312b107d6d9d711298c88dc859e040121baea418e674e4b61b5",
+        "phase_6_sha256": "ef21d0f2ad8920d4f307df5e6a7f180ece00e4c45f93371848423391af3b8be7",
+        "phase_7_sha256": "5d0a8fa679dbbdde0a509ccd28f2222d7bf06a563ff1f7161aeb1585a5c17698",
+        "phase_8_sha256": "c5dcd3d354094a589a27aacf3c15e0a1f7658e691916d54cbfa1df25966add3b",
+        "phase_9_sha256": "c5324c464178ce83a1427fcc84e5d8a63671e03c2d4da7e1f7615ea9577946aa",
+        "phase_10_sha256": "a76c30a996f049f0f1ac2327749ce86aacb6710fd33bf2fc059937bb357765f5",
+        "phase_11_sha256": "828f753f7018959f697fea6d6526e0038ae6f96ed6c510ed50e963e9eef241a6"
+      },
+      "materials": {
+        "regular18_active_0": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                64,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                64,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_1": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                114,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                114,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_2": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                164,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                164,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_3": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                214,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                214,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_4": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                264,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                264,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_5": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                314,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                314,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_6": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                364,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                364,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_7": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                414,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                414,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_8": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                464,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                464,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_9": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                514,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                514,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_10": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                564,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                564,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_active_11": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                614,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                614,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "regular18_active_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "regular18_active_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_active_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "f93e5ae90bf8665b3a15a5de4c667d147fdce7260a326664984c2247f8b869c1",
+        "125": "6b0d9c9551f11368e94f8f1d50ca18e70ff330d198b5732703142c0e0fed6f38",
+        "150": "77d7ce9c69942c36c368772fea84c5fac10752d4575c17197baa58057398114a",
+        "175": "c2d44b4b0538ef3ea383eed262cebafd1ad7893a77ec9a77da127402e6894ed9",
+        "200": "1d74abc66ec74f6dc10af636d6a071127175bbac31224bc365a7884e01488615"
+      },
+      "expected_animation_sha256": {
+        "100": "e86deb9bde569d42f788205c277edebc567e79bdf287d6ff988a5d7b60010149",
+        "125": "628e199130726eff556c9f5e1e469f0e5593f99c3630b5bcd6ccc632c50792d8",
+        "150": "9e56abed3c29f3ab8ed65b238d0015cdb508a700d1797df10c91bec40404cb0e",
+        "175": "61501a93449da405fcb7e7b0af2f7b2107a0adf8324d1e3870d0fcbacfc0275c",
+        "200": "49b6216baad83e180c6d4717113afcb84ab318460f732b44f9660e1f8bba3724"
+      }
+    },
+    {
+      "id": "regular18_inactive",
+      "name": "spinner-regular18_inactive",
+      "cell_size": [
+        18,
+        18
+      ],
+      "reference": {
+        "width": 18,
+        "height": 18,
+        "size": 0,
+        "active": false,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              64,
+              490,
+              18,
+              18
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              114,
+              490,
+              18,
+              18
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              164,
+              490,
+              18,
+              18
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              214,
+              490,
+              18,
+              18
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              264,
+              490,
+              18,
+              18
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              314,
+              490,
+              18,
+              18
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              364,
+              490,
+              18,
+              18
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              414,
+              490,
+              18,
+              18
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              464,
+              490,
+              18,
+              18
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              514,
+              490,
+              18,
+              18
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              564,
+              490,
+              18,
+              18
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              614,
+              490,
+              18,
+              18
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+        "crop": [
+          64,
+          490,
+          18,
+          18
+        ],
+        "sha256": "3be45956cb2ec1152e873e8c6bd690cef3458599a72c570352102ae65edd9237",
+        "backdrop_sha256": "00cc8f66aeb3b1dc57dae14daa349fe7c60bba43d1741a5bb1240c2ddcebaf13",
+        "regular18_inactive_0_sha256": "0a821573392a166769cb6a74fd6f2c1a5e95d4e95c5c87de7f0e6d0dd2fcb7af",
+        "regular18_inactive_1_sha256": "4adb3f7c24382e659e39cf5a1d99139b7827118c5830f291e3f53d08f1823b25",
+        "regular18_inactive_2_sha256": "3cb7637e9a27d85e12c93b01b7eab2aa4f3ddf1d177177692e130be780d88bc0",
+        "regular18_inactive_3_sha256": "82ff702844c60d0395baf94d05493174defb919f226372efb913456e7012b5f2",
+        "regular18_inactive_4_sha256": "d424fea6d97460dad082fbe5a78d2ff39fa7154b102284efd3765d28f9745aba",
+        "regular18_inactive_5_sha256": "6ec0640960bed25f347817be17dcff76608435d1a8f840c327f476c8cdbcdb0d",
+        "regular18_inactive_6_sha256": "e27e707f9622e8142f579e0c72a8e03d37c99279d916c035212502cb0e5fcae2",
+        "regular18_inactive_7_sha256": "9eaea2178c90c2897a66a104a9c97dab4c145bf006c221b59750338b36dc9f79",
+        "regular18_inactive_8_sha256": "708fcdc48dcc80e18fff8a9a0cdc1dbaa0679d68acc55aefc109d5f6d2acd1e7",
+        "regular18_inactive_9_sha256": "67855a721e5f06eadfd79b0778267578d59d5eeeebf44d7f7a90f2b7de448108",
+        "regular18_inactive_10_sha256": "f53349198f4475b91601667b75cadc0412d4119b9878bd9dd754c69e30857ad7",
+        "regular18_inactive_11_sha256": "b8a13ccc78b01983ddb5882bfd55b43b71c2c1d94ad5c4b752676f56d7556584",
+        "phase_0_sha256": "3be45956cb2ec1152e873e8c6bd690cef3458599a72c570352102ae65edd9237",
+        "phase_1_sha256": "3d39feaeb632c15234bf536092407048458c397dd940c4d02cde172ac1ae4957",
+        "phase_2_sha256": "e7c0ed66da4df3e8d31a765c1f9439b3734fb0273342f988584ade0e2ad0681b",
+        "phase_3_sha256": "2c131fefd21b97cc4911515f3b81fe9fb18fdea880d47ad1f0b23063762191b4",
+        "phase_4_sha256": "2eb15b4a7706eb0d483f9e7747c526468cf3b863225f104df65eb3cdc3e02d34",
+        "phase_5_sha256": "210fe4dd4046507bac99a23bdc963694a38c9f585a3258eb6974a7ec49fda0b7",
+        "phase_6_sha256": "fff38b8d665bad68f5efb48cccb2d35df1f90cb41b6efcc638d0baa0efaee051",
+        "phase_7_sha256": "ee4cdbc647d0d1a5df44f5cc3cbd3ce4d01caf532cb920013abdc7b494a9ffcc",
+        "phase_8_sha256": "cb708ab2a19716f1376c4b26f3e58ce25f4d438d47f0c0b0241671b12562d276",
+        "phase_9_sha256": "16dd10b9fb208a5752e32fbb560fbf556869ac365770df9d98d4dbdbab947ca0",
+        "phase_10_sha256": "6058cf10b5238f906387526267d8402ad97d2ae3c7739d95b537c7c25db5db5e",
+        "phase_11_sha256": "5f69bfad512f9fba0304cd3e3df1f97fe6d23b6840f8e1b205a7d1426dfe7d42"
+      },
+      "materials": {
+        "regular18_inactive_0": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                64,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                64,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_1": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                114,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                114,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_2": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                164,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                164,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_3": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                214,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                214,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_4": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                264,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                264,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_5": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                314,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                314,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_6": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                364,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                364,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_7": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                414,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                414,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_8": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                464,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                464,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_9": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                514,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                514,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_10": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                564,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                564,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "regular18_inactive_11": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                614,
+                490,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                614,
+                490,
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "regular18_inactive_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "regular18_inactive_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "regular18_inactive_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "3be45956cb2ec1152e873e8c6bd690cef3458599a72c570352102ae65edd9237",
+        "125": "e06eeffed0936d20b53d4ebfd27e1ff864860d3a2333e22feb0bbb80ae979619",
+        "150": "6f770407afaad10ecaa840d1b3e0173b1d7c4527c9e4ca2ec98cfa5529f37cd2",
+        "175": "1b9fb66c1f5178fd91bcd2d5334331f8c13caab74c44d83c580c05b74d74d3b7",
+        "200": "f4b5ed9a34195f9f90809fe2d7fba42073e876a859894fc4e88e9233c62dfe03"
+      },
+      "expected_animation_sha256": {
+        "100": "e788af5f880bd4f49195c3601700a7424cac4f392bd0ccdb3b9ea323bd91a0f8",
+        "125": "c65dbcaa5c61d8a3d76dbdfa01c829dc6c2799669bfb65051b93a9b831bc3a2e",
+        "150": "3e3a6a3e38551686412979a7b9b08aba02c9f1ebf19250892dc579483e434bf7",
+        "175": "fc220bee8d9beb0da2bae3bd5aa0e599fdae69682bfb15c404da6c439278609d",
+        "200": "cb58f8994b2d23e703425677c8c731038f8c6053e6ea10cd824486b1b68f2e77"
+      }
+    },
+    {
+      "id": "small18_active",
+      "name": "spinner-small18_active",
+      "cell_size": [
+        18,
+        18
+      ],
+      "reference": {
+        "width": 18,
+        "height": 18,
+        "size": 1,
+        "active": true,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              64,
+              518,
+              18,
+              18
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              114,
+              518,
+              18,
+              18
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              164,
+              518,
+              18,
+              18
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              214,
+              518,
+              18,
+              18
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              264,
+              518,
+              18,
+              18
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              314,
+              518,
+              18,
+              18
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              364,
+              518,
+              18,
+              18
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              414,
+              518,
+              18,
+              18
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              464,
+              518,
+              18,
+              18
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              514,
+              518,
+              18,
+              18
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              564,
+              518,
+              18,
+              18
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+            "crop": [
+              614,
+              518,
+              18,
+              18
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+        "crop": [
+          64,
+          518,
+          18,
+          18
+        ],
+        "sha256": "87d30a4e94673076262d25ef27695845ec896a98863ab9726e0bf48aee14b3a8",
+        "backdrop_sha256": "00cc8f66aeb3b1dc57dae14daa349fe7c60bba43d1741a5bb1240c2ddcebaf13",
+        "small18_active_0_sha256": "8095b838cbcd2447f53a62f9fcdc64cb8f7bcdebb415d0dcf3ac0c99758993bc",
+        "small18_active_1_sha256": "67b866bf3ae64bacd530f954622d8217e06853ad4a091021d1886f70fd7d6b44",
+        "small18_active_2_sha256": "1c56ee997cea44ed06d5c60d71358f3677785e3946e302112f6f386dbe9c1025",
+        "small18_active_3_sha256": "6a7401dc2d44df1db626a8aeaf01efb8fa94263dbe0fed029cd87184bf1dc448",
+        "small18_active_4_sha256": "cb78d765ca4bf9b8627870e46263ad334a679ed7f28efdc1ab172589138b0e7b",
+        "small18_active_5_sha256": "1de1b9ba2836098fcb7744ddf00d0b1d6d20a1a47a1cfb0cb832e77b3f3ab9d4",
+        "small18_active_6_sha256": "9098ae1c0c26834986d682a897b5a328d5884a117a7df23037e17250b1e3f376",
+        "small18_active_7_sha256": "31ca322b5dc9f50f4c568306485d55009fa07828aeec6deb79037c777d478199",
+        "small18_active_8_sha256": "3831743294025d7c48031b0c6709e37640555898029a9e8fc91e021f804bbd1d",
+        "small18_active_9_sha256": "da5a0ec91b27f0530bd7a34796f36a24aea26e23b536bca4d46b7a055de3b377",
+        "small18_active_10_sha256": "fba9c4b6f01dccb7fec23fcdc2c3114fa966c4ad9307f0d924bec9533ce8baa9",
+        "small18_active_11_sha256": "86719b8cb15c6eb808f145cb2506af7e7bde78b0faa276afc38eb565e8f25189",
+        "phase_0_sha256": "87d30a4e94673076262d25ef27695845ec896a98863ab9726e0bf48aee14b3a8",
+        "phase_1_sha256": "76b72dbf782ad82eab4f76c0e3908fa065a04533258e3942f40e84fa20e23136",
+        "phase_2_sha256": "acf971a9a3a8154c1fba61cd2b1b23d9610c06eae1107a57f046ebf1f88eaa73",
+        "phase_3_sha256": "51fd41ccab0a361c77de9d7078068a3ab49df8714a47a546b6a69cee549a22ca",
+        "phase_4_sha256": "634d0cabdb6ca62c2747ddbbb130b912acbf8228a2987d1f0fcedde3f4bb893f",
+        "phase_5_sha256": "0c427de2e2fb0c357f1b9912a23c60858fc83596247b18f2fbc872108897a0a5",
+        "phase_6_sha256": "461cdc24a5829e37a004d97ccbfc4a96a063f69771160d38de3e78a1c2e03cec",
+        "phase_7_sha256": "2e4bc6170539d69a25fbdf148f488020b3980450fdfeae6d1e159d9348cffd50",
+        "phase_8_sha256": "3c825e45835b20d2d5f2b0873435bf83cebb78d829eed6e4ba62803771f1b535",
+        "phase_9_sha256": "3d6264c49dd7024a20313e5844b5e82484c33f5de766bf7d4674ef89070b754d",
+        "phase_10_sha256": "8ddd276fa92da29e1ee34f507e3b0aa1bdf64c4d03b3276cfeadc522df5b8434",
+        "phase_11_sha256": "8a109ef7543da6a5f00b0ef309485d88bf748b545f65a86be28b643900d81784"
+      },
+      "materials": {
+        "small18_active_0": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                64,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                64,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_1": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                114,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                114,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_2": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                164,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                164,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_3": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                214,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                214,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_4": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                264,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                264,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_5": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                314,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                314,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_6": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                364,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                364,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_7": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                414,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                414,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_8": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                464,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                464,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_9": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                514,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                514,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_10": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                564,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                564,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_active_11": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-white-0.png",
+              "crop": [
+                614,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-blue-black-0.png",
+              "crop": [
+                614,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "small18_active_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small18_active_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_active_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "87d30a4e94673076262d25ef27695845ec896a98863ab9726e0bf48aee14b3a8",
+        "125": "7be8404b6eca3e3bc571f8cfa8da25b980cefedf86d21ed98227c86736c22d75",
+        "150": "196aa2b5983f06629ffb1a6b9e6a296aa1f71a326b48d4b03df615b93920799e",
+        "175": "0e8d4716811c42196d41c74ef52c76ab42144a7688f46804d2f8d4e0d93a0ef5",
+        "200": "dee7f6d8fe094b69bdead89903a97315d31709878075df71967e1eb85242034f"
+      },
+      "expected_animation_sha256": {
+        "100": "42ba9487df63404eb3699d7470e6b04477870867d653e82b28c9bf157dbb2fa3",
+        "125": "1381a30c77253713c5a5fec6434820e0be95cf26f6251e0cb6d711f79aab31dc",
+        "150": "5822b17860c28725c2dc985682ac417f2761b2a0ac6507184a7d286f2d20ee59",
+        "175": "97ecbab9f171d8ac0b0569a23523548ad78ec00df2263921174992f80cd4a4da",
+        "200": "ecbe3af972722d59651013c85acc2b98b0590faf705975f2111660c0c8bcef20"
+      }
+    },
+    {
+      "id": "small18_inactive",
+      "name": "spinner-small18_inactive",
+      "cell_size": [
+        18,
+        18
+      ],
+      "reference": {
+        "width": 18,
+        "height": 18,
+        "size": 1,
+        "active": false,
+        "phase": 0,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "phase_captures": {
+          "0": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              64,
+              518,
+              18,
+              18
+            ]
+          },
+          "1": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              114,
+              518,
+              18,
+              18
+            ]
+          },
+          "2": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              164,
+              518,
+              18,
+              18
+            ]
+          },
+          "3": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              214,
+              518,
+              18,
+              18
+            ]
+          },
+          "4": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              264,
+              518,
+              18,
+              18
+            ]
+          },
+          "5": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              314,
+              518,
+              18,
+              18
+            ]
+          },
+          "6": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              364,
+              518,
+              18,
+              18
+            ]
+          },
+          "7": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              414,
+              518,
+              18,
+              18
+            ]
+          },
+          "8": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              464,
+              518,
+              18,
+              18
+            ]
+          },
+          "9": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              514,
+              518,
+              18,
+              18
+            ]
+          },
+          "10": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              564,
+              518,
+              18,
+              18
+            ]
+          },
+          "11": {
+            "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+            "crop": [
+              614,
+              518,
+              18,
+              18
+            ]
+          }
+        },
+        "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+        "crop": [
+          64,
+          518,
+          18,
+          18
+        ],
+        "sha256": "e1db9e62d4aff24e762b50173535febfed9414aa050d948676b14a2b0ce0d41e",
+        "backdrop_sha256": "00cc8f66aeb3b1dc57dae14daa349fe7c60bba43d1741a5bb1240c2ddcebaf13",
+        "small18_inactive_0_sha256": "b5a9dde652a539aa9b402a436dcd7b1068ef43807b5d66afe4d0fd34d63a4f91",
+        "small18_inactive_1_sha256": "7a7f01c0d1de1c1b81576ab4fb17c730ab81a555cec28958e5a69df3ab30dbcd",
+        "small18_inactive_2_sha256": "aeec599f84e9c84e624b75ef87d5db69bd37f5d6881937a2171e609ea7d4b263",
+        "small18_inactive_3_sha256": "a9d647d2e2b90c6172d581c3d32f209b36ebb5757de1386c39e5fd817bf1b06c",
+        "small18_inactive_4_sha256": "0e6de2ad8cd45fcbca9da7c65301c0d8dcc1ac6ca446a730f705b248867dd600",
+        "small18_inactive_5_sha256": "37665d3873c46e4fc71bfba6d906f2ca0d24d614f0a547da4f44a9e697020a25",
+        "small18_inactive_6_sha256": "f34b91190fbf053df4c2603cdebb82f4ab77b30cce5f95a97ccb3096b2cdfa8f",
+        "small18_inactive_7_sha256": "8e2790cf1bed6cd30cb38f50adcd835bbd77219463facff59f26ffd7203fe545",
+        "small18_inactive_8_sha256": "422199da7e892b7f3453225c4772b888feede0a41f0003ec7c465c88eb643f93",
+        "small18_inactive_9_sha256": "904a9ee33c365553934207ce74a6d5a62e5b0c3cf7e893cca29459cebf52874d",
+        "small18_inactive_10_sha256": "9c3009a6dba11ee89a56d94f7ed7e75d6c0aaa1a988c3170580c281578ed9993",
+        "small18_inactive_11_sha256": "4fc820fd2999b65858520deb53ea2cdb44586406485e08d8aa5524374d4e9bdc",
+        "phase_0_sha256": "e1db9e62d4aff24e762b50173535febfed9414aa050d948676b14a2b0ce0d41e",
+        "phase_1_sha256": "a49d40d8919e3af89af6214493b5b042688a323742d5c19dbbc5ff93c1dc6165",
+        "phase_2_sha256": "2423ead265aebb7fd8e60fb2fe5a7dd5b4871cdc870c4b015634d35dcd45e4a8",
+        "phase_3_sha256": "3374ee2c93d0448790c0c527d68a78f55d0c0636d9fa822ac09236b8649332d0",
+        "phase_4_sha256": "fe387eeaa3b24693df5b8c52ad5fb0bf352431fe472d846d5c0aab09d8830ddb",
+        "phase_5_sha256": "4f1b563c6b4c6983181fdbfe21591c9215110334057725a56b753b24ceddb968",
+        "phase_6_sha256": "9eb83dcc73a0d460c65fe38bd49cd6d0068c1a4c38194d35633befc0f865c3ce",
+        "phase_7_sha256": "7d59d42430e274444b71ff925a6e9abfea990c4b84fb434ef243ab2f4686254e",
+        "phase_8_sha256": "d33ddf72e337f81a345e692c7486f937ea52d228c1b2c59ac33a504347c58cd4",
+        "phase_9_sha256": "046938a39e8a3a7c8a4c999e2ff5132000464274f73655d340a26d1fafe658a2",
+        "phase_10_sha256": "63d512256c4736641c0a86114cd5f3df4ceed201beb059037a1ee7bc22ccf8be",
+        "phase_11_sha256": "3fb10900bc89a020303e68d733873cbf8bdfcfcf351c0905eb512d53728a8904"
+      },
+      "materials": {
+        "small18_inactive_0": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                64,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                64,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_1": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                114,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                114,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_2": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                164,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                164,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_3": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                214,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                214,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_4": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                264,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                264,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_5": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                314,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                314,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_6": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                364,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                364,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_7": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                414,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                414,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_8": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                464,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                464,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_9": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                514,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                514,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_10": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                564,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                564,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "small18_inactive_11": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-white-0.png",
+              "crop": [
+                614,
+                518,
+                18,
+                18
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/progress-spinner-intel-reference/frames/edge-gray-black-0.png",
+              "crop": [
+                614,
+                518,
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "small18_inactive_0",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 18,
+          "cap_widths": [
+            0,
+            18,
+            0
+          ]
+        }
+      ],
+      "phase_layers": [
+        [
+          {
+            "profile": "small18_inactive_0",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_1",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_2",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_3",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_4",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_5",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_6",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_7",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_8",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_9",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_10",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "profile": "small18_inactive_11",
+            "origin": [
+              0,
+              0
+            ],
+            "width": 18,
+            "cap_widths": [
+              0,
+              18,
+              0
+            ]
+          }
+        ]
+      ],
+      "phase_steps": 11,
+      "expected_native_sha256": {
+        "100": "e1db9e62d4aff24e762b50173535febfed9414aa050d948676b14a2b0ce0d41e",
+        "125": "99c8c8c6786ecf80ac4d5d465b97f970429d7f26d531d7215686f5460cf16d8a",
+        "150": "33c876f7d43b58f8697b2dc11fcd0a61c2c7f9a5be9f179155394db792bc1d59",
+        "175": "32dfa3779e47ff28dbfcc4f89a0eacacf123e4f24ffdb8ff1c7e446ad7093685",
+        "200": "f376ed3afdcdead67e77bddc66aeee4302ac11b29335cd3180ef822803285f81"
+      },
+      "expected_animation_sha256": {
+        "100": "7ae34d31afc630aac3b86037e1cd9dfb92fcc95ab71c943213252cbde0424105",
+        "125": "4ec7530eabc3dcd2dec643638c3b5a6237adc11caa0e4671bd8b53c0f2e77b01",
+        "150": "00dab871369707453dd1dff47b032dc56a9b810c757bb9506257bb6d45aebfd5",
+        "175": "8df6e571b4e61216693aeb3931fdcc908ff52dedf315c809aa4d0cfba40ee3d0",
+        "200": "9d3de5c07fba24baeb16e6d0c6147d0bee363677e87fb9e762b63c3d696c9177"
+      }
+    }
+  ]
+}

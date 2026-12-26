@@ -1,0 +1,1884 @@
+{
+  "name": "stock-stepper",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.sprite_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c"
+  },
+  "composition_export": {
+    "symbol": "stepper",
+    "order": [
+      "regular_idle",
+      "regular_disabled",
+      "regular_up",
+      "regular_down",
+      "regular_graphite_up",
+      "regular_graphite_down",
+      "small_idle",
+      "small_disabled",
+      "small_up",
+      "small_down",
+      "small_graphite_up",
+      "small_graphite_down",
+      "mini_idle",
+      "mini_disabled",
+      "mini_up",
+      "mini_down",
+      "mini_graphite_up",
+      "mini_graphite_down"
+    ]
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-stepper-reference"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_regular_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_graphite_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_graphite_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_graphite_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_graphite_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_regular_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_graphite_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_graphite_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_graphite_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_graphite_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_small_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_graphite_up_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_graphite_down_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_graphite_idle_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_graphite_disabled_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_mini_inactive_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_extended_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_actions",
+        "all_scales": true
+      },
+      {
+        "name": "native_range",
+        "all_scales": true
+      },
+      {
+        "name": "repeat_cancel_reentry",
+        "all_scales": true
+      },
+      {
+        "name": "disabled_action",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_focus",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_value",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "compound_control",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterStepper",
+    "sources": [
+      "StepperRenderer.c",
+      "CapLayer.c",
+      "CapComposition.c",
+      "RoundedLayer.c",
+      "ProceduralButton.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "guest_adapter": "guest_stepper.py",
+    "arguments": [
+      {
+        "field": "size",
+        "type": "int"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      },
+      {
+        "field": "state",
+        "type": "int"
+      }
+    ],
+    "states": [
+      {
+        "id": "regular_idle",
+        "case": "regular_idle",
+        "operation": "installed_regular_idle_pixels"
+      },
+      {
+        "id": "regular_disabled",
+        "case": "regular_disabled",
+        "operation": "installed_regular_disabled_pixels"
+      },
+      {
+        "id": "regular_up",
+        "case": "regular_up",
+        "operation": "installed_regular_up_pixels"
+      },
+      {
+        "id": "regular_down",
+        "case": "regular_down",
+        "operation": "installed_regular_down_pixels"
+      },
+      {
+        "id": "regular_graphite_up",
+        "case": "regular_graphite_up",
+        "operation": "installed_regular_graphite_up_pixels"
+      },
+      {
+        "id": "regular_graphite_down",
+        "case": "regular_graphite_down",
+        "operation": "installed_regular_graphite_down_pixels"
+      },
+      {
+        "id": "regular_graphite_idle",
+        "case": "regular_graphite_idle",
+        "operation": "installed_regular_graphite_idle_pixels"
+      },
+      {
+        "id": "regular_graphite_disabled",
+        "case": "regular_graphite_disabled",
+        "operation": "installed_regular_graphite_disabled_pixels"
+      },
+      {
+        "id": "regular_inactive",
+        "case": "regular_inactive",
+        "operation": "installed_regular_inactive_pixels"
+      },
+      {
+        "id": "small_idle",
+        "case": "small_idle",
+        "operation": "installed_small_idle_pixels"
+      },
+      {
+        "id": "small_disabled",
+        "case": "small_disabled",
+        "operation": "installed_small_disabled_pixels"
+      },
+      {
+        "id": "small_up",
+        "case": "small_up",
+        "operation": "installed_small_up_pixels"
+      },
+      {
+        "id": "small_down",
+        "case": "small_down",
+        "operation": "installed_small_down_pixels"
+      },
+      {
+        "id": "small_graphite_up",
+        "case": "small_graphite_up",
+        "operation": "installed_small_graphite_up_pixels"
+      },
+      {
+        "id": "small_graphite_down",
+        "case": "small_graphite_down",
+        "operation": "installed_small_graphite_down_pixels"
+      },
+      {
+        "id": "small_graphite_idle",
+        "case": "small_graphite_idle",
+        "operation": "installed_small_graphite_idle_pixels"
+      },
+      {
+        "id": "small_graphite_disabled",
+        "case": "small_graphite_disabled",
+        "operation": "installed_small_graphite_disabled_pixels"
+      },
+      {
+        "id": "small_inactive",
+        "case": "small_inactive",
+        "operation": "installed_small_inactive_pixels"
+      },
+      {
+        "id": "mini_idle",
+        "case": "mini_idle",
+        "operation": "installed_mini_idle_pixels"
+      },
+      {
+        "id": "mini_disabled",
+        "case": "mini_disabled",
+        "operation": "installed_mini_disabled_pixels"
+      },
+      {
+        "id": "mini_up",
+        "case": "mini_up",
+        "operation": "installed_mini_up_pixels"
+      },
+      {
+        "id": "mini_down",
+        "case": "mini_down",
+        "operation": "installed_mini_down_pixels"
+      },
+      {
+        "id": "mini_graphite_up",
+        "case": "mini_graphite_up",
+        "operation": "installed_mini_graphite_up_pixels"
+      },
+      {
+        "id": "mini_graphite_down",
+        "case": "mini_graphite_down",
+        "operation": "installed_mini_graphite_down_pixels"
+      },
+      {
+        "id": "mini_graphite_idle",
+        "case": "mini_graphite_idle",
+        "operation": "installed_mini_graphite_idle_pixels"
+      },
+      {
+        "id": "mini_graphite_disabled",
+        "case": "mini_graphite_disabled",
+        "operation": "installed_mini_graphite_disabled_pixels"
+      },
+      {
+        "id": "mini_inactive",
+        "case": "mini_inactive",
+        "operation": "installed_mini_inactive_pixels"
+      },
+      {
+        "id": "extended",
+        "case": "extended",
+        "operation": "installed_extended_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "regular_idle",
+      "name": "stepper-regular_idle",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 0,
+        "size": 0,
+        "graphite": false,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_idle_sha256": "80451b052b5593e324040e4d53cd850ea915f78d36d633e4de7a70df50f696d5"
+      },
+      "layers": [
+        {
+          "profile": "regular_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "125": "c44503f275c1a201407a1a1eaf76052f6f7b771d1bc5e4880ef97d6e2c0bd84d",
+        "150": "cf9515c19cd6acd49a5848a3f46e7415258a953ec4f1f82b16b65f31e8786eb6",
+        "175": "e727dc34e3fa395a686ad63264cc515366a270331d8e7300a8a74114c8fc2c72",
+        "200": "ddc0133c14d15cd8b1514d626de51cd2655af7fd7b4b9ff699c3676a0a343482"
+      }
+    },
+    {
+      "id": "regular_disabled",
+      "name": "stepper-regular_disabled",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 3,
+        "size": 0,
+        "graphite": false,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          180,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "feb247d5be9aac62160f4ad60eca719c8917cf20ff675cf5af71a31a2d33f3e7",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_disabled_sha256": "fe9f2feb840259f5280344fa8734cc552ed569214001a42ddaed801134fd95cc"
+      },
+      "layers": [
+        {
+          "profile": "regular_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "feb247d5be9aac62160f4ad60eca719c8917cf20ff675cf5af71a31a2d33f3e7",
+        "125": "4db3afe232eb7af90492e08d0f824ba453ede66f3addd2afc8f37dcb0af429c0",
+        "150": "5b89ecb43c8a42117ee7375c3dcc0cb490ab18731592c4e352240aa9429eb3aa",
+        "175": "c24248130d703940568c4392a8d3d0b6dfdb612f09eb03969f62e9dd286709ec",
+        "200": "e1b979311aa403178201a0183f4c571c8ef79272c3a9331a36805d083fe4a72e"
+      }
+    },
+    {
+      "id": "regular_up",
+      "name": "stepper-regular_up",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 1,
+        "size": 0,
+        "graphite": false,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-0-blue-up.png",
+        "crop": [
+          134,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "f96e50dcd8ca500e4b388c90c345ba3ba4d7a2a725e8ee6c2dac005bb9d1b77e",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_up_sha256": "a75608ef204bbc6c9312ae10d3c010a656e0fa3c7b1d5a16198be9e16c832b6e"
+      },
+      "layers": [
+        {
+          "profile": "regular_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "f96e50dcd8ca500e4b388c90c345ba3ba4d7a2a725e8ee6c2dac005bb9d1b77e",
+        "125": "1a2f74f06da09ca68ad2ec4a8103e117679c17aa2eae8f9a17ad3a27b3b2fa28",
+        "150": "378ec17672de6a4f9f8077701bb4e762c80227a849ab1fc8939cde876661a38f",
+        "175": "848d0bc132b966012b8d04e50b034c44e39717234910d8a17a57af18731e3fd3",
+        "200": "53ead0b0dd678737a5ae4c15e333d7cff612f3d57523ac81f294b8e19465406f"
+      }
+    },
+    {
+      "id": "regular_down",
+      "name": "stepper-regular_down",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 2,
+        "size": 0,
+        "graphite": false,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-0-blue-down.png",
+        "crop": [
+          134,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "2f960dd541a1d257ec65695e8a6aa5118a6c559b2055e00f729a245e6ce6c0c5",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_down_sha256": "1d6bd537a4ed9311329794120a7e55af7fc38b3911debb82242bc7ec8c50b183"
+      },
+      "layers": [
+        {
+          "profile": "regular_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2f960dd541a1d257ec65695e8a6aa5118a6c559b2055e00f729a245e6ce6c0c5",
+        "125": "f719008be4fc14d38993b6c3ba2f0e496716f8436b8b4f654a4a5e13df6d2b8c",
+        "150": "8807f2ada224690fb49a2e49f8215a433de92e0d94f2c24e0ac0111f1bb06688",
+        "175": "22452377453b8086b9db996c723c3bfccbc3861cedee1ae899295363560e00be",
+        "200": "d8180d189109f27f6e88700c13536d83557e1d28382bb493e6ec37ccfbc9c274"
+      }
+    },
+    {
+      "id": "regular_graphite_up",
+      "name": "stepper-regular_graphite_up",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2323,
+        "frame": 1,
+        "size": 0,
+        "graphite": true,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-0-graphite-up.png",
+        "crop": [
+          226,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "e359ea9f916d5cd92708893f126ef13a18c30ffc84ff037718e5f945c443b512",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_graphite_up_sha256": "4486ecfe73407fb23db0947bbf19424b0ea51742a7e54bc99ad807a1b60fa7a0"
+      },
+      "layers": [
+        {
+          "profile": "regular_graphite_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "e359ea9f916d5cd92708893f126ef13a18c30ffc84ff037718e5f945c443b512",
+        "125": "8bab8f23f22da80ec6ab41a35b8ea41d626a27ebabe86edeaea97a01c1628385",
+        "150": "0e99d5883427ee3083fb8497cf780970b292e738cef5e5b613a4d44684b68c9b",
+        "175": "d9eef0c8341f08730f148d70daeee619be1a8b72b1b95dda89d26f19a17d45be",
+        "200": "63ef5252dcb874dcc816ad3ab2e2b95433ac00bb9773eee5871f1b6c01a5ab1f"
+      }
+    },
+    {
+      "id": "regular_graphite_down",
+      "name": "stepper-regular_graphite_down",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2323,
+        "frame": 2,
+        "size": 0,
+        "graphite": true,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-0-graphite-down.png",
+        "crop": [
+          226,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "d75e7535f7e6ce3e74304519224a483376b66910a7d315a4e938e6f27a1f307b",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_graphite_down_sha256": "ff4814f2c53eb64aede614480da34bb111d06c91ebe9bce422a281ee5662210a"
+      },
+      "layers": [
+        {
+          "profile": "regular_graphite_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "d75e7535f7e6ce3e74304519224a483376b66910a7d315a4e938e6f27a1f307b",
+        "125": "8cf077a326e06a742f243237d9dc58b5ffd09e737c4c003efe0d358081972eec",
+        "150": "71006e3b23c5f099e8ada97a64ef1b9dca377d2c9acb32e22ba8d7cffa272692",
+        "175": "8de52d6cb7782faa3022cd6167f1742e25911b93723c0a41e5404a0e76ae01f5",
+        "200": "58ee4664b28e40ba6ed3107cf038dd2bacf6fa2b3a4f9dd1f6c6082820f73837"
+      }
+    },
+    {
+      "id": "regular_graphite_idle",
+      "name": "stepper-regular_graphite_idle",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 0,
+        "size": 0,
+        "graphite": true,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          226,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_idle_sha256": "80451b052b5593e324040e4d53cd850ea915f78d36d633e4de7a70df50f696d5"
+      },
+      "layers": [
+        {
+          "profile": "regular_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "125": "c44503f275c1a201407a1a1eaf76052f6f7b771d1bc5e4880ef97d6e2c0bd84d",
+        "150": "cf9515c19cd6acd49a5848a3f46e7415258a953ec4f1f82b16b65f31e8786eb6",
+        "175": "e727dc34e3fa395a686ad63264cc515366a270331d8e7300a8a74114c8fc2c72",
+        "200": "ddc0133c14d15cd8b1514d626de51cd2655af7fd7b4b9ff699c3676a0a343482"
+      }
+    },
+    {
+      "id": "regular_graphite_disabled",
+      "name": "stepper-regular_graphite_disabled",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 3,
+        "size": 0,
+        "graphite": true,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          272,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "feb247d5be9aac62160f4ad60eca719c8917cf20ff675cf5af71a31a2d33f3e7",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_disabled_sha256": "fe9f2feb840259f5280344fa8734cc552ed569214001a42ddaed801134fd95cc"
+      },
+      "layers": [
+        {
+          "profile": "regular_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "feb247d5be9aac62160f4ad60eca719c8917cf20ff675cf5af71a31a2d33f3e7",
+        "125": "4db3afe232eb7af90492e08d0f824ba453ede66f3addd2afc8f37dcb0af429c0",
+        "150": "5b89ecb43c8a42117ee7375c3dcc0cb490ab18731592c4e352240aa9429eb3aa",
+        "175": "c24248130d703940568c4392a8d3d0b6dfdb612f09eb03969f62e9dd286709ec",
+        "200": "e1b979311aa403178201a0183f4c571c8ef79272c3a9331a36805d083fe4a72e"
+      }
+    },
+    {
+      "id": "regular_inactive",
+      "name": "stepper-regular_inactive",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 0,
+        "size": 0,
+        "graphite": false,
+        "state": 0,
+        "active": false,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-inactive.png",
+        "crop": [
+          134,
+          132,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_idle_sha256": "80451b052b5593e324040e4d53cd850ea915f78d36d633e4de7a70df50f696d5"
+      },
+      "layers": [
+        {
+          "profile": "regular_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "125": "c44503f275c1a201407a1a1eaf76052f6f7b771d1bc5e4880ef97d6e2c0bd84d",
+        "150": "cf9515c19cd6acd49a5848a3f46e7415258a953ec4f1f82b16b65f31e8786eb6",
+        "175": "e727dc34e3fa395a686ad63264cc515366a270331d8e7300a8a74114c8fc2c72",
+        "200": "ddc0133c14d15cd8b1514d626de51cd2655af7fd7b4b9ff699c3676a0a343482"
+      }
+    },
+    {
+      "id": "small_idle",
+      "name": "stepper-small_idle",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 0,
+        "size": 1,
+        "graphite": false,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_idle_sha256": "d63669c329e88480bcfb17a572c70335adfa40d79b071ee0a8572eb1c20cddc4"
+      },
+      "layers": [
+        {
+          "profile": "small_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "125": "af12104c8067d67e80fb0564f92dc518204a1498ace589a3863abe371738dbef",
+        "150": "81b182948c614c4600c3490446a14f37a9b367e1ed7e44bb1b98091ab52c5b81",
+        "175": "b23bf9158c9e3222ab2f933eea4b6a560f77224a773d8a8d99c6134ca44be1db",
+        "200": "7034aeb637a249ea63f629f8907cb07d26306fd8f91be15eac1eeb53601c2d60"
+      }
+    },
+    {
+      "id": "small_disabled",
+      "name": "stepper-small_disabled",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 3,
+        "size": 1,
+        "graphite": false,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          180,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "089e4aa7f4b1b981255b7530eb51d180a51c450297080143507f4b9979e73af4",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_disabled_sha256": "75f21d4b7f3f9bc9e44e4b9398be5adf3327a5137fabff0b966dbe592fdca797"
+      },
+      "layers": [
+        {
+          "profile": "small_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "089e4aa7f4b1b981255b7530eb51d180a51c450297080143507f4b9979e73af4",
+        "125": "38258901e80c292f2af0342ba0b12c0e5e5dcff9eb71d9dbb8e19313df90fb7e",
+        "150": "21267dc39665ef5134d78757db84ae81b0d6c6babbecc9897d86835c7c3c7f6c",
+        "175": "4c22eec94ce21d4df5a52729644c830bce46dfee9517ad885cd134ab4dd9de49",
+        "200": "128640e6d23c14dcb285a338458e8e7d017542ec64ad1d4f20b729a4a4f53366"
+      }
+    },
+    {
+      "id": "small_up",
+      "name": "stepper-small_up",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 1,
+        "size": 1,
+        "graphite": false,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-1-blue-up.png",
+        "crop": [
+          134,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "ba55767830f3dc7909d4d88c7c567139082d24a8fbc3d7150ae9df1f6abca71f",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_up_sha256": "e049f9f479e2855a6b7ff74934e1f2724b4ee57e12415443798af8a4c6307a36"
+      },
+      "layers": [
+        {
+          "profile": "small_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "ba55767830f3dc7909d4d88c7c567139082d24a8fbc3d7150ae9df1f6abca71f",
+        "125": "0ac343c4faa51f1da949294ecbae1365289eaa354c7631bc03acdfac313b8f42",
+        "150": "8c8f2fe092d6b061de537644b91b59bf4cc478b45ea53b0da65b342d6a118415",
+        "175": "9f2c791cbabd92846f124dcf4ad70e8f4ad323f70b8d859b905630e5df099a83",
+        "200": "a151ac2a37a7a5d9ed560c2ce3dd3cf9300ff869a63094c8cc4130ba1f872532"
+      }
+    },
+    {
+      "id": "small_down",
+      "name": "stepper-small_down",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 2,
+        "size": 1,
+        "graphite": false,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-1-blue-down.png",
+        "crop": [
+          134,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "5e9205d13d61d6742adfb7cfc7e6bc45541156b97755fad70d9dcc2b288de72e",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_down_sha256": "d5508caf68d3a05bde148f4b9c6262b9838d1b97382760103b31bd094dce9678"
+      },
+      "layers": [
+        {
+          "profile": "small_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "5e9205d13d61d6742adfb7cfc7e6bc45541156b97755fad70d9dcc2b288de72e",
+        "125": "c7c407f9074915b1f8c5ca45fb47c3d96c855ed191cec41cbcec1c3d63ba8979",
+        "150": "8a2bc74fda4d3e5be8d970539d452bfa2e8c316bd8a418b2a56d3d5277128303",
+        "175": "42516419aea7b6d3efe61fa9680356497f65d94cbd0e16e70fe239ed77dc9ae8",
+        "200": "f5e02c25af20c126c704c15a369cfce72c54fb9ec8a421facc8e83fa7bdcc208"
+      }
+    },
+    {
+      "id": "small_graphite_up",
+      "name": "stepper-small_graphite_up",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 13169,
+        "frame": 1,
+        "size": 1,
+        "graphite": true,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-1-graphite-up.png",
+        "crop": [
+          226,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "7ec04619a5868eb1d2fbc60871988196c246105da4ce8f70db3921261168ab8b",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_graphite_up_sha256": "78347c5ebf579b08d51ea0a4ce157d52a1cc9caffa2fd8498a4ea71b5b2f0650"
+      },
+      "layers": [
+        {
+          "profile": "small_graphite_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "7ec04619a5868eb1d2fbc60871988196c246105da4ce8f70db3921261168ab8b",
+        "125": "b6a6fd02762c14f6391d69075a5541765d910780238ab5a828e260363e3d5e90",
+        "150": "afff19f9a2e458346f66185b9758248440a42a4e38394ec9de84c4c8e168859b",
+        "175": "944a8a2d7c8013956bb23036f1779eb194dc94bdd072de82a25d0a436ce009f9",
+        "200": "d59ad273125ded074102ebd61e6a09875fe2c6e7a053a61eff57d8fb5f3914af"
+      }
+    },
+    {
+      "id": "small_graphite_down",
+      "name": "stepper-small_graphite_down",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 13169,
+        "frame": 2,
+        "size": 1,
+        "graphite": true,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-1-graphite-down.png",
+        "crop": [
+          226,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "0e7dc206fa6f9571850bd8b0183670a4aab34f5d78f515af787cff7611f23c58",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_graphite_down_sha256": "53c6b851b4c435fead443dba8647f5a9c8108c6fd66d4740cdae17e19e457eb9"
+      },
+      "layers": [
+        {
+          "profile": "small_graphite_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "0e7dc206fa6f9571850bd8b0183670a4aab34f5d78f515af787cff7611f23c58",
+        "125": "78e48a0fb0cf1fd11d2acd8812f4b38b5774b6022c277f6152e14de2313351dd",
+        "150": "80cebbb0f7dd79cb6310b196a4403ae45ae225adc728c9bd0cce509e9b0cfb14",
+        "175": "1daf426987f54f502ad080c925a7c53519f11cef135bd0f3bba017738028d31b",
+        "200": "7e3646da9631d78758df33a8cf18edecc0da26dc61d31525c97a37655aecb08d"
+      }
+    },
+    {
+      "id": "small_graphite_idle",
+      "name": "stepper-small_graphite_idle",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 0,
+        "size": 1,
+        "graphite": true,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          226,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_idle_sha256": "d63669c329e88480bcfb17a572c70335adfa40d79b071ee0a8572eb1c20cddc4"
+      },
+      "layers": [
+        {
+          "profile": "small_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "125": "af12104c8067d67e80fb0564f92dc518204a1498ace589a3863abe371738dbef",
+        "150": "81b182948c614c4600c3490446a14f37a9b367e1ed7e44bb1b98091ab52c5b81",
+        "175": "b23bf9158c9e3222ab2f933eea4b6a560f77224a773d8a8d99c6134ca44be1db",
+        "200": "7034aeb637a249ea63f629f8907cb07d26306fd8f91be15eac1eeb53601c2d60"
+      }
+    },
+    {
+      "id": "small_graphite_disabled",
+      "name": "stepper-small_graphite_disabled",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 3,
+        "size": 1,
+        "graphite": true,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          272,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "089e4aa7f4b1b981255b7530eb51d180a51c450297080143507f4b9979e73af4",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_disabled_sha256": "75f21d4b7f3f9bc9e44e4b9398be5adf3327a5137fabff0b966dbe592fdca797"
+      },
+      "layers": [
+        {
+          "profile": "small_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "089e4aa7f4b1b981255b7530eb51d180a51c450297080143507f4b9979e73af4",
+        "125": "38258901e80c292f2af0342ba0b12c0e5e5dcff9eb71d9dbb8e19313df90fb7e",
+        "150": "21267dc39665ef5134d78757db84ae81b0d6c6babbecc9897d86835c7c3c7f6c",
+        "175": "4c22eec94ce21d4df5a52729644c830bce46dfee9517ad885cd134ab4dd9de49",
+        "200": "128640e6d23c14dcb285a338458e8e7d017542ec64ad1d4f20b729a4a4f53366"
+      }
+    },
+    {
+      "id": "small_inactive",
+      "name": "stepper-small_inactive",
+      "cell_size": [
+        15,
+        22
+      ],
+      "reference": {
+        "resource": 4600,
+        "frame": 0,
+        "size": 1,
+        "graphite": false,
+        "state": 0,
+        "active": false,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-inactive.png",
+        "crop": [
+          134,
+          186,
+          15,
+          22
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "backdrop_sha256": "3c5f78fdd23d9ff0597d512c48f571a6495af11aa98fd1c6d64081c0101a49b3",
+        "small_idle_sha256": "d63669c329e88480bcfb17a572c70335adfa40d79b071ee0a8572eb1c20cddc4"
+      },
+      "layers": [
+        {
+          "profile": "small_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 15,
+          "cap_widths": [
+            0,
+            15,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "86e26a331c3b76603f08190203d72844fd67eddaea4a4da92c0b6d3e222de891",
+        "125": "af12104c8067d67e80fb0564f92dc518204a1498ace589a3863abe371738dbef",
+        "150": "81b182948c614c4600c3490446a14f37a9b367e1ed7e44bb1b98091ab52c5b81",
+        "175": "b23bf9158c9e3222ab2f933eea4b6a560f77224a773d8a8d99c6134ca44be1db",
+        "200": "7034aeb637a249ea63f629f8907cb07d26306fd8f91be15eac1eeb53601c2d60"
+      }
+    },
+    {
+      "id": "mini_idle",
+      "name": "stepper-mini_idle",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 0,
+        "size": 2,
+        "graphite": false,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_idle_sha256": "0a9e06eac86a6b0d53350806aabe9adbaeb3850ba00e42924e0ac8d821363138"
+      },
+      "layers": [
+        {
+          "profile": "mini_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "125": "cb4da9d18163edfb507982daca31b373fcea19d250c606d9c6de28d2ac9b99e4",
+        "150": "d7d906596f69b6f64eef786995197c6d18f8e18cbed5a38201b6799e66f2f1e9",
+        "175": "ba1e55e9c8049108bdf461f830f02d46f93ed514675f93195dab05d31ff986d8",
+        "200": "4cf2f306f5d4ad35b363dbd9f914e5760f76c0adad7ff5ca50e4bf5877840be8"
+      }
+    },
+    {
+      "id": "mini_disabled",
+      "name": "stepper-mini_disabled",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 3,
+        "size": 2,
+        "graphite": false,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          180,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "305193d8a71c55bcd671fb0eba081c5b8943dee431eadb2fbd410e60cac5a646",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_disabled_sha256": "7b30d3258f159ac720e2b359fd71836d07214387f8d799bc5eff2572ddee5faa"
+      },
+      "layers": [
+        {
+          "profile": "mini_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "305193d8a71c55bcd671fb0eba081c5b8943dee431eadb2fbd410e60cac5a646",
+        "125": "ff039c4f16a1f1b72e67c2f83315b6d159bd7bacb823cc239e8264aa330dfdd2",
+        "150": "0607a29a88d35197423c78716e523c2dd200a9cd1804bc1169be368b3b133db7",
+        "175": "aab3486725cdf7d72ed61764553381db4301134aa19e00e61f16715a2fbd104c",
+        "200": "6818b757970eb2ec6b0abae3df9e75cae4a735e03e9bf4cbd6bbf1169c383cbb"
+      }
+    },
+    {
+      "id": "mini_up",
+      "name": "stepper-mini_up",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 1,
+        "size": 2,
+        "graphite": false,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-2-blue-up.png",
+        "crop": [
+          134,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "612f9caee842ad89c753d440d7cfec1e38da0c59b26ceac276bb160b378cc322",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_up_sha256": "c2670c6b869b07cc3cedc44262af79b07501b4f5b61b34840a1d8d9eedd0e1d8"
+      },
+      "layers": [
+        {
+          "profile": "mini_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "612f9caee842ad89c753d440d7cfec1e38da0c59b26ceac276bb160b378cc322",
+        "125": "84fed24f3bf83442af7691dc3cc8fc2ec2e59d80cec08809e0f345fc9a85945a",
+        "150": "5394b6e3fa97a189cf09f9b57a4f6c37f852f8dee4ad17835b59283c5ce3a7f1",
+        "175": "952e9fcef47beddc3b2d38718211e8317b636d13d7b6045ce54e43de0602d9bc",
+        "200": "2251acaf2be8696f46e973a05b198c5c6f39b45cab4fb2af9eb0d167075ebfe3"
+      }
+    },
+    {
+      "id": "mini_down",
+      "name": "stepper-mini_down",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 2,
+        "size": 2,
+        "graphite": false,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-2-blue-down.png",
+        "crop": [
+          134,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "adc9a88b0c4662458903a06627df6847830af080f051242ece6a9410ef3f0ad8",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_down_sha256": "d96074a86f5313e01741d2ae7337cef389a47b71ac6973b0c5b6d0eb66ae65ad"
+      },
+      "layers": [
+        {
+          "profile": "mini_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "adc9a88b0c4662458903a06627df6847830af080f051242ece6a9410ef3f0ad8",
+        "125": "1ec140844569ad52f86fc9011165b57ae16432892297ebf90070d53047f89217",
+        "150": "199714a5f53357a05d46636680984585a38e4a757ca1115faa0c948ab430c8e2",
+        "175": "4e80bc2dcc824edc781035e724c985d3d0998a5990fdb6f34e9d6bf5b7698a18",
+        "200": "dd0a6b60e749571f476315bafdc8dea1d34ee973cf7deb1f10d19bdcf79d3bae"
+      }
+    },
+    {
+      "id": "mini_graphite_up",
+      "name": "stepper-mini_graphite_up",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 13213,
+        "frame": 1,
+        "size": 2,
+        "graphite": true,
+        "state": 1,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-2-graphite-up.png",
+        "crop": [
+          226,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "1d244567bc666790ec10cd081d0db61f534dfe89670c2387cd54155d4d3c54bf",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_graphite_up_sha256": "26cfb2a94b7f5852db3b81eeef60863b88b61ae238b175e1e0900f4bfc496f5b"
+      },
+      "layers": [
+        {
+          "profile": "mini_graphite_up",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1d244567bc666790ec10cd081d0db61f534dfe89670c2387cd54155d4d3c54bf",
+        "125": "889251c3a3d748be43fb40a22d096e9e7311f54523c5e05dec1d1fa440e3820c",
+        "150": "fa6795c96a3de7b3d38725de9c3f9b33016013bc37c436d407f795beab668895",
+        "175": "2c5f5bfe8ac8b62800964bbf7e691118b19c7bdd8da63ef7594fd1c7c8f502ce",
+        "200": "28601775368ad2d2a42d7c7f1e398edb2c3455a62ff8df2d64d463aa338be349"
+      }
+    },
+    {
+      "id": "mini_graphite_down",
+      "name": "stepper-mini_graphite_down",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 13213,
+        "frame": 2,
+        "size": 2,
+        "graphite": true,
+        "state": 2,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-stepper-2-graphite-down.png",
+        "crop": [
+          226,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "b2cb506140df76df07de99fc9d64b5427d7697e51dccd839f5f9ca16df7aaa27",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_graphite_down_sha256": "f79a2f0046ece9e9aaba1959efe28c5dc78cb5467d8398488a30ada111717f2a"
+      },
+      "layers": [
+        {
+          "profile": "mini_graphite_down",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b2cb506140df76df07de99fc9d64b5427d7697e51dccd839f5f9ca16df7aaa27",
+        "125": "499a74800962beae3beea2c15fbfef4c7be1324f72f0624a4b4deb5d9aa9a5eb",
+        "150": "e87d1a095c927002320d6060e7a229e393f051c1dbf669772af7e31ee3f618fd",
+        "175": "f1fc80affaa635ac660ce72f1a2fc90c71efc60b9099047ded6709ba83831c9f",
+        "200": "3bd856c3ef2bd41e98a59321a051682a53bdc7af5e572b744272a1b9d089ac7a"
+      }
+    },
+    {
+      "id": "mini_graphite_idle",
+      "name": "stepper-mini_graphite_idle",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 0,
+        "size": 2,
+        "graphite": true,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          226,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_idle_sha256": "0a9e06eac86a6b0d53350806aabe9adbaeb3850ba00e42924e0ac8d821363138"
+      },
+      "layers": [
+        {
+          "profile": "mini_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "125": "cb4da9d18163edfb507982daca31b373fcea19d250c606d9c6de28d2ac9b99e4",
+        "150": "d7d906596f69b6f64eef786995197c6d18f8e18cbed5a38201b6799e66f2f1e9",
+        "175": "ba1e55e9c8049108bdf461f830f02d46f93ed514675f93195dab05d31ff986d8",
+        "200": "4cf2f306f5d4ad35b363dbd9f914e5760f76c0adad7ff5ca50e4bf5877840be8"
+      }
+    },
+    {
+      "id": "mini_graphite_disabled",
+      "name": "stepper-mini_graphite_disabled",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 3,
+        "size": 2,
+        "graphite": true,
+        "state": 3,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          272,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "305193d8a71c55bcd671fb0eba081c5b8943dee431eadb2fbd410e60cac5a646",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_disabled_sha256": "7b30d3258f159ac720e2b359fd71836d07214387f8d799bc5eff2572ddee5faa"
+      },
+      "layers": [
+        {
+          "profile": "mini_disabled",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "305193d8a71c55bcd671fb0eba081c5b8943dee431eadb2fbd410e60cac5a646",
+        "125": "ff039c4f16a1f1b72e67c2f83315b6d159bd7bacb823cc239e8264aa330dfdd2",
+        "150": "0607a29a88d35197423c78716e523c2dd200a9cd1804bc1169be368b3b133db7",
+        "175": "aab3486725cdf7d72ed61764553381db4301134aa19e00e61f16715a2fbd104c",
+        "200": "6818b757970eb2ec6b0abae3df9e75cae4a735e03e9bf4cbd6bbf1169c383cbb"
+      }
+    },
+    {
+      "id": "mini_inactive",
+      "name": "stepper-mini_inactive",
+      "cell_size": [
+        13,
+        15
+      ],
+      "reference": {
+        "resource": 4940,
+        "frame": 0,
+        "size": 2,
+        "graphite": false,
+        "state": 0,
+        "active": false,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustment-inactive.png",
+        "crop": [
+          134,
+          240,
+          13,
+          15
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "backdrop_sha256": "9ca83c170737a9f9e6ca36f9f4d91348ab71dba0283832fac22eaa9d73f6c615",
+        "mini_idle_sha256": "0a9e06eac86a6b0d53350806aabe9adbaeb3850ba00e42924e0ac8d821363138"
+      },
+      "layers": [
+        {
+          "profile": "mini_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "1c930b8f9ea22378d0e803e223e8451802daad7ba3d39d0f9b9460edfcefaa7a",
+        "125": "cb4da9d18163edfb507982daca31b373fcea19d250c606d9c6de28d2ac9b99e4",
+        "150": "d7d906596f69b6f64eef786995197c6d18f8e18cbed5a38201b6799e66f2f1e9",
+        "175": "ba1e55e9c8049108bdf461f830f02d46f93ed514675f93195dab05d31ff986d8",
+        "200": "4cf2f306f5d4ad35b363dbd9f914e5760f76c0adad7ff5ca50e4bf5877840be8"
+      }
+    },
+    {
+      "id": "extended",
+      "name": "stepper-extended",
+      "cell_size": [
+        19,
+        27
+      ],
+      "reference": {
+        "resource": 2307,
+        "frame": 0,
+        "size": 0,
+        "graphite": false,
+        "state": 0,
+        "active": true,
+        "path": ".aqua-tab-input/stepper-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          155,
+          323,
+          19,
+          27
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "extended": [
+          61,
+          44
+        ],
+        "sha256": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "backdrop_sha256": "92ebdb4745f33db6de5c6cf4621e6d3466d9db9de1c2499da19a33d2f851d90e",
+        "regular_idle_sha256": "80451b052b5593e324040e4d53cd850ea915f78d36d633e4de7a70df50f696d5"
+      },
+      "layers": [
+        {
+          "profile": "regular_idle",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 19,
+          "cap_widths": [
+            0,
+            19,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "a38d5c085732bc04599ab877d83b2672c5963c73a2ec1ddc516726136cb7ae03",
+        "125": "c44503f275c1a201407a1a1eaf76052f6f7b771d1bc5e4880ef97d6e2c0bd84d",
+        "150": "cf9515c19cd6acd49a5848a3f46e7415258a953ec4f1f82b16b65f31e8786eb6",
+        "175": "e727dc34e3fa395a686ad63264cc515366a270331d8e7300a8a74114c8fc2c72",
+        "200": "ddc0133c14d15cd8b1514d626de51cd2655af7fd7b4b9ff699c3676a0a343482"
+      }
+    }
+  ]
+}
