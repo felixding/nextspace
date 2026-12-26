@@ -468,7 +468,36 @@ bool NXTTigerRasterPane(int width,int height,int type,int size,int tint,int focu
             pane.height=region-2*padding;
         }
     }
+    /* The side caps repeat every 11 points, the paper every 8. On
+     * repeating window backgrounds we need only one common period beyond
+     * the influence of the rail and the bottom cap. Preserve the phase of
+     * device sampling too. A nonperiodic backing uses the full path. */
+    enum { period=8*11, margin=37 };
+    int omit=0,split=0;
+    if(ok&&keep==cellHeight&&type==NXT_PANE_TOP&&q>0&&p>q){
+        NXTTigerReduceScale(&p,&q);
+        NXTTigerPaneRect box=NXTTigerPaneBorder(width,height,type,size);
+        int start=padding+box.y+tab_view_box_top.height;
+        for(int i=0;i<count;i++)start=maximum(start,padding+slots[i].hit.y+slots[i].hit.height+5);
+        int end=padding+box.y+box.height-tab_view_box_bottom.height;
+        int available=end-start-2*margin-period;
+        size_t stride=(size_t)cellWidth*3;
+        if(available>=period&&period%q==0&&
+           !memcmp(background+start*stride,background+(start+period)*stride,(cellHeight-start-period)*stride)){
+            omit=available/period*period;
+            split=start+margin+period;
+            pane.height-=omit;
+        }
+    }
     if(ok)ok=NXTTigerRasterLayer(cellWidth,pane.height+2*padding,3,p,q,draw,&pane,rgb);
+    if(ok&&omit){
+        size_t stride=(size_t)((cellWidth*p+q-1)/q)*3;
+        int cut=(split*p+q-1)/q,rows=(cellHeight*p+q-1)/q;
+        int repeat=period*p/q,missing=omit*p/q;
+        memmove(rgb+(cut+missing)*stride,rgb+cut*stride,(rows-cut-missing)*stride);
+        for(int y=cut;y<cut+missing;y+=repeat)
+            memcpy(rgb+y*stride,rgb+(cut-repeat)*stride,repeat*stride);
+    }
     if(ok&&keep<cellHeight){
         NXTTigerReduceScale(&p,&q);
         int rows=(keep*p+q-1)/q,total=(cellHeight*p+q-1)/q;

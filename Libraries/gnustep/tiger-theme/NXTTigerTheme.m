@@ -1,5 +1,6 @@
 /* Tiger push-button drawing and session theme state. GPL-2.0-or-later. */
 #import <AppKit/AppKit.h>
+#import <objc/runtime.h>
 #import <GNUstepGUI/GSTheme.h>
 #import <GNUstepGUI/GSDisplayServer.h>
 #import <GNUstepGUI/GSFontInfo.h>
@@ -2534,6 +2535,65 @@ static void paintPaneFallbackCaption(NSTabView *view,NSString *title,NSRect labe
   [NSGraphicsContext restoreGraphicsState];
 }
 
+/* A ticking transparent descendant can expose just part of a stock tab
+ * pane. Outside the damage the backing store still holds the pane and
+ * its children, not fresh parent paper. Reuse only unexposed samples of
+ * the preceding parent draw. The renderer still keys every visible byte. */
+static NSRect paneDamage(NSTabView *view,NSRect allocation)
+{
+  const NSRect *rects=NULL;NSInteger count=0;
+  [view getRectsBeingDrawn:&rects count:&count];
+  if(count!=1||!rects||NSIsEmptyRect(*rects))return allocation;
+  /* Stock tabs draw a focus halo outside their bounds and opt out of
+   * default clipping. Keep the halo on full draws. Bound interior damage
+   * explicitly so a field redraw cannot paint over its sibling controls. */
+  NSRect bounds=[view bounds];
+  CGFloat left=NSMinX(*rects)<=NSMinX(bounds)?NSMinX(allocation):NSMinX(*rects);
+  CGFloat right=NSMaxX(*rects)>=NSMaxX(bounds)?NSMaxX(allocation):NSMaxX(*rects);
+  CGFloat bottom=NSMinY(*rects)<=NSMinY(bounds)?NSMinY(allocation):NSMinY(*rects);
+  CGFloat top=NSMaxY(*rects)>=NSMaxY(bounds)?NSMaxY(allocation):NSMaxY(*rects);
+  return NSIntersectionRect(allocation,NSMakeRect(left,bottom,right-left,top-bottom));
+}
+
+static NSData *paneBacking(NSGraphicsContext *context,NSTabView *view,NSRect allocation,
+                           int width,int height,int w,int h,int ticks,CGFloat density,NSRect damage)
+{
+  NSMutableData *current=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+  if(![context isDrawingToScreen]||!current||![view window])return current;
+  static NSCache *paperCache;
+  if(!paperCache){paperCache=[NSCache new];[paperCache setTotalCostLimit:6*1024*1024];}
+  /* Bind only an identity token to the tab view. A cache entry may
+   * outlive the window, and equality tests must never message it. */
+  static char paneIdentity;
+  id token=objc_getAssociatedObject(view,&paneIdentity);
+  if(!token){
+    token=[[[NSObject alloc] init] autorelease];
+    objc_setAssociatedObject(view,&paneIdentity,token,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+  }
+  NSArray *identity=@[token,[NSValue valueWithRect:[view convertRect:allocation toView:nil]],
+      @(width),@(height),@(ticks),@([view isFlipped])];
+  NSData *prior=[paperCache objectForKey:identity];
+  if(prior&&prior.length==current.length&&!NSEqualRects(damage,allocation)){
+    CGFloat top=[view isFlipped]?NSMinY(damage)-NSMinY(allocation):NSMaxY(allocation)-NSMaxY(damage);
+    CGFloat left=NSMinX(damage)-NSMinX(allocation);
+    int x0=MAX(0,MIN(width,(int)ceil(left-.5))),x1=MAX(x0,MIN(width,(int)ceil(left+NSWidth(damage)-.5)));
+    int y0=MAX(0,MIN(height,(int)ceil(top-.5))),y1=MAX(y0,MIN(height,(int)ceil(top+NSHeight(damage)-.5)));
+    const uint8_t *back=[prior bytes];uint8_t *live=[current mutableBytes];
+    size_t stride=3*(size_t)width;
+    for(int y=0;y<height;y++){
+      size_t start=y*stride;
+      if(y<y0||y>=y1)memcpy(live+start,back+start,stride);
+      else{
+        memcpy(live+start,back+start,3*x0);
+        memcpy(live+start+3*x1,back+start+3*x1,stride-3*x1);
+      }
+    }
+    if([current isEqualToData:prior])return prior;
+  }
+  [paperCache setObject:current forKey:identity cost:current.length];
+  return current;
+}
+
 - (BOOL)drawPane:(NSTabView *)view
 {
   CGFloat density=[[view window] backingScaleFactor];
@@ -2588,7 +2648,9 @@ static void paintPaneFallbackCaption(NSTabView *view,NSString *title,NSRect labe
   if((size_t)w*h>8*1024*1024)return NO;
   NSGraphicsContext *context=[NSGraphicsContext currentContext];
   NSRect allocation=alignedLayer(context,NSInsetRect(bounds,-padding,-padding));
-  NSData *back=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  NSRect damage=paneDamage(view,allocation);
+  if(NSIsEmptyRect(damage))return YES;
+  NSData *back=paneBacking(context,view,allocation,logicalWidth,logicalHeight,w,h,p,density,damage);
   NSData *windowPaper=nil;
   if(([[view window] styleMask]&NSTexturedBackgroundWindowMask)&&
       ((type==NSNoTabsLineBorder&&color<0)||(type==NSNoTabsNoBorder&&[view drawsBackground]))){
@@ -2632,6 +2694,7 @@ static void paintPaneFallbackCaption(NSTabView *view,NSString *title,NSRect labe
   }
   [NSGraphicsContext saveGraphicsState];
   if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  if(!NSEqualRects(damage,allocation))NSRectClip(damage);
   BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
   if(result&&hasTabs){
     [NSGraphicsContext saveGraphicsState];NSRectClip(bounds);
