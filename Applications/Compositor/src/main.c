@@ -17,6 +17,7 @@
 #include <sys/un.h>
 #include <wlr/types/wlr_fractional_scale_v1.h>
 #include <wlr/types/wlr_viewporter.h>
+#include <wlr/types/wlr_alpha_modifier_v1.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
 #include <wlr/types/wlr_xdg_foreign_registry.h>
@@ -29,6 +30,7 @@
 #include <wlr/types/wlr_linux_dmabuf_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 #include "nextspace-geometry.h"
+#include "../../../Libraries/NativeUI/Tiger/Fitted/TranslucentSurface.h"
 #include "nextspace-application-v1-server-protocol.h"
 #include "nextspace-shell-v1-server-protocol.h"
 #include "appmenu-server-protocol.h"
@@ -447,9 +449,13 @@ struct nextspace_translucent_surface {
   struct wl_list link;
   struct wl_listener destroy;
   struct wlr_surface *surface;
-  unsigned radius, offset, opacity, threshold;
+  unsigned radius, opacity, threshold;
+  int offset;
+  bool rectangular;
   uint32_t sequence;
   uint8_t *mask;
+  NXTTigerFadeSpan *fade_spans;
+  bool mask_is_faded;
   int mask_width, mask_height;
 };
 
@@ -2814,6 +2820,7 @@ int main(int argc, char *argv[]) {
 	wlr_data_device_manager_create(server.wl_display);
   wlr_primary_selection_v1_device_manager_create(server.wl_display);
 	if (viewporter) wlr_viewporter_create(server.wl_display);
+	wlr_alpha_modifier_v1_create(server.wl_display);
 	if (fractional) wlr_fractional_scale_manager_v1_create(server.wl_display, 1);
 
 	/* Creates an output layout, which a wlroots utility for working with an

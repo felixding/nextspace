@@ -110,7 +110,7 @@ handle_global(void *data, struct wl_registry *registry, uint32_t name,
   NSDebugLog(@"wayland: registering interface '%s'", interface);
   if (strcmp(interface, nextspace_application_v1_interface.name) == 0)
   {
-      wlconfig->application_manager = wl_registry_bind(registry, name, &nextspace_application_v1_interface, MIN(version, 12));
+      wlconfig->application_manager = wl_registry_bind(registry, name, &nextspace_application_v1_interface, MIN(version, 13));
     WaylandSetupApplicationManager(wlconfig);
   }
   else if (strcmp(interface, wp_fractional_scale_manager_v1_interface.name) == 0)
@@ -118,6 +118,8 @@ handle_global(void *data, struct wl_registry *registry, uint32_t name,
       &wp_fractional_scale_manager_v1_interface, 1);
   else if (strcmp(interface, wp_viewporter_interface.name) == 0)
     wlconfig->viewporter = wl_registry_bind(registry, name, &wp_viewporter_interface, 1);
+  else if (strcmp(interface, wp_alpha_modifier_v1_interface.name) == 0)
+    wlconfig->alpha_manager = wl_registry_bind(registry, name, &wp_alpha_modifier_v1_interface, 1);
   else if (strcmp(interface, xdg_activation_v1_interface.name) == 0)
     wlconfig->activation = wl_registry_bind(registry, name, &xdg_activation_v1_interface, 1);
   else if (strcmp(interface, zxdg_importer_v2_interface.name) == 0)
@@ -307,6 +309,9 @@ NSToWayland(struct window *window, int ns_y)
 
 @interface NSWindow (WaylandMenu)
 - (NSMenu *)_menu;
+- (BOOL)nxsComboPopup;
+- (NSRect)nxsRectangularPopupPanelRect;
+- (BOOL)nxsRectangularPopupAbove;
 @end
 
 @interface NSMenu (WaylandPopupOwner)
@@ -1376,7 +1381,8 @@ static const struct xdg_activation_token_v1_listener activation_listener = { .do
 
 - (void)setalpha:(float)alpha:(int)win
 {
-  // NSDebugLog(@"setalpha");
+  struct window *window = get_window_with_id(wlconfig, win);
+  if (window) WaylandApplyWindowAlpha(window, alpha, YES);
 }
 
 - (void)setShadow:(BOOL)hasShadow:(int)win
@@ -1665,10 +1671,19 @@ WaylandServer (SurfaceRoles)
   NSWindow *native = GSWindowWithNumber(child->window_id);
   NSMenu *menu = [native respondsToSelector:@selector(_menu)] ? [native _menu] : nil;
   NSMenuView *view = [menu menuRepresentation];
-  child->aqua_popup_shadow = [view respondsToSelector:@selector(nxsAquaPopupMenu)] &&
-    [view nxsAquaPopupMenu] && child->width>32 && child->height>32;
+  BOOL combo=[native respondsToSelector:@selector(nxsComboPopup)]&&[native nxsComboPopup];
+  NSRect rectangularPanel=[native respondsToSelector:@selector(nxsRectangularPopupPanelRect)]?
+    [native nxsRectangularPopupPanelRect]:NSZeroRect;
+  BOOL rectangular=!NSIsEmptyRect(rectangularPanel);
+  child->aqua_popup_shadow = rectangular || ([view respondsToSelector:@selector(nxsAquaPopupMenu)] &&
+    [view nxsAquaPopupMenu] && child->width>32 && child->height>32);
   int left=child->aqua_popup_shadow?16:0, top=child->aqua_popup_shadow?8:0;
-  NSSize panel=child->aqua_popup_shadow?[view nxsAquaPopupPanelSize]:NSMakeSize(child->width,child->height);
+  NSSize panel;
+  if(rectangular){
+    panel=rectangularPanel.size;
+    left=(int)NSMinX(rectangularPanel);
+    top=(int)(child->height-NSMaxY(rectangularPanel));
+  }else panel=child->aqua_popup_shadow?[view nxsAquaPopupPanelSize]:NSMakeSize(child->width,child->height);
   int panelWidth=(int)panel.width, panelHeight=(int)panel.height;
   child->aqua_popup_extra_width=child->width-panelWidth;
   child->aqua_popup_extra_height=child->height-panelHeight;
@@ -1707,8 +1722,14 @@ WaylandServer (SurfaceRoles)
 
   xdg_popup_add_listener(child->popup, &xdg_popup_listener, child);
   if(child->aqua_popup_shadow && wlconfig->application_manager &&
-     nextspace_application_v1_get_version(wlconfig->application_manager)>=12)
-    nextspace_application_v1_set_translucent_shadow(wlconfig->application_manager,child->surface,16,8,800,64);
+     nextspace_application_v1_get_version(wlconfig->application_manager)>=12){
+    if(rectangular){
+      BOOL above=[native nxsRectangularPopupAbove];
+      if(nextspace_application_v1_get_version(wlconfig->application_manager)>=13)
+        nextspace_application_v1_set_rectangular_popup_shadow(wlconfig->application_manager,child->surface,combo?9:14,combo?(above?-1:5):6,500);
+      else nextspace_application_v1_set_translucent_shadow(wlconfig->application_manager,child->surface,9,above?0:5,above?510:490,0);
+    }else nextspace_application_v1_set_translucent_shadow(wlconfig->application_manager,child->surface,16,8,800,64);
+  }
   /* Attached application menus persist according to NSMenu's own policy.
    * A popup grab would consume the next click in the owning application.
    * Preserve dismissal grabs for transient and popup-button menus. */
@@ -1716,7 +1737,7 @@ WaylandServer (SurfaceRoles)
   if ((!menu || child->level != NSSubmenuWindowLevel || [menu isTransient]) &&
       wlconfig->pointer.button_state == WL_POINTER_BUTTON_STATE_PRESSED)
     grabSerial = wlconfig->pointer.serial;
-  if ([menu _ownedByPopUp]) {
+  if ([menu _ownedByPopUp]||combo) {
     /* A quick click can queue its release before AppKit maps the menu.
      * The initiating press, rather than the current button state, owns
      * the dismissal grab for this popup. */

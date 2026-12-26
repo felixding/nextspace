@@ -129,7 +129,11 @@ static bool translucent_surface_render(struct window_shadow_pass *pass,
     if (wlr_surface_get_texture(candidate->surface) == options->texture) { profile = candidate; break; }
   }
   if (!profile || options->transform != WL_OUTPUT_TRANSFORM_NORMAL ||
-      !wlr_texture_is_pixman(options->texture) || (options->alpha && *options->alpha != 1)) return false;
+      !wlr_texture_is_pixman(options->texture)) return false;
+  const uint32_t surface_alpha = options->alpha ? lroundf(*options->alpha * 65536.f) : 65536;
+  if (!surface_alpha) return true;
+  const bool faded = surface_alpha != 65536;
+  const bool faded_rectangular = faded && profile->rectangular;
   pixman_image_t *source = wlr_pixman_texture_get_image(options->texture);
   if (pixman_image_get_format(source) != PIXMAN_a8r8g8b8) return false;
   int width = pixman_image_get_width(source), height = pixman_image_get_height(source);
@@ -140,17 +144,29 @@ static bool translucent_surface_render(struct window_shadow_pass *pass,
   uint32_t *pixels = pixman_image_get_data(source);
   int stride = pixman_image_get_stride(source)/4;
   if (!profile->mask || profile->sequence != profile->surface->current.seq ||
-      profile->mask_width != width || profile->mask_height != height) {
+      profile->mask_width != width || profile->mask_height != height ||
+      profile->mask_is_faded != faded_rectangular) {
     uint8_t *alpha = malloc((size_t)width*height), *mask = malloc((size_t)width*height);
     if (!alpha || !mask) { free(alpha); free(mask); return false; }
     for (int y=0;y<height;y++) for (int x=0;x<width;x++) alpha[(size_t)y*width+x] = pixels[(size_t)y*stride+x]>>24;
     double density = (double)width/profile->surface->current.width;
     NXTTigerShadowProfile native = { lround(profile->radius*density), lround(profile->offset*density),
       lround(density), profile->opacity, profile->threshold };
-    bool ok = NXTTigerShadowMask(alpha,width,height,native,mask);
+    // The displaced blur and its clipped, device-aligned bands belong to the
+    // generic non-unit-opacity path. Keep the established opaque path intact.
+    bool ok = profile->rectangular && !faded_rectangular
+      ? NXTTigerRectangularShadowMask(alpha,width,height,native,mask)
+      : NXTTigerShadowMask(alpha,width,height,native,mask);
+    NXTTigerFadeSpan *spans = NULL;
+    if (ok && faded_rectangular) {
+      spans = calloc((size_t)height,sizeof(*spans));
+      ok = spans && NXTTigerFadedShadowSpans(alpha,mask,width,height,native.radius,spans);
+    }
     free(alpha);
-    if (!ok) { free(mask); return false; }
-    free(profile->mask); profile->mask = mask; profile->sequence = profile->surface->current.seq;
+    if (!ok) { free(mask); free(spans); return false; }
+    free(profile->mask); free(profile->fade_spans);
+    profile->mask = mask; profile->fade_spans = spans;
+    profile->mask_is_faded = faded_rectangular; profile->sequence = profile->surface->current.seq;
     profile->mask_width = width;profile->mask_height = height;
   }
   pixman_image_t *destination = pass->destination;
@@ -168,12 +184,20 @@ static bool translucent_surface_render(struct window_shadow_pass *pass,
       int sx=x-box->x,sy=y-box->y;
       uint32_t src=pixels[(size_t)sy*stride+sx];
       uint8_t alpha=src>>24,shadow=profile->mask[(size_t)sy*width+sx];
-      if (!alpha && !shadow) continue;
+      int phase_x = 0;
+      if (faded_rectangular) {
+        NXTTigerFadeSpan span=profile->fade_spans[sy];
+        if (sx<span.left || sx>=span.right) continue;
+        phase_x=span.phase_x;
+      } else if (!alpha && !shadow) continue;
       uint32_t *dst=target+(size_t)y*target_stride+x;
-      uint8_t rank=NXTTigerDitherRank(x,y);
+      uint8_t rank=NXTTigerDitherRank(x+phase_x,y);
       uint32_t result=0xff000000;
       for (int shift=0;shift<24;shift+=8) {
-        uint8_t value=NXTTigerCompositeChannel(src>>shift,alpha,shadow,*dst>>shift,rank);
+        uint8_t component = src >> shift;
+        uint8_t value=faded
+          ? NXTTigerCompositeFadedChannel(component,alpha,shadow,*dst>>shift,rank,surface_alpha)
+          : NXTTigerCompositeChannel(component,alpha,shadow,*dst>>shift,rank);
         result|=(uint32_t)value<<shift;
       }
       *dst=result;

@@ -42,6 +42,7 @@
 #include "cairo/WaylandCairoShmSurface.h"
 #include "wayland/generated/fractional-scale-v1-client-protocol.h"
 #include "wayland/generated/viewporter-client-protocol.h"
+#include "wayland/generated/alpha-modifier-v1-client-protocol.h"
 #include "wayland/generated/nextspace-application-v1-client-protocol.h"
 #include "wayland/generated/xdg-output-unstable-v1-client-protocol.h"
 #include "wayland/generated/xdg-activation-v1-client-protocol.h"
@@ -128,6 +129,7 @@ typedef struct _WaylandConfig
 
   struct wp_fractional_scale_manager_v1 *fractional_manager;
   struct wp_viewporter *viewporter;
+  struct wp_alpha_modifier_v1 *alpha_manager;
   struct nextspace_application_v1 *application_manager;
   NSDictionary *work_areas;
   NSMutableDictionary *pending_work_areas;
@@ -266,6 +268,8 @@ struct window
   unsigned surface_refs;
   struct wp_fractional_scale_v1 *fractional_scale;
   struct wp_viewport *viewport;
+  struct wp_alpha_modifier_surface_v1 *alpha_modifier;
+  uint32_t alpha_multiplier;
   struct nextspace_window_v1 *application_window;
   struct xdg_activation_token_v1 *activation_token;
   char *pending_activation_name;
@@ -290,6 +294,7 @@ void WaylandCursorOutputsChanged(WaylandConfig *config);
 void WaylandFinishCursor(WaylandConfig *config);
 void WaylandSetScale(struct window *window, uint32_t scale);
 void WaylandSetupSurface(struct window *window);
+void WaylandApplyWindowAlpha(struct window *window, double alpha, BOOL commit);
 void WaylandDestroySurface(struct window *window);
 void WaylandSetupOutput(struct output *output);
 void WaylandSetupApplicationWindow(struct window *window);
