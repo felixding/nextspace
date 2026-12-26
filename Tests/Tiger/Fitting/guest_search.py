@@ -137,9 +137,15 @@ def review(root, work):
         def dismiss(before):
             seat.key(1);wait_until(lambda:not menu_after(before), 5)
 
+        def point_at_menu_item(menu, index, *, separators=0):
+            # Count actions and separators separately. The shared Aqua popup
+            # has an 8-point shadow, 4-point inset, 19-point items and 12-point
+            # dividers. The editor popup has no title bar.
+            offset = 8 + 4 + (index + .5) * 19 + separators * 12
+            seat.pointer(menu['x'] + min(40, menu['width']/2), menu['y'] + offset)
+
         def choose_menu(menu, index):
-            # The shared Aqua popup's row geometry includes its shadow.
-            seat.pointer(menu['x'] + min(40, menu['width']/2), menu['y'] + 8 + 4 + (index+.5)*19)
+            point_at_menu_item(menu, index)
             seat.mouse(272)
 
         def accessible_target():
@@ -271,14 +277,17 @@ def review(root, work):
             seat.pointer(x,y);seat.mouse(273,True)
             try:
                 copy_menu=wait_until(lambda:menu_after(before),5)[0]
-                seat.pointer(copy_menu['x']+copy_menu['width']/2,copy_menu['y']+copy_menu['height']*.55)
+                # The native context popup has no title row. Copy follows
+                # Undo, Redo, the separator and Cut. Keep the secondary
+                # button held until the pointer reaches Copy.
+                point_at_menu_item(copy_menu, 3, separators=1)
                 time.sleep(.2);observe('context-menu-copy',tag)
             finally:seat.mouse(273,False)
             time.sleep(.2)
             if menu_after(before):seat.mouse(272)
             wait_until(lambda:not menu_after(before),5);state('context')
             seat.key(106);shortcut(47);state('contextcontext');shortcut(44);state('context')
-            record('context_menu',tag,popup=pop,copy=True,outside_dismissal=True)
+            record('context_menu',tag,popup=pop,copy_popup=copy_menu,copy=True,outside_dismissal=True)
 
             info=prepare_interaction(menu=True);app.send('recents');state();before=len(app.rows)
             prior,popup=open_menu(info);seat.capture('recent-menu-'+tag)
