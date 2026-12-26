@@ -1,0 +1,2350 @@
+{
+  "name": "stock-color-well",
+  "model": "analytic-optical-composition",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.color_well_reference",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/ColorWellRenderer.c": "7198edbdfb802f7faebaa1d93365bb7fa0a94c0cd7df42c31dfa35ede83a8102",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c": "11e27c320333badb5ad4ff8bcef9ea7cffd91e2394a309f88faad749a0202717",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/ColorWellRenderer.h": "192a8a18d3fda67c0b262b7c28bee4c1a1d71211ed4b486f3f3e8485187b2494",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.h": "c25e87db6081ba06742f4e49ead7777ddd361ad5e9d65433af51b21e8b82802d",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Libraries/NativeUI/Tiger/Fitted/color_well_cap_parameters.h": "141c3ab9d7570eba21b46595b2e6ea2daa4ad710f1751e8723c84cdd402cb351",
+    "Libraries/NativeUI/Tiger/Fitted/level_marks_cap_parameters.h": "ce4777625a7c161dec1f3e49df526415e7a3bc59721a177a9522b9d81e037123",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/color_well_reference.py": "e60e494b6b6da364e287ee34fe3d0b5661421fd2b16ef675444cbffc7e4dd7be",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/color-well-materials.json": "61e980c6a8222f9ed6b11a32e5b7a6038cf34a004e10b727e6ab58ec9ed1a525"
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-color-well-reference"
+    ],
+    "host_probes": [
+      {
+        "name": "color-well-metrics",
+        "sources": [
+          "Tests/Tiger/Fitting/probes/color-well-metrics.c",
+          "Libraries/NativeUI/Tiger/Fitted/ColorWellRenderer.c",
+          "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c",
+          "Libraries/NativeUI/Tiger/Fitted/CapLayer.c",
+          "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c",
+          "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c"
+        ]
+      }
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "installed_idle_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_transparent_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_wide_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_tall_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_active_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_active_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_active_transparent_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_active_wide_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_active_tall_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_transparent_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_wide_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_tall_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_active_white_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_active_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_active_transparent_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_active_wide_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_disabled_active_tall_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_active_aqua_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_focus_active_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_normal_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_normal_alpha_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_normal_small_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_disabled_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_disabled_alpha_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_flat_disabled_small_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_textured_flat_normal_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_textured_flat_normal_alpha_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_textured_flat_disabled_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_textured_flat_disabled_alpha_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_opacity_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_opacity_64_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_opacity_192_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_idle_fractional_color_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_compact_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_empty_interior_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "stock_defaults",
+        "all_scales": true
+      },
+      {
+        "name": "archive_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "pointer_activation",
+        "all_scales": true
+      },
+      {
+        "name": "exclusive_and_shift",
+        "all_scales": true
+      },
+      {
+        "name": "color_panel",
+        "all_scales": true
+      },
+      {
+        "name": "drag_color",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_focus",
+        "all_scales": true
+      },
+      {
+        "name": "resize_remap",
+        "all_scales": true
+      },
+      {
+        "name": "context_menu",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "benchmark",
+        "all_scales": true
+      },
+      {
+        "name": "real_application",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterColorWell",
+    "sources": [
+      "ColorWellRenderer.c",
+      "RectangleEffect.c",
+      "CapLayer.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "arguments": [
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "bordered",
+        "type": "bool"
+      },
+      {
+        "field": "enabled",
+        "type": "bool"
+      },
+      {
+        "field": "active",
+        "type": "bool"
+      },
+      {
+        "field": "focused",
+        "type": "bool"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      },
+      {
+        "field": "textured",
+        "type": "bool"
+      },
+      {
+        "field": "red",
+        "type": "double"
+      },
+      {
+        "field": "green",
+        "type": "double"
+      },
+      {
+        "field": "blue",
+        "type": "double"
+      },
+      {
+        "field": "alpha",
+        "type": "double"
+      },
+      {
+        "field": "drawSwatch",
+        "type": "bool"
+      },
+      {
+        "field": "deviceMark",
+        "type": "bool"
+      }
+    ],
+    "guest_adapter": "guest_color_well.py",
+    "states": [
+      {
+        "id": "idle_white",
+        "case": "idle_white",
+        "operation": "installed_idle_white_pixels"
+      },
+      {
+        "id": "idle_color",
+        "case": "idle_color",
+        "operation": "installed_idle_color_pixels"
+      },
+      {
+        "id": "idle_transparent",
+        "case": "idle_transparent",
+        "operation": "installed_idle_transparent_pixels"
+      },
+      {
+        "id": "idle_wide",
+        "case": "idle_wide",
+        "operation": "installed_idle_wide_pixels"
+      },
+      {
+        "id": "idle_tall",
+        "case": "idle_tall",
+        "operation": "installed_idle_tall_pixels"
+      },
+      {
+        "id": "active_white",
+        "case": "active_white",
+        "operation": "installed_active_white_pixels"
+      },
+      {
+        "id": "active_color",
+        "case": "active_color",
+        "operation": "installed_active_color_pixels"
+      },
+      {
+        "id": "active_transparent",
+        "case": "active_transparent",
+        "operation": "installed_active_transparent_pixels"
+      },
+      {
+        "id": "active_wide",
+        "case": "active_wide",
+        "operation": "installed_active_wide_pixels"
+      },
+      {
+        "id": "active_tall",
+        "case": "active_tall",
+        "operation": "installed_active_tall_pixels"
+      },
+      {
+        "id": "disabled_white",
+        "case": "disabled_white",
+        "operation": "installed_disabled_white_pixels"
+      },
+      {
+        "id": "disabled_color",
+        "case": "disabled_color",
+        "operation": "installed_disabled_color_pixels"
+      },
+      {
+        "id": "disabled_transparent",
+        "case": "disabled_transparent",
+        "operation": "installed_disabled_transparent_pixels"
+      },
+      {
+        "id": "disabled_wide",
+        "case": "disabled_wide",
+        "operation": "installed_disabled_wide_pixels"
+      },
+      {
+        "id": "disabled_tall",
+        "case": "disabled_tall",
+        "operation": "installed_disabled_tall_pixels"
+      },
+      {
+        "id": "disabled_active_white",
+        "case": "disabled_active_white",
+        "operation": "installed_disabled_active_white_pixels"
+      },
+      {
+        "id": "disabled_active_color",
+        "case": "disabled_active_color",
+        "operation": "installed_disabled_active_color_pixels"
+      },
+      {
+        "id": "disabled_active_transparent",
+        "case": "disabled_active_transparent",
+        "operation": "installed_disabled_active_transparent_pixels"
+      },
+      {
+        "id": "disabled_active_wide",
+        "case": "disabled_active_wide",
+        "operation": "installed_disabled_active_wide_pixels"
+      },
+      {
+        "id": "disabled_active_tall",
+        "case": "disabled_active_tall",
+        "operation": "installed_disabled_active_tall_pixels"
+      },
+      {
+        "id": "focus_aqua",
+        "case": "focus_aqua",
+        "operation": "installed_focus_aqua_pixels"
+      },
+      {
+        "id": "focus_active_aqua",
+        "case": "focus_active_aqua",
+        "operation": "installed_focus_active_aqua_pixels"
+      },
+      {
+        "id": "focus_graphite",
+        "case": "focus_graphite",
+        "operation": "installed_focus_graphite_pixels"
+      },
+      {
+        "id": "focus_active_graphite",
+        "case": "focus_active_graphite",
+        "operation": "installed_focus_active_graphite_pixels"
+      },
+      {
+        "id": "flat_normal_color",
+        "case": "flat_normal_color",
+        "operation": "installed_flat_normal_color_pixels"
+      },
+      {
+        "id": "flat_normal_alpha",
+        "case": "flat_normal_alpha",
+        "operation": "installed_flat_normal_alpha_pixels"
+      },
+      {
+        "id": "flat_normal_small",
+        "case": "flat_normal_small",
+        "operation": "installed_flat_normal_small_pixels"
+      },
+      {
+        "id": "flat_disabled_color",
+        "case": "flat_disabled_color",
+        "operation": "installed_flat_disabled_color_pixels"
+      },
+      {
+        "id": "flat_disabled_alpha",
+        "case": "flat_disabled_alpha",
+        "operation": "installed_flat_disabled_alpha_pixels"
+      },
+      {
+        "id": "flat_disabled_small",
+        "case": "flat_disabled_small",
+        "operation": "installed_flat_disabled_small_pixels"
+      },
+      {
+        "id": "textured_flat_normal_color",
+        "case": "textured_flat_normal_color",
+        "operation": "installed_textured_flat_normal_color_pixels"
+      },
+      {
+        "id": "textured_flat_normal_alpha",
+        "case": "textured_flat_normal_alpha",
+        "operation": "installed_textured_flat_normal_alpha_pixels"
+      },
+      {
+        "id": "textured_flat_disabled_color",
+        "case": "textured_flat_disabled_color",
+        "operation": "installed_textured_flat_disabled_color_pixels"
+      },
+      {
+        "id": "textured_flat_disabled_alpha",
+        "case": "textured_flat_disabled_alpha",
+        "operation": "installed_textured_flat_disabled_alpha_pixels"
+      },
+      {
+        "id": "idle_opacity_0",
+        "case": "idle_opacity_0",
+        "operation": "installed_idle_opacity_0_pixels"
+      },
+      {
+        "id": "idle_opacity_64",
+        "case": "idle_opacity_64",
+        "operation": "installed_idle_opacity_64_pixels"
+      },
+      {
+        "id": "idle_opacity_192",
+        "case": "idle_opacity_192",
+        "operation": "installed_idle_opacity_192_pixels"
+      },
+      {
+        "id": "idle_fractional_color",
+        "case": "idle_fractional_color",
+        "operation": "installed_idle_fractional_color_pixels"
+      },
+      {
+        "id": "compact",
+        "case": "compact",
+        "operation": "installed_compact_pixels"
+      },
+      {
+        "id": "empty_interior",
+        "case": "empty_interior",
+        "operation": "installed_empty_interior_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "idle_white",
+      "name": "idle white",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "67770500f6a6def089d109d8e8da03cd8c1c004bfcc1cbfa1aadd6f0636befbb",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          152,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "67770500f6a6def089d109d8e8da03cd8c1c004bfcc1cbfa1aadd6f0636befbb",
+        "125": "c7026417d434f0070f6fe8d5102ceb122b1be3dab497ecdf1a3b16dd0213ac4e",
+        "150": "5e5e32073674092b8785999dfa8b99bdcdaa6dc98b085cc1a244ad0a46b734bc",
+        "175": "813bbc0e117b74207315c3bd2b2ba83738c23ddf023054e18183a4f8edb50af0",
+        "200": "cf279882e03032335606d8a1ab40edcdb15239075e170ce5830e5b8aef29ee60"
+      }
+    },
+    {
+      "id": "idle_color",
+      "name": "idle color",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "7da4e930c31cd2be98f6b3db0dd7ba834c1226439ddd01d7b0bf7e1f57cf636f",
+        "backdrop_sha256": "aa418278c029806eb866abe9a3cbfa6bd12bb4c1c36feba77876c5f21b7bd7f0",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          256,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "7da4e930c31cd2be98f6b3db0dd7ba834c1226439ddd01d7b0bf7e1f57cf636f",
+        "125": "6079ada8c14ff8af3a5bf11a410c034c87260bb2f6841b9691a1758875c1666b",
+        "150": "c02055baa0776cad995a67db14c9bf2e63d61c7320a065abffa7f53e355a849f",
+        "175": "23f4096104503eebddf7b5ae09e3cd64cd00b989f75275d0ab6fb6d68c758fcc",
+        "200": "6ef39feb33be1e2e58be7361ecc63c671f0c37ef0b38648e82d3342d320177c1"
+      }
+    },
+    {
+      "id": "idle_transparent",
+      "name": "idle transparent",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "342c64fc1ee0f3ce83ffd136d16b55c4729aa9cc14e7d90217f4ee18ddd445b7",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          360,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "342c64fc1ee0f3ce83ffd136d16b55c4729aa9cc14e7d90217f4ee18ddd445b7",
+        "125": "1ffaa5b463eb99f2b5f8da3329a1ab10b9a708f6019af04d61a979041ceea299",
+        "150": "3c52e69d031eff5538cceed800446001898c6d2ce9282682b602f8d4da0a91eb",
+        "175": "40dbfd89337153e2fc1014e55bdbb8a4f649388afb0885c7b120f1982f24da42",
+        "200": "4a30bb9c06211c31e7a63f1425c5a41302e48aa065cab4cd47fc3d9cca1edd90"
+      }
+    },
+    {
+      "id": "idle_wide",
+      "name": "idle wide",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 0,
+        "green": 0,
+        "blue": 0,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "30fb3164899cb9b37186864cb500ecdd55382f13600a893e9f100d02a2ddfe81",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          464,
+          302,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "30fb3164899cb9b37186864cb500ecdd55382f13600a893e9f100d02a2ddfe81",
+        "125": "8b8188478705295b990446cb95baff353600c0a866606249013e756f215e4e06",
+        "150": "438e1e4ee5a2837a46ded9f69bf412050b765df952cb42cd13e128f48cbee509",
+        "175": "fa47b7ed6582a2f472f72d3e3fa108d9c7abbfb1404fe8befdfb68b8c6d24a6f",
+        "200": "7f0f7553ea1edeb03745a99a4bded8f3c3af7217699285e3439821ec264db4fa"
+      }
+    },
+    {
+      "id": "idle_tall",
+      "name": "idle tall",
+      "cell_size": [
+        68,
+        36
+      ],
+      "reference": {
+        "width": 68,
+        "height": 36,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "1c437bc0316f132d1b91233c37a7b7d9c9a169c0abb786cd3e4d38db5787975d",
+        "backdrop_sha256": "3ea5f31bc561e128c04c689eb3b3189502f082f021eb6bf9fea6ba612c0a9e08",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          568,
+          302,
+          68,
+          36
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "1c437bc0316f132d1b91233c37a7b7d9c9a169c0abb786cd3e4d38db5787975d",
+        "125": "3c1c9ed39d5061b197023b9e7d930c6fb8ce64a05f9906712741014c09d5dff6",
+        "150": "f7746940ff229f0072db34e7f8067fd06801b7f6c491d0250825e973147e66c2",
+        "175": "f7ffb2fcd779e95ba18be3092426c6251837782367e0aa08e24a7afaacd1a07c",
+        "200": "7275e131a8778e5820c85a39ab927c50fe3464201d8a9ed0bb9f6289b997ae5f"
+      }
+    },
+    {
+      "id": "active_white",
+      "name": "active white",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "d6663bec3af300fddcbc665a6cd57cc330d83fae3175c4cf15d71f40668edaa2",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-1.png",
+        "crop": [
+          152,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "d6663bec3af300fddcbc665a6cd57cc330d83fae3175c4cf15d71f40668edaa2",
+        "125": "76c4b2b60ccdf763175a206b996b4e487ebe42e20f5bb911b83fcc0a61f4b631",
+        "150": "8d24f84cc26c47e82d51e01ce022475bcb2df0d97b861a183ffcb7c2ff497669",
+        "175": "8ebb61952288fdb94f2782bfa09f3a4aa76ba2373612cf7715ed5ba822f34967",
+        "200": "61c60dc37aa8e1931fc50bf0896443158924c4f6291cf3e4556ff810eaa09531"
+      }
+    },
+    {
+      "id": "active_color",
+      "name": "active color",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "8ee52918748ad206b5f6e814a037c0bc65a55e731e0492770b5787388b0527ad",
+        "backdrop_sha256": "aa418278c029806eb866abe9a3cbfa6bd12bb4c1c36feba77876c5f21b7bd7f0",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-2.png",
+        "crop": [
+          152,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "8ee52918748ad206b5f6e814a037c0bc65a55e731e0492770b5787388b0527ad",
+        "125": "ba1bad68ec2ca6261bf8e6db372084739311f564cfe8ebfcd27d2cca3d435327",
+        "150": "ae6a37e1dd77ba8cd8d7f1afa0f5c0634aefc21699b02d6f8347c75b6fee54be",
+        "175": "d75f1c86d5c0e5f66485cf84e40f1bceb4d3b49a7215129d950c6c918e2fd6b2",
+        "200": "fc1a9b51a59d47df774d4cc5f2d3a692a1768423af032544c74f5ed1b94b113d"
+      }
+    },
+    {
+      "id": "active_transparent",
+      "name": "active transparent",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "b40373a9a3a51bfefb9828c690651749f3d6717389c498a23b1a6c12fc0a8f8c",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-3.png",
+        "crop": [
+          152,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "b40373a9a3a51bfefb9828c690651749f3d6717389c498a23b1a6c12fc0a8f8c",
+        "125": "d12815dd702ab2ced0a6543532e3df8dc545586d61aa6564dd1e018c195fd297",
+        "150": "1aaf0221cf25cfb99daf7e476aaa513bf0ef7b271c08c67cf2e9c9ba1a328204",
+        "175": "2f256128eb0752113aaffafae8b4696894120f8b5667a16a03af076096c023d0",
+        "200": "e5794576abae1878a9f00642d7ea49473a569004c54d0d14ca9221749852022a"
+      }
+    },
+    {
+      "id": "active_wide",
+      "name": "active wide",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 0,
+        "green": 0,
+        "blue": 0,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "dfa69c16a3a9cdae7985e01c920d18a9f1d8b2789928e2aab01e1101458d5b23",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-4.png",
+        "crop": [
+          152,
+          302,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "dfa69c16a3a9cdae7985e01c920d18a9f1d8b2789928e2aab01e1101458d5b23",
+        "125": "f4f4fe46bc2fea21c9728b4bb1da03493d77dfb484b845ea5d798b3db7e67d81",
+        "150": "d6526f76472aa4908b61e830746989f5f73e30ee07297462a0442c7bc0208580",
+        "175": "12186447a6ed6b0937b4848d5263aee2fb26f962de6162f8494d2ab6761d09d4",
+        "200": "5761567298873d147e015666a012a4f0569db7889e2327b83b42c95a9aa69c82"
+      }
+    },
+    {
+      "id": "active_tall",
+      "name": "active tall",
+      "cell_size": [
+        68,
+        36
+      ],
+      "reference": {
+        "width": 68,
+        "height": 36,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "31da827806ba57ff84a134b4dade88ec1d6743613e0abf51fe8d044177e9ffff",
+        "backdrop_sha256": "3ea5f31bc561e128c04c689eb3b3189502f082f021eb6bf9fea6ba612c0a9e08",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-2.png",
+        "crop": [
+          256,
+          302,
+          68,
+          36
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "31da827806ba57ff84a134b4dade88ec1d6743613e0abf51fe8d044177e9ffff",
+        "125": "7b4c6c6e881e0034c4b43fb1a0fdc099df672a0fc49ac325f34cda75f1ae032f",
+        "150": "4cef012e29f382ed4532b9705f9320ae5a639fee6ea5f341e7029624b8930366",
+        "175": "51d86bdb0f3bdc429b26ba80f38e5d6dce4b9e24b38b488d38f84f2b1e109eb5",
+        "200": "b2d15648df43bfc2452e569a0f07766396bf574720c7fc75e8c39c9420b266df"
+      }
+    },
+    {
+      "id": "disabled_white",
+      "name": "disabled white",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "8a83df6f8f49905e2444cf06072aca7e085a262b30d5b64fbc5c4a50b26e5f3c",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          152,
+          362,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "8a83df6f8f49905e2444cf06072aca7e085a262b30d5b64fbc5c4a50b26e5f3c",
+        "125": "cc9ee67251a69095e9ef6697d8d517202c6a8ac3a7ab48eb376281ebe4a13574",
+        "150": "531995e096e03c3e08f6439cda6766085c3d0c1a5663d3cb71569d0d867ba6b9",
+        "175": "b8693a144b12a536eb68f9f9309f67f57e2760779412fff00b77267582459ddd",
+        "200": "9917274af89a27fc94ba55eb4f282d3910dfbbc8a37111d78df6505903b37ef6"
+      }
+    },
+    {
+      "id": "disabled_color",
+      "name": "disabled color",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "a51a80c4229143fb267e0912a13cd913d77e965ee93a1e254b632457c86d906d",
+        "backdrop_sha256": "aa418278c029806eb866abe9a3cbfa6bd12bb4c1c36feba77876c5f21b7bd7f0",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          256,
+          362,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "a51a80c4229143fb267e0912a13cd913d77e965ee93a1e254b632457c86d906d",
+        "125": "319dd3b58a040532e429414c6bc4b3c23c887da4bab0270c30eb718b6acf362b",
+        "150": "cbccca334b5f62e45b7a5134dabea4d835cfd0ef79c84445ae2f25ea52cd539b",
+        "175": "0bbe34c9d8699ef4c4db593958b482715f2a547f0bcf375e051c340140c46854",
+        "200": "4a6b5c5e6a6a2252e1ad9d9cde5a801e54b5640e98b61fffb609c5d5351525dd"
+      }
+    },
+    {
+      "id": "disabled_transparent",
+      "name": "disabled transparent",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "c9166a507c536ccc60dd609c8ce8f4b7814529f795f53ff2dd45a17f8aecf45b",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          360,
+          362,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "c9166a507c536ccc60dd609c8ce8f4b7814529f795f53ff2dd45a17f8aecf45b",
+        "125": "c39d5ca9951781195025ce01ba027e092658a96cebc91c7f9953eb13e40c88f0",
+        "150": "a936904e2ed70829e982180d75654cd53931879397eccd836c3ec0490cce795b",
+        "175": "2405616be33587d255a5988a176ff6f5aa97c9a798c8a094fbd661800e97bf82",
+        "200": "e3513609181b41f030695d91b71a856c27b0afb0a3bde8e10c39ba0d2f005f1d"
+      }
+    },
+    {
+      "id": "disabled_wide",
+      "name": "disabled wide",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 0,
+        "green": 0,
+        "blue": 0,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "796a891dce1074b37d1b077ec3f6f46b702a6c94651a9ade04153a6e25e629a5",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          464,
+          362,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "796a891dce1074b37d1b077ec3f6f46b702a6c94651a9ade04153a6e25e629a5",
+        "125": "f704a89217aa93ae403a81f44b4e7740114377ab14567195dd8da5f0a19800b1",
+        "150": "3ba6ae12d734377ddfd2c4063254cd0c05e627eb24372a294d32d88fca6dff3f",
+        "175": "3e56847b01d6653c025de91cace1952b914896321ca66b6a2e1116fb11e1361f",
+        "200": "e448ab88aeb78e49bd87bc07469ec8e33a527224c511c061a4cd7ac25f17f988"
+      }
+    },
+    {
+      "id": "disabled_tall",
+      "name": "disabled tall",
+      "cell_size": [
+        68,
+        36
+      ],
+      "reference": {
+        "width": 68,
+        "height": 36,
+        "bordered": true,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "ec96769682fa8c2670f9dcaeb068979f95710d086b33087b69e5724f9c1cad95",
+        "backdrop_sha256": "3ea5f31bc561e128c04c689eb3b3189502f082f021eb6bf9fea6ba612c0a9e08",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          568,
+          362,
+          68,
+          36
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "ec96769682fa8c2670f9dcaeb068979f95710d086b33087b69e5724f9c1cad95",
+        "125": "d628e8a586d12e685df581a8f44d1b20bd806455ba68ef432e27a3a3457af874",
+        "150": "625eecf3eba46701b1420486f9e18f43a897ac4ddd20ed5efc50769c4b13c1aa",
+        "175": "ce5770d5ac1a26d98f08ce210ce092191decda22974c6855dc7e9f9f531f4d89",
+        "200": "628745f9242d1b815f7b2ab1b95d291e870c57367100563fd7fe75dc29864b80"
+      }
+    },
+    {
+      "id": "disabled_active_white",
+      "name": "disabled active white",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "63f7bd72f09a16ba966bd10bbce7d652214d8de5eda2fe32813520c81145589e",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-1.png",
+        "crop": [
+          256,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "63f7bd72f09a16ba966bd10bbce7d652214d8de5eda2fe32813520c81145589e",
+        "125": "46543e12138aab7601130016e1b8539ff4f45556f511d12c98c0c684f2c3258f",
+        "150": "4d4ef56d21cd3e9229670ae231ecf2c04c1a2d18ba9b270ded9e7756554de7fe",
+        "175": "1f19d11face9772ce81ddb39c5de57f989d15247092a761c8c0a0cc350c4d64d",
+        "200": "a9a27f88095110fc88620fdc405302da9b35a63bc4c603e4b80c25b1a01dc527"
+      }
+    },
+    {
+      "id": "disabled_active_color",
+      "name": "disabled active color",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "42b69c0a7a30bd913c27a8da124e48e74b7a94526627150602b0d796c79f9457",
+        "backdrop_sha256": "aa418278c029806eb866abe9a3cbfa6bd12bb4c1c36feba77876c5f21b7bd7f0",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-2.png",
+        "crop": [
+          360,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "42b69c0a7a30bd913c27a8da124e48e74b7a94526627150602b0d796c79f9457",
+        "125": "a6df13890f8b1e9877daf32ec24b50c5219972d4a9113e24840f3ab592c72bdf",
+        "150": "1ecbc183542c7a8a77f58c81a20b5d2daef0159fde37e72bdc1d25678e804482",
+        "175": "a8efd2f24ae6b6cbdcd16bf60f31bac6e1cbee2a0c3d9d5e49282a8fdffd113a",
+        "200": "f0a721015be24a0a76e8ed494452a3507fc6d5af9fdf56938a5b59a6545c55f9"
+      }
+    },
+    {
+      "id": "disabled_active_transparent",
+      "name": "disabled active transparent",
+      "cell_size": [
+        26,
+        22
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": false,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "9bf86e3d48f9c79f5a07ac682e01e53ea329f508099b8885d9a1e3041fff156c",
+        "backdrop_sha256": "73a25d683d76a5270b3e37c7d924dfc6030a768cd4829912c71477a210f3bf0c",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-3.png",
+        "crop": [
+          256,
+          302,
+          26,
+          22
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "9bf86e3d48f9c79f5a07ac682e01e53ea329f508099b8885d9a1e3041fff156c",
+        "125": "213a3e8e12c417d0c2a8fa76094d7179146c66bf619c7b4265d1e62e44ddd3ff",
+        "150": "7027143db5632b0a8c38c4d6df2863299dc34abb18aea90e3ce77be4ba9cd248",
+        "175": "bca3bb14f125c92f403858a6d168f5110e7ebb0d3278ecada273c824ffe8a543",
+        "200": "1c344c2004c03cdc3159403f6ddd4d8328ede531b27eae053c4a1393a1027185"
+      }
+    },
+    {
+      "id": "disabled_active_wide",
+      "name": "disabled active wide",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": false,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 0,
+        "green": 0,
+        "blue": 0,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "99aec6c15a6810bbc434fa4dce003b7cf654831311934c700f7738e53c94c840",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-4.png",
+        "crop": [
+          256,
+          302,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "99aec6c15a6810bbc434fa4dce003b7cf654831311934c700f7738e53c94c840",
+        "125": "23521d886b580ff18bd9e59b872a82cc83a9ce2cac46e48100f406d6bf259328",
+        "150": "50af0759d9c396e1111db248f1d3ff8ce96b7cf64d6470b6f837667296db27d5",
+        "175": "6c4ddaacde1f0a33e31081a64bbce43909b26263d03f26c0787398b7c7341ee2",
+        "200": "c1a98311ae348c544fa70c407575b603e7c154e48d5f56db8cd255854c2d3cf0"
+      }
+    },
+    {
+      "id": "disabled_active_tall",
+      "name": "disabled active tall",
+      "cell_size": [
+        68,
+        36
+      ],
+      "reference": {
+        "width": 68,
+        "height": 36,
+        "bordered": true,
+        "enabled": false,
+        "active": true,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          67,
+          100,
+          143
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "9ff967ae431f951c5745df36527491aeddc1be460e726b3654c54f5e9c46731d",
+        "backdrop_sha256": "3ea5f31bc561e128c04c689eb3b3189502f082f021eb6bf9fea6ba612c0a9e08",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-2.png",
+        "crop": [
+          464,
+          302,
+          68,
+          36
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "9ff967ae431f951c5745df36527491aeddc1be460e726b3654c54f5e9c46731d",
+        "125": "2c62df43e45ff11436ad25693addf141e43c533a0a76db8b8e13b44756d510e0",
+        "150": "f73121bf5f1400d475c1f527815f748289ece5cb31ca87f0a2bed4ae29152185",
+        "175": "71878842d7483f5155866384c230bcd382d86e29f605b055afa8bc0105ba55ef",
+        "200": "ff2e985f481fe7fdbb92dc9a88783ea7ef2e620fa359e32a2bc378c10991401a"
+      }
+    },
+    {
+      "id": "focus_aqua",
+      "name": "focus aqua",
+      "cell_size": [
+        52,
+        30
+      ],
+      "reference": {
+        "width": 44,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": true,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "789efcd37235538276ca6156718c563e28e21d4cdf04df1934caf8c4f1c87c98",
+        "backdrop_sha256": "c44f4a1a446ccbdf0adfe463745dc85b6f6a229feb17759e123ea10223b2daeb",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-5.png",
+        "crop": [
+          148,
+          298,
+          52,
+          30
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "789efcd37235538276ca6156718c563e28e21d4cdf04df1934caf8c4f1c87c98",
+        "125": "2b49994af16c760505f22693c919e520831aa305f794f5f63353fe720d003561",
+        "150": "1d64564d7206e42c35992c9f46f80a952e9c1f764b54338f596a5c94ac0d4f03",
+        "175": "0410dd971a2c59c244985ad9e534c8ba2b466e36281a334421603b7db1aad916",
+        "200": "ae73c20959ea52fe9d69fac8d53dddeedbd56b40a887e6a8d0aba92692d900bb"
+      }
+    },
+    {
+      "id": "focus_active_aqua",
+      "name": "focus active aqua",
+      "cell_size": [
+        34,
+        30
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": true,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "1afd809685ded56a6fa2fd14110f08d6d922284137027d113088250fa2ac3fea",
+        "backdrop_sha256": "9da0000639c99cbdaa5604d90cb6caee9bf66dea685975b80e8426939a5f0953",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-6.png",
+        "crop": [
+          148,
+          298,
+          34,
+          30
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "1afd809685ded56a6fa2fd14110f08d6d922284137027d113088250fa2ac3fea",
+        "125": "bdb05aa68ed1a5a614e43c35f60b19c94fb0fbde17e786a45f0ff922acf18e51",
+        "150": "2571d566fc36b4fbdc088e71de3bdc4b25ecdea53ad7c23bdb22f287e6bd1ee7",
+        "175": "e6ccd3c5a600b3953be88cbac6b07ff77c4dbbf0978746b11777a8a4be3f8b08",
+        "200": "1fbf7b5c9e1020aa645cdf5426edd29982d4893048a30bca25ba5e1346255506"
+      }
+    },
+    {
+      "id": "focus_graphite",
+      "name": "focus graphite",
+      "cell_size": [
+        52,
+        30
+      ],
+      "reference": {
+        "width": 44,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": true,
+        "graphite": true,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "738220ecaf327cd13b2c7fea211bb47dfa55cd52ae8957d4f29fa64e3ca4b3ba",
+        "backdrop_sha256": "c44f4a1a446ccbdf0adfe463745dc85b6f6a229feb17759e123ea10223b2daeb",
+        "path": ".aqua-tab-input/stock-color-well/graphite-page-7.png",
+        "crop": [
+          148,
+          298,
+          52,
+          30
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "738220ecaf327cd13b2c7fea211bb47dfa55cd52ae8957d4f29fa64e3ca4b3ba",
+        "125": "28f840dc69d4ea8da4b854e41e0181797ea901b9c29e96d9dde0408accdbd622",
+        "150": "8f3cc146caf8e6428804480edbae11ac20333c766cb6abb95628a9adb4436faf",
+        "175": "ac679be4e540b72060dfb8e358554e2f7a0c07557c0930a57f7d4c06df914e5b",
+        "200": "19ef9a41ffe9e86613bcc3ac903e6c32c637434061602e5fc8084a1bdcb084a6"
+      }
+    },
+    {
+      "id": "focus_active_graphite",
+      "name": "focus active graphite",
+      "cell_size": [
+        34,
+        30
+      ],
+      "reference": {
+        "width": 26,
+        "height": 22,
+        "bordered": true,
+        "enabled": true,
+        "active": true,
+        "focused": true,
+        "graphite": true,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "8615eda1578b9b849dee74194200caa5c7f0b98ae117562ff72f396022c54bd8",
+        "backdrop_sha256": "9da0000639c99cbdaa5604d90cb6caee9bf66dea685975b80e8426939a5f0953",
+        "path": ".aqua-tab-input/stock-color-well/graphite-page-8.png",
+        "crop": [
+          148,
+          298,
+          34,
+          30
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "8615eda1578b9b849dee74194200caa5c7f0b98ae117562ff72f396022c54bd8",
+        "125": "5fba86421684ab9d63abc08a8f32849f1b689c67d9c154e43e8db1de63a59a3e",
+        "150": "27d7175c665170869e8754b0eb6c96502ba22e6d6378eae12a57050aea46ea2a",
+        "175": "5282f4836a5960e5cc92211a9339fb48d4a19632867ccfb727aa874c4c7b3eb8",
+        "200": "cca7615da1949e1a284e32ee8e760f948ab9f09d2265817b80226a78ef10bba6"
+      }
+    },
+    {
+      "id": "flat_normal_color",
+      "name": "flat normal color",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "dcc9af7e8bbb86ef7a94061f31114027737f18226d901681b85046141303a188",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          152,
+          422,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "dcc9af7e8bbb86ef7a94061f31114027737f18226d901681b85046141303a188",
+        "125": "cdf0e49867a4bb539c3680835adeed0bf576cad930a112a499aa84e971b6cdfa",
+        "150": "0f3e08a07faa4a52323b98af3ba88216c19d2427f706c57ab47d6826fcab46e5",
+        "175": "c0ff2b8c3d524f8f2c10a02a7da81e2539525f34eff0c0859f4356614b49ff8f",
+        "200": "37ef17475f4a8cf333a1d8a56a073acb4e70416c3e1d8c1905c6440e167e2c2b"
+      }
+    },
+    {
+      "id": "flat_normal_alpha",
+      "name": "flat normal alpha",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "5aee430631235a572156288688386b3f09bffd2ee664535ea23ff879dedcaf97",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          256,
+          422,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "5aee430631235a572156288688386b3f09bffd2ee664535ea23ff879dedcaf97",
+        "125": "661d33c08a1f55f28e5a87b0e6332da00574b5d63cbcec1c2354e20b193a77dc",
+        "150": "939858b12422eb9d5d58b47ef8a0ada7cf95c0b93aa367b691d8c29e373518be",
+        "175": "8a39987f073e551fe6babc13befee04dd52b992b0bffa3eddf9e8056c7bd1359",
+        "200": "02b4a6ba9015f1d8dffe879de2a228dc354c2632c313ae458ebf1e2939a61d65"
+      }
+    },
+    {
+      "id": "flat_normal_small",
+      "name": "flat normal small",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "width": 12,
+        "height": 12,
+        "bordered": false,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "9851738819b001f4b40c071a5ee829cc9a319df56f0fb09f19318788d87d0c60",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          360,
+          422,
+          12,
+          12
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "9851738819b001f4b40c071a5ee829cc9a319df56f0fb09f19318788d87d0c60",
+        "125": "c2992dc415b3eb4c670b1ed90fdf8e13ae78762ed7c6006e5a7a61130252553c",
+        "150": "10d75617dcb81bd800d28e49c69f93d4c6fc45bcbcbfa3b29430471856fd6459",
+        "175": "973c391c744b20a37e8c196111256e130da5d30ca0c56a185b53cc393893e725",
+        "200": "cc0146145ec0f49a2e725d178553bd2c3eb55c1ef696f68422b4d6186ea801c4"
+      }
+    },
+    {
+      "id": "flat_disabled_color",
+      "name": "flat disabled color",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "afc41313a68c9b7add1e5b3c7cde7789ebe3fbe4de03ffffb4a9feb89ef0c58b",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          464,
+          422,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "afc41313a68c9b7add1e5b3c7cde7789ebe3fbe4de03ffffb4a9feb89ef0c58b",
+        "125": "ff08ba3ff42a830bef76f81bf1d43c3d0bf181ef89344c39ef78efdbb25c99d0",
+        "150": "e17a1a6fc7fee89b0a5e786b81dca12fd0f0bad193de9ea0baddd6818477d7e3",
+        "175": "33b23cc064bf77314d1dc45c248992f038ccc59dd5c68b2eb70cb40e36316946",
+        "200": "99a7c0ee80dcaae11a89713412ac01cdc1caedbccbfcb7d9a8b5e242fd264069"
+      }
+    },
+    {
+      "id": "flat_disabled_alpha",
+      "name": "flat disabled alpha",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "60a505f1f0df2386ca5addddaceadfd9d4a5941baeb9b4b8e1c64267c1435250",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          568,
+          422,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "60a505f1f0df2386ca5addddaceadfd9d4a5941baeb9b4b8e1c64267c1435250",
+        "125": "2ca0aba7a57e17a31f8e11d9e17799e5ce5588836870cdf10a33900d664cc49d",
+        "150": "08dea6d296753055135198c355344d1e8c6f2fb5235ad98f90fc4b6e40f2aa56",
+        "175": "e985fdfd0bbf6c970ad6b5fb38e05c106acf4457e35b190743639ed97e312399",
+        "200": "930356aeb2e3eefc88fa43286b4c724f411a6fd6ca8aa40eb4eb7ebb4a985a00"
+      }
+    },
+    {
+      "id": "flat_disabled_small",
+      "name": "flat disabled small",
+      "cell_size": [
+        12,
+        12
+      ],
+      "reference": {
+        "width": 12,
+        "height": 12,
+        "bordered": false,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 255,
+        "green": 255,
+        "blue": 255,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": false,
+        "sha256": "4fbc45aa06b20695d245436cdd32fb0396cf86f3b11c9f98f200641510985def",
+        "backdrop_sha256": "278b8a55e17a9e779009dae4c908ca81adafbc8f74d70adda0ce6d1cbdd8e03a",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          152,
+          482,
+          12,
+          12
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "4fbc45aa06b20695d245436cdd32fb0396cf86f3b11c9f98f200641510985def",
+        "125": "e3abd9df56cb2d3fbd24ed6421227bff521f4e44f45118489cb776797a8bf355",
+        "150": "5c5d243a559f688ec3a2bfe7f56b5867571163ebad1bfb202e97c92c56ceb0b2",
+        "175": "4130ee7bd206b11e263103c965db7a1a2007f01c348845618f46d78eca0f6d0e",
+        "200": "a343a4a5d230b5ef002d7154b0010e39a857afd20c8a0d6d0ee0ef3e4f09d0a9"
+      }
+    },
+    {
+      "id": "textured_flat_normal_color",
+      "name": "textured flat normal color",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": true,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "8d45ca8c0638a72dad476afcd728037e3a17ddd24bec2c31c2d4c88ddd4ddd47",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-9.png",
+        "crop": [
+          152,
+          302,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "8d45ca8c0638a72dad476afcd728037e3a17ddd24bec2c31c2d4c88ddd4ddd47",
+        "125": "0a49194faaa110b212a2a46fdfd02fd54aa3c025414619e77f7f7d8c9740bb04",
+        "150": "1e1a729e7ec107549bf387b87d08221dba9de17ae56c75a4f04978c5c7ff3528",
+        "175": "e3bed1fc45e9f900b4bc4a39673c9b541c069f790d145620e94964eb19e7aa4d",
+        "200": "c2a536a55491ef37d2aeac15bebf891011dc4647b861fa7e73fb210a6409ecfa"
+      }
+    },
+    {
+      "id": "textured_flat_normal_alpha",
+      "name": "textured flat normal alpha",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": true,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "aeb69a8cd4802c63d108149f308a2cc724d32b7497c9efc5220d4bf4556af682",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-9.png",
+        "crop": [
+          256,
+          302,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "aeb69a8cd4802c63d108149f308a2cc724d32b7497c9efc5220d4bf4556af682",
+        "125": "47db73e6affa43a449c29bad5266337b1178c9caecd0da148979d161e4a8d053",
+        "150": "b2c097ff80249dd5e25baa444aa9822538d31a71f827c2fbbd7e1b29f8a629a2",
+        "175": "d6f5ab1148f7689c8e347d188993b1992ac90832a5bef9a2675afbf42d1267eb",
+        "200": "e0126672fcd94df1ad80466bd7bac5a31725d7f1bdb2d7ad7510d00ddad21bf0"
+      }
+    },
+    {
+      "id": "textured_flat_disabled_color",
+      "name": "textured flat disabled color",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": true,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43,
+        "green": 121,
+        "blue": 201,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "0b15e6ca4e3dc53f02a2c93335f260dd4f179acb7b10f4a2037d185c36f69e51",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-9.png",
+        "crop": [
+          360,
+          302,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "0b15e6ca4e3dc53f02a2c93335f260dd4f179acb7b10f4a2037d185c36f69e51",
+        "125": "90eb28c382394aa034a6f71d4d2292b3b0071d66d6a86e76f84e51ce4bd24cdf",
+        "150": "d7f0e41bf100511cad8b14b477f51b600805978e09f4eaab0389025f9b2c9419",
+        "175": "7feb367402a809abbb1a22610a6401cbed494312fe8b04b4972a778c877c0584",
+        "200": "0e4392060f2811380cae7c9f625c4fcaa2082a373eff91472b675953d6a9f75d"
+      }
+    },
+    {
+      "id": "textured_flat_disabled_alpha",
+      "name": "textured flat disabled alpha",
+      "cell_size": [
+        22,
+        13
+      ],
+      "reference": {
+        "width": 22,
+        "height": 13,
+        "bordered": false,
+        "enabled": false,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": true,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 128,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "a077a2fc621157047d7e4ff1ef7c81848fbece8e01e1626b60f3f7fbe9dea7a0",
+        "backdrop_sha256": "fe5d38ae0d80ef2c61ba9638787a42131ea2639ff85b0c7fd8d1cf0e10f9f296",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-9.png",
+        "crop": [
+          464,
+          302,
+          22,
+          13
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "a077a2fc621157047d7e4ff1ef7c81848fbece8e01e1626b60f3f7fbe9dea7a0",
+        "125": "5044ddb511b3147ac60edc77405edbbec0f1bde48d8b8ac8388a2116e4e716f6",
+        "150": "69d1985a21b110cee880c4f1f38a856fd8f9fbd6447c7e8b284b2b7ef7e0b2b4",
+        "175": "91e3b8ea2e3f1f179b100ca009d47b17a7c8ad8fdb5882fb95e823b93438e322",
+        "200": "0172d87b28b4fcd9bfa4a76b83228d626e50779db933ee689bff8fdcae45794f"
+      }
+    },
+    {
+      "id": "idle_opacity_0",
+      "name": "idle opacity 0",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 0,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "9d0c274cb54f33e9c2bc182e971d2f7a4fe76fb98421ff340e9e16bc53044092",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          256,
+          482,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "9d0c274cb54f33e9c2bc182e971d2f7a4fe76fb98421ff340e9e16bc53044092",
+        "125": "31cb35137fba982741204d9f3e4ddfdd5928a22bf357a1af8fe563e462af1750",
+        "150": "7016d8530297ed7813f94e9fffa71083c2f35a27387a431cefe9e19e6452c844",
+        "175": "4bc2a2bf618421816d90bb3d36165ca6f4e057ea4207c8b360287a30a3889804",
+        "200": "4b8841496a834875daf2ebf03f862dc385fc73a2245aaa145c2480e90641aa32"
+      }
+    },
+    {
+      "id": "idle_opacity_64",
+      "name": "idle opacity 64",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 64,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "c03e58d6017d3305967745d380764f90c4a57db19fc227ce8ad1fa6331062c32",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          360,
+          482,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "c03e58d6017d3305967745d380764f90c4a57db19fc227ce8ad1fa6331062c32",
+        "125": "8c31a5ef55cc7acf93a53a5d4660b16c52added20a6861ad0c0e36b55400da77",
+        "150": "bbb90df477054a73872d2f16b87134c91bb512debad60149f16c928431138712",
+        "175": "8efa575041a678ca7e2c80df8b52bcedd6da2697d4967f84b642797f63ef8db8",
+        "200": "f6419d34c5048a66f5fd90f1c3834129af437b95b4b434f3d4460272c5be6359"
+      }
+    },
+    {
+      "id": "idle_opacity_192",
+      "name": "idle opacity 192",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 209,
+        "green": 53,
+        "blue": 79,
+        "alpha": 192,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "9f9abfd029e0d92110740f64fc2eaf2b0c52a020623c26255bffa2161cda0128",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          464,
+          482,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "9f9abfd029e0d92110740f64fc2eaf2b0c52a020623c26255bffa2161cda0128",
+        "125": "32ab83c497025cc59a2f6ab9b4e72b3e1f1979d3d09a78386f8b0e4fcf9dc52d",
+        "150": "3e4c88a32ab7a438d44e9c530b02d6f06c5005bb5f2ea752d290724deb7ef3ff",
+        "175": "07b86d960403f649fbbf09e72d2dc27ec3e2c9a8ba517c038337a7d6ca726d0b",
+        "200": "0d9cfe9a031b5d195e598517f9b02a4dc41c318ee06aa6790b61a39dfa4d7eaf"
+      }
+    },
+    {
+      "id": "idle_fractional_color",
+      "name": "idle fractional color",
+      "cell_size": [
+        44,
+        23
+      ],
+      "reference": {
+        "width": 44,
+        "height": 23,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 43.4,
+        "green": 121.6,
+        "blue": 201.1,
+        "alpha": 127.4,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "f91949e0c21c969a68d4ca32d199a21e1a3cccd54a2300d0b1a48bdda35ecf99",
+        "backdrop_sha256": "8e652afa3ebd3876c61c4dc5cc869b1f0e6a38f0fb06d01e527fb72b9c2b0573",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          568,
+          482,
+          44,
+          23
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "f91949e0c21c969a68d4ca32d199a21e1a3cccd54a2300d0b1a48bdda35ecf99",
+        "125": "85d368f0be41a9d670d09be100b22c4ce2ef70a385128e769586f5a829c3507f",
+        "150": "9319e0e3cfa99709a71adb8c06a6da78f5710cafeb02f747c2b3168369007f2b",
+        "175": "c95300a82e38d0bedc42d4e2901c3f45b90bfb4c1ceedfc82cfa8caf2728c889",
+        "200": "026dcc7a023f2dd1483f94b70781cc1cb04a684507e48467c27ddbff981d5dcd"
+      }
+    },
+    {
+      "id": "compact",
+      "name": "compact",
+      "cell_size": [
+        16,
+        14
+      ],
+      "reference": {
+        "width": 16,
+        "height": 14,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 172,
+        "green": 36,
+        "blue": 11,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "97d7027922ad2a374c038d91f839ffd13e96554e40a1a60b51592ea968f38b16",
+        "backdrop_sha256": "ffbbe662ce4aa12aa309388747d48d479af870a4199f76f55faf57916de32ad7",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          152,
+          542,
+          16,
+          14
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "97d7027922ad2a374c038d91f839ffd13e96554e40a1a60b51592ea968f38b16",
+        "125": "0c102e6ce858763e213193bdeb97e9c5ff8836a1b62a13d648e5c7a3bca86a59",
+        "150": "162c094bfa2f54e8c72b1287220dc3553acfba63c7a32453744ce30175d2e358",
+        "175": "15221e26f5ec9e2b989dc47205ef23d1e6acfd05086827cd122385bb62dac6a3",
+        "200": "9c51049686e9ffb4bda32c794647adb67afd64c732c38149ba4cbc94ca59d4a4"
+      }
+    },
+    {
+      "id": "empty_interior",
+      "name": "empty interior",
+      "cell_size": [
+        10,
+        10
+      ],
+      "reference": {
+        "width": 10,
+        "height": 10,
+        "bordered": true,
+        "enabled": true,
+        "active": false,
+        "focused": false,
+        "graphite": false,
+        "textured": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "red": 172,
+        "green": 36,
+        "blue": 11,
+        "alpha": 255,
+        "drawSwatch": true,
+        "deviceMark": true,
+        "sha256": "4a3143aea18c00438bae2b01b92c4dead090e04723e1f9557fdf4de33046287b",
+        "backdrop_sha256": "f4212d66e4b23e7c51d4b114f09b05acfc852a49c99d9f0b0805f383496213e7",
+        "path": ".aqua-tab-input/stock-color-well/aqua-page-0.png",
+        "crop": [
+          256,
+          542,
+          10,
+          10
+        ]
+      },
+      "expected_native_sha256": {
+        "100": "4a3143aea18c00438bae2b01b92c4dead090e04723e1f9557fdf4de33046287b",
+        "125": "bd049d7bcdcb5345094230ee11c47ca580c174abda4a78794a0c9072420cd970",
+        "150": "22c5a47bbf19c5a4f604eb2a65f65d902d7c948870948d791d15eda6e08f202d",
+        "175": "ab0fdf5513fe6a0676b1b0ce90cd45183142341eb2f18ddb95fc36a945584746",
+        "200": "0bd9ff9dd2df737691e36447330b6042f6de3daf0d0fdfa76e83601662ea145a"
+      }
+    }
+  ]
+}

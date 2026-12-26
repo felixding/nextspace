@@ -1,0 +1,5054 @@
+{
+  "name": "stock-level-indicators",
+  "model": "analytic-optical-composition",
+  "model_adapter": "Fitting.native_raster_model",
+  "reference_adapter": "Fitting.framebuffer_reference",
+  "installed_adapter": "Fitting.registered_layer_installed",
+  "input_sha256": {
+    "Libraries/NativeUI/Tiger/Fitted/LevelRenderer.c": "e9344e1214a5305340beac45cbfa712f783613a19164e644a1d632d66b4be494",
+    "Libraries/NativeUI/Tiger/Fitted/LevelRenderer.h": "c3524e56425ca039cb29203a8217a321dc4bb683ae06fb62659fd93376a3ffc4",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.c": "11e27c320333badb5ad4ff8bcef9ea7cffd91e2394a309f88faad749a0202717",
+    "Libraries/NativeUI/Tiger/Fitted/RectangleEffect.h": "c25e87db6081ba06742f4e49ead7777ddd361ad5e9d65433af51b21e8b82802d",
+    "Libraries/NativeUI/Tiger/Fitted/level_marks_cap_parameters.h": "ce4777625a7c161dec1f3e49df526415e7a3bc59721a177a9522b9d81e037123",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CaptionLayer.h": "1bac669effbba0dabcc726254dcc46ab229dca47c53bfd0cc5a57d39da7050c8",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/native_raster_model.py": "7903959bc036ff5506b1d73962fc6a6ace5fb855808587037cba4f37f73d82ca",
+    "Tests/Tiger/Fitting/level-marks.json": "e06a2ea9943e0ff0443f7623ea7696d0daf898fbb98d6a9cea4ff8488c162caa"
+  },
+  "qualification": {
+    "original_replays": [
+      "stock-level-reference",
+      "stock-level-services"
+    ],
+    "toolkits": [
+      "GNUstep"
+    ],
+    "scale_cases": [
+      "100",
+      "125",
+      "150",
+      "175",
+      "200",
+      "100-return"
+    ],
+    "operations": [
+      {
+        "name": "native_backing",
+        "all_scales": true
+      },
+      {
+        "name": "natural_geometry",
+        "all_scales": true
+      },
+      {
+        "name": "input_tracking",
+        "all_scales": true
+      },
+      {
+        "name": "keyboard_focus",
+        "all_scales": true
+      },
+      {
+        "name": "context_click",
+        "all_scales": true
+      },
+      {
+        "name": "accessibility_value",
+        "all_scales": true
+      },
+      {
+        "name": "custom_rating_image",
+        "all_scales": true
+      },
+      {
+        "name": "theme_roundtrip",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_neutral_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_colored_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_neutral_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_colored_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_neutral_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_colored_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_neutral_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_colored_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_0_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_0_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_0_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_4_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_4_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_4_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_6_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_6_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_6_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_neutral_8_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_8_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_colored_8_held_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_height11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_11_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_11_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_height11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_height11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_11_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_11_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_height11_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_height13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_13_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_13_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_height13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_height13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_13_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_13_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_height13_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_height17_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_17_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_17_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_height17_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_height17_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_17_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_17_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_height17_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_height21_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_21_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_neutral_focus_21_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_neutral_height21_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_height21_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_21_blue_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_colored_focus_21_graphite_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_colored_height21_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_wide_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_wide_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_wide_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_wide_1_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_wide_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_wide_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_wide_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_wide_2_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_relevance_wide_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_continuous_wide_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_discrete_wide_3_pixels",
+        "all_scales": true
+      },
+      {
+        "name": "installed_rating_wide_3_pixels",
+        "all_scales": true
+      }
+    ]
+  },
+  "installed_layer": {
+    "entry_point": "NXTTigerRasterLevel",
+    "sources": [
+      "LevelRenderer.c",
+      "RectangleEffect.c",
+      "CapLayer.c",
+      "ProceduralCaption.c",
+      "hidpi/LayerRaster.c",
+      "hidpi/SmoothConservation.c"
+    ],
+    "guest_adapter": "guest_level.py",
+    "arguments": [
+      {
+        "field": "width",
+        "type": "int"
+      },
+      {
+        "field": "height",
+        "type": "int"
+      },
+      {
+        "field": "style",
+        "type": "int"
+      },
+      {
+        "field": "minimum",
+        "type": "double"
+      },
+      {
+        "field": "maximum",
+        "type": "double"
+      },
+      {
+        "field": "value",
+        "type": "double"
+      },
+      {
+        "field": "warning",
+        "type": "double"
+      },
+      {
+        "field": "critical",
+        "type": "double"
+      },
+      {
+        "field": "ticks",
+        "type": "int"
+      },
+      {
+        "field": "major",
+        "type": "int"
+      },
+      {
+        "field": "above",
+        "type": "bool"
+      },
+      {
+        "field": "highlighted",
+        "type": "bool"
+      },
+      {
+        "field": "focused",
+        "type": "bool"
+      },
+      {
+        "field": "graphite",
+        "type": "bool"
+      },
+      {
+        "field": "windowX",
+        "type": "int"
+      },
+      {
+        "field": "rankWidth",
+        "type": "int"
+      },
+      {
+        "field": "rankHeight",
+        "type": "int"
+      },
+      {
+        "field": "custom",
+        "type": "bool"
+      }
+    ],
+    "states": [
+      {
+        "id": "relevance_neutral_0",
+        "case": "relevance_neutral_0",
+        "operation": "installed_relevance_neutral_0_pixels"
+      },
+      {
+        "id": "relevance_colored_0",
+        "case": "relevance_colored_0",
+        "operation": "installed_relevance_colored_0_pixels"
+      },
+      {
+        "id": "relevance_neutral_4",
+        "case": "relevance_neutral_4",
+        "operation": "installed_relevance_neutral_4_pixels"
+      },
+      {
+        "id": "relevance_colored_4",
+        "case": "relevance_colored_4",
+        "operation": "installed_relevance_colored_4_pixels"
+      },
+      {
+        "id": "relevance_neutral_6",
+        "case": "relevance_neutral_6",
+        "operation": "installed_relevance_neutral_6_pixels"
+      },
+      {
+        "id": "relevance_colored_6",
+        "case": "relevance_colored_6",
+        "operation": "installed_relevance_colored_6_pixels"
+      },
+      {
+        "id": "relevance_neutral_8",
+        "case": "relevance_neutral_8",
+        "operation": "installed_relevance_neutral_8_pixels"
+      },
+      {
+        "id": "relevance_colored_8",
+        "case": "relevance_colored_8",
+        "operation": "installed_relevance_colored_8_pixels"
+      },
+      {
+        "id": "continuous_neutral_0",
+        "case": "continuous_neutral_0",
+        "operation": "installed_continuous_neutral_0_pixels"
+      },
+      {
+        "id": "continuous_colored_0",
+        "case": "continuous_colored_0",
+        "operation": "installed_continuous_colored_0_pixels"
+      },
+      {
+        "id": "continuous_neutral_4",
+        "case": "continuous_neutral_4",
+        "operation": "installed_continuous_neutral_4_pixels"
+      },
+      {
+        "id": "continuous_colored_4",
+        "case": "continuous_colored_4",
+        "operation": "installed_continuous_colored_4_pixels"
+      },
+      {
+        "id": "continuous_neutral_6",
+        "case": "continuous_neutral_6",
+        "operation": "installed_continuous_neutral_6_pixels"
+      },
+      {
+        "id": "continuous_colored_6",
+        "case": "continuous_colored_6",
+        "operation": "installed_continuous_colored_6_pixels"
+      },
+      {
+        "id": "continuous_neutral_8",
+        "case": "continuous_neutral_8",
+        "operation": "installed_continuous_neutral_8_pixels"
+      },
+      {
+        "id": "continuous_colored_8",
+        "case": "continuous_colored_8",
+        "operation": "installed_continuous_colored_8_pixels"
+      },
+      {
+        "id": "discrete_neutral_0",
+        "case": "discrete_neutral_0",
+        "operation": "installed_discrete_neutral_0_pixels"
+      },
+      {
+        "id": "discrete_colored_0",
+        "case": "discrete_colored_0",
+        "operation": "installed_discrete_colored_0_pixels"
+      },
+      {
+        "id": "discrete_neutral_4",
+        "case": "discrete_neutral_4",
+        "operation": "installed_discrete_neutral_4_pixels"
+      },
+      {
+        "id": "discrete_colored_4",
+        "case": "discrete_colored_4",
+        "operation": "installed_discrete_colored_4_pixels"
+      },
+      {
+        "id": "discrete_neutral_6",
+        "case": "discrete_neutral_6",
+        "operation": "installed_discrete_neutral_6_pixels"
+      },
+      {
+        "id": "discrete_colored_6",
+        "case": "discrete_colored_6",
+        "operation": "installed_discrete_colored_6_pixels"
+      },
+      {
+        "id": "discrete_neutral_8",
+        "case": "discrete_neutral_8",
+        "operation": "installed_discrete_neutral_8_pixels"
+      },
+      {
+        "id": "discrete_colored_8",
+        "case": "discrete_colored_8",
+        "operation": "installed_discrete_colored_8_pixels"
+      },
+      {
+        "id": "rating_neutral_0",
+        "case": "rating_neutral_0",
+        "operation": "installed_rating_neutral_0_pixels"
+      },
+      {
+        "id": "rating_neutral_0_held",
+        "case": "rating_neutral_0_held",
+        "operation": "installed_rating_neutral_0_held_pixels"
+      },
+      {
+        "id": "rating_colored_0",
+        "case": "rating_colored_0",
+        "operation": "installed_rating_colored_0_pixels"
+      },
+      {
+        "id": "rating_colored_0_held",
+        "case": "rating_colored_0_held",
+        "operation": "installed_rating_colored_0_held_pixels"
+      },
+      {
+        "id": "rating_neutral_4",
+        "case": "rating_neutral_4",
+        "operation": "installed_rating_neutral_4_pixels"
+      },
+      {
+        "id": "rating_neutral_4_held",
+        "case": "rating_neutral_4_held",
+        "operation": "installed_rating_neutral_4_held_pixels"
+      },
+      {
+        "id": "rating_colored_4",
+        "case": "rating_colored_4",
+        "operation": "installed_rating_colored_4_pixels"
+      },
+      {
+        "id": "rating_colored_4_held",
+        "case": "rating_colored_4_held",
+        "operation": "installed_rating_colored_4_held_pixels"
+      },
+      {
+        "id": "rating_neutral_6",
+        "case": "rating_neutral_6",
+        "operation": "installed_rating_neutral_6_pixels"
+      },
+      {
+        "id": "rating_neutral_6_held",
+        "case": "rating_neutral_6_held",
+        "operation": "installed_rating_neutral_6_held_pixels"
+      },
+      {
+        "id": "rating_colored_6",
+        "case": "rating_colored_6",
+        "operation": "installed_rating_colored_6_pixels"
+      },
+      {
+        "id": "rating_colored_6_held",
+        "case": "rating_colored_6_held",
+        "operation": "installed_rating_colored_6_held_pixels"
+      },
+      {
+        "id": "rating_neutral_8",
+        "case": "rating_neutral_8",
+        "operation": "installed_rating_neutral_8_pixels"
+      },
+      {
+        "id": "rating_neutral_8_held",
+        "case": "rating_neutral_8_held",
+        "operation": "installed_rating_neutral_8_held_pixels"
+      },
+      {
+        "id": "rating_colored_8",
+        "case": "rating_colored_8",
+        "operation": "installed_rating_colored_8_pixels"
+      },
+      {
+        "id": "rating_colored_8_held",
+        "case": "rating_colored_8_held",
+        "operation": "installed_rating_colored_8_held_pixels"
+      },
+      {
+        "id": "continuous_neutral_height11",
+        "case": "continuous_neutral_height11",
+        "operation": "installed_continuous_neutral_height11_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_11_blue",
+        "case": "continuous_neutral_focus_11_blue",
+        "operation": "installed_continuous_neutral_focus_11_blue_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_11_graphite",
+        "case": "continuous_neutral_focus_11_graphite",
+        "operation": "installed_continuous_neutral_focus_11_graphite_pixels"
+      },
+      {
+        "id": "discrete_neutral_height11",
+        "case": "discrete_neutral_height11",
+        "operation": "installed_discrete_neutral_height11_pixels"
+      },
+      {
+        "id": "continuous_colored_height11",
+        "case": "continuous_colored_height11",
+        "operation": "installed_continuous_colored_height11_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_11_blue",
+        "case": "continuous_colored_focus_11_blue",
+        "operation": "installed_continuous_colored_focus_11_blue_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_11_graphite",
+        "case": "continuous_colored_focus_11_graphite",
+        "operation": "installed_continuous_colored_focus_11_graphite_pixels"
+      },
+      {
+        "id": "discrete_colored_height11",
+        "case": "discrete_colored_height11",
+        "operation": "installed_discrete_colored_height11_pixels"
+      },
+      {
+        "id": "continuous_neutral_height13",
+        "case": "continuous_neutral_height13",
+        "operation": "installed_continuous_neutral_height13_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_13_blue",
+        "case": "continuous_neutral_focus_13_blue",
+        "operation": "installed_continuous_neutral_focus_13_blue_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_13_graphite",
+        "case": "continuous_neutral_focus_13_graphite",
+        "operation": "installed_continuous_neutral_focus_13_graphite_pixels"
+      },
+      {
+        "id": "discrete_neutral_height13",
+        "case": "discrete_neutral_height13",
+        "operation": "installed_discrete_neutral_height13_pixels"
+      },
+      {
+        "id": "continuous_colored_height13",
+        "case": "continuous_colored_height13",
+        "operation": "installed_continuous_colored_height13_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_13_blue",
+        "case": "continuous_colored_focus_13_blue",
+        "operation": "installed_continuous_colored_focus_13_blue_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_13_graphite",
+        "case": "continuous_colored_focus_13_graphite",
+        "operation": "installed_continuous_colored_focus_13_graphite_pixels"
+      },
+      {
+        "id": "discrete_colored_height13",
+        "case": "discrete_colored_height13",
+        "operation": "installed_discrete_colored_height13_pixels"
+      },
+      {
+        "id": "continuous_neutral_height17",
+        "case": "continuous_neutral_height17",
+        "operation": "installed_continuous_neutral_height17_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_17_blue",
+        "case": "continuous_neutral_focus_17_blue",
+        "operation": "installed_continuous_neutral_focus_17_blue_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_17_graphite",
+        "case": "continuous_neutral_focus_17_graphite",
+        "operation": "installed_continuous_neutral_focus_17_graphite_pixels"
+      },
+      {
+        "id": "discrete_neutral_height17",
+        "case": "discrete_neutral_height17",
+        "operation": "installed_discrete_neutral_height17_pixels"
+      },
+      {
+        "id": "continuous_colored_height17",
+        "case": "continuous_colored_height17",
+        "operation": "installed_continuous_colored_height17_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_17_blue",
+        "case": "continuous_colored_focus_17_blue",
+        "operation": "installed_continuous_colored_focus_17_blue_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_17_graphite",
+        "case": "continuous_colored_focus_17_graphite",
+        "operation": "installed_continuous_colored_focus_17_graphite_pixels"
+      },
+      {
+        "id": "discrete_colored_height17",
+        "case": "discrete_colored_height17",
+        "operation": "installed_discrete_colored_height17_pixels"
+      },
+      {
+        "id": "continuous_neutral_height21",
+        "case": "continuous_neutral_height21",
+        "operation": "installed_continuous_neutral_height21_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_21_blue",
+        "case": "continuous_neutral_focus_21_blue",
+        "operation": "installed_continuous_neutral_focus_21_blue_pixels"
+      },
+      {
+        "id": "continuous_neutral_focus_21_graphite",
+        "case": "continuous_neutral_focus_21_graphite",
+        "operation": "installed_continuous_neutral_focus_21_graphite_pixels"
+      },
+      {
+        "id": "discrete_neutral_height21",
+        "case": "discrete_neutral_height21",
+        "operation": "installed_discrete_neutral_height21_pixels"
+      },
+      {
+        "id": "continuous_colored_height21",
+        "case": "continuous_colored_height21",
+        "operation": "installed_continuous_colored_height21_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_21_blue",
+        "case": "continuous_colored_focus_21_blue",
+        "operation": "installed_continuous_colored_focus_21_blue_pixels"
+      },
+      {
+        "id": "continuous_colored_focus_21_graphite",
+        "case": "continuous_colored_focus_21_graphite",
+        "operation": "installed_continuous_colored_focus_21_graphite_pixels"
+      },
+      {
+        "id": "discrete_colored_height21",
+        "case": "discrete_colored_height21",
+        "operation": "installed_discrete_colored_height21_pixels"
+      },
+      {
+        "id": "relevance_wide_1",
+        "case": "relevance_wide_1",
+        "operation": "installed_relevance_wide_1_pixels"
+      },
+      {
+        "id": "continuous_wide_1",
+        "case": "continuous_wide_1",
+        "operation": "installed_continuous_wide_1_pixels"
+      },
+      {
+        "id": "discrete_wide_1",
+        "case": "discrete_wide_1",
+        "operation": "installed_discrete_wide_1_pixels"
+      },
+      {
+        "id": "rating_wide_1",
+        "case": "rating_wide_1",
+        "operation": "installed_rating_wide_1_pixels"
+      },
+      {
+        "id": "relevance_wide_2",
+        "case": "relevance_wide_2",
+        "operation": "installed_relevance_wide_2_pixels"
+      },
+      {
+        "id": "continuous_wide_2",
+        "case": "continuous_wide_2",
+        "operation": "installed_continuous_wide_2_pixels"
+      },
+      {
+        "id": "discrete_wide_2",
+        "case": "discrete_wide_2",
+        "operation": "installed_discrete_wide_2_pixels"
+      },
+      {
+        "id": "rating_wide_2",
+        "case": "rating_wide_2",
+        "operation": "installed_rating_wide_2_pixels"
+      },
+      {
+        "id": "relevance_wide_3",
+        "case": "relevance_wide_3",
+        "operation": "installed_relevance_wide_3_pixels"
+      },
+      {
+        "id": "continuous_wide_3",
+        "case": "continuous_wide_3",
+        "operation": "installed_continuous_wide_3_pixels"
+      },
+      {
+        "id": "discrete_wide_3",
+        "case": "discrete_wide_3",
+        "operation": "installed_discrete_wide_3_pixels"
+      },
+      {
+        "id": "rating_wide_3",
+        "case": "rating_wide_3",
+        "operation": "installed_rating_wide_3_pixels"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "relevance_neutral_0",
+      "name": "relevance_neutral_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          21,
+          120,
+          17
+        ],
+        "sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7",
+        "125": "dcf8db874d277cff86390caf40e32be00d69a783d8dbc1f82f4316e4e2b7f28c",
+        "150": "a9f9a240b7e3b6b255209acaf89fd530c6e85337eb27a50ffbaa8425438fbfff",
+        "175": "9b95b2e8be426657046bbf600beee06b1e2ad3fc2a0dbb50f8197722db4b2bda",
+        "200": "bbe8d094a8c2bc9b42cacc9c36832bdd1abc4e69d6283402833dd5018992b540"
+      }
+    },
+    {
+      "id": "relevance_colored_0",
+      "name": "relevance_colored_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          21,
+          120,
+          17
+        ],
+        "sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717",
+        "125": "de689fb0d0641cf825fcf56244f26c6fc714f74dac273f4e911dfb31fb3196b9",
+        "150": "0c4dccf24f0ee2b57d8416f1a4cdafa6bc2b2c6019ca50c67f28ad3e73aad43a",
+        "175": "703021f46748875481508e4861f38bbff402578b27a892aff5a3f2e52a0933ee",
+        "200": "8998f3c986a040819916d2161cf734663c604b4f1e2764e1b250c0e85aea0773"
+      }
+    },
+    {
+      "id": "relevance_neutral_4",
+      "name": "relevance_neutral_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          45,
+          120,
+          17
+        ],
+        "sha256": "33652967e818295b81bd0b7689a4f5d541d34a1df46de846956b06b0862e4241",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "33652967e818295b81bd0b7689a4f5d541d34a1df46de846956b06b0862e4241",
+        "125": "9bd42023b4ea6dbbe8ecf3e2e3ced8027f858e173a1406064fc936c3518501ed",
+        "150": "1f08e853a7b2d9116d44989bc1469e6f06539f393cfb083949cce3f5def12d6b",
+        "175": "1125869d2386ae134c8032514af7789722d5e0f5fe5c632faa8f9c3a9ba56e85",
+        "200": "e4eb5f1bed2eb276959b117b74366e6a91314ae3adac2747f97791151371c33c"
+      }
+    },
+    {
+      "id": "relevance_colored_4",
+      "name": "relevance_colored_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          45,
+          120,
+          17
+        ],
+        "sha256": "99eb5b053979fc480b0d39ac0928e5be87845238c2ad2bb430b4470828f166b3",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "99eb5b053979fc480b0d39ac0928e5be87845238c2ad2bb430b4470828f166b3",
+        "125": "c6f96a96b48c138beff2a6615b65c58f592ec73072a153573bdb03c10c22e950",
+        "150": "40bf02a219e610181fb4dd76fab6af1c68346e5405749012746d1045cf9d5520",
+        "175": "f3d0eb0d358b997cb5eb0ef19d0741a425c1a1f735d6f6714e353244e3c06ea9",
+        "200": "a78b2876041659c5bbc1dd6151c0ea182f9ebe1fa34ed4b0d11503547e78f19c"
+      }
+    },
+    {
+      "id": "relevance_neutral_6",
+      "name": "relevance_neutral_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          69,
+          120,
+          17
+        ],
+        "sha256": "8e528ef42bc1f6d431b59b2ca620987df09b289d60b11c0199b21fa72fd9a762",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "8e528ef42bc1f6d431b59b2ca620987df09b289d60b11c0199b21fa72fd9a762",
+        "125": "0c192b1f52e4268f4e61ef7056c8440be75219ad880ccac013e21d0b0df42742",
+        "150": "57ee5fbe94d1fe75435ffe5209fb4a264a8f31dab8f4116c489cdb2489f0fde5",
+        "175": "0d67c37e38c977d1ee35ee7cb95d4c99febd5feb33f3066481a343192a909388",
+        "200": "77a7de3ef8b175fec091f0c5b920af5ae01fba9b18b90f62901e68c399e38387"
+      }
+    },
+    {
+      "id": "relevance_colored_6",
+      "name": "relevance_colored_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          69,
+          120,
+          17
+        ],
+        "sha256": "e52650157e03245f5d5b3947f47e94f3f9047e9ba07036fab8a5c51fc30b95f2",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "e52650157e03245f5d5b3947f47e94f3f9047e9ba07036fab8a5c51fc30b95f2",
+        "125": "af1103b7ee957dba4ef17a44d08267db5057fd6138b9cd026578b200ce82053d",
+        "150": "114960782ecd6b81d922cc8bcde64385abae957b8234a711395a12f6103d2fcd",
+        "175": "5d33e89c71dc6c42e47f64ad2653b980255f6935fe85a868a0e307384e22ceb4",
+        "200": "23e343d68da1ad147cf6214ca5503809439618520e64399c971ef6da07994257"
+      }
+    },
+    {
+      "id": "relevance_neutral_8",
+      "name": "relevance_neutral_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          93,
+          120,
+          17
+        ],
+        "sha256": "ddacf30678e20b1f3b4cff92fa4642c5bc1b22d2c87ed510f2e3afa10924459f",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "ddacf30678e20b1f3b4cff92fa4642c5bc1b22d2c87ed510f2e3afa10924459f",
+        "125": "ee0e0eb7b6f730c9ca2a5e62d75e809b9ac409f11bc2a767e5291abcd53b42b4",
+        "150": "d6afccc9696696c69bb4d14e02931f1cfae39ca2e991a2998ba256d13106ce89",
+        "175": "4a08f1e121346f7ac3ddb72214691ab0bd2c35cd889cbbb8e82f87dbe2e68a93",
+        "200": "945530eee43953f3ffcca641fe24bbb0cb67c53f4ec7b34e47e55661ae50f4bd"
+      }
+    },
+    {
+      "id": "relevance_colored_8",
+      "name": "relevance_colored_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          93,
+          120,
+          17
+        ],
+        "sha256": "a971f20f7bc2328611601dc092d64de891dbef218d0b0553613b0dc31b5be364",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "a971f20f7bc2328611601dc092d64de891dbef218d0b0553613b0dc31b5be364",
+        "125": "8dad8c902463449b00ba1e12ed79f58fb53ba1aff4c08e3649fd71c71d6a5d34",
+        "150": "f417c75a00d0168edb671958c7c1c663596d9a798b859077b399b3b6cc8d901d",
+        "175": "086e7cefc2d9665f4f8fe8d059566f5fd3ec5eedd09e850b47d588cd2a2f66ba",
+        "200": "66da89d474845fde7246fcc8d7686f9c5a943e5b2013cd20f794ba3b80756aa6"
+      }
+    },
+    {
+      "id": "continuous_neutral_0",
+      "name": "continuous_neutral_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          126,
+          120,
+          17
+        ],
+        "sha256": "32470201521d0bc49e719b309abef1d3b4380b48d725886de08ccb82e6e6d096",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "32470201521d0bc49e719b309abef1d3b4380b48d725886de08ccb82e6e6d096",
+        "125": "6d57e56567fa37f681d9ebc3beeaa595d550fb8b6c1db378ec110ec1daff66ed",
+        "150": "a1737b06f314ef9ab81014a44fca9d096b9d9a03bd9edb3c67d210beb96426f7",
+        "175": "58fd5882f3b5654f3ac48e5d7f5f55fff5f16704d706052249f80631de0d2312",
+        "200": "61ad6a0c51e312c54e714c1b5733bc473544c7a8a060839694dd4874d0a0a008"
+      }
+    },
+    {
+      "id": "continuous_colored_0",
+      "name": "continuous_colored_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          126,
+          120,
+          17
+        ],
+        "sha256": "32470201521d0bc49e719b309abef1d3b4380b48d725886de08ccb82e6e6d096",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "32470201521d0bc49e719b309abef1d3b4380b48d725886de08ccb82e6e6d096",
+        "125": "6d57e56567fa37f681d9ebc3beeaa595d550fb8b6c1db378ec110ec1daff66ed",
+        "150": "a1737b06f314ef9ab81014a44fca9d096b9d9a03bd9edb3c67d210beb96426f7",
+        "175": "58fd5882f3b5654f3ac48e5d7f5f55fff5f16704d706052249f80631de0d2312",
+        "200": "61ad6a0c51e312c54e714c1b5733bc473544c7a8a060839694dd4874d0a0a008"
+      }
+    },
+    {
+      "id": "continuous_neutral_4",
+      "name": "continuous_neutral_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          150,
+          120,
+          17
+        ],
+        "sha256": "d3e7b78285cd9f7b5398592fc7cef47013bbcd5fcd253ee8230b4b89941b9b91",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "d3e7b78285cd9f7b5398592fc7cef47013bbcd5fcd253ee8230b4b89941b9b91",
+        "125": "db5b7b23ea2e6ef08a9af4b9f02678d113559c799627fc379c2e7f59458d0c7c",
+        "150": "b13f5f35051894dd95e98b75891a94f2955acbd38e960a78c46fc3106a47e341",
+        "175": "8ce17d7a4ec99f17b9158c36e80685599d3d5a5396c3b3bc314acb0b453e66f5",
+        "200": "db565ac2038bf94ac3f1fcb9d0d62fb44bcd8ba363af132ab55fa8b28602885b"
+      }
+    },
+    {
+      "id": "continuous_colored_4",
+      "name": "continuous_colored_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          150,
+          120,
+          17
+        ],
+        "sha256": "d3e7b78285cd9f7b5398592fc7cef47013bbcd5fcd253ee8230b4b89941b9b91",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "d3e7b78285cd9f7b5398592fc7cef47013bbcd5fcd253ee8230b4b89941b9b91",
+        "125": "db5b7b23ea2e6ef08a9af4b9f02678d113559c799627fc379c2e7f59458d0c7c",
+        "150": "b13f5f35051894dd95e98b75891a94f2955acbd38e960a78c46fc3106a47e341",
+        "175": "8ce17d7a4ec99f17b9158c36e80685599d3d5a5396c3b3bc314acb0b453e66f5",
+        "200": "db565ac2038bf94ac3f1fcb9d0d62fb44bcd8ba363af132ab55fa8b28602885b"
+      }
+    },
+    {
+      "id": "continuous_neutral_6",
+      "name": "continuous_neutral_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          174,
+          120,
+          17
+        ],
+        "sha256": "6ed2596a36c64345b5a25269452a85464dd8da8d4a25de06c9352ed63b8f670a",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "6ed2596a36c64345b5a25269452a85464dd8da8d4a25de06c9352ed63b8f670a",
+        "125": "6f7471f77886d8d7beafcd9b38f34cd39c9adae8dfe5c3b179c0e1436277e2b7",
+        "150": "e3e35f02156a28dee26635cc5eebf7d0d92c9b83639910393e392f5ff3156d0d",
+        "175": "fd16879720d622db040531348b0106dcc956a7d365e8552a5b895a9774dd09a9",
+        "200": "8cee5908b7539c38409eb4da84683f5081600fca5386b8f40910751d03fde36a"
+      }
+    },
+    {
+      "id": "continuous_colored_6",
+      "name": "continuous_colored_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          174,
+          120,
+          17
+        ],
+        "sha256": "6ed2596a36c64345b5a25269452a85464dd8da8d4a25de06c9352ed63b8f670a",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "6ed2596a36c64345b5a25269452a85464dd8da8d4a25de06c9352ed63b8f670a",
+        "125": "6f7471f77886d8d7beafcd9b38f34cd39c9adae8dfe5c3b179c0e1436277e2b7",
+        "150": "e3e35f02156a28dee26635cc5eebf7d0d92c9b83639910393e392f5ff3156d0d",
+        "175": "fd16879720d622db040531348b0106dcc956a7d365e8552a5b895a9774dd09a9",
+        "200": "8cee5908b7539c38409eb4da84683f5081600fca5386b8f40910751d03fde36a"
+      }
+    },
+    {
+      "id": "continuous_neutral_8",
+      "name": "continuous_neutral_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          198,
+          120,
+          17
+        ],
+        "sha256": "91557b8f72ba9684d666b6a3f76b974735b8ac98296f7a598b7e17d1bb96df88",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "91557b8f72ba9684d666b6a3f76b974735b8ac98296f7a598b7e17d1bb96df88",
+        "125": "089490b8ab6d4a301767bc3cdae58b745384d02ef531a80e6840987b08b0d845",
+        "150": "91cee2fe540d6b7eb97681d11924c61a749f5bd9e437f09f8f045cea94767f22",
+        "175": "08ab89ee34ebb18d22bd19c8e60abd4946c423ebf4593a93f558a92c530a65d1",
+        "200": "f565e55fd2b67178458f70bf9f84a1ff971ad5e4085e757b39971f371e450df6"
+      }
+    },
+    {
+      "id": "continuous_colored_8",
+      "name": "continuous_colored_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          198,
+          120,
+          17
+        ],
+        "sha256": "91557b8f72ba9684d666b6a3f76b974735b8ac98296f7a598b7e17d1bb96df88",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "91557b8f72ba9684d666b6a3f76b974735b8ac98296f7a598b7e17d1bb96df88",
+        "125": "089490b8ab6d4a301767bc3cdae58b745384d02ef531a80e6840987b08b0d845",
+        "150": "91cee2fe540d6b7eb97681d11924c61a749f5bd9e437f09f8f045cea94767f22",
+        "175": "08ab89ee34ebb18d22bd19c8e60abd4946c423ebf4593a93f558a92c530a65d1",
+        "200": "f565e55fd2b67178458f70bf9f84a1ff971ad5e4085e757b39971f371e450df6"
+      }
+    },
+    {
+      "id": "discrete_neutral_0",
+      "name": "discrete_neutral_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          231,
+          120,
+          17
+        ],
+        "sha256": "7b6e0d18f648cd95163072ecb705d2c066db6bf203f538c21dbbb093eb08a92d",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "7b6e0d18f648cd95163072ecb705d2c066db6bf203f538c21dbbb093eb08a92d",
+        "125": "60232fa36cb52e333fcf789f2b26064347d59d749b04161280211ef19937dd4a",
+        "150": "57a79eaafd41f36b3b7bc851502d61b2d8e910a42ec68610a204d51e6ac50c2d",
+        "175": "2638689d61077ef0f9652e4cd27d526fc7a69ae7ae9d600d22c79d9175119fd8",
+        "200": "7e2bce2eb68a8b00b9a8643b86a187f1c127260e0123179ece3eb68adaf3ce2c"
+      }
+    },
+    {
+      "id": "discrete_colored_0",
+      "name": "discrete_colored_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          231,
+          120,
+          17
+        ],
+        "sha256": "e8c662a4a8074948469fbfd44f929db78882ac0410d77b7aa9c017ad9c73fdf6",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "e8c662a4a8074948469fbfd44f929db78882ac0410d77b7aa9c017ad9c73fdf6",
+        "125": "3986230518026f9da254a2823b6215151f2fa20a20761912e95590e2c119029f",
+        "150": "3d6574cbae0de490aa45244351f4699d61b061106ad162847b3e28a8f66d448f",
+        "175": "30dffb586f69dd0df433fcd341931373444cd2626ccd57fa6233f1337e15ee76",
+        "200": "90fd8f5170a1a63cefba2c8434c403d92ed8755eabbe1b908eec42aa27dbd972"
+      }
+    },
+    {
+      "id": "discrete_neutral_4",
+      "name": "discrete_neutral_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          255,
+          120,
+          17
+        ],
+        "sha256": "dbff69bc07123090fc52e3b6152609cc5ae500c7a77194726370930877377f1d",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "dbff69bc07123090fc52e3b6152609cc5ae500c7a77194726370930877377f1d",
+        "125": "c2a6db933b7bdb099e49fc3357eefaedbb7f6f507828bd237aaf3f11f9244c22",
+        "150": "de724385a188d6e28940ebff5d18e80a1f9ea3837802359d9aa3c9124a376682",
+        "175": "b22da45e6e33970cccea42864791eada2d1b34f1bc442e02c1bcad1484f9cd7b",
+        "200": "6dee450beedadc30f7099d698ac76ca37b5391491df5f717708862e43b022cb3"
+      }
+    },
+    {
+      "id": "discrete_colored_4",
+      "name": "discrete_colored_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          255,
+          120,
+          17
+        ],
+        "sha256": "c3cd72d20eadcc707b77e76d47f7f80f7d3f98a1d6b55af605ea7d9683050264",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "c3cd72d20eadcc707b77e76d47f7f80f7d3f98a1d6b55af605ea7d9683050264",
+        "125": "6c41b588cb645e395f7649ceb2b7b15f4b4cde775280ecae43902b5b0266c03b",
+        "150": "0448ab989249e077a44cc8f4c86ce226f62724a5c91e37f3c7b6c0fa0127db26",
+        "175": "9f192be391d51353d79668c426b5b9ae27ddabb6311da3dc598116dc3d6789e2",
+        "200": "3b666a12c96cedae32778c39db92bfad4895bcca82d5e6c1eb26f0fb91f7d1e7"
+      }
+    },
+    {
+      "id": "discrete_neutral_6",
+      "name": "discrete_neutral_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          279,
+          120,
+          17
+        ],
+        "sha256": "1e133790105d2d2444553c86ebaa1a3ba02b3e4c745dc31dc686dd1c26fa7fbc",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "1e133790105d2d2444553c86ebaa1a3ba02b3e4c745dc31dc686dd1c26fa7fbc",
+        "125": "1fe93e26f5552a66b70fbb924cc8d24a1e160bf91e80e0a3443adfb0c70fa89d",
+        "150": "cc12f1e6286ef372a442665005c7beb2c9c6a660ca9eafad954bdae40b45d5e6",
+        "175": "53f0924f25f04a6ebdc80c3fa1bc73c6384b9222f2c1604a7ca0da74bf021d7b",
+        "200": "7055e81c9f29e0daa9846cd72947fca3b9198c1aba82c215e452de348b3fb8ad"
+      }
+    },
+    {
+      "id": "discrete_colored_6",
+      "name": "discrete_colored_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          279,
+          120,
+          17
+        ],
+        "sha256": "efd5c7902d0d3709c262a0c6429312fe53a17e406d1c655248b653db59e4bb8f",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "efd5c7902d0d3709c262a0c6429312fe53a17e406d1c655248b653db59e4bb8f",
+        "125": "a2f8ea5ecc4f84478dde6946fb952489ee79a855738f9fb0f86438f39cf46e9f",
+        "150": "fbd601124dd16b94fbe2b1ff625824121e5a099845651fef5042afe7ea91380e",
+        "175": "227936d417075cbfb16a73f7e6729b458c08b8fc45ef5b9a01598269ea4205b6",
+        "200": "1e3cbfeee255bdb17bf6cdcb66b3b176bbadde807a27d6a3bdfcd81b0c448671"
+      }
+    },
+    {
+      "id": "discrete_neutral_8",
+      "name": "discrete_neutral_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          303,
+          120,
+          17
+        ],
+        "sha256": "d65e85bc4dc2c4763caa2628d949925f131223810752c9bece226f93a1a7231f",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "d65e85bc4dc2c4763caa2628d949925f131223810752c9bece226f93a1a7231f",
+        "125": "071f4b1247b4b3c7830d6af199fab523c46d12841dbaa832346da53664f6f530",
+        "150": "e0a9af03a6850a8a1c35be2058f50f02c95534b94a4bb025f26ca45c3182a24a",
+        "175": "239b30363a1c9d7bc5b67daf65e5a3f4f25154ac5ddb410eba0ffa64a8bc6ed2",
+        "200": "0bee72cdf6c55d2266ef0b6bfe3ce81ea10d91b6d7149cbac622d07563162c32"
+      }
+    },
+    {
+      "id": "discrete_colored_8",
+      "name": "discrete_colored_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          303,
+          120,
+          17
+        ],
+        "sha256": "f7ac87e6545420da10bd294722fdc4387c03130e83cbd249bd915a76909a04e1",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "f7ac87e6545420da10bd294722fdc4387c03130e83cbd249bd915a76909a04e1",
+        "125": "e60d7e3b607a82f206fd3fbb4cadee2c8357aefedfacd5739f78bc4abf628023",
+        "150": "5f311c05c717d2feb47364cdef06baf3263d369747129cf9948aaae26547bde0",
+        "175": "1df09169a7f9a0050bd2235d8c2007360b7097d5c2d809833db3c1300b827ed5",
+        "200": "7b4f9bbafa9632295c28b6008fe0d75bad08af6af0133ae38880a7a76b434679"
+      }
+    },
+    {
+      "id": "rating_neutral_0",
+      "name": "rating_neutral_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          336,
+          120,
+          17
+        ],
+        "sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7",
+        "125": "dcf8db874d277cff86390caf40e32be00d69a783d8dbc1f82f4316e4e2b7f28c",
+        "150": "a9f9a240b7e3b6b255209acaf89fd530c6e85337eb27a50ffbaa8425438fbfff",
+        "175": "9b95b2e8be426657046bbf600beee06b1e2ad3fc2a0dbb50f8197722db4b2bda",
+        "200": "bbe8d094a8c2bc9b42cacc9c36832bdd1abc4e69d6283402833dd5018992b540"
+      }
+    },
+    {
+      "id": "rating_neutral_0_held",
+      "name": "rating_neutral_0_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 156,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          156,
+          336,
+          120,
+          17
+        ],
+        "sha256": "585709e327e1f7cd9491b27c35d24d13633e6785d2e5359d08ea93cc2e43d042",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "585709e327e1f7cd9491b27c35d24d13633e6785d2e5359d08ea93cc2e43d042",
+        "125": "8982520b7b90f75cacdf01c8848a8d3a89bb02f401a8e6f11f3cddf4fdbb3588",
+        "150": "a1a61ebb5f1eba8f490314f0b790f90649423bc5790df030a7fc1727296754e7",
+        "175": "50bf52f7daecf840a7129a7a522336594539a5fb2270cffbca408095a2642dd4",
+        "200": "ba49c37649b0538a23b00c92a685759923afea06b4f2bda4b3ee5aa76bae0c27"
+      }
+    },
+    {
+      "id": "rating_colored_0",
+      "name": "rating_colored_0",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          336,
+          120,
+          17
+        ],
+        "sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717",
+        "125": "de689fb0d0641cf825fcf56244f26c6fc714f74dac273f4e911dfb31fb3196b9",
+        "150": "0c4dccf24f0ee2b57d8416f1a4cdafa6bc2b2c6019ca50c67f28ad3e73aad43a",
+        "175": "703021f46748875481508e4861f38bbff402578b27a892aff5a3f2e52a0933ee",
+        "200": "8998f3c986a040819916d2161cf734663c604b4f1e2764e1b250c0e85aea0773"
+      }
+    },
+    {
+      "id": "rating_colored_0_held",
+      "name": "rating_colored_0_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 452,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          452,
+          336,
+          120,
+          17
+        ],
+        "sha256": "bad541600c68f8dde102670bbc546446f83aef53f382404c633cc13623abe016",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "bad541600c68f8dde102670bbc546446f83aef53f382404c633cc13623abe016",
+        "125": "886f9f331297265fd3e99525340a7f462f069667abeb249e38164c964e770366",
+        "150": "a08a235d3870f9226b945af30b430da63b1f910095af515706cedf5a9cb23928",
+        "175": "1b1b10999937d8c161d362a8b816a8c837f8fc7771e3c3756e4da629c35f54d8",
+        "200": "37b7427361155ac3994510e9d1e3843fa63ea47bcc709d8c3fe2294e4bfee1c9"
+      }
+    },
+    {
+      "id": "rating_neutral_4",
+      "name": "rating_neutral_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          360,
+          120,
+          17
+        ],
+        "sha256": "983f6157b4b7ae5a63439966081b8de203f2a0afc5ee20b2bbf38527af5714f3",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "983f6157b4b7ae5a63439966081b8de203f2a0afc5ee20b2bbf38527af5714f3",
+        "125": "769dd4f1b754c48b64ada0dc7b69a87e06f0ff58b5fbfae89279914b4ed1ca4c",
+        "150": "08b90bd8651a287b60f29a5fa89649ad63f22d0ad0dc312cd172a22a09fd3c83",
+        "175": "063a100089f6d56a2113b9dca882de231a72e3ff894a5b59ced1bf7c9a1a053b",
+        "200": "c227b41b817c7bb32743eb03f85a2822f3c3b30ce903001828dfeb86284b0bf8"
+      }
+    },
+    {
+      "id": "rating_neutral_4_held",
+      "name": "rating_neutral_4_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 157,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          157,
+          360,
+          120,
+          17
+        ],
+        "sha256": "c0779e2ef2d32fdeeb429b3545507c4eada68c3aa026deb67b64bb8074ee723c",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "c0779e2ef2d32fdeeb429b3545507c4eada68c3aa026deb67b64bb8074ee723c",
+        "125": "f2dae206a6cc1daadc2650bac13be0869b92dc21b6ddfbc4e77454fb8e6b1f0f",
+        "150": "d9434d5c85a95c736626ac36b6cbc75314722d1c38ef62f4f458f69527b4d620",
+        "175": "9dbb89168d079cb81d641d559dd52625cecf0a52810bd2f91d8642f5067e218d",
+        "200": "71718b8ebc12eb6cf23bc3afff5ec8be94223f27c0ec4ae1609b7e30f9c5d874"
+      }
+    },
+    {
+      "id": "rating_colored_4",
+      "name": "rating_colored_4",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          360,
+          120,
+          17
+        ],
+        "sha256": "ecc293fa2dcaae7bb5a67cb0563f514d9e3b8d4e5f3f33b18e853bcda0a41d68",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "ecc293fa2dcaae7bb5a67cb0563f514d9e3b8d4e5f3f33b18e853bcda0a41d68",
+        "125": "6f647373da29d95971f397569d92cbd01e28e3cda0177adeb07710130f87cb82",
+        "150": "151fa5626b53e6816c10750b1e71545559d01d66939e8fc79b85bb13a2caadba",
+        "175": "8f7d518a084aca861fd100a8294f621445b33f5d98cfc913d17c980f063108b5",
+        "200": "d9e29758c28c3c89dadfef8cf4d19170a97d54e6be3fc587e12b715d8890e888"
+      }
+    },
+    {
+      "id": "rating_colored_4_held",
+      "name": "rating_colored_4_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 453,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          453,
+          360,
+          120,
+          17
+        ],
+        "sha256": "d6b0e94b484d79cf0a7e864be87b92df500aa3de3d733ba1df959eaab70885f6",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "d6b0e94b484d79cf0a7e864be87b92df500aa3de3d733ba1df959eaab70885f6",
+        "125": "55729b565e53a8c636f506e9ab5f71b9469eae391d3a24ebdc0bb271253a9702",
+        "150": "801974a5b3a7c5a061f863a4b4f1e07f4a35e6d92481640fcffa57e7644df6a8",
+        "175": "0d0880396b9e01143f27dab6567483a38e66d3a8037a8552381e7bf739957f88",
+        "200": "63b2357af497567b5a2e32590a25df71e6d3ec8aa3e50f140b39974d54fc3e94"
+      }
+    },
+    {
+      "id": "rating_neutral_6",
+      "name": "rating_neutral_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          18,
+          384,
+          120,
+          17
+        ],
+        "sha256": "607017d3fd13ca41ed8fef729cbf49af2e1c56f41bc08c2841958d23f2147983",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "607017d3fd13ca41ed8fef729cbf49af2e1c56f41bc08c2841958d23f2147983",
+        "125": "45b25cc70676f0c303efe8d67b513ca13b08edb3a2af105e7e37f9d2fe778b31",
+        "150": "dbc1136687cde1b2bc8bd17b785ade1f91742013f9f40a2b44a5faf764418078",
+        "175": "2023de185f638c73c08d75615e1d175127c4db09fb9dcd323ac254a87558e09b",
+        "200": "8fd657d8daf22419566b865e0c670ec3f1d85b1dc4fd575024c4165b50af5886"
+      }
+    },
+    {
+      "id": "rating_neutral_6_held",
+      "name": "rating_neutral_6_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 156,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          156,
+          384,
+          120,
+          17
+        ],
+        "sha256": "66217ad95d3af9405647837c6049a64b50d84b8a918641c8f872d57dd400dc7e",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "66217ad95d3af9405647837c6049a64b50d84b8a918641c8f872d57dd400dc7e",
+        "125": "736021ccbb619c16aba6c80c0588ee7d6addc0fad98ecfb27b0a952bb4bae2d3",
+        "150": "9772f192f3bfe777d1d61fa3c72aecd1c0d95d3bdf227809205f8548b785b346",
+        "175": "ea76cc1b2bd975aee3e6974886ea27ecfbf75aeb34d7fb4ddea80d97a223bee8",
+        "200": "98f120efa4857625b541bf23c9366b8227776c8ddb74571eface6909dd1d0999"
+      }
+    },
+    {
+      "id": "rating_colored_6",
+      "name": "rating_colored_6",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          314,
+          384,
+          120,
+          17
+        ],
+        "sha256": "d8a0a54066cf8666a3b9787326519a5a17e36467cccf88e8045dd15a1f70990a",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "d8a0a54066cf8666a3b9787326519a5a17e36467cccf88e8045dd15a1f70990a",
+        "125": "87ba4edff95b275b49a0dea8991ee5aeb5af86bd0d315efab032a2bf159859e5",
+        "150": "6183a5395d919d229fd8349f88d08ababb7d7ba68f40a7f8a3453faaa1a9e6ec",
+        "175": "19e988f070d050b61970753ae629dd6aa8ccfbc7cbd5ddf98192d52c567d6b79",
+        "200": "6e960fb380079ae4e6094f5bde01823013f2aa8e1a4cb2ac8cb19164d6cdb1b5"
+      }
+    },
+    {
+      "id": "rating_colored_6_held",
+      "name": "rating_colored_6_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 452,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          452,
+          384,
+          120,
+          17
+        ],
+        "sha256": "524be58b7a3c5993a03ae5f1fe8a89d361a1ace92564f6a57052eb478a77f9b9",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "524be58b7a3c5993a03ae5f1fe8a89d361a1ace92564f6a57052eb478a77f9b9",
+        "125": "e09a1c1c87a7a360808c61b6cdcc4b17f9b463d3579956a9ca88c839a8950c16",
+        "150": "afda26147fb9aa2797de1e6f520f537e965190a13c4938068ba8fd20d202b376",
+        "175": "813f25812f8e578d74cae387c84b02f910dfd85c256f8c30e4dbf790e109c163",
+        "200": "26af30672adb8c6eaa75a60febca6b5ee9df5532a88cda08b7cf72a5c9d09790"
+      }
+    },
+    {
+      "id": "rating_neutral_8",
+      "name": "rating_neutral_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          19,
+          408,
+          120,
+          17
+        ],
+        "sha256": "453152f77e06cce87caa153b333e7a0d9e8895ffa58122dcadff08fca6709ab2",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "453152f77e06cce87caa153b333e7a0d9e8895ffa58122dcadff08fca6709ab2",
+        "125": "d151d264467c5e5f02fe0b24a3821b018040fa52d03c979235b26db42e5c2084",
+        "150": "4c60897a2880a2fe2e6c8c3cc2899a3d94c6aac737fd4e5dd8fb884fef9adfbf",
+        "175": "b8e646b2889d477ea768ab5cd64fd541d959f310e179bae1b9214a08642d47c6",
+        "200": "59f1e2180dffbc81bed1ad7ff8b588b1b0966776bcf9bc99c840ffa517847afa"
+      }
+    },
+    {
+      "id": "rating_neutral_8_held",
+      "name": "rating_neutral_8_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 157,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          157,
+          408,
+          120,
+          17
+        ],
+        "sha256": "e6ddc7add186c491e5274a1eac3140fb1ca9ffa04f08c8c0b587155c24d8a629",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "e6ddc7add186c491e5274a1eac3140fb1ca9ffa04f08c8c0b587155c24d8a629",
+        "125": "5b5953a0f5d7a0d86cfefe7bacd5f8f299e7a6ecd0c593a00ff1b86a51891bb8",
+        "150": "1e7228f532f1aa2bc91e8ac2ad6bd6ea445dec5d2db7e4577cd3618407cf3322",
+        "175": "a36de7a657f9b78485a456619139f5dca8854569eb31b10052c116b409520e69",
+        "200": "6bc127855d91c843718ac016b1dd19fa08372ec9649c3ead4b56cf4170390570"
+      }
+    },
+    {
+      "id": "rating_colored_8",
+      "name": "rating_colored_8",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          315,
+          408,
+          120,
+          17
+        ],
+        "sha256": "8bdc413cc3410ced1f1f0d12b7a4b0443362d8c3f3d303473fac30515718e50a",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "8bdc413cc3410ced1f1f0d12b7a4b0443362d8c3f3d303473fac30515718e50a",
+        "125": "815893711a65b24d60cfb6f3c859c05ef80eea3acb0df771b651b3cfd2477c68",
+        "150": "bb0da8597c7b1418222926b9b67bc9059a4e14f0c757b8d0c51e59f2e8d977d8",
+        "175": "60915746efe8997b6cf4a83bfcc76eb3a554fa10c7d879934a8c7a3ed33faf71",
+        "200": "7a9e43460593a8621fc23c15c95389e29c218a0489d8a39698fcd8583e04343a"
+      }
+    },
+    {
+      "id": "rating_colored_8_held",
+      "name": "rating_colored_8_held",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": true,
+        "focused": false,
+        "graphite": false,
+        "windowX": 453,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+        "crop": [
+          453,
+          408,
+          120,
+          17
+        ],
+        "sha256": "464e160698fb59c4ab69245e77e76ebe3825bf474534c8641e66704d132b036f",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "464e160698fb59c4ab69245e77e76ebe3825bf474534c8641e66704d132b036f",
+        "125": "7613470c91d03810c6d95ef835b9bed3213470e6ca31a7cd93e45227a3a8f329",
+        "150": "8b732c1a67a6c14635b87ec0ab3ae7be6021fc10cb33e448410ba2e7f8c63e1e",
+        "175": "20951c06b41372691fdcce8a6a1b54f4ea55ed247d0b8925cc737299496cd3a5",
+        "200": "e1c5770cc264054f493429915708604e2dac2a824693ba5d61befada17b7914c"
+      }
+    },
+    {
+      "id": "continuous_neutral_height11",
+      "name": "continuous_neutral_height11",
+      "cell_size": [
+        120,
+        11
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          18,
+          132,
+          120,
+          11
+        ],
+        "sha256": "1e1449bce7896e3626c946c2adb7ced62fbe65cd98459d81de204f4881b06b9f",
+        "backdrop_sha256": "8c1858e3c95f0e10506351d0a1107fbb9000adfa139f2f8ab57483af4144fcc6"
+      },
+      "expected_native_sha256": {
+        "100": "1e1449bce7896e3626c946c2adb7ced62fbe65cd98459d81de204f4881b06b9f",
+        "125": "70e6c4d5929e33c5190a292bf391f1cb0144bd9407dc51a4c93334133c43bbfd",
+        "150": "581f51cfac5c2b3b8bd4dc15bc88f3a70c0222495418715a54ef5eb5cfbd7ac1",
+        "175": "dc5b49550a51eca7fcf9ace8dd53db2f3ae65216e5c63dc3c1fd654efa732628",
+        "200": "ab63720010a487dd75ecbc3b94cc0ef2f029caa3f3cb5d1061c7ae90464e37ba"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_11_blue",
+      "name": "continuous_neutral_focus_11_blue",
+      "cell_size": [
+        128,
+        19
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          152,
+          128,
+          128,
+          19
+        ],
+        "provenance": "framebuffer",
+        "sha256": "3bf7bc9c8c3e30d5c2c9063f58192843288db962de027eeb56f9e43244fe947c",
+        "backdrop_sha256": "9939739bbd0cdea66743e5d0ede221e3942e48952bf05ed80b6877b7b9f25ba5"
+      },
+      "expected_native_sha256": {
+        "100": "3bf7bc9c8c3e30d5c2c9063f58192843288db962de027eeb56f9e43244fe947c",
+        "125": "6e58cd872ef23620e0d0d865ef5126455fd289e2cc9883efd810826dca9d58d1",
+        "150": "827288cac8794015890d09cffa03b8aecb30fa77a019c6b95493a26a1bf7326f",
+        "175": "dc2bdde21ebb8120f31ba175d1c62dad2f2f21faae47d1b65a53a0c3b2d02b36",
+        "200": "df203029fe1ecb6f13073389dc09e75907d6857631afca9265b391abebb04b44"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_11_graphite",
+      "name": "continuous_neutral_focus_11_graphite",
+      "cell_size": [
+        128,
+        19
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-11-neutral-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          19
+        ],
+        "provenance": "original binary replay",
+        "sha256": "a0e677ced16305fd8c02778ab19fe6b23e225c977a5d973cdbd0c91924164e8d",
+        "backdrop_sha256": "9939739bbd0cdea66743e5d0ede221e3942e48952bf05ed80b6877b7b9f25ba5"
+      },
+      "expected_native_sha256": {
+        "100": "a0e677ced16305fd8c02778ab19fe6b23e225c977a5d973cdbd0c91924164e8d",
+        "125": "8c88d8e3ae9648afc1efd66bb48b135b377bed0551ca7c6be144ab71a2ba568c",
+        "150": "6c557460cce4615730aeb45bf9c6c21089b9d1f02bbb9287741d83cb3969b93e",
+        "175": "26ff4080eb7ee1875e55cb3e57cfde3ae38a36d6a1a7de91db9714979faeda8b",
+        "200": "3b58ea2fdd9aeaeee276c9181600025306bd2a5aac82604148b45d3214778e01"
+      }
+    },
+    {
+      "id": "discrete_neutral_height11",
+      "name": "discrete_neutral_height11",
+      "cell_size": [
+        120,
+        11
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          18,
+          237,
+          120,
+          11
+        ],
+        "sha256": "2df08bb129062fc4cfa76c0adb430bc95ba5f17b0dce805d085d2bc4ce9fa649",
+        "backdrop_sha256": "8c1858e3c95f0e10506351d0a1107fbb9000adfa139f2f8ab57483af4144fcc6"
+      },
+      "expected_native_sha256": {
+        "100": "2df08bb129062fc4cfa76c0adb430bc95ba5f17b0dce805d085d2bc4ce9fa649",
+        "125": "770e3d2bbe5e43c65c5e6f0b6f9e11da06234438dc833febd51bf12f649b8abf",
+        "150": "98bdae11ed0463bfd06b8334ce51468ddf4ffc87d46ea70b97767289e34e03af",
+        "175": "b22590432c850db454e6e64f3e48a4966832503cf3857719aef2377d5e4e4061",
+        "200": "433ea4836f8b68a8f98ff980a6ba7eef5a5b760eeb1fd8303d8a5434ec8c8646"
+      }
+    },
+    {
+      "id": "continuous_colored_height11",
+      "name": "continuous_colored_height11",
+      "cell_size": [
+        120,
+        11
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          314,
+          132,
+          120,
+          11
+        ],
+        "sha256": "1e1449bce7896e3626c946c2adb7ced62fbe65cd98459d81de204f4881b06b9f",
+        "backdrop_sha256": "f06a78212cbc5f08d9ff06afb650f531a9307e1de3a56509d90a6706c95457ab"
+      },
+      "expected_native_sha256": {
+        "100": "1e1449bce7896e3626c946c2adb7ced62fbe65cd98459d81de204f4881b06b9f",
+        "125": "70e6c4d5929e33c5190a292bf391f1cb0144bd9407dc51a4c93334133c43bbfd",
+        "150": "581f51cfac5c2b3b8bd4dc15bc88f3a70c0222495418715a54ef5eb5cfbd7ac1",
+        "175": "dc5b49550a51eca7fcf9ace8dd53db2f3ae65216e5c63dc3c1fd654efa732628",
+        "200": "ab63720010a487dd75ecbc3b94cc0ef2f029caa3f3cb5d1061c7ae90464e37ba"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_11_blue",
+      "name": "continuous_colored_focus_11_blue",
+      "cell_size": [
+        128,
+        19
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          448,
+          128,
+          128,
+          19
+        ],
+        "provenance": "framebuffer",
+        "sha256": "54a78b3faccc668e01efe8c3262831959c9b280f2f31b1587702af0591d7603c",
+        "backdrop_sha256": "6a07934a2878db7008e18df44bc71804bab92e42f319dcdd0cf02a71fa00f9b5"
+      },
+      "expected_native_sha256": {
+        "100": "54a78b3faccc668e01efe8c3262831959c9b280f2f31b1587702af0591d7603c",
+        "125": "e64b995b1403b614f56943c74b92b9ee4e72acaa38fcf388f88810e00bf4f37c",
+        "150": "bb4b617243b708538c6eee971638c49a47e52642f8202b8c2d8d4d08bb73d840",
+        "175": "10e2f6e72f437c3cc8b32604c0d8c91e4ad75c9e94e97099ce5a168352b6f9b8",
+        "200": "708c0a23a6acca1d772242e489efeb71e0de9c2dc3cf55f3e2e4d825299a793d"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_11_graphite",
+      "name": "continuous_colored_focus_11_graphite",
+      "cell_size": [
+        128,
+        19
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-11-colored-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          19
+        ],
+        "provenance": "original binary replay",
+        "sha256": "e786df210b5cb42c9f74e9814a057f15631ba18dcd85d6183113fc3166f1fb93",
+        "backdrop_sha256": "6a07934a2878db7008e18df44bc71804bab92e42f319dcdd0cf02a71fa00f9b5"
+      },
+      "expected_native_sha256": {
+        "100": "e786df210b5cb42c9f74e9814a057f15631ba18dcd85d6183113fc3166f1fb93",
+        "125": "8d901973d92ae6485a542ae81d282c5f71b4a61ee5cc449462943de9e5dbcb25",
+        "150": "18a1068973e1d266056419ac9efded275001e90d0fac035516c066338a1dac16",
+        "175": "6fa2ad5006121cbd9dc423ecc0a5751e01792a34a58a9a1fd2ef6796d8f57660",
+        "200": "f1c1b8217a6d7fe725b41eb59953d790b7921b2b1c09c6cd0d7d6084a9da286b"
+      }
+    },
+    {
+      "id": "discrete_colored_height11",
+      "name": "discrete_colored_height11",
+      "cell_size": [
+        120,
+        11
+      ],
+      "reference": {
+        "width": 120,
+        "height": 11,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 0.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          314,
+          237,
+          120,
+          11
+        ],
+        "sha256": "5e655513ee066eb1d3088c2d0d851bd1bb9f7a29a892742912d3f8879a7cc879",
+        "backdrop_sha256": "f06a78212cbc5f08d9ff06afb650f531a9307e1de3a56509d90a6706c95457ab"
+      },
+      "expected_native_sha256": {
+        "100": "5e655513ee066eb1d3088c2d0d851bd1bb9f7a29a892742912d3f8879a7cc879",
+        "125": "82e3a7827803f011bc6399cac106d6af67197c28beeec661f4dde14ca6798032",
+        "150": "151e9f0f71c86ab4d4b1151b91c1f6c2951fefe11fe283fd0de6451c3a469460",
+        "175": "543120a850481ae313ef4c2d1aff39ebddb9db8da8c764db2c42d43bece3377d",
+        "200": "c1d184de0dd1be43b6d5b427b5f6180fc86469d4cb965db4b22319e846aef0dd"
+      }
+    },
+    {
+      "id": "continuous_neutral_height13",
+      "name": "continuous_neutral_height13",
+      "cell_size": [
+        120,
+        13
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          19,
+          154,
+          120,
+          13
+        ],
+        "sha256": "cbc5bf534363e29c95f867904efea0a70ce9469769a2fc945c9fe3e9287ee92a",
+        "backdrop_sha256": "c44f4a1a446ccbdf0adfe463745dc85b6f6a229feb17759e123ea10223b2daeb"
+      },
+      "expected_native_sha256": {
+        "100": "cbc5bf534363e29c95f867904efea0a70ce9469769a2fc945c9fe3e9287ee92a",
+        "125": "0bb61e2ea56744d2809e88f000b55767f43f7d962820363051deca95e9a8929d",
+        "150": "a51db252f2b01bad6049176ad2e66bdd40dea077a81cf3f6e1a4ea9ebcb02729",
+        "175": "b34d0b53345d1faa7e03bb0a1d9922fa364de4981ba9460b77adafec3c2f097f",
+        "200": "c608972200d993526a572d33c4859d275cd04afdf5a425bb4c2ebe912a47c04f"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_13_blue",
+      "name": "continuous_neutral_focus_13_blue",
+      "cell_size": [
+        128,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          153,
+          150,
+          128,
+          21
+        ],
+        "provenance": "framebuffer",
+        "sha256": "ec5ff9921069e12463a0f80e286b28513bfe146d8866a4daf0f7fbd00e3b13b2",
+        "backdrop_sha256": "da594881fc471bcef728192c69c3f6fa3b90a346f544f602e4e35df77d684e98"
+      },
+      "expected_native_sha256": {
+        "100": "ec5ff9921069e12463a0f80e286b28513bfe146d8866a4daf0f7fbd00e3b13b2",
+        "125": "f53ad4d5169500d650df05375ac0df7962474928e0286c71ab0074e737313784",
+        "150": "25f2ae5a1efa9f7e0ab4941ffccdf9124cf37ae9d40f0be4821eeef9846fce92",
+        "175": "229d571a0e051d59c53276a9e9c42f0b13161a2945f071c604dbc677d6ffa4da",
+        "200": "1e6b6891d2226fa0765b7be55a687193855a7ac4c4fd9c820ea93f13c84b0582"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_13_graphite",
+      "name": "continuous_neutral_focus_13_graphite",
+      "cell_size": [
+        128,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-13-neutral-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          21
+        ],
+        "provenance": "original binary replay",
+        "sha256": "83d8f8e04f03bcff7c5d84004d6a45c7aeb77bc135b3525aa088e0d79f7f4b9e",
+        "backdrop_sha256": "da594881fc471bcef728192c69c3f6fa3b90a346f544f602e4e35df77d684e98"
+      },
+      "expected_native_sha256": {
+        "100": "83d8f8e04f03bcff7c5d84004d6a45c7aeb77bc135b3525aa088e0d79f7f4b9e",
+        "125": "9ff03cbcf60193709137973af769c46053d4d57def9441da89bc81e2ba769f17",
+        "150": "cb5ee4e87a137ce46fd1b6aeb291e7791b3aba7a3b38108e6b6ef9562ca36df5",
+        "175": "d960ab590b5589412bd5deb740f7025d77bd7009aa88019a99230bd45439c5b1",
+        "200": "3726fe9f7a4fad39a7749f195ecbeba2dd89243584af1f63c076455583f470ea"
+      }
+    },
+    {
+      "id": "discrete_neutral_height13",
+      "name": "discrete_neutral_height13",
+      "cell_size": [
+        91,
+        13
+      ],
+      "reference": {
+        "width": 91,
+        "height": 13,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          19,
+          259,
+          91,
+          13
+        ],
+        "sha256": "b711a61f0dfa009942a187960894166f0402c92146b9b6168761f03cf6baa167",
+        "backdrop_sha256": "474e6c08257acf9d6d6a4829694ad18d435883edc8a7fa4f3f1ccadabf6e0fd4"
+      },
+      "expected_native_sha256": {
+        "100": "b711a61f0dfa009942a187960894166f0402c92146b9b6168761f03cf6baa167",
+        "125": "b38603bd920a0f9c6ff9d100fc4d71867a78d7efc08939ca0d6e25840fae335f",
+        "150": "9ef36d7170e1830391e4b9d6946b559acebd0db5904bdf500e35de59af3901d1",
+        "175": "9dbcfd3071ba0ece51003da052ac4c57650864d089152123e67a4dc49a8947d9",
+        "200": "7db2e6e6239002c23b3e952f3e9e1a7ea494e36b8d91d73959028ae389c6e32d"
+      }
+    },
+    {
+      "id": "continuous_colored_height13",
+      "name": "continuous_colored_height13",
+      "cell_size": [
+        120,
+        13
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          315,
+          154,
+          120,
+          13
+        ],
+        "sha256": "cbc5bf534363e29c95f867904efea0a70ce9469769a2fc945c9fe3e9287ee92a",
+        "backdrop_sha256": "caae46e35500e6bd94c4b84925d34bd57b5446d54267b1319a162ff07ed8aedd"
+      },
+      "expected_native_sha256": {
+        "100": "cbc5bf534363e29c95f867904efea0a70ce9469769a2fc945c9fe3e9287ee92a",
+        "125": "0bb61e2ea56744d2809e88f000b55767f43f7d962820363051deca95e9a8929d",
+        "150": "a51db252f2b01bad6049176ad2e66bdd40dea077a81cf3f6e1a4ea9ebcb02729",
+        "175": "b34d0b53345d1faa7e03bb0a1d9922fa364de4981ba9460b77adafec3c2f097f",
+        "200": "c608972200d993526a572d33c4859d275cd04afdf5a425bb4c2ebe912a47c04f"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_13_blue",
+      "name": "continuous_colored_focus_13_blue",
+      "cell_size": [
+        128,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          449,
+          150,
+          128,
+          21
+        ],
+        "provenance": "framebuffer",
+        "sha256": "7e567bbf5481a759f30365a97ea713f9db363df101e33509c0b7d927947e451a",
+        "backdrop_sha256": "da704dc9aad2bbebd58bb651e0328da7a68878e711f860145bdfb1380aa1d03d"
+      },
+      "expected_native_sha256": {
+        "100": "7e567bbf5481a759f30365a97ea713f9db363df101e33509c0b7d927947e451a",
+        "125": "a59d1bc098f99d4313197379f04cceb337a7c39ac9ced5fc0cbc9fbf271b45b9",
+        "150": "655e13dbbd394d31d959eefb695ac94ea47a631d284a5fbc15c5d189c8fea4c5",
+        "175": "a89b383fd93363b65e419d3e16076045d37ebf5760a40c2627928edc0212247b",
+        "200": "02adbd9ee3ee6a1c9fc894f0682ec139d9dba1edf4d5197478bdfad05355881c"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_13_graphite",
+      "name": "continuous_colored_focus_13_graphite",
+      "cell_size": [
+        128,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 13,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-13-colored-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          21
+        ],
+        "provenance": "original binary replay",
+        "sha256": "81d949fa322677f53da2fd8390e8bfdd8d1141d848dd30cbe9cd2a91f7d99d64",
+        "backdrop_sha256": "da704dc9aad2bbebd58bb651e0328da7a68878e711f860145bdfb1380aa1d03d"
+      },
+      "expected_native_sha256": {
+        "100": "81d949fa322677f53da2fd8390e8bfdd8d1141d848dd30cbe9cd2a91f7d99d64",
+        "125": "5fc7d2fc3d2beaa1fba611a7d02e782232aa5fed5d9fa9501dbac7bc9635ff5d",
+        "150": "bfce2f9a8469e9a99e95ddab0b7d7c6c9f7851c59ec72eba092871eabf65d4ca",
+        "175": "dcb135865279c45809d7b53957c6a97a907ec7c186a96e8d224c8b3595ad0967",
+        "200": "8ca587b666340f085ee04bbd294fb804ea9ac79801aaa43673ef0515531cfcb8"
+      }
+    },
+    {
+      "id": "discrete_colored_height13",
+      "name": "discrete_colored_height13",
+      "cell_size": [
+        91,
+        13
+      ],
+      "reference": {
+        "width": 91,
+        "height": 13,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 4.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          315,
+          259,
+          91,
+          13
+        ],
+        "sha256": "7d3897cbf7bbd12fea52c563094fdc854f49d2b2825a06757958c0112c5e68c7",
+        "backdrop_sha256": "a40069f4a5c5659fcfc24cd70d88165bdc655aadda289cf3d13a26bd0fa171b1"
+      },
+      "expected_native_sha256": {
+        "100": "7d3897cbf7bbd12fea52c563094fdc854f49d2b2825a06757958c0112c5e68c7",
+        "125": "2a9b07a788d6f2697a333ebbf62b352ade4f097c56936857b2265cd4e20f0027",
+        "150": "b85ee6151dcf5e088ef03e6a6cdb13e690d74d8b67c59ef03ea6d53542ba6711",
+        "175": "00abce01576da732f442cec647760364dcb6979de585941ab6a64063b67b2afe",
+        "200": "bc3666f579b0c85840e208dea2ab626cdd413ddd279fd38f8329f54be8f6b25b"
+      }
+    },
+    {
+      "id": "continuous_neutral_height17",
+      "name": "continuous_neutral_height17",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          18,
+          174,
+          120,
+          17
+        ],
+        "sha256": "db5347e4682e308d8ebccf86f373fa3acfff3029851987865e512d607f42a646",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "db5347e4682e308d8ebccf86f373fa3acfff3029851987865e512d607f42a646",
+        "125": "dbfaaa6e75eefab3e8f2024ebb515808ba332dc7a1d402880ccb861605df74a0",
+        "150": "63da8701dccebdd1e07631a2340db5f138757bea56af9da14260058869f5bbb3",
+        "175": "a3e328f0aa4cd5c019f6e19118b674e9d6a548b69aee3b552368435e3f5932db",
+        "200": "a7393b00f6149064dfb3d257881129a852526621b7a1dce44b46626936caad6e"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_17_blue",
+      "name": "continuous_neutral_focus_17_blue",
+      "cell_size": [
+        128,
+        25
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-17-neutral-blue.png",
+        "crop": [
+          0,
+          0,
+          128,
+          25
+        ],
+        "provenance": "original binary replay",
+        "sha256": "08f11b087a2246fda97059c1f87ff792cdd9a91d8a4b091a153badafae2b3bf4",
+        "backdrop_sha256": "cc841abdd5c487c4abb8094754226914a1b862379ae2e9ed5b10b648cc9b9f2c"
+      },
+      "expected_native_sha256": {
+        "100": "08f11b087a2246fda97059c1f87ff792cdd9a91d8a4b091a153badafae2b3bf4",
+        "125": "10fff2800dd09aba35565660cee1db200b48c697b0663afb5b4d570676eb2ae3",
+        "150": "bc84df5c9c2479a050752e7919dcde72c1a4fa4584344fda31445eca9b6810ff",
+        "175": "6ef54ac506b624b86e5c53239bc6bb348d7f0d39d2d6cc50545b338ae3622b78",
+        "200": "f591f3b05cea43f8213fe72b7eb222b9481e6552355f7a1e9a5ca78be978c530"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_17_graphite",
+      "name": "continuous_neutral_focus_17_graphite",
+      "cell_size": [
+        128,
+        25
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-17-neutral-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          25
+        ],
+        "provenance": "original binary replay",
+        "sha256": "111fefa7a73e18ba334cf499ff64a8d0b7e19a4cdf04803c86ceaf4e5392b20e",
+        "backdrop_sha256": "cc841abdd5c487c4abb8094754226914a1b862379ae2e9ed5b10b648cc9b9f2c"
+      },
+      "expected_native_sha256": {
+        "100": "111fefa7a73e18ba334cf499ff64a8d0b7e19a4cdf04803c86ceaf4e5392b20e",
+        "125": "8fd008e259c08eb689ba3718ee144fdf6d9a7fdc6f15ba9a957b02ccf65e0313",
+        "150": "8403f3266bcc74d98a96ed390da994730278c14d458af01783d72c3d5d3bf328",
+        "175": "d408886583f87f78c9b1ab1fb40c543c81e1c1b41dd4a104200eb9da6f8fc5a4",
+        "200": "faa541bc3218eb598753d00eed2a49176361d1b5bf78f053ce940d0ee65b8dca"
+      }
+    },
+    {
+      "id": "discrete_neutral_height17",
+      "name": "discrete_neutral_height17",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 18,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          18,
+          279,
+          120,
+          17
+        ],
+        "sha256": "1e133790105d2d2444553c86ebaa1a3ba02b3e4c745dc31dc686dd1c26fa7fbc",
+        "backdrop_sha256": "9fc1b1bdf39f919c030144747d155a6956e160051c8a4e0881f668a787095ed7"
+      },
+      "expected_native_sha256": {
+        "100": "1e133790105d2d2444553c86ebaa1a3ba02b3e4c745dc31dc686dd1c26fa7fbc",
+        "125": "1fe93e26f5552a66b70fbb924cc8d24a1e160bf91e80e0a3443adfb0c70fa89d",
+        "150": "cc12f1e6286ef372a442665005c7beb2c9c6a660ca9eafad954bdae40b45d5e6",
+        "175": "53f0924f25f04a6ebdc80c3fa1bc73c6384b9222f2c1604a7ca0da74bf021d7b",
+        "200": "7055e81c9f29e0daa9846cd72947fca3b9198c1aba82c215e452de348b3fb8ad"
+      }
+    },
+    {
+      "id": "continuous_colored_height17",
+      "name": "continuous_colored_height17",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          314,
+          174,
+          120,
+          17
+        ],
+        "sha256": "6d05fecb0605cbc0c24f9ab29a08eeceaf4b44ca6f16f9bfecd918776a792c66",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "6d05fecb0605cbc0c24f9ab29a08eeceaf4b44ca6f16f9bfecd918776a792c66",
+        "125": "35d722998e82272430450bde4aee1e3b29f825de34d1cb1c4da6573a70539e55",
+        "150": "a204fea6b036dfdd7fdb7b0747b48cd79ed730e73ffa21a5f30263a4865c6bfb",
+        "175": "97e093fc5d6b2c9ca48ea0abfd5c9d5f014856148e9d7b6e47a3adf93a308a39",
+        "200": "1b28e9fa60afa15b3dab9f98dd702e055cbcc8c74f8ffe76918338a45c46433e"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_17_blue",
+      "name": "continuous_colored_focus_17_blue",
+      "cell_size": [
+        128,
+        25
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-17-colored-blue.png",
+        "crop": [
+          0,
+          0,
+          128,
+          25
+        ],
+        "provenance": "original binary replay",
+        "sha256": "03db8e2c97897bfbee85a1ece0b34c59161d037d79b15e8aa3425909ad0b9d44",
+        "backdrop_sha256": "8f54041bbb5a3f386be05620c0e69c146544296f4ed52dc5997c6a9bfd1215e3"
+      },
+      "expected_native_sha256": {
+        "100": "03db8e2c97897bfbee85a1ece0b34c59161d037d79b15e8aa3425909ad0b9d44",
+        "125": "9c66e39bc758d6f8ff1226eb0b21690e3f0d5d52609f622111a41564ce918195",
+        "150": "3927a8bd8705a4c010663c191e75d9da43966519505f96507b9fb40de35bd554",
+        "175": "50cd5cbcf7108ad3cc23bf3cf817d54a4c38a880d2643b87c4c4cbf713934bb5",
+        "200": "f98221e1dad29219c050d88bda0a82dfab131f0ad446fde12df690b5160c349b"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_17_graphite",
+      "name": "continuous_colored_focus_17_graphite",
+      "cell_size": [
+        128,
+        25
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 5,
+        "major": 3,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-17-colored-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          25
+        ],
+        "provenance": "original binary replay",
+        "sha256": "bd1bbb47e994d6612881c0c968f3257b3f623bf5023dbf24c092450426f73df0",
+        "backdrop_sha256": "8f54041bbb5a3f386be05620c0e69c146544296f4ed52dc5997c6a9bfd1215e3"
+      },
+      "expected_native_sha256": {
+        "100": "bd1bbb47e994d6612881c0c968f3257b3f623bf5023dbf24c092450426f73df0",
+        "125": "e4149debb3398f26a657de8f6ed1d7805413284079a38868ab71d24fc9505ece",
+        "150": "5c1ce6c210b6136b14b8bc303333a1da45203802ebc5bfac38709943b6efe08c",
+        "175": "ec47df577bfa1f04f6787d7dd51911c1e8a580bf81284d0f9112bc623f571d6a",
+        "200": "c62521ed8345bbb83e65110fe0313285789a19bea33488db9f6b82c37e6055ba"
+      }
+    },
+    {
+      "id": "discrete_colored_height17",
+      "name": "discrete_colored_height17",
+      "cell_size": [
+        120,
+        17
+      ],
+      "reference": {
+        "width": 120,
+        "height": 17,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 314,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          314,
+          279,
+          120,
+          17
+        ],
+        "sha256": "efd5c7902d0d3709c262a0c6429312fe53a17e406d1c655248b653db59e4bb8f",
+        "backdrop_sha256": "cc35cbebc47e06af5a7eefea17f4439cd3f33e3f988c71d4aa2be278f596c717"
+      },
+      "expected_native_sha256": {
+        "100": "efd5c7902d0d3709c262a0c6429312fe53a17e406d1c655248b653db59e4bb8f",
+        "125": "a2f8ea5ecc4f84478dde6946fb952489ee79a855738f9fb0f86438f39cf46e9f",
+        "150": "fbd601124dd16b94fbe2b1ff625824121e5a099845651fef5042afe7ea91380e",
+        "175": "227936d417075cbfb16a73f7e6729b458c08b8fc45ef5b9a01598269ea4205b6",
+        "200": "1e3cbfeee255bdb17bf6cdcb66b3b176bbadde807a27d6a3bdfcd81b0c448671"
+      }
+    },
+    {
+      "id": "continuous_neutral_height21",
+      "name": "continuous_neutral_height21",
+      "cell_size": [
+        120,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          19,
+          194,
+          120,
+          21
+        ],
+        "sha256": "7716d6ffef713e38e998e37f030960f20d406e279122aae13b4af06c2c1cbaa5",
+        "backdrop_sha256": "638b00e38c920b3c5f768660cf941565d1923979051bae32b82ea4828a58282d"
+      },
+      "expected_native_sha256": {
+        "100": "7716d6ffef713e38e998e37f030960f20d406e279122aae13b4af06c2c1cbaa5",
+        "125": "e831c1b18fd167a3d3d479c67fa077cad8d5c2330348732d9789b9875892d625",
+        "150": "580c69cc9af6cce29c3b92c70600fcaa8fab69aafc46be78ce443ef1a0d428e2",
+        "175": "a566b9b56be9385a0a474b6c878f1f24b63a07451b664f84f1b0e20be896652e",
+        "200": "635be277e5f6dabbcacd9896a6970c20222d15b5d296bac57801ffa38cd4f7e7"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_21_blue",
+      "name": "continuous_neutral_focus_21_blue",
+      "cell_size": [
+        128,
+        29
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-21-neutral-blue.png",
+        "crop": [
+          0,
+          0,
+          128,
+          29
+        ],
+        "provenance": "original binary replay",
+        "sha256": "44040850aef318229908c8ed95197271af0f63462d29c941cd7f46bfdc638ca4",
+        "backdrop_sha256": "bdf20d627564ed5a419af62944f7719ed032449f6706e58012a35c3a4906ad9b"
+      },
+      "expected_native_sha256": {
+        "100": "44040850aef318229908c8ed95197271af0f63462d29c941cd7f46bfdc638ca4",
+        "125": "0aaf78e2d8970bf0eca8adfd0ff6e808b264bd88bdd782690733e42693b9d0ca",
+        "150": "734c4d8549811528a2ae31109691592d8969bf9eb51841d1e4661cc80bcb48f6",
+        "175": "c691d2ab88bc0d69432806c863485049f38ce37b18d16691adb30eebf3e57dcc",
+        "200": "6df5985983bb9aaa0a49f225d104ac100e8753f6d9655810afb79a6b47e5f9fd"
+      }
+    },
+    {
+      "id": "continuous_neutral_focus_21_graphite",
+      "name": "continuous_neutral_focus_21_graphite",
+      "cell_size": [
+        128,
+        29
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-21-neutral-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          29
+        ],
+        "provenance": "original binary replay",
+        "sha256": "a29c822507db0d3297ae3eb1eaca339e34dff460b4d366c842cf6143ffd6d9c2",
+        "backdrop_sha256": "bdf20d627564ed5a419af62944f7719ed032449f6706e58012a35c3a4906ad9b"
+      },
+      "expected_native_sha256": {
+        "100": "a29c822507db0d3297ae3eb1eaca339e34dff460b4d366c842cf6143ffd6d9c2",
+        "125": "3e9d2dc119db1fc6d5625eb3b2f66fd75e41c9670d6c12bdb19ffa27df2527bc",
+        "150": "51fe749d5843e43fe0e53868a9acde1060630e15dcca085e916c22f67b28915b",
+        "175": "64480cea7eb6921e75b43385e4a2c9f40acce87819175a255a4bdf1481d19269",
+        "200": "a3dbca13f335003cdfa049b36d13a6c2d3e70a9a15bbfbc4d287fae003d8fe51"
+      }
+    },
+    {
+      "id": "discrete_neutral_height21",
+      "name": "discrete_neutral_height21",
+      "cell_size": [
+        91,
+        21
+      ],
+      "reference": {
+        "width": 91,
+        "height": 21,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 19,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          237,
+          237,
+          237
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          19,
+          299,
+          91,
+          21
+        ],
+        "sha256": "7a8557734734cdfa488d5efdcd2d25383afb3b2215c33a3e9650a30f4b548499",
+        "backdrop_sha256": "ee3d8027a4ba46f0e9b8d661b01b661cc7d9dc394cf679dc2609f99003ccc23a"
+      },
+      "expected_native_sha256": {
+        "100": "7a8557734734cdfa488d5efdcd2d25383afb3b2215c33a3e9650a30f4b548499",
+        "125": "ea5d46f1b3b0267b41bae68f66c722f1990b4513fbb6583207006ef18333c493",
+        "150": "781c12b465d33b90f4b77cd545ae42d5539cb4d1ecbe6ba1c41f546adabb2110",
+        "175": "3c8687830177509057f82ff631559b356d7b3ed9e64bdeb8c99a4aea69b22c34",
+        "200": "46cea24b5be22eb2f34759d2023ef71526192919257f87cc3c862b97c0171f24"
+      }
+    },
+    {
+      "id": "continuous_colored_height21",
+      "name": "continuous_colored_height21",
+      "cell_size": [
+        120,
+        21
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          315,
+          194,
+          120,
+          21
+        ],
+        "sha256": "7716d6ffef713e38e998e37f030960f20d406e279122aae13b4af06c2c1cbaa5",
+        "backdrop_sha256": "dc82b9e4aeb06f46267209c1eaaa3afea3fabbce8237935bb27a20dabb4a0bb6"
+      },
+      "expected_native_sha256": {
+        "100": "7716d6ffef713e38e998e37f030960f20d406e279122aae13b4af06c2c1cbaa5",
+        "125": "e831c1b18fd167a3d3d479c67fa077cad8d5c2330348732d9789b9875892d625",
+        "150": "580c69cc9af6cce29c3b92c70600fcaa8fab69aafc46be78ce443ef1a0d428e2",
+        "175": "a566b9b56be9385a0a474b6c878f1f24b63a07451b664f84f1b0e20be896652e",
+        "200": "635be277e5f6dabbcacd9896a6970c20222d15b5d296bac57801ffa38cd4f7e7"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_21_blue",
+      "name": "continuous_colored_focus_21_blue",
+      "cell_size": [
+        128,
+        29
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-21-colored-blue.png",
+        "crop": [
+          0,
+          0,
+          128,
+          29
+        ],
+        "provenance": "original binary replay",
+        "sha256": "9df20666e805deea791ae1599c03176c09d779bd5174c1715213d1d6a2626371",
+        "backdrop_sha256": "8d6e4102d6a5388e8d874014e7af19b9571e57037107bcee16de4e8caf7cba67"
+      },
+      "expected_native_sha256": {
+        "100": "9df20666e805deea791ae1599c03176c09d779bd5174c1715213d1d6a2626371",
+        "125": "9708a20b0e99b27cba4a691d47adab11ffb362e113c59fbc50be1d2d5133b85c",
+        "150": "c12d77a9322c97f543f4353e05dea8268a9d7eada310bb4748fc9fea0863027f",
+        "175": "c820aa0d7480a289f61cf1637466c3ea1e32b83d517cbf72241aba296c24a90a",
+        "200": "def318c96ce3772e871daa30037fc280a406b791e51091b7812fa60f46293a16"
+      }
+    },
+    {
+      "id": "continuous_colored_focus_21_graphite",
+      "name": "continuous_colored_focus_21_graphite",
+      "cell_size": [
+        128,
+        29
+      ],
+      "reference": {
+        "width": 120,
+        "height": 21,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": true,
+        "graphite": true,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/level-material-replay/capacity-focus-21-colored-graphite.png",
+        "crop": [
+          0,
+          0,
+          128,
+          29
+        ],
+        "provenance": "original binary replay",
+        "sha256": "4d415254d6f2d05ae465bb58f93fc931e9583997ad5d365d4a4542ec66115014",
+        "backdrop_sha256": "8d6e4102d6a5388e8d874014e7af19b9571e57037107bcee16de4e8caf7cba67"
+      },
+      "expected_native_sha256": {
+        "100": "4d415254d6f2d05ae465bb58f93fc931e9583997ad5d365d4a4542ec66115014",
+        "125": "17b5ffd8f771a30884ec6b9cb3b12fbd758e15419dafea2721ae27e866e629af",
+        "150": "e659a97aed8daccd83dbbec9eec18c96e26fe6de1798c9e44260243c4b5e500a",
+        "175": "afba39553fe55a13b6b3580ca141f909ceac38757c69d838a824e89fe966e533",
+        "200": "834f6d5b58b90c1d947be6603a2b59f4401f0811f1957a2be8c280e818f27aea"
+      }
+    },
+    {
+      "id": "discrete_colored_height21",
+      "name": "discrete_colored_height21",
+      "cell_size": [
+        91,
+        21
+      ],
+      "reference": {
+        "width": 91,
+        "height": 21,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 8.0,
+        "warning": 5.0,
+        "critical": 7.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 315,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          79,
+          122,
+          166
+        ],
+        "path": ".aqua-tab-input/stock-level/intel-8h1619-levels-extended.ppm.gz",
+        "crop": [
+          315,
+          299,
+          91,
+          21
+        ],
+        "sha256": "10d611bad0d7d88147fce09a1935a92c18c09e109ca6efcceeda3913596659c5",
+        "backdrop_sha256": "c622438072941dfe9b9c9b36a710bd77f34d45d48200a985f1d65e587e9b6ea4"
+      },
+      "expected_native_sha256": {
+        "100": "10d611bad0d7d88147fce09a1935a92c18c09e109ca6efcceeda3913596659c5",
+        "125": "ea9731490756afa5ce0edde0c34663feda09fd9db8e4f5b467295223b44bf1df",
+        "150": "affe2a92ae6e426368a80cc97d27449d7d1f3a87ced973dfd57fe01e68098c67",
+        "175": "e82087e3528cb40bcb52cb1263c39e2a885e86f4aa5d971c3bd294ce5fedf5ca",
+        "200": "ad48b37ef4ac01822aee9dad642fd6f2ddca62a924154be893e8b58e54756119"
+      }
+    },
+    {
+      "id": "relevance_wide_1",
+      "name": "relevance_wide_1",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 3.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 134,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          458,
+          210,
+          23
+        ],
+        "sha256": "2a4e5679b68d256eefb2f1a9ef10656439324d6fd599c7ae914f58b5d6cc4e4d",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "2a4e5679b68d256eefb2f1a9ef10656439324d6fd599c7ae914f58b5d6cc4e4d",
+        "125": "e9ffde814f53bcd2742b126304ff2998422c4ef857ac58813132d2de1aad1f08",
+        "150": "b64bf14cae9ed9e66d5255c2c74207279c2b5a07be0b938602b4e492206cb458",
+        "175": "8887abb8b82b75c594b75c4b450c963d804668d8b08e205a9a4db1925191c8ea",
+        "200": "6078c43669a5ce00169a7b46ab086fa2abdea9ec1defdab96d4c28d39912d191"
+      }
+    },
+    {
+      "id": "continuous_wide_1",
+      "name": "continuous_wide_1",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 3.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 134,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          500,
+          210,
+          23
+        ],
+        "sha256": "81ddd85f8f5c24bed58e859e7ad87056921435e0ba021bfd6a8dfcd941e4d8f1",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "81ddd85f8f5c24bed58e859e7ad87056921435e0ba021bfd6a8dfcd941e4d8f1",
+        "125": "99ad6f2055721860eeb5be55f66753a66c8c4913cad231b17a49bf04da84e9c5",
+        "150": "fb6a487db2f71d2c21093c64c2a767cd3ba9cbe73950f276fb144b633cbef056",
+        "175": "1e8f2cc138a5d292e1751c14e637138e55ff3764ded0c59dc5effb180065ca37",
+        "200": "bb94de0b0f647afb1acfff48287f4120b6eba10c74285d5f9d3bfad193f8c03d"
+      }
+    },
+    {
+      "id": "discrete_wide_1",
+      "name": "discrete_wide_1",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 3.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 134,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          542,
+          210,
+          23
+        ],
+        "sha256": "a50493135554aab8d4568caf6ce648e8a331deb35d9b61f29c3cbd3222b05833",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "a50493135554aab8d4568caf6ce648e8a331deb35d9b61f29c3cbd3222b05833",
+        "125": "991df470fb412cdcdec0277f0408688c08e0d1ec1625440c3166f71ffb32f549",
+        "150": "d98f66bb274b56cebc05528865cf1283bf92dd29823f4fd457a29b6662d15702",
+        "175": "e6ea3c694e14d1f3ebda2f9bc0fb0ec1ae865105bf82ea3a238731ae2ce1a4dd",
+        "200": "b6b09a0b65c9f3dbf600e3babaed2968993ada4a6d272aec1510bd9bc6ee6926"
+      }
+    },
+    {
+      "id": "rating_wide_1",
+      "name": "rating_wide_1",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 3.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 134,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          134,
+          584,
+          210,
+          23
+        ],
+        "sha256": "332937c07ffc52ee2b73cc863fcbf02c06080c08a496d1c921fa634ee62ba130",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "332937c07ffc52ee2b73cc863fcbf02c06080c08a496d1c921fa634ee62ba130",
+        "125": "65852c12dceb568d23fe344a63908639110ea149b0e575417b8c718eb9bc1c39",
+        "150": "d85077c57f77b930dd7149354d57c2df61e467d70e652173c9ce0fedb1a18ac3",
+        "175": "06860aff3d20be5e26fcbf39236a32b3a96d2ab783b51dab0c20d61e2b768ed0",
+        "200": "d2e06baadea84a507d048cac2fcd19b055fadb86f94157ec713d485feb5e5ab0"
+      }
+    },
+    {
+      "id": "relevance_wide_2",
+      "name": "relevance_wide_2",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 382,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          382,
+          458,
+          210,
+          23
+        ],
+        "sha256": "15bcaf1bb2b509d66c152847ecebc76970584dd1920daaab065e44c0c25ef014",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "15bcaf1bb2b509d66c152847ecebc76970584dd1920daaab065e44c0c25ef014",
+        "125": "7131e460604b642a702d2bc0c33ad13e322e3be94ce49feb3bb9b7eedc8b73f2",
+        "150": "b6b4bc95fe0ad6077866d007340c2cbdb976183eac665827bab3ad688816df5e",
+        "175": "b8f0cebf272a4c4ad62abe23bb99a781344f9d7670c21b06433c835bf47fc116",
+        "200": "dc47363595f9d0d5037d7b2c71e72fe406ad5d7acdb477340af57b1283d9ac97"
+      }
+    },
+    {
+      "id": "continuous_wide_2",
+      "name": "continuous_wide_2",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 382,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          382,
+          500,
+          210,
+          23
+        ],
+        "sha256": "2d6243836fb27f53aa8413f987f8a193f7397d89269d829f67228e353650af2d",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "2d6243836fb27f53aa8413f987f8a193f7397d89269d829f67228e353650af2d",
+        "125": "8cd9e074c43e1286ff4a9ccc468eeff5ee236fbf99a9f7c8a9812ddd9de2a6f9",
+        "150": "f111381831526b013944cf9db2174253850d53c70dd59a90072c8b91a75b018d",
+        "175": "c0cd9b9cbb04e5ffd1525468e82f3492c30ca3dec3ef2cf3b605aadaee91c21e",
+        "200": "750e1fb34048b7611f723d7e4c91079a410e00efe991de04faf6566b866c9389"
+      }
+    },
+    {
+      "id": "discrete_wide_2",
+      "name": "discrete_wide_2",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 382,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          382,
+          542,
+          210,
+          23
+        ],
+        "sha256": "11f8c7bd6af6147fa79355a409aaa5358875dcdfd239f5ecc3de52c56ac37b1e",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "11f8c7bd6af6147fa79355a409aaa5358875dcdfd239f5ecc3de52c56ac37b1e",
+        "125": "a2f00e3de547aeb391a1d99481a911a0a15581d89b3ddfb9e0f58eb0091cb78f",
+        "150": "cd3fcca74d00f3c0b31eee66a85eaa32a1e67fe272b31dc1f91b6319fee71893",
+        "175": "d3e3c15b2ddbeeb38d56027770036ef3917618715d7f88f038a17bfea337d92e",
+        "200": "569cf203a737a9140ac00be00e6520e9596b984e609bab791be4aa282eb97fbd"
+      }
+    },
+    {
+      "id": "rating_wide_2",
+      "name": "rating_wide_2",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 6.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 382,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          382,
+          584,
+          210,
+          23
+        ],
+        "sha256": "e04f984a8c5b8a35385ebceb9c3567fdebcacb2720075133c39500185e554421",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "e04f984a8c5b8a35385ebceb9c3567fdebcacb2720075133c39500185e554421",
+        "125": "f83977f43573d7385fff8e3775886595d1d0953c68290e74f994a496b2fdd0b5",
+        "150": "59f63b0b7ac8ccc3282d56ae8f053501b46c54194ff4252fec8224102c92a1c1",
+        "175": "c67b4445fef609887937a5a0af9cdc0307a1ec59b508159541f50e4f2503b13d",
+        "200": "d9c83fbb204616ee1761852bb48edcfb65f5bd3018da8da2b760f560b59c0430"
+      }
+    },
+    {
+      "id": "relevance_wide_3",
+      "name": "relevance_wide_3",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 0,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 9.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 630,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          630,
+          458,
+          210,
+          23
+        ],
+        "sha256": "851368527a8711efc0513fec5e116ac7e3f26f064ec091a9d7181bf0d65cdef9",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "851368527a8711efc0513fec5e116ac7e3f26f064ec091a9d7181bf0d65cdef9",
+        "125": "01327221f33fdf8a549cca20efcc04eb9377c512eeac4d70b0ef7f7eb8718e73",
+        "150": "406ca73935a4328af9448dafffb8f36c2d16e0f13ff4a49da7d0a3f3d9d9860c",
+        "175": "190bd45f94a84ffd6ed5e2437dc594e22eb3c36c7c7a54716ec5eede914145d6",
+        "200": "42839d2da29de0b4a1a3c71e316a64662eb23f7ef4c70664ac39f6c9f952c594"
+      }
+    },
+    {
+      "id": "continuous_wide_3",
+      "name": "continuous_wide_3",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 1,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 9.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 630,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          630,
+          500,
+          210,
+          23
+        ],
+        "sha256": "50da55d2e97c874642089e2b395a12723a76a5ab72a981ab3b22ec90d3e26edc",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "50da55d2e97c874642089e2b395a12723a76a5ab72a981ab3b22ec90d3e26edc",
+        "125": "c6199fb6628b24031c4685fd4cba477e4397fe59b2a7f4b3760c57d2b8132a3e",
+        "150": "e1f18427e62c8fff2c7f3400477e1b62279d1eefd9027040c6629e52fcf75263",
+        "175": "6ad46227f501c1b79dd6b1a742765822526c556c259b621af78293e0bd940615",
+        "200": "6208d2f18d393cc222ac9cdc205387e48cebdac539b7d86b2ea882856c8c9314"
+      }
+    },
+    {
+      "id": "discrete_wide_3",
+      "name": "discrete_wide_3",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 2,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 9.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 630,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          630,
+          542,
+          210,
+          23
+        ],
+        "sha256": "c9438cb9e36097534bf6f92f5203209d47604c41e8ea57f135a1771a3b96a2e0",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "c9438cb9e36097534bf6f92f5203209d47604c41e8ea57f135a1771a3b96a2e0",
+        "125": "09ff2c8e97f8f0db7f3f4f24398809a73f55571a990e29c14f20fcdfd328565a",
+        "150": "0bc3859f8efeb62fe8d3838b33a90cb2d5284fd4705923b0f7a7cb71678c8a71",
+        "175": "c4e04a6b2ded4ac39d4778fa9696d61761653932dffef09424f4ffc46ca7b6c2",
+        "200": "cba963cdbe941d610535c88630c18e2db8f906f3a439af71cc6df5e14990af7d"
+      }
+    },
+    {
+      "id": "rating_wide_3",
+      "name": "rating_wide_3",
+      "cell_size": [
+        210,
+        23
+      ],
+      "reference": {
+        "width": 210,
+        "height": 23,
+        "style": 3,
+        "minimum": 0.0,
+        "maximum": 10.0,
+        "value": 9.0,
+        "warning": 5.0,
+        "critical": 8.0,
+        "ticks": 0,
+        "major": 0,
+        "above": false,
+        "highlighted": false,
+        "focused": false,
+        "graphite": false,
+        "windowX": 630,
+        "rankWidth": 13,
+        "rankHeight": 13,
+        "custom": false,
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+        "crop": [
+          630,
+          584,
+          210,
+          23
+        ],
+        "sha256": "32f08909f746105e625ffd3f7bb7ef2c76969e87932b17832f59b9339bd6e1a6",
+        "backdrop_sha256": "56252fee1d292e65fb4ce9e5bd6129243dc0fad03e318d40364c1d78c2d77c75"
+      },
+      "expected_native_sha256": {
+        "100": "32f08909f746105e625ffd3f7bb7ef2c76969e87932b17832f59b9339bd6e1a6",
+        "125": "970b5a65967875253adba30ec36bbc96449ffbac8eabd6733add6e54ffa8a83f",
+        "150": "354fd2958faf0fb967bf6037b677065feabc1023f15d5a3ff4ef8120ec524d93",
+        "175": "97f87f1565bfd0e27efe5579a0139ad63cf8451b356c0ea51aea8c83362409ec",
+        "200": "9dbf862babc9d45e72e2fd8fed13b947f0a51e9969f9eca629abe348ae5c3bdd"
+      }
+    }
+  ]
+}

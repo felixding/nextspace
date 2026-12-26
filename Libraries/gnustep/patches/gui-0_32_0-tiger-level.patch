@@ -1,0 +1,396 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -585,6 +585,13 @@
+   return theme ? [theme setActive: [identifier isEqual: @"tiger"]] : YES;
+ }
+ 
++- (GSTheme *)selectedLevelThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(levelThemeForCell:)]&&
++    [theme performSelector:@selector(levelThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedProgressThemeForView:(NSProgressIndicator *)view
+ {
+   GSTheme *theme=[self tigerPushButtonTheme];
+--- a/Source/NSLevelIndicatorCell.m
++++ b/Source/NSLevelIndicatorCell.m
+@@ -35,7 +35,51 @@
+ #import "AppKit/NSLevelIndicatorCell.h"
+ #import "GSGuiPrivate.h"
+ 
++#import "AppKit/NSEvent.h"
++#import "AppKit/NSApplication.h"
++#import "AppKit/NSControl.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
++#import "GNUstepGUI/GSTheme.h"
++#include <math.h>
++
++@interface GSTheme (NXTTigerLevel)
++- (GSTheme *)selectedLevelThemeForCell:(NSCell *)cell;
++- (NSSize)levelSizeForCell:(NSLevelIndicatorCell *)cell bounds:(NSRect)bounds;
++- (NSRect)levelTickForCell:(NSLevelIndicatorCell *)cell frame:(NSRect)frame index:(NSInteger)index view:(NSView *)view;
++- (BOOL)drawLevel:(NSLevelIndicatorCell *)cell frame:(NSRect)frame view:(NSView *)view;
++@end
++@interface NSCell (NXTTigerLevelAction)
++- (BOOL)_sendActionFrom:(id)sender;
++@end
++
+ @implementation NSLevelIndicatorCell
++
++- (GSTheme *)_nxsLevelTheme
++{
++  return [[GSTheme theme] selectedLevelThemeForCell:self];
++}
++
++- (void)_nxsLevelChanged
++{
++  if([self _nxsLevelTheme])[[self controlView] setNeedsDisplay:YES];
++}
++
++- (void)setDoubleValue:(double)value
++{
++  double previous=[self doubleValue];
++  [super setDoubleValue:value];
++  if([self _nxsLevelTheme]&&[self doubleValue]!=previous){
++    [self _nxsLevelChanged];
++    if([self controlView])NSAccessibilityPostNotification([self controlView],NSAccessibilityValueChangedNotification);
++  }
++}
++
++- (void)setFloatValue:(float)value
++{
++  if([self _nxsLevelTheme])[self setDoubleValue:value];
++  else [super setFloatValue:value];
++}
+ 
+ - (id) init
+ {
+@@ -91,6 +135,7 @@
+ - (void) setMaxValue: (double)val
+ {
+   _maxValue = val;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (double) minValue 
+@@ -101,6 +146,7 @@
+ - (void) setMinValue:(double) val
+ {
+   _minValue = val;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (double) criticalValue
+@@ -111,6 +157,7 @@
+ - (void) setCriticalValue: (double)val
+ {
+   _criticalValue = val;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (double) warningValue
+@@ -121,11 +168,13 @@
+ - (void) setWarningValue: (double)val
+ {
+   _warningValue = val;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (void) setLevelIndicatorStyle: (NSLevelIndicatorStyle)style
+ {
+   _style = style;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (NSInteger) numberOfMajorTickMarks
+@@ -136,6 +185,7 @@
+ - (void) setNumberOfMajorTickMarks: (NSInteger)count
+ {
+   _numberOfMajorTickMarks = count;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (NSInteger) numberOfTickMarks
+@@ -146,6 +196,7 @@
+ - (void) setNumberOfTickMarks: (NSInteger)count
+ {
+   _numberOfTickMarks = count;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (NSTickMarkPosition) tickMarkPosition
+@@ -156,6 +207,7 @@
+ - (void) setTickMarkPosition: (NSTickMarkPosition)pos
+ {
+   _tickMarkPosition = pos;
++  [self _nxsLevelChanged];
+ }
+ 
+ - (double) tickMarkValueAtIndex: (NSInteger)index
+@@ -166,6 +218,10 @@
+                    format: @"tick mark index invalid"];
+     }
+ 
++  if([self _nxsLevelTheme]){
++    if(_numberOfTickMarks==1)return (_minValue+_maxValue)/2.;
++    return _minValue+index*(_maxValue-_minValue)/(_numberOfTickMarks-1);
++  }
+   return _minValue + index * (_maxValue - _minValue) / _numberOfTickMarks;
+ }
+ 
+@@ -179,6 +235,9 @@
+       [NSException raise: NSRangeException
+         format: @"tick mark index invalid"];
+     }
++
++  GSTheme *theme=[self _nxsLevelTheme];
++  if(theme)return [theme levelTickForCell:self frame:_cellFrame index:index view:[self controlView]];
+ 
+   // Create default minor tickmark size in cellRect
+   cellRect.size.width = 1;
+@@ -254,8 +313,26 @@
+   return NSIntegralRect(cellRect);
+ }
+ 
++- (NSSize)cellSizeForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[self _nxsLevelTheme];
++  return theme?[theme levelSizeForCell:self bounds:bounds]:[super cellSizeForBounds:bounds];
++}
++
++- (NSRect)drawingRectForBounds:(NSRect)bounds
++{
++  GSTheme *theme=[self _nxsLevelTheme];
++  if(!theme)return [super drawingRectForBounds:bounds];
++  bounds.size=[theme levelSizeForCell:self bounds:bounds];return bounds;
++}
++
+ - (NSSize) cellSize
+ {
++  GSTheme *theme=[self _nxsLevelTheme];
++  if(theme){
++    NSRect bounds=[self controlView]?[[self controlView] bounds]:_cellFrame;
++    return [theme levelSizeForCell:self bounds:bounds];
++  }
+   // Sizes are the same as those from OSX
+   NSSize cellSize = NSMakeSize(400000, 25);
+ 
+@@ -288,8 +365,76 @@
+   return cellSize;
+ }
+ 
++- (BOOL)_nxsDrawLevel:(NSRect)frame inView:(NSView *)view
++{
++  GSTheme *theme=[self _nxsLevelTheme];
++  if(!theme)return NO;
++  [self setControlView:view];_cellFrame=frame;
++  return [theme drawLevel:self frame:frame view:view];
++}
++
++- (void)drawWithFrame:(NSRect)frame inView:(NSView *)view
++{
++  if(![self _nxsDrawLevel:frame inView:view])[super drawWithFrame:frame inView:view];
++}
++
++- (void)_nxsLevelAtPoint:(NSPoint)point
++{
++  if(NSWidth(_cellFrame)<=0)return;
++  double fraction=MIN(1.,MAX(0.,(point.x-NSMinX(_cellFrame))/NSWidth(_cellFrame)));
++  [self setFloatValue:(float)(_minValue+fraction*(_maxValue-_minValue))];
++}
++
++- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)frame ofView:(NSView *)view untilMouseUp:(BOOL)flag
++{
++  if([self _nxsLevelTheme]){_cellFrame=frame;[self setControlView:view];}
++  return [super trackMouse:event inRect:frame ofView:view untilMouseUp:flag];
++}
++
++- (BOOL)startTrackingAt:(NSPoint)point inView:(NSView *)view
++{
++  if([self _nxsLevelTheme])[self _nxsLevelAtPoint:point];
++  return [super startTrackingAt:point inView:view];
++}
++
++- (BOOL)continueTracking:(NSPoint)last at:(NSPoint)current inView:(NSView *)view
++{
++  if([self _nxsLevelTheme]){
++    [self _nxsLevelAtPoint:current];[[view superview] displayIfNeeded];[[view window] flushWindow];
++  }
++  return [super continueTracking:last at:current inView:view];
++}
++
++- (void)stopTracking:(NSPoint)last at:(NSPoint)point inView:(NSView *)view mouseIsUp:(BOOL)up
++{
++  if([self _nxsLevelTheme]){
++    NSEvent *event=[NSApp currentEvent];
++    if(up&&[event type]==NSLeftMouseUp)point=[view convertPoint:[event locationInWindow] fromView:nil];
++    [self _nxsLevelAtPoint:point];
++  }
++  [super stopTracking:last at:point inView:view mouseIsUp:up];
++}
++
++- (BOOL)nxsLevelKeyDown:(NSEvent *)event view:(NSView *)view
++{
++  if(![self _nxsLevelTheme]||![self isEnabled])return NO;
++  NSString *characters=[event characters];if(![characters length])return NO;
++  double value=[self doubleValue],page=MAX(1.,floor((_maxValue-_minValue)/10.+.5));
++  switch([characters characterAtIndex:0]){
++    case NSLeftArrowFunctionKey: case NSDownArrowFunctionKey: value-=1.;break;
++    case NSRightArrowFunctionKey: case NSUpArrowFunctionKey: value+=1.;break;
++    case NSPageUpFunctionKey: value+=page;break;
++    case NSPageDownFunctionKey: value-=page;break;
++    case NSHomeFunctionKey: value=_minValue;break;
++    case NSEndFunctionKey: value=_maxValue;break;
++    default:return NO;
++  }
++  [self setDoubleValue:MAX(_minValue,MIN(_maxValue,value))];[self _sendActionFrom:view];return YES;
++}
++
+ - (void) drawInteriorWithFrame: (NSRect)cellFrame inView: (NSView*)controlView
+ {
++  if([self _nxsDrawLevel:cellFrame inView:controlView])return;
+   NSColor *fillColor;
+   double value = [self doubleValue];
+   double val = (value -_minValue) / (_maxValue -_minValue);
+--- a/Source/NSLevelIndicator.m
++++ b/Source/NSLevelIndicator.m
+@@ -28,6 +28,20 @@
+ */ 
+ 
+ #import "AppKit/NSLevelIndicator.h"
++#import "AppKit/NSWindow.h"
++#import "AppKit/NSEvent.h"
++#import "AppKit/NSAccessibility.h"
++#import "GNUstepGUI/GSTheme.h"
++#import <Foundation/NSValue.h>
++#include <math.h>
++
++@interface GSTheme (NXTTigerLevel)
++- (GSTheme *)selectedLevelThemeForCell:(NSCell *)cell;
++@end
++@interface NSLevelIndicatorCell (NXTTigerLevelKeys)
++- (BOOL)nxsLevelKeyDown:(NSEvent *)event view:(NSView *)view;
++@end
++
+ 
+ static Class cellClass;
+ 
+@@ -63,6 +77,115 @@
+   cellClass = class;
+ }
+ 
++- (BOOL)nxsThemedLevel
++{
++  return [[GSTheme theme] selectedLevelThemeForCell:_cell]!=nil;
++}
++- (void)sizeToFit
++{
++  if([self nxsThemedLevel])[self setFrameSize:[_cell cellSizeForBounds:[self bounds]]];
++  else [super sizeToFit];
++}
++- (BOOL)isOpaque {return [self nxsThemedLevel]?NO:[super isOpaque];}
++- (BOOL)wantsDefaultClipping {return [self nxsThemedLevel]?NO:[super wantsDefaultClipping];}
++- (void)setNeedsDisplay:(BOOL)flag
++{
++  [super setNeedsDisplay:flag];
++  if(flag&&[self nxsThemedLevel]&&[self superview])
++    [[self superview] setNeedsDisplayInRect:[self convertRect:NSInsetRect([self bounds],-5,-5) toView:[self superview]]];
++}
++- (BOOL)becomeFirstResponder
++{
++  if(![self nxsThemedLevel])return [super becomeFirstResponder];
++  if(![self acceptsFirstResponder])return NO;
++  [_cell setShowsFirstResponder:YES];[self setNeedsDisplay:YES];
++  NSAccessibilityPostNotification(self,NSAccessibilityFocusedUIElementChangedNotification);return YES;
++}
++- (BOOL)resignFirstResponder
++{
++  if(![self nxsThemedLevel])return [super resignFirstResponder];
++  [_cell setShowsFirstResponder:NO];[self setNeedsDisplay:YES];return YES;
++}
++- (void)becomeKeyWindow {[self setNeedsDisplay:YES];}
++- (void)resignKeyWindow {[self setNeedsDisplay:YES];}
++- (void)keyDown:(NSEvent *)event
++{
++  if(![self nxsThemedLevel]||![(NSLevelIndicatorCell *)_cell nxsLevelKeyDown:event view:self])[super keyDown:event];
++}
++- (void)mouseDown:(NSEvent *)event
++{
++  if(![self nxsThemedLevel]){[super mouseDown:event];return;}
++  if(![self isEnabled])return;
++  if([self acceptsFirstResponder])[[self window] makeFirstResponder:self];
++  RETAIN(self);
++  @try {
++    [_cell setHighlighted:YES];[self setNeedsDisplay:YES];
++    [[self superview] displayIfNeeded];[[self window] flushWindow];
++    [_cell trackMouse:event inRect:[self bounds] ofView:self untilMouseUp:YES];
++  } @finally {
++    [_cell setHighlighted:NO];[self setNeedsDisplay:YES];
++    [[self superview] displayIfNeeded];[[self window] flushWindow];RELEASE(self);
++  }
++}
++- (BOOL)isAccessibilityElement {return [self nxsThemedLevel];}
++- (BOOL)isAccessibilityFocused {return [[self window] isKeyWindow]&&[[self window] firstResponder]==self;}
++- (NSString *)accessibilityRole {return NSAccessibilitySliderRole;}
++- (NSString *)accessibilityLabel {return [self toolTip]?:@"Level indicator";}
++- (BOOL)isAccessibilityEnabled {return [self isEnabled];}
++- (id)accessibilityParent {return [self superview];}
++- (NSRect)accessibilityFrame
++{
++  return [[self window] convertRectToScreen:[self convertRect:[self bounds] toView:nil]];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityTitleAttribute,NSAccessibilityValueAttribute,
++    NSAccessibilityMinValueAttribute,NSAccessibilityMaxValueAttribute,NSAccessibilityEnabledAttribute,
++    NSAccessibilityFocusedAttribute,NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)name
++{
++  if([name isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([name isEqual:NSAccessibilityTitleAttribute])return [self accessibilityLabel];
++  if([name isEqual:NSAccessibilityValueAttribute])return @([self doubleValue]);
++  if([name isEqual:NSAccessibilityMinValueAttribute])return @([self minValue]);
++  if([name isEqual:NSAccessibilityMaxValueAttribute])return @([self maxValue]);
++  if([name isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([name isEqual:NSAccessibilityFocusedAttribute])return @([self isAccessibilityFocused]);
++  if([name isEqual:NSAccessibilityParentAttribute])return [self accessibilityParent];
++  if([name isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([name isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)name
++{
++  return [name isEqual:NSAccessibilityValueAttribute]&&[self isEnabled];
++}
++- (BOOL)nxsAccessibilitySetLevelValue:(double)value
++{
++  if(![self isEnabled]||!isfinite(value))return NO;
++  [self setDoubleValue:value];[self sendAction:[self action] to:[self target]];return YES;
++}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)name
++{
++  if([self accessibilityIsAttributeSettable:name]&&[value isKindOfClass:[NSNumber class]])
++    [self nxsAccessibilitySetLevelValue:[value doubleValue]];
++}
++- (NSArray *)accessibilityActionNames {return @[NSAccessibilityIncrementAction,NSAccessibilityDecrementAction];}
++- (BOOL)accessibilityPerformIncrement
++{
++  return [self nxsAccessibilitySetLevelValue:MIN([self maxValue],[self doubleValue]+1.)];
++}
++- (BOOL)accessibilityPerformDecrement
++{
++  return [self nxsAccessibilitySetLevelValue:MAX([self minValue],[self doubleValue]-1.)];
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  if([action isEqual:NSAccessibilityIncrementAction])[self accessibilityPerformIncrement];
++  else if([action isEqual:NSAccessibilityDecrementAction])[self accessibilityPerformDecrement];
++}
++
+ - (double) maxValue
+ {
+   return [_cell maxValue];

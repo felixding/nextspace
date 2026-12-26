@@ -134,8 +134,13 @@
   [_displayImage setSize:size];
   NSSize visible = _scrollView ? [_scrollView contentSize] : NSZeroSize;
   [imageView setFrameSize:NSMakeSize(MAX(size.width, visible.width), MAX(size.height, visible.height))];
-  [imageView setImage:nil];
+  // Reusing an animated image across zoom changes preserves its current frame.
+  if ([imageView image] != _displayImage || ![_visibleRep isKindOfClass:[NSBitmapImageRep class]] ||
+      [[(NSBitmapImageRep *)_visibleRep valueForProperty:NSImageFrameCount] integerValue] < 2) {
+    [imageView setImage:nil];
+  }
   [imageView setImage:_displayImage];
+  [imageView setNeedsDisplay:YES];
 }
 
 - (BOOL)_displayRepresentationAtIndex:(NSUInteger)index
@@ -155,7 +160,14 @@
       if (_displayImage) {
         [_displayImage release];
       }
-      _displayImage = [[NSImage alloc] initWithData:[(NSBitmapImageRep *)_visibleRep TIFFRepresentation]];
+      NSBitmapImageRep *bitmap = (NSBitmapImageRep *)_visibleRep;
+      if ([[bitmap valueForProperty:NSImageFrameCount] integerValue] > 1) {
+        // Preserve the animated representation and let the stock view own playback.
+        _displayImage = [[NSImage alloc] initWithSize:[bitmap size]];
+        [_displayImage addRepresentation:bitmap];
+      } else {
+        _displayImage = [[NSImage alloc] initWithData:[bitmap TIFFRepresentation]];
+      }
 
       /* Preserve the current zoom: read the active percentage from the popup
          and apply it to the new representation instead of resetting to 100% */

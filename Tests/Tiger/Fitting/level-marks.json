@@ -1,0 +1,458 @@
+{
+  "name": "level-indicator-optical-primitives",
+  "model": "cap-composition",
+  "model_adapter": "Fitting.cap_composition_model",
+  "reference_adapter": "Fitting.framebuffer_reference",
+  "export_adapter": "Fitting.cap_composition_model",
+  "input_sha256": {
+    "Tests/Tiger/Fitting/cap_composition_model.py": "9e32cfdb875b57a6c1bf6e1c6b029841e6de7002f34dcaff39239da49e5e9b69",
+    "Tests/Tiger/Fitting/cap_model.py": "9d933933e8deeb67c904aa0b6ffeabf5ffa203f502025e841657b4e873711502",
+    "Tests/Tiger/Fitting/rounded_layers.py": "1c31df20582939d05d5f46c16da72655667c61399a46ed8e4b14aa522b1e9a9d",
+    "Tests/Tiger/Fitting/coefficients.py": "dc546bbe1ede8c939e91c1169ff1c32a649410f8f81851ee964eddfa22e5f76a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.c": "2d455d52e9cf5a69ac2a0ec45daedb1a68d04ac2d8f55e2682ea380e81a7ac4a",
+    "Libraries/NativeUI/Tiger/Fitted/CapLayer.h": "17494dd66b85665929e74316218f69ed89a5dd8f6bf7c6fae0ae18e25431b49b",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.c": "1b0c8750728bcbee93fb1049bab6ac9f1e85d7ebaee283c69570e8932e06ce9c",
+    "Libraries/NativeUI/Tiger/Fitted/CapComposition.h": "07e3ed269a96cf446880554c885c023b339300a719a57fdcff8b4fc05bebd25f",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.c": "058ac5d5dea752746cc642fa5f2fdc263e061aa742e229e2fb9fa6edba355269",
+    "Libraries/NativeUI/Tiger/Fitted/RoundedLayer.h": "29a9d0b6106c47833c984e4e14a6921846575e17f78df253d2cf4cf7da5eb86b",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralButton.c": "b013b039f65a8cd2dc056cdaf3e0069414de921307fde03c23dda349143f9248",
+    "Libraries/NativeUI/Tiger/Fitted/ProceduralCaption.c": "97d9769fc745dd8383d61bcb5daa550caafcacf2f782f52e2179747eaa8a1568",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.c": "080b458848f1da4fe8cb16dfc8b05bd1d37a124198ae44e9030435d7d338b0a6",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/LayerRaster.h": "8796145bc9f40a139156155ca9e00600565714e85dd745cbb7b9ab589281bfe2",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/SmoothConservation.c": "0abeb9dac3c4c7da1f44861c9a0ae0c845e37cb14e4d97b7f6b1f8f70f8392eb",
+    "Libraries/NativeUI/Tiger/Fitted/hidpi/ScaleRatio.h": "55907427cb24cd36222b11da03e6deeca38b08064cfe7ffc13cc8a957d5bf61b",
+    "Tests/Tiger/Fitting/framebuffer_reference.py": "cd671eae6dfef40cef7c477bc8fc39d6b1afbc657822ef31dce4503cdac86609",
+    "Tests/Tiger/Fitting/sprite_reference.py": "8d55050e8c3b5c9a89b079d705409f3d86401f9ea8841481ab4969679bebd18c"
+  },
+  "composition_export": {
+    "symbol": "level_marks",
+    "order": [
+      "star",
+      "dot",
+      "focus_blue",
+      "focus_graphite",
+      "block_shadow"
+    ]
+  },
+  "cases": [
+    {
+      "id": "star",
+      "name": "star",
+      "cell_size": [
+        13,
+        13
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "mask_profile": "star",
+        "mask_observations": [
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              19,
+              362,
+              13,
+              13
+            ],
+            "background": [
+              237,
+              237,
+              237
+            ],
+            "ink": 128
+          },
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              315,
+              362,
+              13,
+              13
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ],
+            "ink": 128
+          },
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              157,
+              362,
+              13,
+              13
+            ],
+            "background": [
+              237,
+              237,
+              237
+            ],
+            "ink": 170
+          },
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              453,
+              362,
+              13,
+              13
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ],
+            "ink": 170
+          },
+          {
+            "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+            "crop": [
+              134,
+              589,
+              13,
+              13
+            ],
+            "background": [
+              255,
+              255,
+              255
+            ],
+            "ink": 128
+          },
+          {
+            "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+            "crop": [
+              382,
+              589,
+              13,
+              13
+            ],
+            "background": [
+              255,
+              255,
+              255
+            ],
+            "ink": 128
+          },
+          {
+            "path": ".aqua-tab-input/progress-intel-reference/frames/adjustments-original.png",
+            "crop": [
+              630,
+              589,
+              13,
+              13
+            ],
+            "background": [
+              255,
+              255,
+              255
+            ],
+            "ink": 128
+          }
+        ],
+        "sha256": "b93c988f58bcbea3b61040c8f09ea51c59f66fb0486bdbf716969f30d7c6c502",
+        "backdrop_sha256": "f18daada9dc5a4e79632571d2da7a3f04c193b1f990bcf85dfa7d00cbb3f1531",
+        "star_sha256": "2aae1307e9408764861e3822a840df70157c942b436eb6332a5243be9f2bbd96"
+      },
+      "layers": [
+        {
+          "profile": "star",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "b93c988f58bcbea3b61040c8f09ea51c59f66fb0486bdbf716969f30d7c6c502",
+        "125": "9d9a7b33f801980f097700a6c2d135151f3ee879d174b3a5c069d3d1ddffade2",
+        "150": "40b251536602fb385891d27c70a02bf747a1751863a2bbee892388e3802396e1",
+        "175": "06c7612a1c8ab4dd17376de7629a57a69a35a12b81c2b914b9b5f2220858e3c5",
+        "200": "4718325a4969ea45ea2c64231586cff21104f2e05bc0309d6373ac21cec69d5d"
+      }
+    },
+    {
+      "id": "dot",
+      "name": "dot",
+      "cell_size": [
+        13,
+        13
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "mask_profile": "dot",
+        "mask_observations": [
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              156,
+              338,
+              13,
+              13
+            ],
+            "background": [
+              237,
+              237,
+              237
+            ],
+            "ink": 170
+          },
+          {
+            "path": ".aqua-tab-input/stock-level/intel-8h1619-levels.ppm",
+            "crop": [
+              452,
+              338,
+              13,
+              13
+            ],
+            "background": [
+              79,
+              122,
+              166
+            ],
+            "ink": 170
+          }
+        ],
+        "sha256": "121139adefdc8f9cbf7bf7cdb5f8245855afb921a5948eac74081c2fb9c1cdb0",
+        "backdrop_sha256": "f18daada9dc5a4e79632571d2da7a3f04c193b1f990bcf85dfa7d00cbb3f1531",
+        "dot_sha256": "1c8b8ed2b7bae83f8edb4eda90fe597416ffe4da4ac12866ce1bfdab6091ed60"
+      },
+      "layers": [
+        {
+          "profile": "dot",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 13,
+          "cap_widths": [
+            0,
+            13,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "121139adefdc8f9cbf7bf7cdb5f8245855afb921a5948eac74081c2fb9c1cdb0",
+        "125": "6e7a5ff6b8e4acdef9afe02123a8a1d3c742ecdb2d87682822fe245f43f65520",
+        "150": "d6a70803b8275a6b03f146e196e5c0713f92f9d60c2eb1f47b48fe40b6e79530",
+        "175": "50697db353bb37e0cdf15cf45873ec0e733511439a1d2b3c5ec28a07bb9e2735",
+        "200": "7d1ff4740724de836d924493200d905b6565cf48c3afd6c12b47f28f2173ec3f"
+      }
+    },
+    {
+      "id": "focus_blue",
+      "name": "focus_blue",
+      "model": "cap-composition",
+      "reference_adapter": "Fitting.sprite_reference",
+      "cell_size": [
+        7,
+        7
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "3795e339a5ccb12a8a0021629479645432830c70bdeae8911839d5fc66461667",
+        "backdrop_sha256": "a749aecc4d0b4dd259aa6b12a220c62b18ec1e67606f1ae74be156d6f8683043",
+        "focus_blue_sha256": "68ffa2209e621e44de95723e83271ecc5408ef62226d42db9a8d9ef7c5c55fa4"
+      },
+      "materials": {
+        "focus_blue": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/level-material-replay/focus_blue-white.png",
+              "crop": [
+                0,
+                0,
+                7,
+                7
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/level-material-replay/focus_blue-black.png",
+              "crop": [
+                0,
+                0,
+                7,
+                7
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "focus_blue",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 7,
+          "cap_widths": [
+            0,
+            7,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "3795e339a5ccb12a8a0021629479645432830c70bdeae8911839d5fc66461667",
+        "125": "3b738ffb85e94aeb979980a6c8674e73abbc78b1c27995ed7e18d47b2adc2eb6",
+        "150": "42d1c9c289ac6b88de8a826229f3bfc4b82e75b7dff7a8db5d7114b9ebbaef48",
+        "175": "741cf6b63a3943afb6176a48512f4570eb27e414b7ac2369c44a2d3644e19299",
+        "200": "d70fafe22fdb50c7937b86add4d49c8058afa4f1de53a984e47cb5d88c8101e8"
+      }
+    },
+    {
+      "id": "focus_graphite",
+      "name": "focus_graphite",
+      "model": "cap-composition",
+      "reference_adapter": "Fitting.sprite_reference",
+      "cell_size": [
+        7,
+        7
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "2a1cf7a013b7fced13e6da372ee7e7c312deaa0bd81a2556f3a29f65b75f511d",
+        "backdrop_sha256": "a749aecc4d0b4dd259aa6b12a220c62b18ec1e67606f1ae74be156d6f8683043",
+        "focus_graphite_sha256": "e5fc9165fb0c59203508daa8f30f4dd8d7967b438a1daf02805cbabce0505273"
+      },
+      "materials": {
+        "focus_graphite": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/level-material-replay/focus_graphite-white.png",
+              "crop": [
+                0,
+                0,
+                7,
+                7
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/level-material-replay/focus_graphite-black.png",
+              "crop": [
+                0,
+                0,
+                7,
+                7
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "focus_graphite",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 7,
+          "cap_widths": [
+            0,
+            7,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "2a1cf7a013b7fced13e6da372ee7e7c312deaa0bd81a2556f3a29f65b75f511d",
+        "125": "c4296e5044dea09fe5f343d0efac4a01a4e9d1a1fcf3476d597ff1d9b8c01223",
+        "150": "3cb1168c6681a3cc40a68ae7b80aab1e23e5b359eb070fadebb08acdfc413bf6",
+        "175": "fedee8da9c556fa38407052821ff96af9cc7e953004f801be203dd371acb5f08",
+        "200": "d7a2f2b924eda08479546012f323dd14a1d330c0aeb51f30a08268068d237e86"
+      }
+    },
+    {
+      "id": "block_shadow",
+      "name": "block_shadow",
+      "model": "cap-composition",
+      "reference_adapter": "Fitting.sprite_reference",
+      "cell_size": [
+        5,
+        5
+      ],
+      "reference": {
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "sha256": "3a098b57419c19869c2b09017c3c679c06078cb59e21dfc567116be9dc15a127",
+        "backdrop_sha256": "b7388f85d8f7916eb4c70f1afa1e3eb20f151510d55b5515e3f393e0ddd20f62",
+        "block_shadow_sha256": "ba3706b03d8392c8e2924b0ad621230d1cacc3356b48d7212b001658fece3373"
+      },
+      "materials": {
+        "block_shadow": {
+          "capture_pair": {
+            "white": {
+              "path": ".aqua-tab-input/level-material-replay/block_shadow-white.png",
+              "crop": [
+                0,
+                0,
+                5,
+                5
+              ]
+            },
+            "black": {
+              "path": ".aqua-tab-input/level-material-replay/block_shadow-black.png",
+              "crop": [
+                0,
+                0,
+                5,
+                5
+              ]
+            }
+          }
+        }
+      },
+      "layers": [
+        {
+          "profile": "block_shadow",
+          "origin": [
+            0,
+            0
+          ],
+          "width": 5,
+          "cap_widths": [
+            0,
+            5,
+            0
+          ]
+        }
+      ],
+      "expected_native_sha256": {
+        "100": "3a098b57419c19869c2b09017c3c679c06078cb59e21dfc567116be9dc15a127",
+        "125": "af6c5dd62e9284ed00d7054a9757afba1d4ef363eaa55725966db57f60d71b7d",
+        "150": "8517381c9eb12579202d5e4d93237930be712f401da17d681c1ce195a824bdd6",
+        "175": "10a445e6c5363d5d8050dca502eeab207c3b923dcb859763b0fa38bf44f22907",
+        "200": "bde87eb773123b11e25247bfbc8532655953752e83504f1af9f5f02fb80c174a"
+      }
+    }
+  ]
+}

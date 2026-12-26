@@ -1,0 +1,1122 @@
+--- a/Source/GSTheme.m
++++ b/Source/GSTheme.m
+@@ -674,6 +674,20 @@
+     [theme performSelector: @selector(popupThemeForCell:) withObject: cell] != nil ? theme : nil;
+ }
+ 
++- (GSTheme *)selectedDisclosureThemeForCell:(NSCell *)cell
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(disclosureThemeForCell:)]&&
++    [theme performSelector:@selector(disclosureThemeForCell:) withObject:cell]!=nil?theme:nil;
++}
++
++- (GSTheme *)selectedOutlineDisclosureThemeForView:(NSView *)view
++{
++  GSTheme *theme=[self tigerPushButtonTheme];
++  return [theme active]&&[theme respondsToSelector:@selector(outlineDisclosureThemeForView:)]&&
++    [theme performSelector:@selector(outlineDisclosureThemeForView:) withObject:view]!=nil?theme:nil;
++}
++
+ - (GSTheme *)selectedCheckboxThemeForCell:(NSCell *)cell
+ {
+   GSTheme *theme = [self tigerPushButtonTheme];
+--- a/Source/GSThemeDrawing.m
++++ b/Source/GSThemeDrawing.m
+@@ -102,6 +102,16 @@
+ @interface GSTheme (NXTThemeButtonDrawing)
+ - (GSTheme *)selectedPushButtonThemeForCell:(NSCell *)cell;
+ - (GSTheme *)selectedCheckboxThemeForCell:(NSCell *)cell;
++- (GSTheme *)selectedDisclosureThemeForCell:(NSCell *)cell;
++- (GSTheme *)selectedOutlineDisclosureThemeForView:(NSView *)view;
++- (BOOL)drawDisclosureButton:(NSButtonCell *)cell frame:(NSRect)frame view:(NSView *)view;
++- (NSColor *)outlineSelectionColorForView:(NSOutlineView *)view;
++- (BOOL)drawOutlineSelection:(NSRect)row color:(NSColor *)color inView:(NSOutlineView *)view;
++- (NSColor *)outlineSelectionTextColorForView:(NSOutlineView *)view;
++@end
++@interface NSOutlineView (NXTDisclosureDrawing)
++- (void)_nxsDrawOutlineDisclosureAtRow:(NSInteger)row;
++- (CGFloat)nxsOutlineRowExtent;
+ @end
+ 
+ @implementation	GSTheme (Drawing)
+@@ -136,6 +146,8 @@
+   GSDrawTiles	*tiles = nil;
+   NSColor	*color = nil;
+   NSString	*name = [self nameForElement: cell];
++  GSTheme *disclosure=[self selectedDisclosureThemeForCell:cell];
++  if(disclosure&&[disclosure drawDisclosureButton:(NSButtonCell *)cell frame:frame view:view])return;
+   GSTheme *selected = [self selectedPushButtonThemeForCell: cell];
+   if (selected)
+     {
+@@ -333,9 +345,11 @@
+   GSDrawTiles *tiles = [self tilesNamed: @"NSFocusRing" state: GSThemeNormalState];
+   if ([view isKindOfClass: [NSButton class]] &&
+       ([self selectedPushButtonThemeForCell: [(NSButton *)view cell]] ||
+-       [self selectedCheckboxThemeForCell: [(NSButton *)view cell]])) return;
++       [self selectedCheckboxThemeForCell: [(NSButton *)view cell]] ||
++       [self selectedDisclosureThemeForCell:[(NSButton *)view cell]])) return;
+   if ([view isKindOfClass: [NSMatrix class]] &&
+-      [self selectedCheckboxThemeForCell: [(NSMatrix *)view keyCell]]) return;
++      ([self selectedCheckboxThemeForCell: [(NSMatrix *)view keyCell]] ||
++       [self selectedDisclosureThemeForCell:[(NSMatrix *)view keyCell]])) return;
+ 
+   if (tiles == nil)
+     {    
+@@ -3167,7 +3181,8 @@
+   
+   if ([tableView usesAlternatingRowBackgroundColors])
+     {
+-      const CGFloat rowHeight = [tableView rowHeight];
++      const CGFloat rowHeight = [tableView isKindOfClass:[NSOutlineView class]]?
++        [(NSOutlineView *)tableView nxsOutlineRowExtent]:[tableView rowHeight];
+       NSInteger startingRow = [tableView rowAtPoint: NSMakePoint(0, NSMinY(aRect))];
+       NSInteger endingRow;
+       NSInteger i;
+@@ -3333,12 +3348,13 @@
+   NSIndexSet *selectedRows = [tableView selectedRowIndexes];
+   NSIndexSet *selectedColumns = [tableView selectedColumnIndexes];
+ 
++  GSTheme *outlineTheme=[self selectedOutlineDisclosureThemeForView:view];
++  NSColor *selectionColor;
+   // Set the fill color
+   {
+-    NSColor *selectionColor;
+     
+-    selectionColor = [self colorNamed: @"highlightedTableRowBackgroundColor"
+-				state: GSThemeNormalState];
++    selectionColor=outlineTheme?[outlineTheme outlineSelectionColorForView:(NSOutlineView *)view]:
++      [self colorNamed:@"highlightedTableRowBackgroundColor" state:GSThemeNormalState];
+ 
+     if (selectionColor == nil)
+       {
+@@ -3372,7 +3388,9 @@
+       row = [selectedRows indexGreaterThanOrEqualToIndex: startingRow];
+       while ((row != NSNotFound) && (row <= endingRow))
+ 	{
+-	  NSRectFill(NSIntersectionRect([tableView rectOfRow: row], clipRect));
++          NSRect rowRect=[tableView rectOfRow:row];
++          if(!outlineTheme||![outlineTheme drawOutlineSelection:rowRect color:selectionColor inView:(NSOutlineView *)view])
++            NSRectFill(NSIntersectionRect(rowRect,clipRect));
+ 	  row = [selectedRows indexGreaterThanIndex: row];
+ 	}	  
+     }
+@@ -3493,6 +3511,11 @@
+   NSRect imageRect;
+   id delegate = [outlineView delegate];
+ 
++  if([self selectedOutlineDisclosureThemeForView:outlineView]){
++    [outlineView _nxsDrawOutlineDisclosureAtRow:rowIndex];
++    return inputRect;
++  }
++
+   // display the correct arrow...
+   if ([outlineView isItemExpanded: item])
+     {
+@@ -3556,6 +3579,9 @@
+   NSRect drawingRect;
+   NSInteger i;
+   NSTableColumn *outlineTableColumn = [outlineView outlineTableColumn];
++  GSTheme *outlineTheme=[self selectedOutlineDisclosureThemeForView:outlineView];
++  NSColor *selectionText=outlineTheme&&[outlineView isRowSelected:rowIndex]?
++    [outlineTheme outlineSelectionTextColorForView:outlineView]:nil;
+ 
+   /* Using columnAtPoint: here would make it called twice per row per drawn
+      rect - so we avoid it and do it natively */
+@@ -3603,7 +3629,25 @@
+ 				     rowIndex: rowIndex];
+ 	}
+       
+-      [cell drawWithFrame: drawingRect inView: outlineView];
++      NSColor *previousText=nil;
++      BOOL selectedText=selectionText&&[cell isKindOfClass:[NSTextFieldCell class]];
++      if(selectedText){
++        previousText=[(NSTextFieldCell *)cell textColor];
++        [previousText retain];
++        [(NSTextFieldCell *)cell setTextColor:selectionText];
++      }
++      // The content-frame API and the stock text inset have separate owners.
++      // AppKit leaves two clear points after the private 12-point marker.
++      if(outlineTheme&&tb==outlineTableColumn&&[cell class]==[NSTextFieldCell class]){
++        drawingRect.origin.x+=2;
++        drawingRect.size.width=MAX(0,NSWidth(drawingRect)-2);
++      }
++      if(!NSIsEmptyRect(drawingRect)||!outlineTheme)
++        [cell drawWithFrame: drawingRect inView: outlineView];
++      if(selectedText){
++        [(NSTextFieldCell *)cell setTextColor:previousText];
++        [previousText release];
++      }
+       if (i == editedColumn && rowIndex == editedRow)
+         {
+           [cell _setInEditing: NO];
+--- a/Source/NSButtonCell.m
++++ b/Source/NSButtonCell.m
+@@ -55,6 +55,7 @@
+ #import "AppKit/NSSound.h"
+ #import "AppKit/NSStringDrawing.h"
+ #import "AppKit/NSWindow.h"
++#import "AppKit/NSAccessibility.h"
+ #import "GNUstepGUI/GSTheme.h"
+ #import "GNUstepGUI/GSNibLoading.h"
+ #import "GSGuiPrivate.h"
+@@ -75,8 +76,13 @@
+ - (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
+ - (BOOL)drawCheckbox: (NSButtonCell *)cell frame: (NSRect)frame view: (NSView *)view;
+ - (NSSize)checkboxSize: (NSButtonCell *)cell;
++- (GSTheme *)selectedDisclosureThemeForCell:(NSCell *)cell;
++- (NSSize)disclosureSize:(NSButtonCell *)cell;
+ - (NSRect)buttonContentRect: (NSButtonCell *)cell bounds: (NSRect)bounds;
+ - (NSAttributedString *)buttonTitle: (NSAttributedString *)title cell: (NSButtonCell *)cell;
++@end
++@interface NSButton (NXTDisclosureCellAccessibility)
++- (void)accessibilityPerformAction:(NSString *)action;
+ @end
+ @interface NSCell (NXTThemeAction)
+ - (BOOL)_sendActionFrom: (id)sender;
+@@ -984,6 +990,12 @@
+ 
+ - (void) drawBezelWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
++  // The disclosure face includes its indicator. A client image occupies
++  // that slot through drawInteriorWithFrame:, including its alternate state.
++  if ([[GSTheme theme] selectedDisclosureThemeForCell:self] &&
++      [self imagePosition] != NSNoImage && ([self image] || [self alternateImage]))
++    return;
++
+   GSThemeControlState buttonState = [self themeControlState];
+ 
+   [[GSTheme theme] drawButton: cellFrame 
+@@ -1154,7 +1166,8 @@
+ 
+   // The default GNUstep theme adds an automatic Return-key image. Tiger
+   // conveys the default with its face, while preserving application images.
+-  if (selectedButtonTheme(self) && [[self keyEquivalent] isEqualToString: @"\r"] &&
++  if ((selectedButtonTheme(self)||[[GSTheme theme] selectedDisclosureThemeForCell:self]) &&
++      [[self keyEquivalent] isEqualToString: @"\r"] &&
+       (imageToDisplay == [NSImage imageNamed: @"common_ret"] ||
+        imageToDisplay == [NSImage imageNamed: @"common_retH"]))
+     {
+@@ -1356,6 +1369,8 @@
+ 
+ - (NSSize) cellSize
+ {
++  GSTheme *disclosure=[[GSTheme theme] selectedDisclosureThemeForCell:self];
++  if(disclosure)return [disclosure disclosureSize:self];
+   GSTheme *checkbox = [[GSTheme theme] selectedCheckboxThemeForCell: self];
+   if (checkbox) return [checkbox checkboxSize: self];
+   NSSize s;
+@@ -1500,6 +1515,7 @@
+ 
+ - (NSRect) drawingRectForBounds: (NSRect)theRect
+ {
++  if([[GSTheme theme] selectedDisclosureThemeForCell:self])return theRect;
+   GSTheme *selected = selectedButtonTheme(self);
+   if (selected)
+     return [selected buttonContentRect: self bounds: theRect];
+@@ -1588,11 +1604,120 @@
+   cell method performClickWithFrame:inView: to add the possibility to
+   play a sound associated with the click. 
+  */
++- (void) highlight:(BOOL)flag withFrame:(NSRect)cellFrame inView:(NSView *)controlView
++{
++  if(![[GSTheme theme] selectedDisclosureThemeForCell:self]){
++    [super highlight:flag withFrame:cellFrame inView:controlView];return;
++  }
++  [self setHighlighted:flag];
++  [controlView setNeedsDisplay:YES];
++  if([controlView superview]){
++    NSView *parent=[controlView superview];
++    [parent setNeedsDisplayInRect:[controlView convertRect:NSInsetRect(cellFrame,-3,-3) toView:parent]];
++    [parent displayIfNeeded];
++  }else [controlView displayIfNeeded];
++  [[controlView window] flushWindow];
++}
++
++/* Keep the ordinary up-action and state transition under NSButtonCell.
++ * Refresh the real backing on every held transition, including drag exit,
++ * reentry and a release whose location differs from its last drag event. */
++- (BOOL)trackMouse:(NSEvent *)event inRect:(NSRect)frame
++    ofView:(NSView *)view untilMouseUp:(BOOL)flag
++{
++  if(![[GSTheme theme] selectedDisclosureThemeForCell:self]||
++     ![view isKindOfClass:[NSButton class]]||[self isContinuous]||_action_mask!=NSLeftMouseUpMask)
++    return [super trackMouse:event inRect:frame ofView:view untilMouseUp:flag];
++  NSPoint point=[view convertPoint:[event locationInWindow] fromView:nil];
++  if(![self isEnabled]||![view mouse:point inRect:frame])return NO;
++  RETAIN(self);RETAIN(view);
++  NSWindow *window=[[view window] retain];
++  BOOL consumed=NO,held=YES;
++  _mouse_down_flags=[event modifierFlags];
++  @try {
++    [self highlight:YES withFrame:frame inView:view];
++    NSUInteger mask=NSLeftMouseUpMask|NSLeftMouseDraggedMask|NSMouseMovedMask;
++    while((event=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++                inMode:NSEventTrackingRunLoopMode dequeue:YES])){
++      point=[view convertPoint:[event locationInWindow] fromView:nil];
++      BOOL inside=[view window]==window&&[self isEnabled]&&
++          [[GSTheme theme] selectedDisclosureThemeForCell:self]&&[view mouse:point inRect:frame];
++      if(inside!=held){held=inside;[self highlight:held withFrame:frame inView:view];}
++      if([event type]==NSLeftMouseUp){
++        consumed=YES;
++        if(inside){
++          [self setNextState];
++          [[view window] flushWindow];
++          if(_sound!=nil)[_sound play];
++          [self _sendActionFrom:view];
++        }
++        break;
++      }
++    }
++  } @finally {
++    [self highlight:NO withFrame:frame inView:view];
++    RELEASE(window);RELEASE(view);RELEASE(self);
++  }
++  return consumed;
++}
++
++/* The original disclosure bezel exposes an AXButton with a press action
++ * and an optional context menu. The cell and its NSButton use the same
++ * target, action and native menu dispatch. */
++- (NSString *)accessibilityRoleAttribute
++{
++  return [[GSTheme theme] selectedDisclosureThemeForCell:self]?NSAccessibilityButtonRole:nil;
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  if(![[GSTheme theme] selectedDisclosureThemeForCell:self])return @[];
++  return @[NSAccessibilityRoleAttribute,NSAccessibilityRoleDescriptionAttribute,NSAccessibilityHelpAttribute,
++    NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,NSAccessibilityParentAttribute,
++    NSAccessibilityWindowAttribute,NSAccessibilityTopLevelUIElementAttribute,NSAccessibilityPositionAttribute,
++    NSAccessibilitySizeAttribute,NSAccessibilityTitleAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if(![[GSTheme theme] selectedDisclosureThemeForCell:self])return nil;
++  NSView *view=[self controlView];
++  NSWindow *window=[view window];
++  if([attribute isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRoleAttribute];
++  if([attribute isEqual:NSAccessibilityRoleDescriptionAttribute])return @"button";
++  if([attribute isEqual:NSAccessibilityHelpAttribute])return [view toolTip];
++  if([attribute isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([attribute isEqual:NSAccessibilityFocusedAttribute])return @([window isKeyWindow]&&[window firstResponder]==view);
++  if([attribute isEqual:NSAccessibilityParentAttribute])return [view superview];
++  if([attribute isEqual:NSAccessibilityWindowAttribute]||[attribute isEqual:NSAccessibilityTopLevelUIElementAttribute])
++    return window;
++  if([attribute isEqual:NSAccessibilityPositionAttribute]){
++    NSRect frame=[window convertRectToScreen:[view convertRect:[view bounds] toView:nil]];
++    return [NSValue valueWithPoint:frame.origin];
++  }
++  if([attribute isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[view bounds].size];
++  if([attribute isEqual:NSAccessibilityTitleAttribute])return [self title];
++  return nil;
++}
++- (BOOL)accessibilityIsValueAttributeSettable {return NO;}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute {return NO;}
++- (NSArray *)accessibilityActionNames
++{
++  if(![[GSTheme theme] selectedDisclosureThemeForCell:self])return @[];
++  NSMenu *menu=[[self controlView] menuForEvent:nil]?:[self menu];
++  return menu?@[NSAccessibilityShowMenuAction,NSAccessibilityPressAction]:@[NSAccessibilityPressAction];
++}
++- (void)accessibilityPerformAction:(NSString *)action
++{
++  NSView *view=[self controlView];
++  if([[GSTheme theme] selectedDisclosureThemeForCell:self]&&[self isEnabled]&&[view isKindOfClass:[NSButton class]])
++    [(NSButton *)view accessibilityPerformAction:action];
++}
++
+ - (void) performClickWithFrame: (NSRect)cellFrame inView: (NSView *)controlView
+ {
+   if ([controlView respondsToSelector:@selector(nxsSearchButtonPerformClick:)]&&
+       [(id)controlView nxsSearchButtonPerformClick:self])return;
+-  if (selectedButtonTheme(self))
++  BOOL disclosure=[[GSTheme theme] selectedDisclosureThemeForCell:self]!=nil;
++  if (selectedButtonTheme(self)||disclosure)
+     {
+       if (![self isEnabled]) return;
+       RETAIN(self);
+@@ -1602,7 +1727,10 @@
+         {
+           [self setNextState];
+           [self setHighlighted: YES];
+-          [controlView displayRect: cellFrame];
++          if(disclosure){
++            [controlView setNeedsDisplay:YES];
++            [[controlView superview] displayIfNeeded];
++          }else [controlView displayRect: cellFrame];
+           [[controlView window] flushWindow];
+           if (_sound != nil) [_sound play];
+           [self _sendActionFrom: controlView];
+@@ -1613,6 +1741,7 @@
+         {
+           [self setHighlighted: NO];
+           [controlView setNeedsDisplay: YES];
++          if(disclosure)[[controlView superview] displayIfNeeded];
+           [controlView displayIfNeeded];
+           [[controlView window] flushWindow];
+           RELEASE(controlView);
+--- a/Source/NSButton.m
++++ b/Source/NSButton.m
+@@ -54,12 +54,15 @@
+ @interface GSTheme (NXTThemePushButton)
+ - (GSTheme *)selectedPushButtonThemeForCell: (NSCell *)cell;
+ - (GSTheme *)selectedCheckboxThemeForCell: (NSCell *)cell;
++- (GSTheme *)selectedDisclosureThemeForCell:(NSCell *)cell;
+ - (NSRect)buttonHitRect: (NSButtonCell *)cell bounds: (NSRect)bounds flipped: (BOOL)flipped;
+ - (void)setTrackingButton: (NSButton *)button;
+ @end
+ 
+ @interface NSButton (NXTThemeServices)
+ - (BOOL) _nxsThemedButton;
++- (BOOL) _nxsDisclosureButton;
++- (BOOL)nxsDisclosureExpanded;
+ @end
+ 
+ @interface NSButtonCell (_NSButton_Private_)
+@@ -475,7 +478,7 @@
+ - (BOOL) wantsDefaultClipping
+ {
+   if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell] ||
+-      [self _nxsCompactRoundedButton]) return NO;
++      [self _nxsDisclosureButton] || [self _nxsCompactRoundedButton]) return NO;
+   return [super wantsDefaultClipping];
+ }
+ 
+@@ -484,16 +487,45 @@
+ - (void) setNeedsDisplay: (BOOL)flag
+ {
+   [super setNeedsDisplay: flag];
+-  if (flag && [self superview] && [self _nxsCompactRoundedButton])
++  if (flag && [self superview] && ([self _nxsCompactRoundedButton]||[self _nxsDisclosureButton]))
+     [[self superview] setNeedsDisplayInRect:
+       [self convertRect: NSInsetRect([self bounds], -3, -3) toView: [self superview]]];
+ }
+ 
+ - (void) _nxsInvalidateExteriorFocus
+ {
+-  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell] && [self superview])
++  if (([[GSTheme theme] selectedCheckboxThemeForCell: _cell]||[self _nxsDisclosureButton])&&[self superview])
+     [[self superview] setNeedsDisplayInRect:
+       [self convertRect: NSInsetRect([self bounds], -3, -3) toView: [self superview]]];
++}
++
++// A disclosure's focus ring extends past its allocated frame. When a layout
++// changes that frame, damage both the old and new areas in the parent.
++- (void)setFrame:(NSRect)frame
++{
++  BOOL damage=_cell&&[self superview]&&[self _nxsDisclosureButton]&&
++    !NSEqualRects(frame,[self frame]);
++  if(damage)[self _nxsInvalidateExteriorFocus];
++  [super setFrame:frame];
++  if(damage)[self setNeedsDisplay:YES];
++}
++
++- (void)setFrameOrigin:(NSPoint)origin
++{
++  BOOL damage=_cell&&[self superview]&&[self _nxsDisclosureButton]&&
++    !NSEqualPoints(origin,[self frame].origin);
++  if(damage)[self _nxsInvalidateExteriorFocus];
++  [super setFrameOrigin:origin];
++  if(damage)[self setNeedsDisplay:YES];
++}
++
++- (void)setFrameSize:(NSSize)size
++{
++  BOOL damage=_cell&&[self superview]&&[self _nxsDisclosureButton]&&
++    !NSEqualSizes(size,[self frame].size);
++  if(damage)[self _nxsInvalidateExteriorFocus];
++  [super setFrameSize:size];
++  if(damage)[self setNeedsDisplay:YES];
+ }
+ 
+ //
+@@ -546,7 +578,7 @@
+     }
+   @finally
+     {
+-      if ([_cell showsFirstResponder] && [[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++      if ([self _nxsDisclosureButton]||([_cell showsFirstResponder]&&[[GSTheme theme] selectedCheckboxThemeForCell: _cell]))
+         {
+           [self _nxsInvalidateExteriorFocus];
+           [[self superview] displayIfNeeded];
+@@ -589,7 +621,7 @@
+           return;
+         }
+     }
+-  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell])
++  if ([[GSTheme theme] selectedCheckboxThemeForCell: _cell]||[self _nxsDisclosureButton])
+     {
+       RETAIN(self);
+       @try
+@@ -598,8 +630,9 @@
+         }
+       @finally
+         {
+-          if ([_cell showsFirstResponder])
++          if ([self _nxsDisclosureButton]||[_cell showsFirstResponder])
+             {
++              if([self _nxsDisclosureButton]){[_cell setHighlighted:NO];[self setNeedsDisplay:YES];}
+               [self _nxsInvalidateExteriorFocus];
+               [[self superview] displayIfNeeded];
+               [[self window] flushWindow];
+@@ -618,7 +651,16 @@
+   GSTheme *theme = [GSTheme theme];
+   return ([theme respondsToSelector: @selector(selectedPushButtonThemeForCell:)] &&
+     [theme selectedPushButtonThemeForCell: _cell] != nil) ||
+-    [theme selectedCheckboxThemeForCell: _cell] != nil;
++    [theme selectedCheckboxThemeForCell: _cell] != nil||[self _nxsDisclosureButton];
++}
++- (BOOL)_nxsDisclosureButton
++{
++  return [[GSTheme theme] selectedDisclosureThemeForCell:_cell]!=nil;
++}
++- (BOOL)nxsDisclosureExpanded
++{
++  return [self _nxsDisclosureButton]&&[_cell state]!=NSOffState&&
++    ([(NSButtonCell *)_cell showsStateBy]&(NSChangeGrayCellMask|NSChangeBackgroundCellMask));
+ }
+ 
+ - (NSMenu *) menuForEvent: (NSEvent *)event
+@@ -676,7 +718,9 @@
+ }
+ - (NSArray *) accessibilityActionNames
+ {
+-  return [self menuForEvent: nil] ? @[NSAccessibilityPressAction, NSAccessibilityShowMenuAction] : @[NSAccessibilityPressAction];
++  if(![self menuForEvent:nil])return @[NSAccessibilityPressAction];
++  return [self _nxsDisclosureButton]?@[NSAccessibilityShowMenuAction,NSAccessibilityPressAction]:
++    @[NSAccessibilityPressAction,NSAccessibilityShowMenuAction];
+ }
+ - (BOOL) accessibilityPerformPress
+ {
+--- a/Source/NSOutlineView.m
++++ b/Source/NSOutlineView.m
+@@ -49,6 +49,9 @@
+ #import "AppKit/NSApplication.h"
+ #import "AppKit/NSBezierPath.h"
+ #import "AppKit/NSCell.h"
++#import "AppKit/NSButtonCell.h"
++#import "AppKit/NSAccessibility.h"
++#import <objc/runtime.h>
+ #import "AppKit/NSClipView.h"
+ #import "AppKit/NSColor.h"
+ #import "AppKit/NSEvent.h"
+@@ -95,6 +98,24 @@
+ static NSImage *collapsed = nil;
+ static NSImage *expanded  = nil;
+ static NSImage *unexpandable  = nil;
++static char nxsOutlineTrackingItem,nxsOutlineExplicitIndentation,nxsOutlineRowHeight;
++static char nxsOutlineExplicitSpacing,nxsOutlineLegacySpacing;
++
++@interface GSTheme (NXTOutlineDisclosure)
++- (GSTheme *)selectedOutlineDisclosureThemeForView:(NSView *)view;
++- (NSRect)outlineDisclosureFrameForView:(NSOutlineView *)view row:(NSInteger)row content:(BOOL)content;
++- (BOOL)drawOutlineDisclosure:(NSButtonCell *)cell frame:(NSRect)frame view:(NSOutlineView *)view;
++@end
++@interface NSOutlineView (NXTOutlineNativeDisclosure)
++- (BOOL)nxsThemedOutlineDisclosure;
++- (BOOL)nxsCustomDisclosurePlacement;
++- (void)nxsRefreshDisclosureGeometry;
++- (CGFloat)nxsOutlineRowExtent;
++- (NSRect)nxsDisclosureFrameForRow:(NSInteger)row content:(BOOL)content;
++- (NSRect)_nxsDisclosureHitRectForRow:(NSInteger)row;
++- (BOOL)_nxsTrackOutlineDisclosure:(NSEvent *)event row:(NSInteger)row;
++- (BOOL)_nxsOutlineDisclosureKeyDown:(NSEvent *)event;
++@end
+ 
+ @interface NSOutlineView (NotificationRequestMethods)
+ - (void) _postSelectionIsChangingNotification;
+@@ -167,6 +188,141 @@
+ }
+ 
+ @end
++/* The original NSOutlineRow reports disclosing and its relationship to the
++ * parent and disclosed rows. Keep row identity tied to the model item even
++ * when another branch expands or collapses. */
++@interface NXTOutlineAccessibleRow : NSObject
++{
++  NSOutlineView *outline;
++  id item;
++}
++- (id)initWithOutline:(NSOutlineView *)view item:(id)value;
++- (id)nxsOutlineItem;
++- (BOOL)nxsOutlineExpandable;
++- (BOOL)nxsOutlineExpanded;
++- (BOOL)nxsSetOutlineExpanded:(BOOL)expanded;
++- (BOOL)isSelected;
++- (BOOL)isEnabled;
++- (BOOL)isHiddenOrHasHiddenAncestor;
++- (BOOL)isAccessibilityFocused;
++- (NSWindow *)window;
++- (BOOL)grabFocus;
++- (NSRect)screenRect:(BOOL)screen;
++- (NSArray *)accessibilityChildren;
++@end
++
++@implementation NXTOutlineAccessibleRow
++- (id)initWithOutline:(NSOutlineView *)view item:(id)value
++{
++  if((self=[super init])){outline=[view retain];item=[value retain];}return self;
++}
++- (void)dealloc {RELEASE(item);RELEASE(outline);[super dealloc];}
++- (id)nxsOutlineItem {return item;}
++- (NSInteger)_row {return [outline rowForItem:item];}
++- (BOOL)nxsOutlineExpandable {return [self _row]>=0&&[outline isExpandable:item];}
++- (BOOL)nxsOutlineExpanded {return [self nxsOutlineExpandable]&&[outline isItemExpanded:item];}
++- (BOOL)nxsSetOutlineExpanded:(BOOL)value
++{
++  if(![self nxsOutlineExpandable]||![self isEnabled])return NO;
++  if(value!=[self nxsOutlineExpanded]){
++    if(value)[outline expandItem:item];else [outline collapseItem:item];
++  }
++  return [self nxsOutlineExpanded]==value;
++}
++- (BOOL)isEnabled {return [self _row]>=0&&[outline isEnabled];}
++- (BOOL)isSelected {return [self _row]>=0&&[outline isRowSelected:[self _row]];}
++- (NSWindow *)window {return [outline window];}
++- (BOOL)isHiddenOrHasHiddenAncestor {return [self _row]<0||[outline isHiddenOrHasHiddenAncestor];}
++- (BOOL)isAccessibilityFocused
++{return [self isSelected]&&[[outline window] isKeyWindow]&&[[outline window] firstResponder]==outline;}
++- (BOOL)grabFocus
++{
++  NSInteger row=[self _row];if(row<0||![[outline window] makeFirstResponder:outline])return NO;
++  [outline selectRowIndexes:[NSIndexSet indexSetWithIndex:row] byExtendingSelection:NO];
++  [outline scrollRowToVisible:row];return [self isAccessibilityFocused];
++}
++- (NSRect)screenRect:(BOOL)screen
++{
++  NSInteger row=[self _row];if(row<0)return NSZeroRect;
++  NSRect rect=[outline convertRect:NSIntersectionRect([outline rectOfRow:row],[outline visibleRect]) toView:nil];
++  return screen?[[outline window] convertRectToScreen:rect]:rect;
++}
++- (BOOL)isAccessibilityElement {return YES;}
++- (NSString *)accessibilityRole {return NSAccessibilityRowRole;}
++- (NSString *)accessibilitySubrole {return NSAccessibilityOutlineRowSubrole;}
++- (NSString *)accessibilityRoleAttribute {return [self accessibilityRole];}
++- (NSString *)accessibilitySubroleAttribute {return [self accessibilitySubrole];}
++- (id)accessibilityParent {return outline;}
++- (NSRect)accessibilityFrame {return [self screenRect:YES];}
++- (NSString *)title
++{
++  NSInteger row=[self _row];NSTableColumn *column=[outline outlineTableColumn];
++  if(row<0||!column)return @"";
++  id value=[outline _objectValueForTableColumn:column row:row];
++  if([value isKindOfClass:[NSAttributedString class]])return [value string];
++  return value?[value description]:@"";
++}
++- (NSString *)accessibilityLabel {return [self title];}
++- (NSNumber *)accessibilityDisclosingAttribute {return @([self nxsOutlineExpanded]);}
++- (BOOL)accessibilityIsDisclosingAttributeSettable {return [self nxsOutlineExpandable];}
++- (void)accessibilitySetDisclosingAttribute:(id)value
++{
++  if(![value isKindOfClass:[NSNumber class]])
++    [NSException raise:NSInvalidArgumentException format:@"AXDisclosing requires an NSNumber"];
++  [self nxsSetOutlineExpanded:[value boolValue]];
++}
++- (NSNumber *)accessibilityDisclosureLevelAttribute
++{return @([self _row]>=0?[outline levelForRow:[self _row]]:0);}
++- (BOOL)accessibilityIsDisclosureLevelAttributeSettable {return NO;}
++- (id)accessibilityDisclosedByRowAttribute
++{
++  id parent=[outline parentForItem:item];
++  return parent&&[outline rowForItem:parent]>=0?AUTORELEASE([[NXTOutlineAccessibleRow alloc] initWithOutline:outline item:parent]):nil;
++}
++- (NSArray *)accessibilityDisclosedRowsAttribute
++{
++  if(![self nxsOutlineExpanded])return @[];
++  NSInteger first=[self _row],level=[outline levelForRow:first];NSMutableArray *children=[NSMutableArray array];
++  for(NSInteger row=first+1;row<[outline numberOfRows];row++){
++    NSInteger next=[outline levelForRow:row];if(next<=level)break;
++    if(next==level+1)[children addObject:AUTORELEASE([[NXTOutlineAccessibleRow alloc] initWithOutline:outline item:[outline itemAtRow:row]])];
++  }
++  return children;
++}
++- (NSArray *)accessibilityChildren {return @[];}
++- (NSArray *)accessibilityActionNames {return @[];}
++- (NSArray *)accessibilityAttributeNames
++{
++  return @[NSAccessibilityRoleAttribute,NSAccessibilitySubroleAttribute,NSAccessibilityTitleAttribute,
++    NSAccessibilityParentAttribute,NSAccessibilityPositionAttribute,NSAccessibilitySizeAttribute,
++    NSAccessibilityEnabledAttribute,NSAccessibilityFocusedAttribute,
++    NSAccessibilitySelectedAttribute,NSAccessibilityDisclosingAttribute,NSAccessibilityDisclosureLevelAttribute,
++    NSAccessibilityDisclosedRowsAttribute,NSAccessibilityDisclosedByRowAttribute];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if([attribute isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++  if([attribute isEqual:NSAccessibilitySubroleAttribute])return [self accessibilitySubrole];
++  if([attribute isEqual:NSAccessibilityTitleAttribute])return [self title];
++  if([attribute isEqual:NSAccessibilityParentAttribute])return outline;
++  if([attribute isEqual:NSAccessibilityPositionAttribute])return [NSValue valueWithPoint:[self accessibilityFrame].origin];
++  if([attribute isEqual:NSAccessibilitySizeAttribute])return [NSValue valueWithSize:[self accessibilityFrame].size];
++  if([attribute isEqual:NSAccessibilitySelectedAttribute])return @([self isSelected]);
++  if([attribute isEqual:NSAccessibilityEnabledAttribute])return @([self isEnabled]);
++  if([attribute isEqual:NSAccessibilityFocusedAttribute])return @([self isAccessibilityFocused]);
++  if([attribute isEqual:NSAccessibilityDisclosingAttribute])return [self accessibilityDisclosingAttribute];
++  if([attribute isEqual:NSAccessibilityDisclosureLevelAttribute])return [self accessibilityDisclosureLevelAttribute];
++  if([attribute isEqual:NSAccessibilityDisclosedRowsAttribute])return [self accessibilityDisclosedRowsAttribute];
++  if([attribute isEqual:NSAccessibilityDisclosedByRowAttribute])return [self accessibilityDisclosedByRowAttribute];
++  return nil;
++}
++- (BOOL)accessibilityIsAttributeSettable:(NSString *)attribute
++{return [attribute isEqual:NSAccessibilityDisclosingAttribute]&&[self accessibilityIsDisclosingAttributeSettable];}
++- (void)accessibilitySetValue:(id)value forAttribute:(NSString *)attribute
++{if([self accessibilityIsAttributeSettable:attribute])[self accessibilitySetDisclosingAttribute:value];}
++@end
++
++
+ @implementation NSOutlineView
+ 
+ // Initialize the class when it is loaded
+@@ -217,6 +373,7 @@
+  if (self != nil)
+    {
+      [self _initOutlineDefaults];
++     if([self nxsThemedOutlineDisclosure])[self nxsRefreshDisclosureGeometry];
+    }
+ 
+   return self;
+@@ -396,7 +553,7 @@
+ 	}
+ 
+       // recursively find all children and call this method to open them.
+-      if (expandChildren) // expand all
++      if (expandChildren&&(![self nxsThemedOutlineDisclosure]||canExpand)) // expand all
+ 	{
+ 	  int index, numChildren;
+ 	  NSMutableArray *allChildren;
+@@ -427,12 +584,306 @@
+     }
+ }
+ 
++/* NSOutlineView retains the hierarchy, notifications and delegate. The
++ * optional Aqua theme only supplies the indicator and the stock geometry. */
++- (BOOL)nxsThemedOutlineDisclosure
++{
++  return [[GSTheme theme] selectedOutlineDisclosureThemeForView:self]!=nil;
++}
++
++- (BOOL)nxsCustomDisclosurePlacement
++{
++  SEL frame=@selector(frameOfOutlineCellAtRow:);
++  return [self methodForSelector:frame]!=[NSOutlineView instanceMethodForSelector:frame];
++}
++
++- (NSRect)nxsDisclosureFrameForRow:(NSInteger)row content:(BOOL)content
++{
++  GSTheme *theme=[[GSTheme theme] selectedOutlineDisclosureThemeForView:self];
++  return theme?[theme outlineDisclosureFrameForView:self row:row content:content]:NSZeroRect;
++}
++
++- (BOOL)becomeFirstResponder
++{
++  BOOL result=[super becomeFirstResponder];
++  if(result&&[self nxsThemedOutlineDisclosure])[self setNeedsDisplay:YES];
++  return result;
++}
++
++- (BOOL)resignFirstResponder
++{
++  BOOL result=[super resignFirstResponder];
++  if(result&&[self nxsThemedOutlineDisclosure])[self setNeedsDisplay:YES];
++  return result;
++}
++
++- (CGFloat)nxsOutlineRowExtent {return [super rowHeight];}
++
++- (void)nxsRefreshDisclosureGeometry
++{
++  NSNumber *requested=objc_getAssociatedObject(self,&nxsOutlineRowHeight);
++  if(!requested){
++    requested=@([super rowHeight]);
++    objc_setAssociatedObject(self,&nxsOutlineRowHeight,requested,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  }
++  BOOL tiger=[self nxsThemedOutlineDisclosure];
++  if(!objc_getAssociatedObject(self,&nxsOutlineExplicitSpacing)){
++    NSValue *legacy=objc_getAssociatedObject(self,&nxsOutlineLegacySpacing);
++    if(!legacy){
++      legacy=[NSValue valueWithSize:[super intercellSpacing]];
++      objc_setAssociatedObject(self,&nxsOutlineLegacySpacing,legacy,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    }
++    NSSize spacing=tiger?NSMakeSize(3,2):[legacy sizeValue];
++    if(!NSEqualSizes([super intercellSpacing],spacing))[super setIntercellSpacing:spacing];
++  }
++  CGFloat extent=[requested doubleValue]+(tiger?[self intercellSpacing].height:0);
++  CGFloat previous=[super rowHeight];
++  if(previous!=extent){
++    NSScrollView *scroll=[self enclosingScrollView];NSClipView *clip=[scroll contentView];
++    NSPoint anchor=[clip bounds].origin;
++    [super setRowHeight:extent];
++    if(clip&&previous>0&&extent>0){
++      anchor.y=anchor.y*extent/previous;
++      [clip scrollToPoint:anchor];[scroll reflectScrolledClipView:clip];
++    }
++  }
++  [self setNeedsDisplay:YES];
++}
++
++- (CGFloat)rowHeight
++{
++  NSNumber *requested=objc_getAssociatedObject(self,&nxsOutlineRowHeight);
++  return requested?[requested doubleValue]:[super rowHeight];
++}
++
++- (void)setRowHeight:(CGFloat)value
++{
++  objc_setAssociatedObject(self,&nxsOutlineRowHeight,@(value),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [self nxsRefreshDisclosureGeometry];
++}
++
++- (void)setIntercellSpacing:(NSSize)value
++{
++  objc_setAssociatedObject(self,&nxsOutlineExplicitSpacing,@(YES),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  [super setIntercellSpacing:value];
++  if(objc_getAssociatedObject(self,&nxsOutlineRowHeight)||[self nxsThemedOutlineDisclosure])
++    [self nxsRefreshDisclosureGeometry];
++}
++
++- (NSButtonCell *)_nxsDisclosureCellForRow:(NSInteger)row held:(BOOL)held
++{
++  if(row<0||row>=[self numberOfRows])return nil;
++  id item=[self itemAtRow:row];
++  BOOL open=[self isItemExpanded:item];
++  NSImage *image=[self isExpandable:item]?(open?expanded:collapsed):unexpandable;
++  NSButtonCell *cell=AUTORELEASE([[NSButtonCell alloc] initImageCell:image]);
++  [cell setButtonType:NSToggleButton];
++  // Let NSButtonCell fall back to the current image. Seeding both slots
++  // would resurrect the stock marker on highlighted and expanded rows.
++  [cell setImage:image];[cell setAlternateImage:nil];
++  [cell setImagePosition:NSImageOnly];[cell setBordered:NO];[cell setEnabled:[self isEnabled]];
++  [cell setState:open?NSOnState:NSOffState];[cell setHighlighted:held];
++  if([_delegate respondsToSelector:@selector(outlineView:willDisplayOutlineCell:forTableColumn:item:)])
++    [_delegate outlineView:self willDisplayOutlineCell:cell forTableColumn:_outlineTableColumn item:item];
++  return cell;
++}
++
++- (NSRect)_nxsDisclosureGeometryForRow:(NSInteger)row cell:(NSButtonCell *)cell
++{
++  NSImage *image=[cell image];
++  /* Stock Aqua placement is the outline's private native geometry. A
++   * delegate-supplied custom marker retains the legacy public frame override. */
++  if(image&&image!=collapsed&&image!=expanded&&image!=unexpandable)
++    return [self frameOfOutlineCellAtRow:row];
++  NSRect stock=[self nxsDisclosureFrameForRow:row content:NO];
++  if(![self nxsCustomDisclosurePlacement])return stock;
++  // A GNUstep subclass may position the marker within the row allocation.
++  // Bound both painting and pointer tracking to the native marker width.
++  NSRect frame=[self frameOfOutlineCellAtRow:row];
++  frame.size.width=MIN(NSWidth(frame),NSWidth(stock));
++  return NSIntersectionRect(frame,[self rectOfRow:row]);
++}
++
++- (NSRect)_nxsDisclosureHitRectForRow:(NSInteger)row
++{
++  if(row<0||row>=[self numberOfRows]||![self isEnabled]||![self isExpandable:[self itemAtRow:row]])return NSZeroRect;
++  NSButtonCell *cell=[self _nxsDisclosureCellForRow:row held:NO];
++  if(!cell||![cell isEnabled]||![cell image]||[cell imagePosition]==NSNoImage)return NSZeroRect;
++  return [self _nxsDisclosureGeometryForRow:row cell:cell];
++}
++
++- (void)_nxsDrawOutlineDisclosureAtRow:(NSInteger)row
++{
++  GSTheme *theme=[[GSTheme theme] selectedOutlineDisclosureThemeForView:self];
++  if(!theme||row<0||row>=[self numberOfRows])return;
++  id item=[self itemAtRow:row];
++  id tracking=objc_getAssociatedObject(self,&nxsOutlineTrackingItem);
++  NSButtonCell *cell=[self _nxsDisclosureCellForRow:row held:tracking==item];
++  NSRect indicator=[self _nxsDisclosureGeometryForRow:row cell:cell];
++  if(!cell||NSIsEmptyRect(indicator)||![cell image]||[cell imagePosition]==NSNoImage)return;
++  if([cell image]==unexpandable)return;
++  BOOL stock=([cell image]==collapsed||[cell image]==expanded)&&![cell alternateImage];
++  if(stock&&[theme drawOutlineDisclosure:cell frame:indicator view:self])return;
++
++  // Client images use the public frame and ordinary cell tracking. Confine
++  // them to this marker and row even when a representation draws oversized.
++  NSRect clip=NSIntersectionRect(indicator,[self rectOfRow:row]);
++  if(NSIsEmptyRect(clip))return;
++  [NSGraphicsContext saveGraphicsState];
++  @try {
++    NSRectClip(clip);
++    [cell drawWithFrame:indicator inView:self];
++  } @finally {
++    [NSGraphicsContext restoreGraphicsState];
++  }
++}
++
++- (void)_nxsRedrawDisclosureItem:(id)item held:(BOOL)held
++{
++  objc_setAssociatedObject(self,&nxsOutlineTrackingItem,held?item:nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  NSInteger row=[self rowForItem:item];
++  if(row>=0){
++    [self setNeedsDisplayInRect:[self rectOfRow:row]];
++    [self displayIfNeeded];
++    [[self window] flushWindow];
++  }
++}
++
++- (BOOL)_nxsTrackOutlineDisclosure:(NSEvent *)event row:(NSInteger)row
++{
++  if(row<0||row>=[self numberOfRows])return NO;
++  id item=[self itemAtRow:row];
++  NSRect hit=[self _nxsDisclosureHitRectForRow:row];
++  NSPoint point=[self convertPoint:[event locationInWindow] fromView:nil];
++  if(NSIsEmptyRect(hit)||!NSPointInRect(point,hit))return NO;
++  RETAIN(self);RETAIN(item);
++  NSWindow *window=[[self window] retain];
++  BOOL held=YES,activate=NO;
++  @try {
++    if([window isKeyWindow]&&[self acceptsFirstResponder])[window makeFirstResponder:self];
++    [self _nxsRedrawDisclosureItem:item held:YES];
++    NSUInteger mask=NSLeftMouseUpMask|NSLeftMouseDraggedMask|NSMouseMovedMask;
++    while((event=[NSApp nextEventMatchingMask:mask untilDate:[NSDate distantFuture]
++                inMode:NSEventTrackingRunLoopMode dequeue:YES])){
++      point=[self convertPoint:[event locationInWindow] fromView:nil];
++      NSInteger current=[self rowForItem:item];
++      BOOL inside=current>=0&&[self itemAtRow:current]==item&&[self window]==window&&
++          [self nxsThemedOutlineDisclosure]&&
++          NSPointInRect(point,[self _nxsDisclosureHitRectForRow:current]);
++      if(inside!=held){held=inside;[self _nxsRedrawDisclosureItem:item held:held];}
++      if([event type]==NSLeftMouseUp){activate=inside;break;}
++      if([self window]!=window||![self nxsThemedOutlineDisclosure])break;
++    }
++    [self _nxsRedrawDisclosureItem:item held:NO];
++    if(activate){
++      BOOL recurse=([event modifierFlags]&NSAlternateKeyMask)!=0;
++      if([self isItemExpanded:item])[self collapseItem:item collapseChildren:recurse];
++      else [self expandItem:item expandChildren:recurse];
++      [self displayIfNeeded];[[self window] flushWindow];
++    }
++  } @finally {
++    objc_setAssociatedObject(self,&nxsOutlineTrackingItem,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    RELEASE(window);RELEASE(item);RELEASE(self);
++  }
++  return YES;
++}
++
++- (BOOL)_nxsOutlineDisclosureKeyDown:(NSEvent *)event
++{
++  if(![self nxsThemedOutlineDisclosure]||![self isEnabled])return NO;
++  NSString *keys=[event charactersIgnoringModifiers];
++  if(![keys length])return NO;
++  unichar key=[keys characterAtIndex:0];
++  if(key!=NSLeftArrowFunctionKey&&key!=NSRightArrowFunctionKey)return NO;
++  BOOL open=key==NSRightArrowFunctionKey;
++  BOOL recurse=([event modifierFlags]&NSAlternateKeyMask)!=0;
++  NSMutableArray *items=[NSMutableArray array];
++  NSIndexSet *selected=[self selectedRowIndexes];
++  for(NSUInteger row=[selected firstIndex];row!=NSNotFound;row=[selected indexGreaterThanIndex:row]){
++    id item=[self itemAtRow:row];
++    if(item&&[self isExpandable:item]&&[self isItemExpanded:item]!=open)[items addObject:item];
++  }
++  for(id item in items){
++    if(open)[self expandItem:item expandChildren:recurse];
++    else [self collapseItem:item collapseChildren:recurse];
++  }
++  return YES;
++}
++
++
++- (BOOL)isAccessibilityElement
++{
++  return [self nxsThemedOutlineDisclosure];
++}
++- (NSString *)accessibilityRole
++{
++  return [self nxsThemedOutlineDisclosure]?NSAccessibilityOutlineRole:nil;
++}
++- (NSString *)accessibilityRoleAttribute {return [self accessibilityRole];}
++- (NSArray *)accessibilityRows
++{
++  if(![self nxsThemedOutlineDisclosure])return @[];
++  NSMutableArray *rows=[NSMutableArray array];
++  for(NSInteger row=0;row<[self numberOfRows];row++){
++    id item=[self itemAtRow:row];
++    if(item)[rows addObject:AUTORELEASE([[NXTOutlineAccessibleRow alloc] initWithOutline:self item:item])];
++  }
++  return rows;
++}
++- (NSArray *)accessibilityRowsAttribute {return [self accessibilityRows];}
++- (NSArray *)accessibilityChildren
++{
++  return [self accessibilityRows];
++}
++- (NSArray *)accessibilityAttributeNames
++{
++  return [self nxsThemedOutlineDisclosure]?
++    @[NSAccessibilityRoleAttribute,NSAccessibilityRowsAttribute,NSAccessibilityChildrenAttribute]:@[];
++}
++- (id)accessibilityAttributeValue:(NSString *)attribute
++{
++  if([self nxsThemedOutlineDisclosure]){
++    if([attribute isEqual:NSAccessibilityRoleAttribute])return [self accessibilityRole];
++    if([attribute isEqual:NSAccessibilityRowsAttribute]||[attribute isEqual:NSAccessibilityChildrenAttribute])
++      return [self accessibilityRows];
++  }
++  return nil;
++}
++
++- (NSRect)frameOfCellAtColumn:(NSInteger)column row:(NSInteger)row
++{
++  if([self nxsThemedOutlineDisclosure]&&row>=0&&row<[self numberOfRows]&&
++     column>=0&&column<[_tableColumns count]&&[_tableColumns objectAtIndex:column]==_outlineTableColumn){
++    if([self nxsCustomDisclosurePlacement]){
++      // GNUstep source lists advance by one indentation per child level.
++      // The marker and its standard five-point gap occupy a separate slot.
++      NSRect frame=[super frameOfCellAtColumn:column row:row],marker,content;
++      marker=[self nxsDisclosureFrameForRow:row content:NO];
++      CGFloat advance=[self indentationPerLevel]*[self levelForRow:row]+NSWidth(marker)+5;
++      NSDivideRect(frame,&marker,&content,MIN(advance,NSWidth(frame)),NSMinXEdge);
++      return content;
++    }
++    return [self nxsDisclosureFrameForRow:row content:YES];
++  }
++  return [super frameOfCellAtColumn:column row:row];
++}
++
+ - (NSRect) frameOfOutlineCellAtRow: (NSInteger)row
+ {
+   NSRect frameRect;
++  if(row<0||row>=[self numberOfRows])return NSZeroRect;
+ 
+   if (![self isExpandable: [self itemAtRow: row]])
+     return NSZeroRect;
++  if([self nxsThemedOutlineDisclosure]){
++    if(![self nxsCustomDisclosurePlacement])return [self nxsDisclosureFrameForRow:row content:NO];
++    // The subclass expects an unindented table frame from its super call.
++    NSUInteger column=[_tableColumns indexOfObjectIdenticalTo:_outlineTableColumn];
++    if(column==NSNotFound)return NSZeroRect;
++    frameRect=[super frameOfCellAtColumn:column row:row];
++    if(_indentationMarkerFollowsCell)frameRect.origin.x+=_indentationPerLevel*[self levelForRow:row];
++    return frameRect;
++  }
+ 
+   frameRect = [self frameOfCellAtColumn: 0
+ 				    row: row];
+@@ -460,6 +911,8 @@
+  */
+ - (CGFloat) indentationPerLevel
+ {
++  if([self nxsThemedOutlineDisclosure])
++    return objc_getAssociatedObject(self,&nxsOutlineExplicitIndentation)?trunc(MAX(0,_indentationPerLevel)):16.;
+   return _indentationPerLevel;
+ }
+ 
+@@ -752,6 +1205,8 @@
+ - (void) setIndentationPerLevel: (CGFloat)newIndentLevel
+ {
+   _indentationPerLevel = newIndentLevel;
++  objc_setAssociatedObject(self,&nxsOutlineExplicitIndentation,@(YES),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++  if([self nxsThemedOutlineDisclosure])[self setNeedsDisplay:YES];
+ }
+ 
+ /**
+@@ -935,8 +1390,12 @@
+       [aDecoder decodeValueOfObjCType: @encode(float)
+ 				   at: &indentation];
+       _indentationPerLevel = indentation;
++      objc_setAssociatedObject(self,&nxsOutlineExplicitIndentation,@(YES),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+       _outlineTableColumn = [aDecoder decodeObject];
+-    }
++      objc_setAssociatedObject(self,&nxsOutlineRowHeight,@([super rowHeight]),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++      objc_setAssociatedObject(self,&nxsOutlineExplicitSpacing,@(YES),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    }
++  if([self nxsThemedOutlineDisclosure])[self nxsRefreshDisclosureGeometry];
+   return self;
+ }
+ 
+@@ -947,6 +1406,12 @@
+   location = [self convertPoint: location  fromView: nil];
+   _clickedRow = [self rowAtPoint: location];
+   _clickedColumn = [self columnAtPoint: location];
++  if([self nxsThemedOutlineDisclosure]){
++    if(_clickedColumn>=0&&_clickedColumn<[_tableColumns count]&&
++       [_tableColumns objectAtIndex:_clickedColumn]==_outlineTableColumn&&
++       [self _nxsTrackOutlineDisclosure:theEvent row:_clickedRow])return;
++    [super mouseDown:theEvent];return;
++  }
+ 
+   if (_clickedRow != -1
+       && [_tableColumns objectAtIndex: _clickedColumn] == _outlineTableColumn)
+@@ -996,6 +1461,7 @@
+ 
+ - (void)keyDown: (NSEvent*)event
+ {
++   if([self _nxsOutlineDisclosureKeyDown:event])return;
+    NSString *characters = [event characters];
+ 
+    if ([characters length] == 1)
+@@ -1059,6 +1525,7 @@
+     {
+       [self _drawCellViewRow: rowIndex
+ 		    clipRect: aRect];
++      if([self nxsThemedOutlineDisclosure])[self _nxsDrawOutlineDisclosureAtRow:rowIndex];
+     }
+   else
+     {
+@@ -1651,7 +2118,7 @@
+ 
+   drawingRect = [self frameOfCellAtColumn: columnIndex  row: rowIndex];
+ 
+-  if (tb == [self outlineTableColumn])
++  if (tb == [self outlineTableColumn]&&![self nxsThemedOutlineDisclosure])
+     {
+       id item = nil;
+       NSImage *image = nil;
+@@ -2538,7 +3005,7 @@
+ 					     row: row];
+   id item = [self itemAtRow: row];
+ 
+-  if (tb == _outlineTableColumn)
++  if (tb == _outlineTableColumn&&![self nxsThemedOutlineDisclosure])
+     {
+       drawingRect = [[GSTheme theme] drawOutlineCell: tb
+ 					 outlineView: self
+--- a/Source/NSTableView.m
++++ b/Source/NSTableView.m
+@@ -1999,6 +1999,10 @@
+   [[GSTheme theme] drawTableCornerView: self withClip: aRect];
+ }
+ 
++@end
++
++@interface NSTableView (NXTOutlineRowExtent)
++- (CGFloat)nxsOutlineRowExtent;
+ @end
+ 
+ @interface NSTableView (TableViewInternalPrivate)
+@@ -4127,7 +4131,7 @@
+    NSString *characters = [theEvent characters];
+    NSUInteger len = [characters length];
+    NSUInteger modifiers = [theEvent modifierFlags];
+-   CGFloat rowHeight = [self rowHeight];
++   CGFloat rowHeight = [self respondsToSelector:@selector(nxsOutlineRowExtent)]?[self nxsOutlineRowExtent]:[self rowHeight];
+    NSRect visRect = [self visibleRect];
+    BOOL modifySelection = YES;
+    NSPoint noModPoint = NSZeroPoint;
+@@ -4136,7 +4140,7 @@
+    BOOL gotMovementKey = NO;
+ 
+    // will not contain partial rows.
+-   visRows = visRect.size.height / [self rowHeight];
++   visRows = rowHeight>0?visRect.size.height/rowHeight:0;
+ 
+    // _clickedRow is stored between calls as the first selected row
+    // when doing multiple selection, so the selection may grow and shrink.
+@@ -5076,7 +5080,7 @@
+ 	  CGFloat x = 0.0;
+ 	  CGFloat y = cellFrame.origin.y;
+ 	  CGFloat w = [self frame].size.width;
+-	  CGFloat h = [self rowHeight];
++	  CGFloat h = [self respondsToSelector:@selector(nxsOutlineRowExtent)]?[self nxsOutlineRowExtent]:[self rowHeight];
+ 
+ 	  NSRect rvFrame = NSMakeRect(x, y, w, h);
+ 	  NSAutoresizingMaskOptions options = NSViewWidthSizable
+@@ -5623,7 +5627,7 @@
+       [aCoder encodeValueOfObjCType: @encode(int) at: &number];
+ 
+       [aCoder encodeValueOfObjCType: @encode(BOOL) at: &_drawsGrid];
+-      rowHeight = _rowHeight;
++      rowHeight = [self respondsToSelector:@selector(nxsOutlineRowExtent)]?[self rowHeight]:_rowHeight;
+       [aCoder encodeValueOfObjCType: @encode(float) at: &rowHeight];
+       [aCoder encodeValueOfObjCType: @encode(SEL) at: &_doubleAction];
+       [aCoder encodeSize: _intercellSpacing];
