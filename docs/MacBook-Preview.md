@@ -20,16 +20,27 @@ A local development package records the compiled source checksums in
 `REVIEW-WORKTREE.json`. Review launches the latest published and manifest-verified
 build for the active commit. Further source edits do not prevent reopening it.
 
-The preview opens full screen on the Mac's built-in display (or main display
-if there is no built-in display), using its backing-pixel resolution and scale.
+When you open `Review.command` in Terminal or Finder, the preview opens full
+screen on the display containing the active launch
+window, using its backing-pixel resolution and scale. If there is no active
+window, it uses the display under the pointer or the Mac's main display.
 Use `./Review.command --scale=1.5` to override the scale for testing. The supported
 overrides are 1, 1.25, 1.5, 1.75 and 2. NEXTSPACE Displays can still change the
-guest resolution and scale during review. The VM restarts when the Mac display
-configuration changes.
+guest resolution and scale during review. Opening a new review session selects
+the Mac's mode again. The VM restarts when the Mac display
+configuration changes or when its running Lima process was started without the
+bundled review window and current display settings.
 
-The updater also repairs the existing `Start.command` launch block. A running
-`nextspace-gui` instance is reused directly; configuration edits and VM startup
-run only when it is stopped. Updating the launcher preserves its other contents,
+Automated tests use `./Review.command --background`. The launcher selects this
+mode automatically for agent runs, candidate packages and unattended output.
+The VM retains its graphics device and accepts ordinary guest input. Test
+frames come from the guest. Display-density changes stay in the VM. A cold
+background start uses a windowless Lima host. A running test session reuses
+the existing VM without sending a foreground notification to macOS.
+
+The updater also repairs the existing `Start.command` launch block. A compatible
+running `nextspace-gui` instance is reused directly; configuration edits and VM
+startup run only when it is stopped. Updating the launcher preserves its other contents,
 the VM disk and its existing identity.
 
 The existing VM is stored at `.build/lima-home/nextspace-gui` and the preview

@@ -780,7 +780,9 @@ static NSString *commandForPID(pid_t pid)
      Workspace must preserve the live compositor and unrelated clients. */
   if ([[[NSProcessInfo processInfo] arguments] containsObject:@"--nextspace-restore-settings"]) {
     OSEScreen *screen = [OSEScreen sharedScreen];
-    if ([screen savedDisplayLayout] && ![screen applySavedDisplayLayout])
+    // A Mac review starts with the host display's preferred virtual GPU mode.
+    NSString *reviewMode = [[[NSProcessInfo processInfo] environment] objectForKey:@"NEXTSPACE_PREVIEW_DISPLAY_MODE"];
+    if (![reviewMode length] && [screen savedDisplayLayout] && ![screen applySavedDisplayLayout])
       NSLog(@"Saved Wayland display layout was rejected; keeping the usable startup layout.");
     OSEDefaults *defaults = [OSEDefaults globalUserDefaults];
     [OSEKeyboard configureWithDefaults:defaults];

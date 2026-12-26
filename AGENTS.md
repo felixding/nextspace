@@ -19,6 +19,11 @@ change across all components and features.
   preview tooling.
 - Use this Mac’s existing `nextspace-gui` Lima VM for agent integration,
   regression testing and user review.
+  Run agent tests in the background with `NEXTSPACE_REVIEW_BACKGROUND=1`
+  and the usual `./Review.command`. Use guest input and guest screenshots
+  for the ordinary desktop checks. Keep the Mac's focus, keyboard, pointer,
+  display and Spaces with the user throughout testing, including VM starts
+  and density changes. Reserve a visible window for the user's manual review.
   Consolidate changes from every component into one preview package. Do not
   create, clone or maintain a second test VM for another feature, toolkit,
   renderer or benchmark.

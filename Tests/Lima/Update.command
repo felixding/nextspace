@@ -115,17 +115,48 @@ mkdir -p "${runtime_dir%/*}"
 runtime_stage=$(mktemp -d "${runtime_dir%/*}/.review-runtime.XXXXXX")
 mv "$package/project/$runtime_path" "$runtime_stage/next"
 ditto "$package/project" "$support_dir/project"
-sh "$package/repair-preview-launcher.sh" "$support_dir/Start.command"
+# The Mac launcher must also handle verified guest packages from before
+# background review. Use the repair paired with this checkout's updater.
+repair="$checkout_dir/Tests/Lima/repair-preview-launcher.sh"
+if [[ ! -f "$repair" ]]; then
+  repair="$package/repair-preview-launcher.sh"
+fi
+sh "$repair" "$support_dir/Start.command"
 # Signing the app changes the executable bytes. Compare the packaged checksum.
 lima_sha256=''
 installed_lima_sha256=''
-if [[ -f "$package/limactl" ]]; then
-  lima_sha256=$(shasum -a 256 < "$package/limactl")
+lima_source="$package/limactl"
+# Older guest archives predate windowless review. Never replace a running
+# test host just to update its Mac UI. For cold starts prefer a compatible
+# bundled driver, then the signed driver built from this checkout's patch.
+supports_background() {
+  [[ -x "$1" ]] && LC_ALL=C grep -aFq NEXTSPACE_REVIEW_BACKGROUND "$1"
+}
+if [[ "${NEXTSPACE_REVIEW_BACKGROUND:-0}" == 1 && "$vm_state" == Running ]]; then
+  lima_source=''
+elif [[ "${NEXTSPACE_REVIEW_BACKGROUND:-0}" == 1 ]] && ! supports_background "$lima_source"; then
+  patch="$checkout_dir/Tests/Lima/fit-preview-window.patch"
+  if [[ -f "$patch" ]]; then
+    patch_sha256=$(shasum -a 256 < "$patch")
+    host_cache="$checkout_dir/.build/native-ui/preview-lima/${patch_sha256%% *}"
+    if [[ -x "$host_cache/limactl" ]]; then
+      lima_source="$host_cache/limactl"
+    fi
+  fi
+  if supports_background "$vm_lima"; then
+    lima_source=''
+  elif ! supports_background "$lima_source"; then
+    echo 'This preview host needs the background-capable Lima build before automated startup.' >&2
+    exit 1
+  fi
+fi
+if [[ -f "$lima_source" ]]; then
+  lima_sha256=$(shasum -a 256 < "$lima_source")
   lima_sha256=${lima_sha256%% *}
   installed_lima_sha256=$(plutil -extract NextspaceLimactlSHA256 raw "$vm_app/Contents/Info.plist" 2>/dev/null || true)
 fi
 if [[ -n "$lima_sha256" && "$installed_lima_sha256" != "$lima_sha256" ]]; then
-  /usr/bin/codesign --verify --strict "$package/limactl"
+  /usr/bin/codesign --verify --strict "$lima_source"
   lima_stage=$(mktemp -d "$support_dir/.review-app.XXXXXX")
   next_app="$lima_stage/${vm_app##*/}"
   ditto "$vm_app/" "$next_app"
@@ -135,7 +166,7 @@ if [[ -n "$lima_sha256" && "$installed_lima_sha256" != "$lima_sha256" ]]; then
     echo 'The preview app contains a linked executable or directory.' >&2
     exit 1
   fi
-  install -m 755 "$package/limactl" "$next_lima"
+  install -m 755 "$lima_source" "$next_lima"
   plutil -replace NextspaceLimactlSHA256 -string "$lima_sha256" "$next_info"
   /usr/bin/codesign --force --sign - --preserve-metadata=entitlements "$next_app"
   /usr/bin/codesign --verify --strict "$next_app"

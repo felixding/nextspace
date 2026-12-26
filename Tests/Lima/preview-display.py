@@ -20,10 +20,10 @@ class Crtc(c.Structure):
 
 
 def wait_for_desktop(stop, runs, existing):
-    # The compositor must have opened the DRM device before the observer.
+    # Wait until the initial desktop layout has applied the requested scale.
     while not stop.is_set():
         for run in runs.glob('macbook-preview-*'):
-            if run in existing or not (run / 'startup-output.json').is_file():
+            if run in existing or not (run / 'initial-window-layout.json').is_file():
                 continue
             try:
                 owner = json.loads((run / 'owner.json').read_text())

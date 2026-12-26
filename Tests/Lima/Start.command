@@ -67,4 +67,4 @@ esac
 
 echo 'Starting the NEXTSPACE desktop. Keep this terminal open.'
 echo 'Press Ctrl+C here when you want to end the preview.'
-exec /bin/sh "$vm_support_dir/project/Tests/Lima/preview-launch.sh" "$vm_lima" "$vm_instance"
+exec /bin/sh "${NEXTSPACE_REVIEW_HOST_LAUNCHER:-$vm_support_dir/project/Tests/Lima/preview-launch.sh}" "$vm_lima" "$vm_instance"

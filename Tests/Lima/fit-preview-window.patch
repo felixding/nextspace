@@ -17,7 +17,13 @@
 +			scanoutConfiguration, err := vz.NewVirtioGraphicsScanoutConfiguration(int64(width), int64(height))
 --- a/lima-2.2.1/pkg/driver/vz/vz_driver_darwin.go
 +++ b/lima-2.2.1/pkg/driver/vz/vz_driver_darwin.go
-@@ -482 +482,2 @@
+@@ -470,0 +471,5 @@
++	// Keep the virtual GPU and guest seat. An automated run has no Mac
++	// window, menu, keyboard capture, application activation or Space.
++	if os.Getenv("NEXTSPACE_REVIEW_BACKGROUND") == "1" || os.Getenv("CODEX_THREAD_ID") != "" {
++		return false
++	}
+@@ -482 +487,2 @@
 -		return l.machine.StartGraphicApplication(1920, 1200, vz.WithWindowTitle(title))
 +		width, height := reviewDisplaySize()
 +		return l.machine.StartGraphicApplication(float64(width), float64(height), vz.WithWindowTitle(title))

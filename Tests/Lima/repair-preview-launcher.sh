@@ -5,7 +5,8 @@ launcher=${1:?Pass the existing Start.command path}
 marker='# Reuse a running preview VM; configuration edits require a stopped VM.'
 capacity_marker='# Apply the approved one-time NEXTSPACE disk expansion.'
 capacity_command='/bin/sh "$vm_support_dir/project/Tests/Lima/preview-capacity.sh" "$vm_lima" "$vm_instance"'
-desktop_command='exec /bin/sh "$vm_support_dir/project/Tests/Lima/preview-launch.sh" "$vm_lima" "$vm_instance"'
+previous_desktop='exec /bin/sh "$vm_support_dir/project/Tests/Lima/preview-launch.sh" "$vm_lima" "$vm_instance"'
+desktop_command='exec /bin/sh "${NEXTSPACE_REVIEW_HOST_LAUNCHER:-$vm_support_dir/project/Tests/Lima/preview-launch.sh}" "$vm_lima" "$vm_instance"'
 old_message="echo 'Starting the desktop and both browsers. Keep this terminal open.'"
 new_message="echo 'Starting the NEXTSPACE desktop. Keep this terminal open.'"
 if grep -Fqx "$capacity_marker" "$launcher"; then
@@ -66,7 +67,12 @@ if ! grep -Fqx "$capacity_marker" "$pending"; then
   cat "$scratch" > "$pending"
 fi
 if ! grep -Fqx "$desktop_command" "$pending"; then
-  awk -v replacement="$desktop_command" '
+  awk -v previous="$previous_desktop" -v replacement="$desktop_command" '
+    $0 == previous {
+      if (changed++) exit 1
+      print replacement
+      next
+    }
     /^exec "\$vm_lima" shell --workdir \/ nextspace-gui \\$/ {
       if (changed++ || getline <= 0 ||
           $0 !~ /^  sudo -n \/usr\/bin\/setpriv --reuid=501 --regid=44 --init-groups --reset-env -- \\$/ ||
