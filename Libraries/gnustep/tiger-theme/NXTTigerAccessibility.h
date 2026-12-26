@@ -3,4 +3,5 @@
 
 @interface NXTTigerAccessibility : NSObject
 - (void)setActive:(BOOL)active;
+- (BOOL)enhancedUserInterfaceEnabled;
 @end

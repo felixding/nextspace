@@ -44,3 +44,17 @@ patches/gui-0_32_0-tiger-field.patch
 patches/gui-0_32_0-session-spell.patch
 patches/gui-0_32_0-tiger-area.patch
 patches/gui-0_32_0-tiger-scroller.patch
+patches/gui-0_32_0-tiger-stepper.patch
+patches/gui-0_32_0-tiger-progress.patch
+patches/gui-0_32_0-tiger-spinner.patch
+patches/gui-0_32_0-tiger-progress-backing.patch
+patches/gui-0_32_0-tiger-level.patch
+patches/gui-0_32_0-tiger-search-field.patch
+patches/gui-0_32_0-tiger-combo.patch
+patches/gui-0_32_0-tiger-compact-scroller.patch
+patches/gui-0_32_0-tiger-color-well.patch
+patches/gui-0_32_0-tiger-image-well.patch
+patches/gui-0_32_0-tiger-secure-field.patch
+patches/gui-0_32_0-tiger-disclosure.patch
+patches/gui-0_32_0-tiger-tab-view.patch
+patches/gui-0_32_0-tiger-token-field.patch

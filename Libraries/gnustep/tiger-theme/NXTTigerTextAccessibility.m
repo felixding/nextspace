@@ -6,10 +6,22 @@
 - (NSRect)rectForCharacterRange:(NSRange)range;
 @end
 
+@interface NSTokenFieldCell (NXTTigerTokenAccessibilityGeometry)
+- (NSRect)nxsTokenTextRectForRange:(NSRange)range bounds:(NSRect)bounds;
+@end
+
+NSSecureTextFieldCell *NXTTigerSecureCell(id object)
+{
+  if (![object isKindOfClass:[NSControl class]]) return nil;
+  id cell = [(NSControl *)object cell];
+  return [cell isKindOfClass:[NSSecureTextFieldCell class]] ? cell : nil;
+}
+
 static BOOL field(id object) {return [object isKindOfClass:[NSTextField class]];}
 BOOL NXTTigerAccessibleText(id object)
 {
-  if(field(object))return ![object isKindOfClass:[NSSecureTextField class]]&&
+  if(NXTTigerSecureCell(object)||[object isKindOfClass:[NSSecureTextField class]])return NO;
+  if(field(object))return
     ([object isBezeled]||[object isEditable]||[object isSelectable]);
   return [object isKindOfClass:[NSTextView class]]&&![object isFieldEditor];
 }
@@ -19,9 +31,9 @@ BOOL NXTTigerTextEditable(id object)
 }
 static NSTextView *editor(id object,BOOL focus)
 {
-  if(!field(object))return object;
+  if(!field(object)&&!NXTTigerSecureCell(object))return object;
   if(focus&&![object currentEditor])[[object window] makeFirstResponder:object];
-  return [object currentEditor];
+  return (NSTextView *)[object currentEditor];
 }
 BOOL NXTTigerTextFocused(id object)
 {
@@ -33,9 +45,12 @@ NSString *NXTTigerTextName(id object)
   NSString *name=[object respondsToSelector:@selector(accessibilityLabel)]?[object accessibilityLabel]:nil;
   if(!name.length)name=[object toolTip];
   if(name.length)return name;
+  NSSecureTextFieldCell *secure=NXTTigerSecureCell(object);
+  if(secure)return [secure placeholderString] ?: @"Password field";
   if(field(object)){
     name=[[object cell] placeholderString];if(name.length)return name;
-    return @"Text field";
+    if([object isKindOfClass:[NSSecureTextField class]])return @"Password field";
+    return [object isKindOfClass:[NSComboBox class]]?@"Combo box":@"Text field";
   }
   return @"Text area";
 }
@@ -91,12 +106,15 @@ static BOOL replace(id object,NSRange range,NSString *replacement)
 {
   if(!NXTTigerTextEditable(object))return NO;
   NSTextView *active=editor(object,YES);
-  if(!active||![active shouldChangeTextInRange:range replacementString:replacement])return NO;
+  if(!active)return NO;
+  if([object isKindOfClass:[NSTokenField class]])[active setSelectedRange:range];
+  if(![active shouldChangeTextInRange:range replacementString:replacement])return NO;
   [active replaceCharactersInRange:range withString:replacement];
   [active setSelectedRange:NSMakeRange(range.location+replacement.length,0)];[active didChangeText];return YES;
 }
 GVariant *NXTTigerTextProperty(id object,const gchar *name)
 {
+  if(!NXTTigerAccessibleText(object))return NULL;
   NSString *text=value(object);
   if(!strcmp(name,"CharacterCount"))return g_variant_new_int32(scalarOffset(text,text.length));
   if(!strcmp(name,"CaretOffset"))return g_variant_new_int32(scalarOffset(text,NSMaxRange(selection(object))));
@@ -104,6 +122,12 @@ GVariant *NXTTigerTextProperty(id object,const gchar *name)
 }
 static NSRect extents(id object,NSRange range,guint coord)
 {
+  if([object isKindOfClass:[NSTokenField class]]&&range.length){
+    NSTokenFieldCell *cell=[object cell];
+    NSRect rect=[cell nxsTokenTextRectForRange:range bounds:[object bounds]];
+    rect=[object convertRect:rect toView:nil];
+    return coord==0?[[object window] convertRectToScreen:rect]:rect;
+  }
   NSTextView *active=editor(object,NO);
   if(active){
     [[active layoutManager] ensureLayoutForTextContainer:[active textContainer]];
@@ -135,6 +159,7 @@ static NSRange stringGranularity(id object,NSString *text,gint offset,guint gran
 }
 GVariant *NXTTigerTextMethod(id object,const gchar *interface,const gchar *name,GVariant *parameters)
 {
+  if(!NXTTigerAccessibleText(object))return NULL;
   NSString *text=value(object);gint start=0,end=0,index=0;guint coord=0;
   if(!strcmp(interface,"org.a11y.atspi.Text")){
     if(!strcmp(name,"GetText")){

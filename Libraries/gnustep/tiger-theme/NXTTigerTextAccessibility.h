@@ -1,6 +1,7 @@
 #import <AppKit/AppKit.h>
 #include <gio/gio.h>
 
+NSSecureTextFieldCell *NXTTigerSecureCell(id object);
 BOOL NXTTigerAccessibleText(id object);
 BOOL NXTTigerTextEditable(id object);
 BOOL NXTTigerTextFocused(id object);

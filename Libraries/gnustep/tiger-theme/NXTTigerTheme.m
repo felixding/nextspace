@@ -11,9 +11,23 @@
 #import "Fitted/PopupRenderer.h"
 #import "Fitted/SliderRenderer.h"
 #import "Fitted/SegmentRenderer.h"
+#import "Fitted/TabViewRenderer.h"
+#include <limits.h>
 #import "Fitted/FieldRenderer.h"
+#import "Fitted/ComboRenderer.h"
+#import "Fitted/DisclosureRenderer.h"
+#import "Fitted/SearchRenderer.h"
+#import "Fitted/TokenRenderer.h"
+#import "Fitted/CapComposition.h"
 #import "Fitted/AreaRenderer.h"
 #import "Fitted/ScrollerRenderer.h"
+#import "Fitted/CompactScrollerRenderer.h"
+#import "Fitted/StepperRenderer.h"
+#import "Fitted/ProgressRenderer.h"
+#import "Fitted/SpinnerRenderer.h"
+#import "Fitted/LevelRenderer.h"
+#import "Fitted/ImageWellRenderer.h"
+#import "Fitted/ColorWellRenderer.h"
 #import "Fitted/MenuSurface.h"
 #import "Fitted/CheckboxFocus.h"
 #import "Fitted/CaptionLayer.h"
@@ -21,10 +35,44 @@
 #import "NXTTigerAccessibility.h"
 #include <math.h>
 #include <string.h>
+#include <stdio.h>
+
+@interface NSSearchFieldCell (NXTTigerSearchGeometry)
+- (CGFloat)nxsSearchTextHeight;
+@end
+@interface NSPopUpButtonCell (NXTTigerSearchMenu)
+- (BOOL)nxsIsSearchMenu;
+@end
 
 @interface NSTextView (NXTTigerFieldCaret)
+- (BOOL)nxsSecureCapsLockVisible;
+@end
+
+@interface NSSecureTextFieldCell (NXTTigerSecureHost)
+- (NSTextView *)nxsSecureEditorInView:(NSView *)host;
 - (NSInteger)nxsTigerCaretXInField:(NSView *)field;
 - (NSRect)nxsTigerCaretRectInTextArea:(NSView *)area;
+@end
+
+/* The stock NSTabView computes ownership through the same layout and
+ * renderer used by the independent native case registrations. */
+@interface NSTabView (NXTTigerPaneHost)
+- (BOOL)nxsUsesDefaultPaneFont;
+- (void)nxsUpdatePaneTheme;
+- (NSTabViewItem *)nxsFocusedPaneItem;
+- (NSTabViewItem *)nxsPressedPaneItem;
+- (BOOL)nxsPaneHasKeyboardFocus;
+- (NSTabViewItem *)nxsPaneCommittedFrom;
+- (void)nxsUpdatePaneToolTips:(NSArray *)specifications;
+@end
+@interface NSTabViewItem (NXTTigerPaneHost)
+- (BOOL)_isTabEnabled;
+- (void)nxsSetPaneTabRect:(NSRect)rect;
+- (NSRect)nxsTokenCaretRectInField:(NSView *)field;
+@end
+
+@interface NSTokenFieldCell (NXTTigerTokenDragGeometry)
+- (NSRect)nxsDragCaretRectForBounds:(NSRect)bounds;
 @end
 
 @interface NXTTigerTheme : GSTheme
@@ -53,8 +101,13 @@
 - (BOOL)supportsButton:(NSCell *)cell style:(NSInteger)style;
 - (id)checkboxThemeForCell:(NSCell *)cell;
 - (BOOL)supportsCheckbox:(NSCell *)cell;
+- (BOOL)supportsDisclosure:(NSCell *)cell;
 - (BOOL)supportsPopup:(NSCell *)cell;
 - (id)fieldThemeForCell:(NSTextFieldCell *)cell;
+- (BOOL)secureFieldFitsContents:(NSSecureTextFieldCell *)cell;
+- (id)comboThemeForCell:(NSComboBoxCell *)cell;
+- (id)searchFieldThemeForCell:(NSSearchFieldCell *)cell;
+- (id)tokenThemeForCell:(NSTokenFieldCell *)cell;
 - (id)textAreaThemeForView:(NSScrollView *)view;
 - (id)scrollerThemeForView:(NSScroller *)view;
 - (NSSize)buttonSize:(NSButtonCell *)cell content:(NSSize)content;
@@ -69,6 +122,11 @@ extern NSString *GSSessionServiceName(NSString *) __attribute__((weak));
 @interface NSWindow (NXSAquaButtonWindow)
 - (BOOL)nxsAquaButtonWindowActive;
 - (NSColor *)nxsAquaButtonBackgroundColor;
+- (BOOL)nxsComboPopup;
+@end
+
+@interface NSOutlineView (NXTTigerDisclosureLayout)
+- (void)nxsRefreshDisclosureGeometry;
 @end
 
 @interface NSGraphicsContext (NXSAquaBacking)
@@ -88,6 +146,10 @@ extern NSString *GSSessionServiceName(NSString *) __attribute__((weak));
 - (NSInteger)nxsHighlightedSegment;
 - (NSInteger)nxsKeySegment;
 @end
+@interface NSWindow (NXTTokenCompletionGeometry)
+- (NSRect)nxsRectangularPopupPanelRect;
+@end
+
 @interface NSMenuView (NXTTigerPopupSurface)
 - (NSSize)nxsAquaPopupPanelSize;
 @end
@@ -104,6 +166,11 @@ static BOOL embeddedWindow(NSWindow *window)
 static BOOL activeButtonWindow(NSWindow *window)
 {
   return embeddedWindow(window) ? [window nxsAquaButtonWindowActive] : [window isKeyWindow];
+}
+
+static BOOL comboListWindow(NSWindow *window)
+{
+  return [window respondsToSelector:@selector(nxsComboPopup)]&&[window nxsComboPopup];
 }
 
 static NSString *sessionThemeMarkerPath(void)
@@ -178,23 +245,37 @@ static BOOL radioCell(NSButtonCell *cell)
 
 static void invalidateControls(NSView *view, NXTTigerTheme *theme)
 {
+  if([view isKindOfClass:[NSTabView class]]&&[view respondsToSelector:@selector(nxsUpdatePaneTheme)])
+    [(NSTabView *)view nxsUpdatePaneTheme];
+  if([view isKindOfClass:[NSTokenField class]]&&[view respondsToSelector:@selector(nxsTokenThemeDidChange)])
+    [view performSelector:@selector(nxsTokenThemeDidChange)];
+
   if ([view isKindOfClass:[NSButton class]]) {
     NSButtonCell *cell = [(NSButton *)view cell];
-    if ([theme supportsButton:cell style:[cell bezelStyle]] || [theme supportsCheckbox:cell] || [theme supportsPopup:cell]) {
+    if ([theme supportsButton:cell style:[cell bezelStyle]] || [theme supportsCheckbox:cell] || [theme supportsPopup:cell] || [theme supportsDisclosure:cell]) {
       [view setNeedsDisplay:YES];
+      if([theme supportsDisclosure:cell]&&[view superview])
+        [[view superview] setNeedsDisplayInRect:[view convertRect:NSInsetRect([view bounds],-3,-3) toView:[view superview]]];
       if ([view respondsToSelector:@selector(invalidateIntrinsicContentSize)])
         [view performSelector:@selector(invalidateIntrinsicContentSize)];
     }
   }
   if ([view isKindOfClass:[NSMatrix class]]) {
     for (NSCell *cell in [(NSMatrix *)view cells])
-      if ([theme supportsCheckbox:cell]) { [view setNeedsDisplay:YES]; break; }
+      if ([theme supportsCheckbox:cell]||[theme supportsDisclosure:cell]) { [view setNeedsDisplay:YES]; break; }
   }
-  if([view isKindOfClass:[NSSlider class]]||[view isKindOfClass:[NSSegmentedControl class]]||
-     ([view isKindOfClass:[NSTextField class]]&&[theme fieldThemeForCell:[(NSTextField *)view cell]])){
+  if([view isKindOfClass:[NSColorWell class]]||[view isKindOfClass:[NSLevelIndicator class]]||[view isKindOfClass:[NSProgressIndicator class]]||[view isKindOfClass:[NSStepper class]]||[view isKindOfClass:[NSSlider class]]||[view isKindOfClass:[NSSegmentedControl class]]||
+     ([view isKindOfClass:[NSImageView class]]&&[[(NSImageView *)view cell] class]==[NSImageCell class])||
+     ([view isKindOfClass:[NSComboBox class]]&&[theme comboThemeForCell:[(NSComboBox *)view cell]])||
+     [view isKindOfClass:[NSTokenField class]]||
+     ([view isKindOfClass:[NSTextField class]]&&[theme fieldThemeForCell:[(NSTextField *)view cell]])||
+     ([view isKindOfClass:[NSSearchField class]]&&[theme searchFieldThemeForCell:[(NSSearchField *)view cell]])){
     [view setNeedsDisplay:YES];
     if([view superview])[[view superview] setNeedsDisplayInRect:
       [view convertRect:NSInsetRect([view bounds],-4,-4) toView:[view superview]]];
+  }
+  if([view isKindOfClass:[NSOutlineView class]]){
+    [(NSOutlineView *)view nxsRefreshDisclosureGeometry];[view setNeedsDisplay:YES];
   }
   if([view isKindOfClass:[NSScrollView class]]){
     [(NSScrollView *)view tile];[view setNeedsDisplay:YES];
@@ -878,6 +959,7 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
 {
   if (![cell isKindOfClass:[NSPopUpButtonCell class]] || [cell controlSize]!=NSControlSizeRegular) return NO;
   NSPopUpButtonCell *popup=(NSPopUpButtonCell *)cell;
+  if([popup respondsToSelector:@selector(nxsIsSearchMenu)]&&[popup nxsIsSearchMenu])return YES;
   NSMenuItem *item=[popup selectedItem];
   NSImage *image=[item image];
   return ![popup pullsDown] && (!image || image==[popup _currentArrowImage]) && ![item attributedTitle];
@@ -888,10 +970,20 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
   return [self supportsPopup:cell]?self:nil;
 }
 
+- (id)contextMenuThemeForMenu:(NSMenu *)menu
+{
+  if(![[menu itemArray] count])return nil;
+  for(NSMenuItem *item in [menu itemArray])
+    if([item hasSubmenu]||[item image]||[item attributedTitle]||
+       ([item respondsToSelector:@selector(view)]&&[item performSelector:@selector(view)]))return nil;
+  return self;
+}
+
 - (CGFloat)popupMenuTitleWidth:(NSMenuItem *)item
 {
   NSFont *font=[NSFont fontWithName:@"GoRegular" size:14]?:[NSFont menuFontOfSize:14];
-  CGFloat width=[font widthOfString:[item title]?:@""];
+  int naturalWidth=NXTTigerMenuNaturalCaptionWidth([[item title] UTF8String]);
+  CGFloat width=naturalWidth>0?naturalWidth:[font widthOfString:[item title]?:@""];
   if([[item keyEquivalent] length])width+=18+[font widthOfString:[item keyEquivalent]];
   if([item image] && [[item image] size].width>16)width+=[[item image] size].width;
   return ceil(width)+40;
@@ -1010,8 +1102,9 @@ static BOOL paintLayer(NSGraphicsContext *context,NSData *pixels, NSRect rect,
 }
 
 /* Read the exact device-sized substrate for shared layered controls. */
-static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocation,NSView *view,
-                                     int logicalWidth,int logicalHeight,int w,int h,CGFloat density)
+static NSMutableData *rgbLayerBackingOverPaper(NSGraphicsContext *context,NSRect allocation,NSView *view,
+                                     int logicalWidth,int logicalHeight,int w,int h,CGFloat density,
+                                     const uint8_t *paper)
 {
   NSMutableData *background=[NSMutableData dataWithLength:logicalWidth*logicalHeight*3];
   uint8_t *back=[background mutableBytes];
@@ -1029,51 +1122,275 @@ static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocati
     for(int y=0;y<logicalHeight;y++)for(int x=0;x<logicalWidth;x++){
       int px=MIN(bw-1,(int)floor((x+.5)*density));
       int py=MIN(bh-1,(int)floor((y+.5)*density));
-      memcpy(back+3*((size_t)y*logicalWidth+x),source+4*((size_t)py*bw+px),3);
+      const uint8_t *sample=source+4*((size_t)py*bw+px);
+      uint8_t *target=back+3*((size_t)y*logicalWidth+x);
+      if(paper&&sample[3]!=255){
+        unsigned remainder=255-sample[3];
+        for(int channel=0;channel<3;channel++)
+          target[channel]=sample[channel]+(paper[channel]*remainder+127)/255;
+      }else memcpy(target,sample,3);
     }
   }else{
-    NSColor *paper=[[[view window] backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
     uint8_t color[3]={236,236,236};
-    if(paper){color[0]=lround([paper redComponent]*255);color[1]=lround([paper greenComponent]*255);color[2]=lround([paper blueComponent]*255);}
+    if(paper)memcpy(color,paper,3);
+    else{
+      NSColor *windowColor=[[[view window] backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+      if(windowColor){color[0]=lround([windowColor redComponent]*255);color[1]=lround([windowColor greenComponent]*255);color[2]=lround([windowColor blueComponent]*255);}
+    }
     for(int i=0;i<logicalWidth*logicalHeight;i++)memcpy(back+3*i,color,3);
   }
   return background;
 }
 
-- (id)fieldThemeForCell:(NSTextFieldCell *)cell
+static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocation,NSView *view,
+                                     int logicalWidth,int logicalHeight,int w,int h,CGFloat density)
 {
-  if([cell class]!=[NSTextFieldCell class]||![cell isBezeled]||![cell drawsBackground]||
-     [cell bezelStyle]!=NSTextFieldSquareBezel||[cell controlSize]!=NSRegularControlSize)return nil;
-  NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
-  if(!color||[color alphaComponent]!=1||[color redComponent]<.99||[color greenComponent]<.99||[color blueComponent]<.99)return nil;
-  NSView *view=[cell controlView];
-  return !view||[view isKindOfClass:[NSTextField class]]?self:nil;
+  return rgbLayerBackingOverPaper(context,allocation,view,logicalWidth,logicalHeight,w,h,density,NULL);
 }
 
-- (BOOL)drawField:(NSTextFieldCell *)cell frame:(NSRect)frame view:(NSView *)view
+- (BOOL)supportsDisclosure:(NSCell *)cell
+{
+  if(![cell isKindOfClass:[NSButtonCell class]]||![cell isBordered]||
+     [cell isKindOfClass:[NSPopUpButtonCell class]])return NO;
+  NSButtonCell *button=(NSButtonCell *)cell;
+  NSInteger style=[button bezelStyle];
+  return (style==NSDisclosureBezelStyle||style==NSRoundedDisclosureBezelStyle)&&
+    ![button isTransparent]&&![button showsBorderOnlyWhileMouseInside]&&
+    [button methodForSelector:@selector(drawBezelWithFrame:inView:)]==
+      [NSButtonCell instanceMethodForSelector:@selector(drawBezelWithFrame:inView:)]&&
+    [button methodForSelector:@selector(drawInteriorWithFrame:inView:)]==
+      [NSButtonCell instanceMethodForSelector:@selector(drawInteriorWithFrame:inView:)];
+}
+
+- (id)disclosureThemeForCell:(NSCell *)cell
+{
+  return [self supportsDisclosure:cell]?self:nil;
+}
+
+- (id)outlineDisclosureThemeForView:(NSView *)view
+{
+  return [view isKindOfClass:[NSOutlineView class]]?self:nil;
+}
+
+- (NSSize)disclosureSize:(NSButtonCell *)cell
+{
+  int w,h;
+  return NXTTigerDisclosureNaturalSize([cell bezelStyle],[cell controlSize],&w,&h)?
+    NSMakeSize(w,h):NSZeroSize;
+}
+
+- (NSRect)outlineDisclosureFrameForView:(NSOutlineView *)view row:(NSInteger)row content:(BOOL)content
+{
+  if(row<0||row>=[view numberOfRows])return NSZeroRect;
+  NSUInteger index=[[view tableColumns] indexOfObjectIdenticalTo:[view outlineTableColumn]];
+  if(index==NSNotFound)return NSZeroRect;
+  NSRect column=[view rectOfColumn:index],line=[view rectOfRow:row];
+  NSSize spacing=[view intercellSpacing];NXTTigerOutlineGeometry geometry;
+  if(!NXTTigerOutlineLayout(NSMinX(column),NSWidth(column),NSMinY(line),NSHeight(line),
+      spacing.width,spacing.height,[view levelForRow:row],[view indentationPerLevel],
+      [view indentationMarkerFollowsCell],&geometry))return NSZeroRect;
+  NXTTigerDisclosureRect rect=content?geometry.content:geometry.indicator;
+  return NSMakeRect(rect.x,rect.y,rect.width,rect.height);
+}
+
+/* The same RGB layer renderer handles the two native bezel styles and the
+ * marker drawn by the outline's own row cell. Read the current row backing
+ * after the table has painted selection and alternating backgrounds. */
+static BOOL paintDisclosure(NSButtonCell *cell,NSRect frame,NSView *view,int style,
+                             BOOL enabled,BOOL active,BOOL expanded,BOOL held,BOOL focused)
 {
   CGFloat density=[[view window] backingScaleFactor];
-  int width=(int)round(NSWidth(frame)),p=(int)round(density*4),q=4;
-  if(width<12||width>4090||NSHeight(frame)<21||NSHeight(frame)>26||density<1||density>2||
+  int width=round(NSWidth(frame)),height=round(NSHeight(frame)),p=round(density*4),q=4;
+  if(width<1||height<1||width>4080||height>4080||density<1||density>2||
      fabs((CGFloat)p/q-density)>.001)return NO;
-  NSRect face=NSMakeRect(NSMinX(frame),NSMidY(frame)-11,width,22);
+  int pad=style==NXT_TIGER_OUTLINE_DISCLOSURE?0:3;
+  int logicalWidth=width+2*pad,logicalHeight=height+2*pad;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  frame.size=NSMakeSize(width,height);
   NSGraphicsContext *context=[NSGraphicsContext currentContext];
-  NSRect allocation=alignedLayer(context,NSInsetRect(face,-3,-3));
-  int logicalWidth=width+6,w=(logicalWidth*p+q-1)/q,h=(28*p+q-1)/q;
-  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,28,w,h,density);
-  BOOL enabled=[cell isEnabled],editable=[cell isEditable];
-  NSTextView *editor=(NSTextView *)[(NSTextField *)view currentEditor];
-  BOOL editing=enabled&&editable&&activeButtonWindow([view window])&&editor!=nil;
-  BOOL focused=editing&&[cell focusRingType]!=NSFocusRingTypeNone;
-  NSInteger caret=editing&&[editor respondsToSelector:@selector(nxsTigerCaretXInField:)]?
-    [editor nxsTigerCaretXInField:view]:-1;
+  NSRect area=alignedLayer(context,NSInsetRect(frame,-pad,-pad));
+  NSData *background=rgbLayerBacking(context,area,view,logicalWidth,logicalHeight,w,h,density);
+  int size=[cell controlSize],tint=[NSColor currentControlTint],cellTint=[cell controlTint];
   static NSCache *cache;
   if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
-  NSArray *key=@[@(width),@(p),@(enabled),@(editable),@(focused),@(caret),background];
+  NSArray *key=@[@(style),@(width),@(height),@(size),@(tint),@(cellTint),@(enabled),@(active),
+    @(expanded),@(held),@(focused),@(p),background];
   NSData *pixels=[cache objectForKey:key];
   if(!pixels){
-    NSMutableData *rendered=[NSMutableData dataWithLength:w*h*3];
-    if(!NXTTigerRasterField(width,enabled,editable,focused,(int)caret,p,q,[background bytes],[rendered mutableBytes]))return NO;
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterDisclosure(style,width,height,size,tint,cellTint,enabled,active,expanded,held,focused,
+        p,q,[background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if(style==NXT_TIGER_OUTLINE_DISCLOSURE)NSRectClip([view visibleRect]);
+  else if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,area,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (BOOL)drawDisclosureButton:(NSButtonCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  BOOL windowActive=activeButtonWindow([view window]),enabled=[cell isEnabled];
+  NSUInteger stateMask=[cell showsStateBy],highlightMask=[cell highlightsBy];
+  BOOL expanded=([cell state]!=NSOffState)&&(stateMask&(NSChangeGrayCellMask|NSChangeBackgroundCellMask));
+  BOOL held=[cell isHighlighted]&&(highlightMask&(NSPushInCellMask|NSChangeGrayCellMask|NSChangeBackgroundCellMask));
+  BOOL focused=enabled&&windowActive&&[cell showsFirstResponder]&&[cell focusRingType]!=NSFocusRingTypeNone&&
+    [[view window] firstResponder]==view;
+  return paintDisclosure(cell,frame,view,[cell bezelStyle],enabled,windowActive,expanded,held,focused);
+}
+- (BOOL)drawOutlineDisclosure:(NSButtonCell *)cell frame:(NSRect)frame view:(NSOutlineView *)view
+{
+  return paintDisclosure(cell,frame,view,NXT_TIGER_OUTLINE_DISCLOSURE,[cell isEnabled]&&[view isEnabled],
+    activeButtonWindow([view window]),[cell state]!=NSOffState,[cell isHighlighted],NO);
+}
+
+/* Tiger's list highlight is an independent preference from the Aqua bezel
+ * tint. The original NSTableView chooses a secondary solid when focus or
+ * key-window ownership is lost. Keep the marker on that actual substrate. */
+static BOOL primaryOutlineSelection(NSOutlineView *view)
+{
+  NSWindow *window=[view window];id first=[window firstResponder];
+  return (first==view||first==[view currentEditor])&&
+    (activeButtonWindow(window)||![window canBecomeKeyWindow]);
+}
+
+static NSColor *outlinePrimaryColor(BOOL alternate)
+{
+  NSString *setting=[[NSUserDefaults standardUserDefaults] stringForKey:@"AppleHighlightColor"];
+  double r=181./255,g=213./255,b=1.;
+  if([setting length]){
+    double x,y,z;
+    if(sscanf([setting UTF8String],"%lf %lf %lf",&x,&y,&z)==3&&
+       isfinite(x)&&isfinite(y)&&isfinite(z)&&x>=0&&x<=1&&y>=0&&y<=1&&z>=0&&z<=1){
+      r=x;g=y;b=z;
+    }
+  }
+  NSColor *primary=[NSColor colorWithDeviceRed:r green:g blue:b alpha:1];
+  if(!alternate)return primary;
+  static const uint32_t presets[][2]={
+    {0xc7d0db,0x738499},{0xc6c6c6,0x7f7f7f},{0xb5d5ff,0x3875d7},{0xfbed73,0xffc11f},
+    {0xffb18c,0xf34648},{0xffd281,0xff8a22},{0xc3f991,0x66c547},{0xe9b8ff,0x8c4eb8}
+  };
+  uint32_t value=((uint32_t)lround(r*255)<<16)|((uint32_t)lround(g*255)<<8)|(uint32_t)lround(b*255);
+  for(unsigned i=0;i<sizeof(presets)/sizeof(*presets);i++)if(value==presets[i][0]){
+    uint32_t rgb=presets[i][1];
+    return [NSColor colorWithDeviceRed:(rgb>>16)/255. green:((rgb>>8)&255)/255.
+      blue:(rgb&255)/255. alpha:1];
+  }
+  CGFloat hue,saturation,brightness,alpha;
+  [primary getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
+  return [NSColor colorWithDeviceHue:hue saturation:saturation>0?MIN(1,saturation+.2):0
+    brightness:MAX(0,brightness-.2) alpha:1];
+}
+
+- (NSColor *)outlineSelectionColorForView:(NSOutlineView *)view
+{
+  if(!primaryOutlineSelection(view))return [NSColor colorWithDeviceWhite:212./255 alpha:1];
+  BOOL alternate=![[NSUserDefaults standardUserDefaults] boolForKey:@"NSAlternateListHighlightCompatibility_10_1"];
+  return outlinePrimaryColor(alternate);
+}
+
+// A fractional NSRectFill can leave its final device row partly uncovered.
+// Allocate the row and the stock disclosure with the same device-grid rule.
+- (BOOL)drawOutlineSelection:(NSRect)row color:(NSColor *)color inView:(NSOutlineView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  if(density<=1||density>=2)return NO;
+  row=NSIntersectionRect(row,[view visibleRect]);
+  if(NSIsEmptyRect(row))return YES;
+  CGFloat width=ceil(NSWidth(row)*density),height=ceil(NSHeight(row)*density);
+  if(width<1||height<1||width*height>8192*256)return NO;
+  NSColor *device=[color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!device||[device alphaComponent]!=1)return NO;
+  uint8_t rgb[3]={lround([device redComponent]*255),lround([device greenComponent]*255),
+                  lround([device blueComponent]*255)};
+  NSUInteger length=(NSUInteger)width*(NSUInteger)height*3;
+  NSMutableData *layer=[NSMutableData dataWithLength:length];
+  uint8_t *pixels=[layer mutableBytes];
+  for(NSUInteger offset=0;offset<length;offset+=3)memcpy(pixels+offset,rgb,3);
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  return paintLayer(context,layer,alignedLayer(context,row),(int)width,(int)height,3,density);
+}
+
+- (NSColor *)outlineSelectionTextColorForView:(NSOutlineView *)view
+{
+  BOOL alternate=![[NSUserDefaults standardUserDefaults] boolForKey:@"NSAlternateListHighlightCompatibility_10_1"];
+  return alternate&&primaryOutlineSelection(view)?[NSColor whiteColor]:[NSColor controlTextColor];
+}
+
+static BOOL stockSearchAccessory(NSButtonCell *button,NSString *name,BOOL enabled)
+{
+  if(!button)return YES;
+  NSImage *image=[button image],*alternate=[button alternateImage];
+  return [button class]==[NSButtonCell class]&&([image isEqual:[NSImage imageNamed:name]]||[[image name] isEqual:name])&&
+    (!alternate||alternate==image)&&[button isEnabled]==enabled;
+}
+
+- (id)searchFieldThemeForCell:(NSSearchFieldCell *)cell
+{
+  if([cell class]!=[NSSearchFieldCell class]||![cell isBezeled]||![cell drawsBackground])return nil;
+  NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!color||[color alphaComponent]!=1||[color redComponent]<.99||[color greenComponent]<.99||[color blueComponent]<.99)return nil;
+  NSButtonCell *search=[cell searchButtonCell],*clear=[cell cancelButtonCell];
+  if(!stockSearchAccessory(search,@"GSSearch",[cell isEnabled])||!stockSearchAccessory(clear,@"GSStop",[cell isEnabled]))return nil;
+  NSView *view=[cell controlView];
+  return !view||[view isKindOfClass:[NSSearchField class]]?self:nil;
+}
+
+- (NSRect)searchFieldTextRect:(NSSearchFieldCell *)cell bounds:(NSRect)bounds
+{
+  NXTTigerSearchRect rect=NXTTigerSearchTextRect(NSWidth(bounds),NSHeight(bounds),[cell nxsSearchTextHeight],
+    [cell searchButtonCell]!=nil,[cell cancelButtonCell]!=nil,[cell searchMenuTemplate]!=nil);
+  if(rect.width<=0)return NSZeroRect;
+  BOOL flipped=![cell controlView]||[[cell controlView] isFlipped];
+  return NSMakeRect(NSMinX(bounds)+rect.x,flipped?NSMinY(bounds)+rect.y:NSMaxY(bounds)-rect.y-rect.height,
+    rect.width,rect.height);
+}
+
+- (NSRect)searchFieldButtonRect:(NSSearchFieldCell *)cell bounds:(NSRect)bounds clear:(BOOL)clear
+{
+  NXTTigerSearchRect rect=NXTTigerSearchButtonRect(NSWidth(bounds),NSHeight(bounds),clear);
+  BOOL flipped=![cell controlView]||[[cell controlView] isFlipped];
+  return NSMakeRect(NSMinX(bounds)+rect.x,flipped?NSMinY(bounds)+rect.y:NSMaxY(bounds)-rect.y-rect.height,
+    rect.width,rect.height);
+}
+
+- (NSSize)searchFieldSize:(NSSearchFieldCell *)cell bounds:(NSRect)bounds textWidth:(CGFloat)width
+{
+  NXTTigerSearchSize size=NXTTigerSearchPreferred(NSHeight(bounds),width,[cell nxsSearchTextHeight],
+    [cell searchButtonCell]!=nil,[cell cancelButtonCell]!=nil,[cell searchMenuTemplate]!=nil);
+  return NSMakeSize(size.width,size.height);
+}
+
+- (BOOL)drawSearchField:(NSSearchFieldCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int width=(int)round(NSWidth(frame)),height=(int)round(NSHeight(frame)),p=(int)round(density*4),q=4;
+  if(width<24||width>4080||height<12||height>64||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  int textHeight=(int)round([cell nxsSearchTextHeight]);
+  BOOL enabled=[cell isEnabled],editable=[cell isEditable];
+  NSText *editor=[(NSSearchField *)view currentEditor];
+  BOOL focused=enabled&&editable&&editor&&activeButtonWindow([view window])&&
+    [cell focusRingType]!=NSFocusRingTypeNone&&[view focusRingType]!=NSFocusRingTypeNone;
+  BOOL menu=[cell searchMenuTemplate]!=nil, search=[cell searchButtonCell]!=nil,clear=[cell cancelButtonCell]!=nil;
+  BOOL nonempty=[(editor?[editor string]:[cell stringValue]) length]!=0,pressed=[[cell cancelButtonCell] isHighlighted];
+  NSControlTint tint=[cell controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  BOOL graphite=tint==NSGraphiteControlTint;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  int margin=NXTTigerSearchExterior(height),logicalWidth=width+2*margin,logicalHeight=height+2*margin;
+  NSRect allocation=alignedLayer(context,NSInsetRect(frame,-margin,-margin));
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(textHeight),@(p),@(enabled),@(editable),@(menu),@(search),@(clear),
+    @(nonempty),@(pressed),@(focused),@(graphite),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterSearchField(width,height,textHeight,enabled,editable,menu,search,clear,nonempty,pressed,
+      focused,graphite,p,q,[background bytes],[rendered mutableBytes]))return NO;
     [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
   }
   [NSGraphicsContext saveGraphicsState];
@@ -1081,6 +1398,389 @@ static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocati
   BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
   [NSGraphicsContext restoreGraphicsState];return result;
 }
+
+- (id)fieldThemeForCell:(NSTextFieldCell *)cell
+{
+  BOOL secure=[cell class]==[NSSecureTextFieldCell class];
+  if(!secure&&[cell class]!=[NSTextFieldCell class])return nil;
+  if(!secure&&(![cell isBezeled]||![cell drawsBackground]||
+     [cell bezelStyle]!=NSTextFieldSquareBezel||[cell controlSize]!=NSRegularControlSize))return nil;
+  if(secure&&([cell controlSize]>NSMiniControlSize||
+     ([cell isBezeled]&&[cell bezelStyle]!=NSTextFieldSquareBezel&&[cell bezelStyle]!=NSTextFieldRoundedBezel)))return nil;
+  if([cell drawsBackground]){
+    NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+    if(!color||[color alphaComponent]!=1)return nil;
+    if(!secure&&([color redComponent]<.99||[color greenComponent]<.99||[color blueComponent]<.99))return nil;
+  }
+  NSView *view=[cell controlView];
+  return secure||!view||[view isKindOfClass:[NSTextField class]]?self:nil;
+}
+
+static int fieldInk(NSColor *color)
+{
+  NSColor *rgb=[color colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!rgb||[rgb alphaComponent]!=1)return -1;
+  return ((int)lround([rgb redComponent]*255)<<16)|((int)lround([rgb greenComponent]*255)<<8)|
+         (int)lround([rgb blueComponent]*255);
+}
+
+static int echoSize(NSSecureTextFieldCell *cell)
+{
+  NSFont *font=[cell font];
+  if([font isEqual:[NSFont systemFontOfSize:0]])return 13;
+  int points=(int)lround([font pointSize]);
+  return (points==9||points==11||points==13||points==17)&&[font isEqual:[NSFont systemFontOfSize:points]]?points:0;
+}
+
+static int fieldEdge(NSTextFieldCell *cell)
+{
+  if([cell isBezeled])return [cell bezelStyle]==NSTextFieldRoundedBezel?NXTFieldRounded:NXTFieldSquare;
+  if([cell isBordered])return NXTFieldLine;
+  return [cell drawsBackground]?NXTFieldPlain:NXTFieldTransparent;
+}
+
+- (BOOL)secureFieldFitsContents:(NSSecureTextFieldCell *)cell
+{
+  int points=echoSize(cell);
+  if(!points||![self fieldThemeForCell:cell]||fieldInk([cell textColor])<0)return NO;
+  if(![cell isEnabled] && points!=13)return NO;
+  switch([cell alignment]){
+    case NSLeftTextAlignment:case NSNaturalTextAlignment:case NSCenterTextAlignment:case NSRightTextAlignment:return YES;
+    default:return NO;
+  }
+}
+
+- (CGFloat)secureFieldBulletAdvance {return NXTTigerSecureBulletAdvance();}
+
+- (BOOL)drawField:(NSTextFieldCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  BOOL secure=[cell class]==[NSSecureTextFieldCell class];
+  int width=(int)round(NSWidth(frame)),height=secure?(int)round(NSHeight(frame)):22;
+  int p=(int)round(density*4),q=4;
+  if(width<12||width>4090||density<1||density>2||fabs((CGFloat)p/q-density)>.001||
+     (secure?(height<14||height>64||fabs(height-NSHeight(frame))>.001):(NSHeight(frame)<21||NSHeight(frame)>26)))return NO;
+  NSRect face=secure?frame:NSMakeRect(NSMinX(frame),NSMidY(frame)-11,width,22);
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(face,-3,-3));
+  int logicalWidth=width+6,logicalHeight=height+6,w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  BOOL enabled=[cell isEnabled],editable=[cell isEditable],windowActive=activeButtonWindow([view window]);
+  NSTextView *editor=secure?[(NSSecureTextFieldCell *)cell nxsSecureEditorInView:view]:
+    ([view isKindOfClass:[NSTextField class]]?(NSTextView *)[(NSTextField *)view currentEditor]:nil);
+  BOOL editing=enabled&&editable&&windowActive&&editor!=nil;
+  BOOL focused=editing&&[cell focusRingType]!=NSFocusRingTypeNone;
+  // AppKit selects the secure echo in direct control hosts, but the host
+  // decides how to draw its key-view indication.
+  if(secure&&![view isKindOfClass:[NSTextField class]])focused=NO;
+  NSInteger caret=editing&&[editor respondsToSelector:@selector(nxsTigerCaretXInField:)]?
+    [editor nxsTigerCaretXInField:view]:-1;
+  if(secure&&caret>=0)caret-=(NSInteger)round(NSMinX(face)-NSMinX([view bounds]));
+  NSControlTint tint=[cell controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  BOOL graphite=secure&&tint==NSGraphiteControlTint;
+  BOOL fittedContents=secure&&[self secureFieldFitsContents:(NSSecureTextFieldCell *)cell];
+  BOOL selected=fittedContents&&editor&&[editor selectedRange].length!=0;
+  int points=secure?echoSize((NSSecureTextFieldCell *)cell):13;
+  int edge=secure?fieldEdge(cell):NXTFieldSquare;
+  int alignment=[cell alignment]==NSCenterTextAlignment?1:[cell alignment]==NSRightTextAlignment?2:0;
+  int ink=secure?fieldInk([cell textColor]):0;
+  int fill=secure&&[cell drawsBackground]?fieldInk([cell backgroundColor]):-1;
+  if(fill==0xffffff)fill=-1;
+  BOOL echo=secure&&[(NSSecureTextFieldCell *)cell echosBullets];
+  int count=0,scroll=0,capsX=-1;
+  if(fittedContents){
+    // Only the echo length is passed to the independent renderer or its cache.
+    count=(int)MIN(INT_MAX,editor?[[editor string] length]:[[cell stringValue] length]);
+    if([[editor superview] isKindOfClass:[NSClipView class]])
+      scroll=(int)MAX(0,MIN(INT_MAX,round(NSMinX([editor visibleRect])-NSMinX([editor bounds]))));
+    if(windowActive&&[editor respondsToSelector:@selector(nxsSecureCapsLockVisible)]&&[editor nxsSecureCapsLockVisible]){
+      NSRect bounds=[editor visibleRect];
+      NSPoint badge=[editor convertPoint:NSMakePoint(NSMaxX(bounds)-18,NSMinY(bounds)) toView:view];
+      capsX=(int)round(badge.x-NSMinX(face))+3;
+    }
+  }
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(p),@(enabled),@(editable),@(focused),@(caret),@(secure),
+    @(graphite),@(fittedContents),@(windowActive),@(selected),@(count),@(echo),@(scroll),@(capsX),@(points),@(edge),@(alignment),@(ink),@(fill),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    BOOL result;
+    if(secure&&!fittedContents&&edge!=NXTFieldSquare)return NO;
+    if(fittedContents)result=NXTTigerRasterSecureField(width,height,enabled,editable,focused,graphite,windowActive,
+      selected,caret>=0,count,echo,scroll,capsX,points,edge,alignment,ink,fill,p,q,[background bytes],[rendered mutableBytes]);
+    else if(secure)result=NXTTigerRasterSizedField(width,height,enabled,editable,focused,graphite,(int)caret,
+      p,q,[background bytes],[rendered mutableBytes]);
+    else result=NXTTigerRasterField(width,enabled,editable,focused,(int)caret,p,q,[background bytes],[rendered mutableBytes]);
+    if(!result)return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (id)comboThemeForCell:(NSComboBoxCell *)cell
+{
+  if([cell class]!=[NSComboBoxCell class]||![cell isBezeled]||![cell drawsBackground]||
+     [cell bezelStyle]!=NSTextFieldSquareBezel||[cell controlSize]>NSMiniControlSize||
+     [cell controlTint]==NSClearControlTint)return nil;
+  NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!color||[color alphaComponent]!=1||[color redComponent]<.99||[color greenComponent]<.99||[color blueComponent]<.99)return nil;
+  return self;
+}
+
+- (NSRect)comboTextFrame:(NSRect)frame cell:(NSComboBoxCell *)cell
+{
+  NXTTigerComboGeometry geometry;
+  if(!NXTTigerComboLayout([cell controlSize],NSWidth(frame),NSHeight(frame),&geometry))return frame;
+  return NSMakeRect(NSMinX(frame),NSMinY(frame)+geometry.text_top,MAX(0,geometry.text_width),MAX(0,geometry.text_height));
+}
+
+- (NSRect)comboButtonFrame:(NSRect)frame cell:(NSComboBoxCell *)cell
+{
+  NXTTigerComboGeometry geometry;
+  if(!NXTTigerComboLayout([cell controlSize],NSWidth(frame),NSHeight(frame),&geometry))return NSZeroRect;
+  return NSMakeRect(NSMinX(frame)+geometry.button_x,NSMinY(frame),geometry.button_width,NSHeight(frame));
+}
+
+- (NSRect)comboEditorFrame:(NSRect)textFrame cell:(NSComboBoxCell *)cell
+{
+  NSRect bounds=NSInsetRect(textFrame,2,2);
+  if(NSHeight(textFrame)!=21||![[cell font] isEqual:[NSFont systemFontOfSize:13]]){
+    bounds.origin.y+=1;bounds.size.height=MAX(0,NSHeight(bounds)-1);
+  }
+  bounds.size.width=MAX(0,NSWidth(bounds));
+  return bounds;
+}
+
+- (NSSize)comboSizeForCell:(NSComboBoxCell *)cell textSize:(NSSize)textSize
+{
+  int size=(int)[cell controlSize];NXTTigerComboGeometry geometry;
+  int natural=NXTTigerComboNaturalHeight(size);
+  if(!NXTTigerComboLayout(size,100,natural,&geometry))return textSize;
+  CGFloat systemSize=size==NSRegularControlSize?13:size==NSSmallControlSize?11:9;
+  CGFloat height=[[cell font] pointSize]<=systemSize?natural:MAX(natural,textSize.height+natural-geometry.text_height);
+  return NSMakeSize(ceil(textSize.width+100-geometry.text_width),ceil(height));
+}
+
+- (BOOL)drawCombo:(NSComboBoxCell *)cell frame:(NSRect)frame view:(NSView *)view held:(BOOL)held
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int width=round(NSWidth(frame)),height=round(NSHeight(frame)),p=round(density*4),q=4;
+  if(width<25||height<10||width>4090||height>4090||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  int size=[cell controlSize];NSControlTint tint=[cell controlTint];
+  NSControlTint focusTint=[NSColor currentControlTint];
+  if(tint==NSDefaultControlTint)tint=focusTint;
+  BOOL enabled=[cell isEnabled],editable=[cell isEditable],bordered=[cell isButtonBordered];
+  BOOL keyWindow=activeButtonWindow([view window]),flipped=[view isFlipped];
+  NSTextView *editor=[view isKindOfClass:[NSControl class]]?(NSTextView *)[(NSControl *)view currentEditor]:nil;
+  BOOL focused=enabled&&[cell isSelectable]&&keyWindow&&editor&&[cell focusRingType]!=NSFocusRingTypeNone;
+  int caretX=focused&&editable&&[editor respondsToSelector:@selector(nxsTigerCaretXInField:)]?
+    (int)[editor nxsTigerCaretXInField:view]:-1;
+  NSRect title=[cell titleRectForBounds:frame];
+  int caretY=3+round(flipped?NSMinY(title)-NSMinY(frame):NSMaxY(frame)-NSMaxY(title));
+  int caretHeight=MAX(0,round(NSHeight(title)));
+  CGFloat fontSize=[[cell font] pointSize];
+  if(size==NSMiniControlSize&&fontSize==9){caretY--;caretHeight=MIN(caretHeight+1,12);}
+  else if(size==NSSmallControlSize&&fontSize==11)caretHeight=MIN(caretHeight,14);
+  else if(size==NSRegularControlSize&&fontSize==13)caretHeight=MIN(caretHeight,height==26?17:16);
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(frame,-3,-3));
+  int logicalWidth=width+6,logicalHeight=height+6,w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSData *backing=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:10*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(size),@(tint),@(focusTint),@(enabled),@(editable),@(held),@(bordered),@(keyWindow),
+    @(focused),@(flipped),@(caretX),@(caretY),@(caretHeight),@(p),backing];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterComboBox(width,height,size,(int)tint,(int)focusTint,enabled,editable,held,bordered,keyWindow,focused,
+      flipped,caretX,caretY,caretHeight,p,q,[backing bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (id)tokenThemeForCell:(NSTokenFieldCell *)cell
+{
+  if(cell&&![cell isKindOfClass:[NSTokenFieldCell class]])return nil;
+  return self;
+}
+
+static BOOL defaultTokenFont(NSFont *font,NSControlSize size)
+{
+  CGFloat points=size==NSMiniControlSize?9:size==NSSmallControlSize?11:13;
+  return fabs([font pointSize]-points)<.01&&
+    [[font fontName] isEqual:[[NSFont systemFontOfSize:points] fontName]];
+}
+
+- (NSFont *)tokenCaptionFont:(NSFont *)font text:(NSString *)text
+{
+  CGFloat points=[font pointSize];
+  NSControlSize size=fabs(points-9)<.01?NSMiniControlSize:fabs(points-11)<.01?NSSmallControlSize:NSRegularControlSize;
+  if(defaultTokenFont(font,size)){
+    NSFont *licensed=[NSFont fontWithName:@"GoRegular" size:points];
+    if(licensed&&[text rangeOfCharacterFromSet:[[licensed coveredCharacterSet] invertedSet]].location==NSNotFound)
+      return licensed;
+  }
+  return font?:[NSFont systemFontOfSize:13];
+}
+
+- (CGFloat)tokenCaptionWidth:(NSString *)text font:(NSFont *)font size:(NSControlSize)size
+{
+  int height=size==NSMiniControlSize?11:size==NSSmallControlSize?14:17;
+  if(defaultTokenFont(font,size)){
+    const NXTTigerCaptionModel *model=NXTTigerTokenCaptionModel([text UTF8String],height);
+    if(model)return model->width-2;
+    if([text rangeOfCharacterFromSet:[[NSCharacterSet characterSetWithCharactersInString:@" "] invertedSet]].location==NSNotFound)
+      return [text length]*[font pointSize]*.31640625;
+  }
+  return [text sizeWithAttributes:@{NSFontAttributeName:[self tokenCaptionFont:font text:text]}].width;
+}
+
+static const uint8_t tokenCompletionSelectionRGB[3]={56,117,215};
+
+- (NSColor *)tokenCompletionSelectionColor
+{
+  const uint8_t *rgb=tokenCompletionSelectionRGB;
+  return [NSColor colorWithDeviceRed:rgb[0]/255. green:rgb[1]/255. blue:rgb[2]/255. alpha:1];
+}
+
+- (BOOL)drawTokenCompletionCaption:(NSString *)caption inRect:(NSRect)rect view:(NSView *)view ink:(NSColor *)ink
+{
+  const NXTTigerCaptionModel *model=NXTTigerTokenCaptionModel([caption UTF8String],17);
+  CGFloat density=[[view window] backingScaleFactor];int p=(int)round(density*4),q=4;
+  if(!model||model->width>NSWidth(rect)||p<4||p>8||fabs(density-p/4.)>.001)return NO;
+  NSColor *color=[ink colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  if(!color||[color alphaComponent]<.99)return NO;
+  BOOL white=[color redComponent]>.99&&[color greenComponent]>.99&&[color blueComponent]>.99;
+  BOOL black=[color redComponent]<.01&&[color greenComponent]<.01&&[color blueComponent]<.01;
+  if(!white&&!black)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  // Stock completion table text draws two points into the title rect and
+  // one point below its rounded center allocation (flipped table coordinates).
+  CGFloat dx=2,dy=[view isFlipped]?1:-1;
+  NSRect allocation=alignedLayer(context,NSMakeRect(round(NSMinX(rect))+dx,
+    floor(NSMidY(rect)-model->height/2.+.5)+dy,model->width,model->height));
+  int w=(model->width*p+q-1)/q,h=(model->height*p+q-1)/q;
+  // Preserve the sampled fractional selection edge. The row paper also
+  // extends behind the part of the caption that is clipped by the viewport.
+  const uint8_t unselected[3]={255,255,255};
+  NSData *paper=rgbLayerBackingOverPaper(context,allocation,view,model->width,model->height,w,h,
+    density,white?tokenCompletionSelectionRGB:unselected);
+  NSMutableData *pixels=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+  NXTTigerCapCaption placement={.model=model,.x=0,.y=0,.ink=white?255:0};
+  if(!NXTTigerRasterCapLayersWithCaptions(NULL,0,&placement,1,model->width,model->height,
+      p,q,[paper bytes],[pixels mutableBytes]))return NO;
+  [NSGraphicsContext saveGraphicsState];NSRectClip(rect);
+  BOOL painted=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return painted;
+}
+
+- (BOOL)tokenFieldUsesSquareSurface:(NSTokenFieldCell *)cell
+{
+  if(![cell isBezeled]||![cell drawsBackground]||[cell bezelStyle]!=NSTextFieldSquareBezel)return NO;
+  NSColor *color=[[cell backgroundColor] colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  return color&&[color alphaComponent]==1&&[color redComponent]>=.99&&
+         [color greenComponent]>=.99&&[color blueComponent]>=.99;
+}
+
+- (BOOL)drawTokenField:(NSTokenFieldCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  if(![self tokenFieldUsesSquareSurface:cell])return NO;
+  CGFloat density=[[view window] backingScaleFactor];
+  int width=(int)round(NSWidth(frame)),height=(int)round(NSHeight(frame)),p=(int)round(density*4),q=4;
+  if(width<6||height<6||width>4090||height>4090||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(frame,-3,-3));
+  int lw=width+6,lh=height+6,w=(lw*p+q-1)/q,h=(lh*p+q-1)/q;
+  NSData *paper=rgbLayerBacking(context,allocation,view,lw,lh,w,h,density);
+  NSTextView *editor=[view isKindOfClass:[NSTokenField class]]?(NSTextView *)[(NSTokenField *)view currentEditor]:nil;
+  BOOL enabled=[cell isEnabled],editable=[cell isEditable];
+  BOOL focused=enabled&&editable&&editor&&activeButtonWindow([view window])&&
+      [cell focusRingType]!=NSFocusRingTypeNone&&[view focusRingType]!=NSFocusRingTypeNone;
+  NSControlTint controlTint=[cell controlTint];
+  if(controlTint==NSDefaultControlTint)controlTint=[NSColor currentControlTint];
+  int tint=focused?(controlTint==NSGraphiteControlTint?6:1):0;
+  NSRect caret=[cell respondsToSelector:@selector(nxsDragCaretRectForBounds:)]?
+    [cell nxsDragCaretRectForBounds:frame]:NSZeroRect;
+  if(NSIsEmptyRect(caret)&&[editor respondsToSelector:@selector(nxsTokenCaretRectInField:)])
+    caret=[editor nxsTokenCaretRectInField:view];
+  int cx=NSIsEmptyRect(caret)?-1:(int)round(NSMinX(caret)-NSMinX(frame))+3;
+  int cy=NSIsEmptyRect(caret)?0:(int)round(NSMinY(caret)-NSMinY(frame))+3;
+  int ch=NSIsEmptyRect(caret)?0:(int)round(NSHeight(caret));
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(p),@(enabled),@(editable),@(tint),@(cx),@(cy),@(ch),paper];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterTokenField(width,height,enabled,editable,tint,cx,cy,ch,p,q,[paper bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];
+  return result;
+}
+
+- (BOOL)drawTokenAttachment:(NSRect)frame inView:(NSView *)view
+                      state:(NSInteger)state joined:(NSUInteger)joined menu:(BOOL)menu
+                    caption:(NSString *)caption font:(NSFont *)font ink:(NSColor *)ink
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int width=(int)round(NSWidth(frame)),height=(int)round(NSHeight(frame)),p=(int)round(density*4),q=4;
+  if(width<33||width>4090||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,frame);
+  int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSData *paper=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSControlSize size=height==11?NSMiniControlSize:height==14?NSSmallControlSize:NSRegularControlSize;
+  NSColor *device=[ink colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  BOOL fittedInk=device&&[device alphaComponent]>.99&&
+    (state==2?([device redComponent]>.99&&[device greenComponent]>.99&&[device blueComponent]>.99):
+      ([device redComponent]<.01&&[device greenComponent]<.01&&[device blueComponent]<.01));
+  const NXTTigerCaptionModel *captionModel=defaultTokenFont(font,size)&&fittedInk?
+    NXTTigerTokenCaptionModel([caption UTF8String],height):NULL;
+  if(captionModel&&captionModel->width-2+34!=width)captionModel=NULL;
+  NSArray *key=@[@(width),@(height),@(p),@(state),@(joined),@(menu),captionModel?caption:@"",paper];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterTokenAttachmentWithCaption(width,height,(int)state,(int)joined,menu,captionModel,
+        p,q,[paper bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if(!(joined&2)){
+    // The adjoining glyph begins at its own device-aligned edge.
+    NSRect next=alignedLayer(context,NSOffsetRect(frame,NSWidth(frame),0));
+    NSRectClip(NSMakeRect(NSMinX(allocation),NSMinY(allocation),
+      MIN(NSMinX(next)-NSMinX(allocation),w/density),h/density));
+  }
+  BOOL drawn=paintLayer(context,pixels,allocation,w,h,3,density);
+  if(drawn&&[caption length]&&!captionModel){
+    NSRectClip(frame);
+    NSDictionary *attrs=@{NSFontAttributeName:[self tokenCaptionFont:font text:caption],
+      NSForegroundColorAttributeName:ink?:[NSColor blackColor]};
+    NSSize size=[caption sizeWithAttributes:attrs];
+    CGFloat top=[view isFlipped]?NSMaxY(frame)-ceil(size.height)+1:NSMinY(frame);
+    [caption drawInRect:NSMakeRect(round(NSMinX(frame)+18),round(top),ceil(size.width)+1,ceil(size.height)+1) withAttributes:attrs];
+  }
+  [NSGraphicsContext restoreGraphicsState];
+  return drawn;
+}
+
 
 - (id)textAreaThemeForView:(NSScrollView *)view
 {
@@ -1125,44 +1825,421 @@ static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocati
 - (id)scrollerThemeForView:(NSScroller *)view
 {
   NSSize size=[view bounds].size;
-  return [view controlSize]==NSRegularControlSize&&[view arrowsPosition]!=NSScrollerArrowsNone&&
-    MAX(size.width,size.height)>=60&&MIN(size.width,size.height)<=24?self:nil;
+  BOOL combo=comboListWindow([view window]);
+  BOOL compact=[view controlSize]==NSSmallControlSize&&fabs(size.width-11.)<.01&&size.height>=11;
+  BOOL regular=([view controlSize]==NSRegularControlSize||combo)&&
+    MAX(size.width,size.height)>=([view isEnabled]?60:8)&&MIN(size.width,size.height)<=24;
+  return (regular||compact)&&[view arrowsPosition]!=NSScrollerArrowsNone?self:nil;
 }
 
 - (NSRect)scrollerRectForPart:(NSScrollerPart)part view:(NSScroller *)view
 {
   NSSize size=[view bounds].size;BOOL horizontal=size.width>size.height;
   int length=(int)round(horizontal?size.width:size.height);
-  NXTTigerScrollerInterval segment=NXTTigerScrollerPart(length,[view isEnabled],[view floatValue],[view knobProportion],(int)part);
-  if(!segment.length)return NSZeroRect;
-  return horizontal?NSMakeRect(segment.start,0,segment.length,15):NSMakeRect(0,segment.start,15,segment.length);
+  BOOL compact=!horizontal&&[view controlSize]==NSSmallControlSize&&fabs(size.width-11.)<.01;
+  int extent=compact?11:comboListWindow([view window])?(int)round(MIN(size.width,size.height)):15;
+  NXTTigerScrollerInterval segment=compact?
+    NXTTigerCompactScrollerPart(length,[view isEnabled],[view floatValue],[view knobProportion],(int)part):
+    NXTTigerScrollerPart(length,[view isEnabled],[view floatValue],[view knobProportion],(int)part);
+  if(!segment.length&&(!compact||!segment.start))return NSZeroRect;
+  return horizontal?NSMakeRect(segment.start,0,segment.length,extent):NSMakeRect(0,segment.start,extent,segment.length);
 }
 
 - (BOOL)drawScroller:(NSScroller *)view pressedPart:(NSScrollerPart)pressedPart
 {
   NSRect frame=[view bounds];BOOL horizontal=NSWidth(frame)>NSHeight(frame);
   int length=(int)round(horizontal?NSWidth(frame):NSHeight(frame));
-  int logicalWidth=horizontal?length:15,logicalHeight=horizontal?15:length;
+  int extent=(int)round(MIN(NSWidth(frame),NSHeight(frame)));
+  NSWindow *window=[view window];
+  BOOL combo=comboListWindow(window);
+  BOOL completion=!combo&&[window respondsToSelector:@selector(nxsRectangularPopupPanelRect)]&&
+    !NSIsEmptyRect([window nxsRectangularPopupPanelRect]);
+  BOOL compact=!horizontal&&[view controlSize]==NSSmallControlSize&&extent==11;
+  int logicalWidth=horizontal?length:extent,logicalHeight=horizontal?extent:length;
   CGFloat density=[[view window] backingScaleFactor];int p=(int)round(density*4),q=4;
-  if(length<60||length>4096||fabs(MIN(NSWidth(frame),NSHeight(frame))-15)>.01||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  if(length<(compact?11:([view isEnabled]?60:8))||length>4096||fabs(MIN(NSWidth(frame),NSHeight(frame))-(compact?11:15))>.01||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
   NSGraphicsContext *context=[NSGraphicsContext currentContext];NSRect allocation=alignedLayer(context,frame);
   int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
-  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
-  BOOL enabled=[view isEnabled],key=activeButtonWindow([view window]);
+  NSData *background;
+  if(compact&&combo){
+    // The native list paper ends at the lane's right edge. Keep the complete
+    // device-pixel lane inside that edge when its logical width is fractional.
+    NSRect right=alignedLayer(context,NSMakeRect(NSMaxX(frame),NSMinY(frame),1,1));
+    allocation.origin.x=NSMinX(right)-w/density;
+  }
+  if((compact&&combo)||completion){
+    // Both list panels have an opaque white paper layer under the scroller.
+    // Use its color even when a scrolled backing is only partially repainted.
+    NSMutableData *paper=[NSMutableData dataWithLength:(NSUInteger)logicalWidth*logicalHeight*3];
+    memset([paper mutableBytes],255,paper.length);background=paper;
+  }else background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  BOOL enabled=[view isEnabled],key=completion||activeButtonWindow(window);
+  NSControlTint tint=[NSColor currentControlTint];
+  if(combo&&!compact&&tint==NSGraphiteControlTint)key=NO;
+  int compactTint=compact?(tint==NSGraphiteControlTint?6:1):0;
   float value=[view floatValue],proportion=[view knobProportion];
-  NXTTigerScrollerInterval knob=NXTTigerScrollerPart(length,enabled,value,proportion,NSScrollerKnob);
+  NXTTigerScrollerInterval knob=compact?NXTTigerCompactScrollerPart(length,enabled,value,proportion,NSScrollerKnob):
+    NXTTigerScrollerPart(length,enabled,value,proportion,NSScrollerKnob);
   int pressed=(pressedPart==NSScrollerDecrementLine||pressedPart==NSScrollerIncrementLine)?(int)pressedPart:0;
   static NSCache *cache;
   if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
-  NSArray *cacheKey=@[@(horizontal),@(length),@(p),@(enabled),@(key),@(knob.start),@(knob.length),@(pressed),background];
+  NSArray *cacheKey=@[@(horizontal),@(length),@(extent),@(p),@(enabled),@(key),@(compactTint),@(knob.start),@(knob.length),@(pressed),background];
   NSData *pixels=[cache objectForKey:cacheKey];
   if(!pixels){
     NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
-    if(!NXTTigerRasterScroller(length,horizontal,enabled,key,value,proportion,pressed,p,q,[background bytes],[rendered mutableBytes]))return NO;
+    BOOL ok=compact?NXTTigerRasterCompactScroller(length,enabled,key,compactTint,value,proportion,pressed,p,q,[background bytes],[rendered mutableBytes]):
+      NXTTigerRasterScroller(length,horizontal,enabled,key,value,proportion,pressed,p,q,[background bytes],[rendered mutableBytes]);
+    if(!ok)return NO;
     [cache setObject:rendered forKey:cacheKey cost:rendered.length];pixels=rendered;
   }
   [NSGraphicsContext saveGraphicsState];
   if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+/* Color wells use explicit stock view bounds and their own swatch, while
+ * application-defined swatch painting continues through NSColorWell. */
+- (BOOL)drawTigerColorWell:(NSColorWell *)well withBounds:(NSRect)bounds
+{
+  CGFloat density=[[well window] backingScaleFactor];
+  int width=round(NSWidth(bounds)),height=round(NSHeight(bounds)),p=round(density*4),q=4;
+  BOOL bordered=[well isBordered],enabled=[well isEnabled];
+  BOOL textured=([[well window] styleMask]&NSTexturedBackgroundWindowMask)!=0;
+  if(width<(bordered?6:4)||height<(bordered?10:4)||width>4088||height>4088||
+     density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  BOOL pressed=[[well cell] isHighlighted],selected=[well isActive]!=pressed;
+  BOOL focused=bordered&&[[well window] isKeyWindow]&&[[well window] firstResponder]==well&&[well focusRingType]!=NSFocusRingTypeNone;
+  NSControlTint tint=[[well cell] controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  BOOL graphite=tint==NSGraphiteControlTint;
+  int pad=NXTTigerColorWellExterior(bordered,focused),logicalWidth=width+2*pad,logicalHeight=height+2*pad;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect face=NSMakeRect(NSMinX(bounds),NSMinY(bounds),width,height);
+  NSRect allocation=alignedLayer(context,NSInsetRect(face,-pad,-pad));
+  NSData *background=rgbLayerBacking(context,allocation,well,logicalWidth,logicalHeight,w,h,density);
+  NSColor *originalColor=[well color];
+  NSString *space=[originalColor colorSpaceName];
+  BOOL deviceMark=[space isEqual:NSDeviceRGBColorSpace]||[space isEqual:NSDeviceWhiteColorSpace]||[space isEqual:NSDeviceCMYKColorSpace];
+  NSColor *color=[originalColor colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+  BOOL drawSwatch=color&&[well methodForSelector:@selector(drawWellInside:)]==[NSColorWell instanceMethodForSelector:@selector(drawWellInside:)];
+  double red=drawSwatch?255*[color redComponent]:0,green=drawSwatch?255*[color greenComponent]:0,
+      blue=drawSwatch?255*[color blueComponent]:0,alpha=drawSwatch?255*[color alphaComponent]:255;
+  red=MAX(0,MIN(255,red));green=MAX(0,MIN(255,green));blue=MAX(0,MIN(255,blue));alpha=MAX(0,MIN(255,alpha));
+  static NSCache *cache;if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(p),@(bordered),@(enabled),@(selected),@(focused),@(graphite),@(textured),
+    @(drawSwatch),@(deviceMark),@(red),@(green),@(blue),@(alpha),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterColorWell(width,height,bordered,enabled,selected,focused,graphite,textured,red,green,blue,alpha,
+      drawSwatch,deviceMark,p,q,[background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([well superview])NSRectClip([well convertRect:[[well superview] visibleRect] fromView:[well superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  if(result&&!drawSwatch){
+    NSRect inner=NSInsetRect(face,NXTTigerColorWellInset(bordered),NXTTigerColorWellInset(bordered));
+    if(!NSIsEmptyRect(inner)){
+      [NSGraphicsContext saveGraphicsState];NSRectClip(inner);
+      [well drawWellInside:inner];
+      if(bordered){
+        NSRect remainder=inner,strip;
+        NSRectEdge edges[]={NSMinXEdge,NSMaxXEdge,NSMinYEdge,NSMaxYEdge};
+        [[NSColor colorWithCalibratedWhite:0 alpha:.2] set];
+        for(int edge=0;edge<4;edge++){
+          NSDivideRect(remainder,&strip,&remainder,1,edges[edge]);NSRectFillUsingOperation(strip,NSCompositeSourceOver);
+        }
+        [[NSColor colorWithCalibratedWhite:0 alpha:.1] set];
+        for(int edge=0;edge<2;edge++){
+          NSDivideRect(remainder,&strip,&remainder,1,edges[edge]);NSRectFillUsingOperation(strip,NSCompositeSourceOver);
+        }
+        NSDivideRect(remainder,&strip,&remainder,1,[well isFlipped]?NSMinYEdge:NSMaxYEdge);
+        NSRectFillUsingOperation(strip,NSCompositeSourceOver);
+      }
+      [NSGraphicsContext restoreGraphicsState];
+    }
+  }
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (id)levelThemeForCell:(NSCell *)cell
+{
+  return [cell isKindOfClass:[NSLevelIndicatorCell class]]&&
+    NXTTigerLevelHeight([(NSLevelIndicatorCell *)cell style])?self:nil;
+}
+
+- (NSSize)levelSizeForCell:(NSLevelIndicatorCell *)cell bounds:(NSRect)bounds
+{
+  int style=[cell style];NSImage *image=style==NSRatingLevelIndicatorStyle?[cell image]:nil;
+  NSSize rank=image?[image size]:NSMakeSize(13,13);
+  CGFloat width=style==NSRatingLevelIndicatorStyle?
+    MAX(0.,floor([cell maxValue]-[cell minValue]+.5))*rank.width:
+    NXTTigerLevelWidth(style,NSWidth(bounds),[cell minValue],[cell maxValue],round(rank.width));
+  CGFloat height=style==NSRatingLevelIndicatorStyle?rank.height:NXTTigerLevelHeight(style);
+  return NSMakeSize(width,height+NXTTigerLevelTickSpace([cell numberOfTickMarks],[cell numberOfMajorTickMarks]));
+}
+
+- (NSRect)levelTickForCell:(NSLevelIndicatorCell *)cell frame:(NSRect)frame index:(NSInteger)index view:(NSView *)view
+{
+  int x,y,w,h;
+  NXTTigerLevelTick(round(NSWidth(frame)),round(NSHeight(frame)),[cell numberOfTickMarks],
+    [cell numberOfMajorTickMarks],[cell tickMarkPosition]==NSTickMarkAbove,index,&x,&y,&w,&h);
+  return NSMakeRect(NSMinX(frame)+x,[view isFlipped]?NSMinY(frame)+y:NSMaxY(frame)-y-h,w,h);
+}
+
+- (BOOL)drawLevel:(NSLevelIndicatorCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int width=round(NSWidth(frame)),height=round(NSHeight(frame)),style=[cell style],p=round(density*4),q=4;
+  if(width<1||height<1||width>4088||height>4088||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  BOOL focused=[cell isEnabled]&&activeButtonWindow([view window])&&[cell showsFirstResponder]&&
+    [cell focusRingType]!=NSFocusRingTypeNone;
+  NSControlTint tint=[cell controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  bool graphite=tint==NSGraphiteControlTint,above=[cell tickMarkPosition]==NSTickMarkAbove;
+  NSImage *image=style==NSRatingLevelIndicatorStyle?[cell image]:nil;
+  NSSize rank=image?[image size]:NSMakeSize(13,13);
+  if(rank.width<1||rank.height<1)return NO;
+  int pad=focused?4:0,logicalWidth=width+2*pad,logicalHeight=height+2*pad;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect face=NSMakeRect(NSMinX(frame),NSMinY(frame),width,height);
+  NSRect allocation=alignedLayer(context,NSInsetRect(face,-pad,-pad));
+  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  int windowX=round([view convertPoint:face.origin toView:nil].x);
+  int ticks=[cell numberOfTickMarks],major=[cell numberOfMajorTickMarks];
+  double minimum=[cell minValue],maximum=[cell maxValue],value=[cell doubleValue],warning=[cell warningValue],critical=[cell criticalValue];
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:16*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(style),@(minimum),@(maximum),@(value),@(warning),@(critical),
+    @(ticks),@(major),@(above),@([cell isHighlighted]),@(focused),@(graphite),@(windowX&1),
+    @(rank.width),@(rank.height),@(image!=nil),@(p),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterLevel(width,height,style,minimum,maximum,value,warning,critical,ticks,major,above,
+      [cell isHighlighted],focused,graphite,windowX,round(rank.width),round(rank.height),image!=nil,p,q,
+      [background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  if(result&&image){
+    int space=NXTTigerLevelTickSpace(ticks,major);CGFloat body=height-space;
+    CGFloat inset=floor((body-rank.height)/2.);
+    CGFloat top=above?space+inset:inset;
+    int count=MAX(0,MIN((int)floor(maximum-minimum+.5),(int)floor(value-minimum+.5)));
+    NSRectClip(face);
+    for(int i=0;i<count;i++){
+      CGFloat y=[view isFlipped]?NSMinY(face)+top:NSMaxY(face)-top-rank.height;
+      [image drawInRect:NSMakeRect(NSMinX(face)+i*rank.width,y,rank.width,rank.height)
+        fromRect:NSZeroRect operation:NSCompositeSourceOver fraction:1 respectFlipped:YES hints:nil];
+    }
+  }
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (id)imageWellThemeForCell:(NSImageCell *)cell
+{
+  // Preserve custom NSImageCell drawing overrides while using the same stock
+  // cell for all ordinary views, including app-owned NSImageView subclasses.
+  return [cell class]==[NSImageCell class]&&[cell imageFrameStyle]<=NSImageFrameButton?self:nil;
+}
+
+- (NSSize)imageWellMinimumSize:(NSImageCell *)cell
+{
+  int width,height;NXTTigerImageWellMinimumSize([cell imageFrameStyle],&width,&height);
+  return NSMakeSize(width,height);
+}
+
+- (NSRect)imageWellContentRect:(NSImageCell *)cell bounds:(NSRect)bounds flipped:(BOOL)flipped
+{
+  NXTTigerImageWellRect r=NXTTigerImageWellContentRect(
+    (NXTTigerImageWellRect){NSMinX(bounds),NSMinY(bounds),NSWidth(bounds),NSHeight(bounds)},
+    [cell imageFrameStyle],flipped);
+  return NSMakeRect(r.x,r.y,r.width,r.height);
+}
+
+- (NSRect)imageWellImageRect:(NSImageCell *)cell content:(NSRect)content flipped:(BOOL)flipped
+{
+  NSSize image=[[cell image] size];
+  NXTTigerImageWellRect r=NXTTigerImageWellImageRect(
+    (NXTTigerImageWellRect){NSMinX(content),NSMinY(content),NSWidth(content),NSHeight(content)},
+    image.width,image.height,[cell imageScaling],[cell imageAlignment],flipped);
+  return NSMakeRect(r.x,r.y,r.width,r.height);
+}
+
+- (BOOL)drawImageWell:(NSImageCell *)cell frame:(NSRect)frame view:(NSView *)view
+{
+  NSWindow *window=[view window];
+  CGFloat density=window?[window backingScaleFactor]:1;
+  int width=round(NSWidth(frame)),height=round(NSHeight(frame)),p=round(density*4),q=4;
+  if(width<1||height<1||width>4088||height>4088||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  BOOL focused=[view isKindOfClass:[NSImageView class]]&&[cell isSelectable]&&[(NSImageView *)view allowsCutCopyPaste]&&
+    [window isKeyWindow]&&[window firstResponder]==view&&[cell focusRingType]!=NSFocusRingTypeNone&&[view focusRingType]!=NSFocusRingTypeNone;
+  int style=[cell imageFrameStyle];
+  if(style==NSImageFrameNone&&!focused)return YES;
+  NSControlTint tint=[cell controlTint];if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  BOOL graphite=tint==NSGraphiteControlTint,highlighted=[cell isHighlighted],enabled=[cell isEnabled],flipped=[view isFlipped];
+  NSRect base=[view convertRect:frame toView:nil];
+  int windowY=(int)lround(NSMaxY(base))-1;
+  int pad=focused?4:0,logicalWidth=width+2*pad,logicalHeight=height+2*pad;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  if((size_t)w*h>8*1024*1024)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(frame,-pad,-pad));
+  NSData *background=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:12*1024*1024];}
+  NSArray *key=@[@(width),@(height),@(style),@(enabled),@(highlighted),@(focused),@(graphite),@(flipped),@(windowY&3),@(p),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    if(!NXTTigerRasterImageWell(width,height,style,enabled,highlighted,focused,graphite,flipped,windowY,p,q,
+      [background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];
+  if(result&&getenv("NEXTSPACE_TIGER_CONTROL_TRACE")){
+    fprintf(stderr,"NXT_TIGER image well style %d %d %d %.2f %d %d %d base %.3f %.3f\n",
+      style,width,height,density,enabled,highlighted,focused,NSMinX(base),NSMinY(base));
+  }
+  return result;
+}
+
+- (id)progressThemeForView:(NSProgressIndicator *)view
+{
+  return ([view style]==NSProgressIndicatorSpinningStyle||
+    ([view style]==NSProgressIndicatorBarStyle&&![view isVertical]))&&
+    [view controlSize]<=NSMiniControlSize&&
+    [view controlTint]!=NSClearControlTint?self:nil;
+}
+
+- (NSSize)progressSizeForView:(NSProgressIndicator *)view
+{
+  if([view style]==NSProgressIndicatorSpinningStyle){
+    int size=NXTTigerSpinnerSize([view controlSize]);
+    return NSMakeSize(size,size);
+  }
+  return NSMakeSize(NSWidth([view frame]),NXTTigerProgressHeight([view controlSize]));
+}
+
+- (int)progressPhaseForView:(NSProgressIndicator *)view centiseconds:(unsigned)ticks
+{
+  if([view style]==NSProgressIndicatorSpinningStyle)return NXTTigerSpinnerPhase(ticks);
+  return NXTTigerProgressPhase([view isIndeterminate],ticks);
+}
+
+- (BOOL)drawSpinner:(NSProgressIndicator *)view frame:(NSRect)frame phase:(int)phase
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int size=(int)[view controlSize],width=(int)round(NSWidth(frame)),
+      height=(int)round(NSHeight(frame)),p=(int)round(density*4),q=4;
+  if(width<1||height<1||width>4096||height>4096||density<1||density>2||
+     fabs((CGFloat)p/q-density)>.001)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,frame);
+  int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSData *background=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+  NSWindow *window=[view window];
+  BOOL active=activeButtonWindow(window)||([window styleMask]&NSUtilityWindowMask);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:8*1024*1024];}
+  NSArray *key=@[@(size),@(width),@(height),@(p),@(active),@(phase%12),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:w*h*3];
+    if(!NXTTigerRasterSpinner(width,height,size,active,phase,p,q,
+         [background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+
+- (BOOL)drawProgress:(NSProgressIndicator *)view frame:(NSRect)frame phase:(int)phase
+{
+  if([view style]==NSProgressIndicatorSpinningStyle)return [self drawSpinner:view frame:frame phase:phase];
+  CGFloat density=[[view window] backingScaleFactor];
+  int size=(int)[view controlSize],width=(int)round(NSWidth(frame)),
+      height=NXTTigerProgressHeight(size),p=(int)round(density*4),q=4;
+  if(width<8||width>4096||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect face=NSMakeRect(NSMinX(frame),NSMinY(frame),width,height);
+  NSRect allocation=alignedLayer(context,face);
+  int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSData *background=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+  NSWindow *window=[view window];
+  BOOL active=activeButtonWindow(window)||([window styleMask]&NSUtilityWindowMask);
+  NSControlTint tint=[view controlTint];
+  if(tint==NSDefaultControlTint)tint=[NSColor currentControlTint];
+  BOOL graphite=tint==NSGraphiteControlTint,busy=[view isIndeterminate];
+  float fraction=NXTTigerProgressFraction([view minValue],[view maxValue],[view doubleValue]);
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:24*1024*1024];}
+  // A full or empty bar has a constant material, regardless of its clock.
+  if(!busy&&(fraction==0||fraction==1))phase=0;
+  NSArray *key=@[@(size),@(width),@(p),@(active),@(graphite),@(busy),@(fraction),@(phase),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:w*h*3];
+    if(!NXTTigerRasterProgress(width,size,active,graphite,busy,fraction,phase,p,q,
+         [background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  if(NSHeight(frame)<height)NSRectClip(frame);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+- (id)stepperThemeForCell:(NSCell *)cell
+{
+  return [cell isKindOfClass:[NSStepperCell class]]&&
+    NXTTigerStepperWidth((int)[cell controlSize])&&[cell controlTint]!=NSClearControlTint?self:nil;
+}
+
+- (NSSize)stepperSizeForCell:(NSCell *)cell
+{
+  int size=(int)[cell controlSize];
+  return NSMakeSize(NXTTigerStepperWidth(size),NXTTigerStepperHeight(size));
+}
+
+- (BOOL)drawStepper:(NSStepperCell *)cell frame:(NSRect)frame view:(NSView *)view pressed:(int)pressed
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  int size=(int)[cell controlSize],p=(int)round(density*4),q=4;
+  int width=NXTTigerStepperWidth(size),height=NXTTigerStepperHeight(size);
+  if(!width||density<1||density>2||fabs((CGFloat)p/q-density)>.001)return NO;
+  NSRect face=NSMakeRect(NSMinX(frame)+floor((NSWidth(frame)-width)/2),
+                        NSMinY(frame)+floor((NSHeight(frame)-height)/2),width,height);
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,face);
+  int w=(width*p+q-1)/q,h=(height*p+q-1)/q;
+  NSData *background=rgbLayerBacking(context,allocation,view,width,height,w,h,density);
+  int state=[cell isEnabled]?pressed:3;
+  BOOL graphite=[cell controlTint]==NSGraphiteControlTint;
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:2*1024*1024];}
+  NSArray *key=@[@(size),@(state),@(graphite),@(p),background];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:w*h*3];
+    if(!NXTTigerRasterStepper(size,graphite,state,p,q,[background bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length];pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  if(NSWidth(frame)<width||NSHeight(frame)<height)NSRectClip(frame);
   BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
   [NSGraphicsContext restoreGraphicsState];return result;
 }
@@ -1205,6 +2282,331 @@ static NSMutableData *rgbLayerBacking(NSGraphicsContext *context,NSRect allocati
   if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
   BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
   [NSGraphicsContext restoreGraphicsState];return result;
+}
+
+static int paneSize(NSTabView *view)
+{
+  return MIN(2,MAX(0,(int)[view controlSize]));
+}
+
+static BOOL paneStandardFont(NSTabView *view)
+{
+  static const CGFloat points[]={13,11,9};
+  NSFont *font=[view font];
+  return [view nxsUsesDefaultPaneFont] ||
+    [font isEqual:[NSFont systemFontOfSize:points[paneSize(view)]]];
+}
+
+// Courier at its regular point size uses fixed pitch label metrics. Other
+// application fonts retain their native advances and glyph fallback.
+static int paneTextStyle(NSTabView *view)
+{
+  if(paneStandardFont(view))return paneSize(view);
+  NSFont *font=[view font];
+  if(fabs([font pointSize]-12)<.001&&[[[font familyName] lowercaseString] isEqual:@"courier"]&&
+     !([[NSFontManager sharedFontManager] traitsOfFont:font]&(NSBoldFontMask|NSItalicFontMask)))
+    return NXT_PANE_FIXED_TEXT;
+  return -1;
+}
+
+static NSFont *paneFont(NSTabView *view)
+{
+  static const CGFloat points[]={13,11,9};
+  CGFloat size=points[paneSize(view)];
+  return paneStandardFont(view)?([NSFont fontWithName:@"GoRegular" size:size]?:[NSFont systemFontOfSize:size]):
+    ([view font]?:[NSFont systemFontOfSize:size]);
+}
+
+static CGFloat paneTitleWidth(NSTabView *view,NSString *title)
+{
+  title=title?:@"";
+  int style=paneTextStyle(view);
+  if(style>=0){
+    double fitted=NXTTigerPaneCaptionWidth(style,[title UTF8String]);
+    if(fitted>=0)return fitted;
+  }
+  return [paneFont(view) widthOfString:title]+4;
+}
+
+static NSUInteger panePrefix(NSString *title,NSUInteger count)
+{
+  NSUInteger end=0;
+  while(count--&&end<[title length])end=NSMaxRange([title rangeOfComposedCharacterSequenceAtIndex:end]);
+  return end;
+}
+
+static NSString *paneShortTitle(NSTabView *view,NSString *title,CGFloat width)
+{
+  title=title?:@"";
+  CGFloat full=paneTitleWidth(view,title);
+  if(full<=floor(width))return title;
+  NSUInteger end=panePrefix(title,4);
+  if(end==[title length])return title;
+  NSString *best=[[title substringToIndex:end] stringByAppendingString:@"..."];
+  for(NSUInteger next=end;next<[title length];){
+    next=NSMaxRange([title rangeOfComposedCharacterSequenceAtIndex:next]);
+    NSString *shorter=[[title substringToIndex:next] stringByAppendingString:@"..."];
+    if(paneTitleWidth(view,shorter)>floor(width))break;
+    best=shorter;
+  }
+  if(paneTitleWidth(view,best)>=full)return title;
+  // A measured whole title and a fallback prefix can have different
+  // bearings. Check the shortening in a single font before replacing
+  // the suffix. The ellipsis can take more room than the letters it hides.
+  int style=paneTextStyle(view);
+  if(style>=0&&NXTTigerPaneCaptionWidth(style,[best UTF8String])<0){
+    NSFont *font=paneFont(view);
+    if([font widthOfString:best]>=[font widthOfString:title])return title;
+  }
+  return best;
+}
+
+static NSMutableData *paneTabMeasures(NSTabView *view)
+{
+  NSArray *items=[view tabViewItems];
+  NSMutableData *data=[NSMutableData dataWithLength:items.count*NXT_PANE_TAB_FIELDS*sizeof(int)];
+  int *tabs=[data mutableBytes];NSUInteger i=0;
+  for(NSTabViewItem *item in items){
+    NSString *title=[item label]?:@"";
+    int *record=tabs+i++*NXT_PANE_TAB_FIELDS;
+    record[NXT_PANE_FULL]=ceil(paneTitleWidth(view,title));
+    record[NXT_PANE_MINIMUM]=[view allowsTruncatedLabels]?ceil(paneTitleWidth(view,paneShortTitle(view,title,0))):record[NXT_PANE_FULL];
+    record[NXT_PANE_CAPTION]=-1;
+    record[NXT_PANE_ENABLED]=[item _isTabEnabled];
+  }
+  return data;
+}
+
+static NSRect paneRect(NSTabView *view,NXTTigerPaneRect frame)
+{
+  NSRect bounds=[view bounds];
+  return NSMakeRect(NSMinX(bounds)+frame.x,NSMinY(bounds)+frame.y,frame.width,frame.height);
+}
+
+static NSMutableData *paneLayout(NSTabView *view,NSMutableData *measures)
+{
+  NSRect bounds=[view bounds];NSInteger count=[view numberOfTabViewItems];
+  NSMutableData *frames=[NSMutableData dataWithLength:count*sizeof(NXTTigerPaneSlot)];
+  NXTTigerPaneSlot *slots=[frames mutableBytes];
+  if(!NXTTigerPaneLayout(round(NSWidth(bounds)),round(NSHeight(bounds)),[view tabViewType],paneSize(view),
+      [view allowsTruncatedLabels],(int)count,[measures bytes],slots))return nil;
+  for(NSInteger i=0;i<count;i++)
+    [[view tabViewItemAtIndex:i] nxsSetPaneTabRect:paneRect(view,slots[i].hit)];
+  return frames;
+}
+
+- (id)paneThemeForView:(NSTabView *)view
+{
+  // A custom tab-view subclass can own its appearance and item geometry.
+  return [view isKindOfClass:[NSTabView class]] &&
+    [view methodForSelector:@selector(drawRect:)]==[NSTabView instanceMethodForSelector:@selector(drawRect:)] &&
+    [view methodForSelector:@selector(contentRect)]==[NSTabView instanceMethodForSelector:@selector(contentRect)]?self:nil;
+}
+
+- (BOOL)paneEnhancedUserInterfaceEnabled
+{
+  return [accessibility enhancedUserInterfaceEnabled];
+}
+
+- (NSRect)paneContentRectForView:(NSTabView *)view
+{
+  NSRect bounds=[view bounds];
+  return paneRect(view,NXTTigerPaneContent(round(NSWidth(bounds)),round(NSHeight(bounds)),
+      [view tabViewType],paneSize(view)));
+}
+
+- (NSSize)paneMinimumSizeForView:(NSTabView *)view
+{
+  int width,height;NSMutableData *measures=paneTabMeasures(view);
+  NXTTigerPaneMinimumSize([view tabViewType],paneSize(view),(int)[view numberOfTabViewItems],
+      [measures bytes],&width,&height);
+  return NSMakeSize(width,height);
+}
+
+- (NSSize)paneLabelSizeForItem:(NSTabViewItem *)item truncated:(BOOL)truncated inView:(NSTabView *)view
+{
+  NSString *title=[item label]?:@"";
+  if(truncated&&[view allowsTruncatedLabels]){
+    NSData *frames=paneLayout(view,paneTabMeasures(view));
+    NSUInteger index=[[view tabViewItems] indexOfObjectIdenticalTo:item];
+    if(frames&&index!=NSNotFound){
+      NXTTigerPaneRect label=((const NXTTigerPaneSlot *)[frames bytes])[index].label;
+      BOOL vertical=[view tabViewType]==NSLeftTabsBezelBorder||[view tabViewType]==NSRightTabsBezelBorder;
+      title=paneShortTitle(view,title,vertical?label.height:label.width);
+    }
+  }
+  return NSMakeSize(paneTitleWidth(view,title),NXTTigerPaneLabelHeight(paneSize(view)));
+}
+
+- (NSArray *)paneHitRectsForView:(NSTabView *)view
+{
+  NSData *frames=paneLayout(view,paneTabMeasures(view));
+  NSMutableArray *rects=[NSMutableArray array];
+  if(!frames)return rects;
+  const NXTTigerPaneSlot *slots=[frames bytes];
+  for(NSInteger i=0;i<[view numberOfTabViewItems];i++)
+    [rects addObject:[NSValue valueWithRect:paneRect(view,slots[i].hit)]];
+  return rects;
+}
+
+static int panePaperColor(NSTabView *view)
+{
+  NSView *content=[[view window] contentView];
+  NSRect frame=[view convertRect:[view bounds] toView:content],bounds=[content bounds];
+  CGFloat top=[content isFlipped]?NSMinY(frame)-NSMinY(bounds):NSMaxY(bounds)-NSMaxY(frame);
+  int phase=(int)floor(top+2);
+  return -1-((phase%4+4)%4);
+}
+
+static int paneIndex(NSTabView *view,NSTabViewItem *item)
+{
+  NSUInteger index=item?[[view tabViewItems] indexOfObjectIdenticalTo:item]:NSNotFound;
+  return index==NSNotFound?-1:(int)index;
+}
+
+static void paintPaneFallbackCaption(NSTabView *view,NSString *title,NSRect label,BOOL enabled)
+{
+  if(!title.length||NSIsEmptyRect(label))return;
+  NSTabViewType type=[view tabViewType];
+  BOOL vertical=type==NSLeftTabsBezelBorder||type==NSRightTabsBezelBorder;
+  [NSGraphicsContext saveGraphicsState];
+  NSRectClip(label);
+  if(vertical){
+    NSAffineTransform *transform=[NSAffineTransform transform];
+    if(type==NSLeftTabsBezelBorder){
+      [transform translateXBy:NSMinX(label) yBy:NSMaxY(label)];
+      [transform rotateByDegrees:-90];
+    }else{
+      [transform translateXBy:NSMaxX(label) yBy:NSMinY(label)];
+      [transform rotateByDegrees:90];
+    }
+    [transform concat];
+    label=NSMakeRect(0,0,NSHeight(label),NSWidth(label));
+  }
+  NSFont *font=paneFont(view);
+  NSDictionary *attributes=@{NSFontAttributeName:font,
+    NSForegroundColorAttributeName:rgb(enabled?0:.5,enabled?0:.5,enabled?0:.5,1)};
+  NSRect text=NSMakeRect(NSMinX(label)+2,
+    NSMinY(label)+MAX(0,(NSHeight(label)-[font defaultLineHeightForFont])/2),
+    MAX(0,NSWidth(label)-4),NSHeight(label));
+  [title drawInRect:text withAttributes:attributes];
+  [NSGraphicsContext restoreGraphicsState];
+}
+
+- (BOOL)drawPane:(NSTabView *)view
+{
+  CGFloat density=[[view window] backingScaleFactor];
+  if(!isfinite(density)||density<1||density>2)return NO;
+  int p=(int)round(density*4),q=4;
+  if(fabs((CGFloat)p/q-density)>.001)return NO;
+  NSRect bounds=[view bounds];
+  int width=(int)round(NSWidth(bounds)),height=(int)round(NSHeight(bounds));
+  if(width<1||height<1||width>4096||height>4096)return NO;
+  NSInteger count=[view numberOfTabViewItems];NSTabViewType type=[view tabViewType];
+  if(count>2048)return NO;
+  NSMutableData *measures=paneTabMeasures(view),*frames=paneLayout(view,measures);
+  if(!frames)return NO;
+  int *tabs=[measures mutableBytes];const NXTTigerPaneSlot *slots=[frames bytes];
+  int captionStyle=paneTextStyle(view);
+  int size=paneSize(view);
+  BOOL hasTabs=type<=NSRightTabsBezelBorder,vertical=type==NSLeftTabsBezelBorder||type==NSRightTabsBezelBorder;
+  NSMutableArray *titles=[NSMutableArray arrayWithCapacity:count],*toolTips=[NSMutableArray array];
+  for(NSInteger i=0;i<count;i++){
+    NSString *full=[[view tabViewItemAtIndex:i] label]?:@"",*title=full;
+    if(hasTabs&&[view allowsTruncatedLabels]){
+      title=paneShortTitle(view,title,vertical?slots[i].label.height:slots[i].label.width);
+      NSRect titleRect=NSIntersectionRect(paneRect(view,slots[i].label),bounds);
+      if(![full isEqualToString:title]&&!NSIsEmptyRect(titleRect))
+        [toolTips addObject:@[[NSValue valueWithRect:titleRect],[[full copy] autorelease]]];
+    }
+    tabs[i*NXT_PANE_TAB_FIELDS+NXT_PANE_CAPTION]=NXTTigerPaneCaptionIndex(captionStyle,[title UTF8String]);
+    [titles addObject:title];
+  }
+  [view nxsUpdatePaneToolTips:toolTips];
+  int tint=[view controlTint],focusTint=[NSColor currentControlTint];
+  BOOL activeControl=activeButtonWindow([view window]);
+  int selected=paneIndex(view,[view selectedTabViewItem]),pressed=paneIndex(view,[view nxsPressedPaneItem]);
+  int focused=[view nxsPaneHasKeyboardFocus]&&[view focusRingType]!=NSFocusRingTypeNone?
+    paneIndex(view,[view nxsFocusedPaneItem]):-1;
+  NSColor *paper=[[view selectedTabViewItem] color]?:[NSColor controlColor];
+  int color=panePaperColor(view);
+  int committedFrom=focused>=0?paneIndex(view,[view nxsPaneCommittedFrom]):-1;
+  if(type==NSNoTabsLineBorder&&![paper isEqual:[NSColor controlColor]]){
+    NSColor *rgbPaper=[paper colorUsingColorSpaceName:NSDeviceRGBColorSpace];
+    if(!rgbPaper||[rgbPaper alphaComponent]!=1){
+      [NSGraphicsContext saveGraphicsState];
+      if(type==NSNoTabsLineBorder||[view drawsBackground]){[paper set];NSRectFill(bounds);}
+      if(type==NSNoTabsLineBorder){[[NSColor blackColor] set];NSFrameRect(bounds);}
+      [NSGraphicsContext restoreGraphicsState];return YES;
+    }
+    color=((int)round([rgbPaper redComponent]*255)<<16)|((int)round([rgbPaper greenComponent]*255)<<8)|
+      (int)round([rgbPaper blueComponent]*255);
+  }
+  int padding=3,logicalWidth=width+2*padding,logicalHeight=height+2*padding;
+  int w=(logicalWidth*p+q-1)/q,h=(logicalHeight*p+q-1)/q;
+  if((size_t)w*h>8*1024*1024)return NO;
+  NSGraphicsContext *context=[NSGraphicsContext currentContext];
+  NSRect allocation=alignedLayer(context,NSInsetRect(bounds,-padding,-padding));
+  NSData *back=rgbLayerBacking(context,allocation,view,logicalWidth,logicalHeight,w,h,density);
+  NSData *windowPaper=nil;
+  if(([[view window] styleMask]&NSTexturedBackgroundWindowMask)&&
+      ((type==NSNoTabsLineBorder&&color<0)||(type==NSNoTabsNoBorder&&[view drawsBackground]))){
+    // The material is a logical input, independent of the device phase
+    // of the outer focus margin. Sample the actual window brush at 1:1.
+    // Keep window coordinates so adjacent views share its pattern origin.
+    NSView *content=[[view window] contentView];
+    NSRect brush=[view convertRect:[content bounds] fromView:content];
+    brush=NSOffsetRect(brush,-NSMinX(bounds)+padding,-NSMinY(bounds)+padding);
+    NSRect sample=NSMakeRect(0,0,logicalWidth,logicalHeight);
+    NSImage *surface=[[[NSImage alloc] initWithSize:sample.size] autorelease];
+    [surface lockFocus];
+    if([view isFlipped]){
+      NSAffineTransform *orientation=[NSAffineTransform transform];
+      [orientation translateXBy:0 yBy:logicalHeight];
+      [orientation scaleXBy:1 yBy:-1];
+      [orientation concat];
+    }
+    [[[view window] backgroundColor] drawSwatchInRect:brush];
+    windowPaper=rgbLayerBacking([NSGraphicsContext currentContext],sample,view,
+                                logicalWidth,logicalHeight,logicalWidth,logicalHeight,1);
+    [surface unlockFocus];
+  }
+  static NSCache *cache;
+  if(!cache){cache=[NSCache new];[cache setTotalCostLimit:12*1024*1024];}
+  NSArray *layout=@[@(type),@(size),@(tint),@(focusTint),@(activeControl),@([view allowsTruncatedLabels]),
+    @([view drawsBackground]),@(color),@(width),@(height),@(p),[NSData dataWithData:measures],back,windowPaper?:[NSNull null]];
+  NSArray *key=@[layout,@(selected),@(pressed),@(focused),@(committedFrom)];
+  NSData *pixels=[cache objectForKey:key];
+  if(!pixels){
+    NSMutableData *rendered=[NSMutableData dataWithLength:(NSUInteger)w*h*3];
+    // A layout holds just the lookup key. NSCache owns the pixels and
+    // can evict any layer. A miss falls through to the normal full draw.
+    NSArray *earlier=[cache objectForKey:layout];
+    NSData *prior=earlier?[cache objectForKey:earlier]:nil;
+    if(!NXTTigerRasterPane(width,height,type,size,tint,focusTint,activeControl,[view allowsTruncatedLabels],[view drawsBackground],
+         color,padding,selected,pressed,focused,(int)count,tabs,committedFrom,[windowPaper bytes],p,q,[back bytes],[prior bytes],[rendered mutableBytes]))return NO;
+    [cache setObject:rendered forKey:key cost:rendered.length+back.length+windowPaper.length];
+    if(type==NSTopTabsBezelBorder)[cache setObject:key forKey:layout cost:back.length];
+    pixels=rendered;
+  }
+  [NSGraphicsContext saveGraphicsState];
+  if([view superview])NSRectClip([view convertRect:[[view superview] visibleRect] fromView:[view superview]]);
+  BOOL result=paintLayer(context,pixels,allocation,w,h,3,density);
+  if(result&&hasTabs){
+    [NSGraphicsContext saveGraphicsState];NSRectClip(bounds);
+    for(NSInteger i=0;i<count;i++){
+      if(tabs[i*NXT_PANE_TAB_FIELDS+NXT_PANE_CAPTION]>=0)continue;
+      paintPaneFallbackCaption(view,titles[i],paneRect(view,slots[i].label),tabs[i*NXT_PANE_TAB_FIELDS+NXT_PANE_ENABLED]);
+    }
+    [NSGraphicsContext restoreGraphicsState];
+  }
+  [NSGraphicsContext restoreGraphicsState];
+  if(result&&getenv("NEXTSPACE_TIGER_CONTROL_TRACE")){
+    NSRect base=[view convertRect:bounds toView:nil];
+    fprintf(stderr,"NXT_TIGER pane allocation %d %d %d %d %d %d %d %d %.2f base %.3f %.3f\n",
+      width,height,type,size,tint,selected,pressed,focused,density,NSMinX(base),NSMinY(base));
+  }
+  return result;
 }
 
 - (id)segmentThemeForCell:(NSSegmentedCell *)cell
