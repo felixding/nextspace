@@ -114,6 +114,15 @@ def conservation_self_test(root,output):
 def self_test(root,output):
     output.mkdir(parents=True,exist_ok=True)
     conservation_self_test(root,output)
+    # Color animation uses the same logical grid as grayscale animation.
+    color_backdrop=np.zeros((3,5,3),np.uint8)
+    def phase_reference(background,phase,steps):
+        return np.broadcast_to(np.array([32+phase,72+phase,160-phase],np.uint8),background.shape).copy()
+    def phase_render(background,p,q,phase,steps):
+        shape=((background.shape[0]*p+q-1)//q,(background.shape[1]*p+q-1)//q,3)
+        return np.broadcast_to(np.array([32+phase,72+phase,160-phase],np.uint8),shape).copy()
+    animation=pipeline.evaluate_animation(phase_render,phase_reference,color_backdrop,2)
+    assert all(r['differing_pixels']==0 and r['repeat_byte_identical'] and r['equivalent_scale_byte_identical'] for r in animation)
     cases=[];arrays={}
     for name,shape,size in (("rectangle",0,[8,12]),("cross",1,[12,8])):
         case={"id":name,"name":name,"model":"synthetic-shape","model_adapter":"Fitting.pipeline_self_test",

@@ -247,14 +247,20 @@ def normalize_caption(seed):
     return dict(seed,points=points,contours=topology)
 
 
-def recover_outline(points, topology, ink, gamma):
-    """Escape a zero-area derivative and remove small loops after refitting."""
+def recover_outline(points, topology, ink, gamma, recover_saturation=False):
+    """Escape a saturated area derivative and remove small loops after refitting."""
     points=np.asarray(points)
     model=glyph_model(points,topology,ink)
     area=caption.coverage(caption.t(points),model,ink.shape).numpy()
-    missing=np.argwhere((area<1e-8)&(ink>0))
+    # A wholly covered pixel can also have no derivative when its original
+    # coverage is just below saturation. Move the nearby boundary toward it
+    # so the area optimizer can refine the missing sliver as usual.
+    missing=(area<1e-8)&(ink>0)
+    if recover_saturation:
+        missing|=(area>1-1e-8)&(ink<255)&(ink>0)
+    residuals=np.argwhere(missing)
     candidates=[points]
-    for y,x in missing:
+    for y,x in residuals:
         center=np.array([x+.5,y+.5])
         distance=np.linalg.norm(points-center,axis=1)
         closest=points[np.argmin(distance)]
@@ -290,6 +296,7 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
     gamma=seed["gamma"] if seed is not None else independent["gamma"]
     result={"points":[],"contours":[],"gamma":gamma,"glyph_fits":[]}
     spacing=settings.get("preferred_contour_spacing",[.75]*len(text))
+    recover_saturation=settings.get("recover_saturation",False)
     if len(spacing)!=len(text) or any(not .4<=v<=1.1 for v in spacing):
         raise ValueError("Invalid independent glyph contour spacing")
     for index,(character,ink) in enumerate(zip(text,glyph_ink)):
@@ -302,7 +309,13 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
             score=glyph_score(points,topology,ink,gamma)
             crossings=outline_crossings(points,topology)
             if score[0] or crossings:
-                points,topology,score,crossings=recover_outline(points,topology,ink,gamma)
+                points,topology,score,crossings=recover_outline(points,topology,ink,gamma,recover_saturation)
+            if recover_saturation and score[0]==0 and crossings:
+                clean,clean_topology=split_crossing_edges(points,topology)
+                clean_score=glyph_score(clean,clean_topology,ink,gamma)
+                clean_crossings=outline_crossings(clean,clean_topology)
+                if (clean_score[0],clean_crossings,clean_score[1])<(score[0],crossings,score[1]):
+                    points,topology,score,crossings=clean,clean_topology,clean_score,clean_crossings
             if score[0]==0 and crossings==0:
                 result["points"].append(points);result["contours"].append(topology)
                 result["glyph_fits"].append({"glyph":character,"source":"verified-seed","score":score,"crossings":crossings})
@@ -336,7 +349,7 @@ def fit_caption(font,text,glyph_ink,settings,seed=None):
                 if (clean_score[0],clean_crossings,clean_score[1])<(score[0],crossings,score[1]):
                     points,topology,score,crossings=clean,clean_topology,clean_score,clean_crossings
             if score[0] or crossings:
-                points,topology,score,crossings=recover_outline(points,topology,ink,gamma)
+                points,topology,score,crossings=recover_outline(points,topology,ink,gamma,recover_saturation)
             print(f"Signed glyph {character!r}, contour spacing {density:g}: {score[0]} differences, {crossings} crossings",flush=True)
             if crossings and score[0]<=3:
                 clean,clean_topology=remove_outline_loops(points,topology)

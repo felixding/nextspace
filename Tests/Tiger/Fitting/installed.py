@@ -19,6 +19,11 @@ import numpy as np
 from .measurements import check_recorded_backing
 
 
+def review_archive(root):
+    directory=Path(os.environ.get("NEXTSPACE_REVIEW_CANDIDATE_DIR") or root/".build/native-ui")
+    return directory/"nextspace-browser-controls-update.tar.gz"
+
+
 def file_hash(path):
     digest=sha256()
     with path.open("rb") as f:
@@ -31,7 +36,9 @@ def load_native_layer(directory,stem):
     width,height=metadata['pixel_size']
     actual=np.frombuffer((directory/(stem+'-crop.rgb')).read_bytes(),np.uint8).reshape(height,width,3)
     logical_width=round(metadata['rect'][2])
-    if 'backing_rgb' in metadata:
+    if metadata.get('backdrop_device'):
+        background=np.frombuffer((directory/(stem+'-backdrop.rgb')).read_bytes(),np.uint8).reshape(height,width,3)
+    elif 'backing_rgb' in metadata:
         background=np.ascontiguousarray(metadata['backing_rgb'],dtype=np.uint8)
     else:
         background=np.ascontiguousarray(np.repeat(np.asarray(metadata['backing'],np.uint8)[:,None],logical_width,axis=1))
@@ -60,12 +67,13 @@ def native_layer_record(directory,stem,operation,tag,actual,expected,metadata,re
 
 
 def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_application_only=False,operations=None,
-                     pkg_config_path=None,guest_adapter="guest_cancel.py",compare=None,compare_default=False):
+                     pkg_config_path=None,guest_adapter="guest_cancel.py",compare=None,compare_default=False,review_timeout=1200):
     output.mkdir(parents=True,exist_ok=True)
     output=output/("attempt-"+time.strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6])
     output.mkdir()
     env=os.environ.copy()
     env["LIMA_HOME"]=str(root/".build/lima-home")
+    env["NEXTSPACE_REVIEW_BACKGROUND"]="1"
     lima=root/".build/preview-support/NEXTSPACE Preview.app/Contents/MacOS/limactl"
     if not lima.is_file():raise RuntimeError("The established preview support launcher is unavailable")
 
@@ -119,7 +127,7 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
                 raise RuntimeError(f"Previous shared preview cleanup is incomplete: {previous}")
             verified.add(previous)
     wait_available()
-    archive=root/".build/native-ui/nextspace-browser-controls-update.tar.gz"
+    archive=review_archive(root)
     work=None
 
     def prepare_guest():
@@ -138,6 +146,18 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
             stream.add(fixture/"measurements.py",arcname="measurements.py")
             for path in sorted((fixture/"probes").iterdir()):
                 if path.is_file():stream.add(path,arcname="probes/"+path.name)
+            private=[];destinations=set();reference=(root/".build/tiger/reference").resolve()
+            for entry in case.get("private_fixture_inputs",[]):
+                source=(root/entry["path"]).resolve();destination=Path(entry["destination"])
+                if (not source.is_relative_to(reference) or not source.is_file() or destination.is_absolute() or
+                    not destination.parts or destination.parts[0]!="private-reference" or ".." in destination.parts or
+                    destination in destinations):
+                    raise ValueError("Invalid private installed qualification input")
+                data=source.read_bytes()
+                if sha256(data).hexdigest()!=entry["sha256"]:raise ValueError("Private installed input changed")
+                destinations.add(destination);member=tarfile.TarInfo(str(destination));member.size=len(data)
+                stream.addfile(member,io.BytesIO(data));private.append(entry)
+        if private:write_json(output/"private-inputs.json",private)
         guest(["tar","-xzf","-","-C",work],input=payload.getvalue())
         application=root/".build/tiger/fixture-apps/mousepad.tar.gz"
         if application.is_file() and (operations is None or "real_application" in operations) and (toolkits is None or any(t!="GNUstep" for t in toolkits)):
@@ -164,10 +184,10 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
     package=file_hash(archive)
     expected=archive.with_suffix(".gz.sha256").read_text().split()[0]
     if package!=expected:
-        raise RuntimeError("The currently published preview digest does not match its sidecar")
+        raise RuntimeError("The preview archive digest does not match its sidecar")
     with tarfile.open(archive,"r:gz") as stream:
         member=next((m for m in stream.getmembers() if m.name.endswith("/native-ui/Tiger.theme/Tiger")),None)
-        if member is None:raise RuntimeError("Published package has no Tiger theme binary")
+        if member is None:raise RuntimeError("Preview package has no Tiger theme binary")
         theme_hash=sha256(stream.extractfile(member).read()).hexdigest()
         # Build comparison code from the exact delivered source snapshot,
         # even if another development iteration changes the live checkout.
@@ -232,14 +252,14 @@ def verify_installed(root,case,output,wait_seconds=0,toolkits=None,native_applic
             if native_application_only:selection.append("--native-application-only")
             selection.extend(argument for operation in (operations or ()) for argument in ("--operation",operation))
             review=guest(["python3","-B",work+"/"+guest_adapter,"review","--work",work,"--session",session,*selection],
-                         timeout=1200,check=False)
+                         timeout=review_timeout,check=False)
             (output/"guest-review.log").write_bytes(review.stdout+review.stderr)
             collect()
             if (output/"installed.json").is_file():result.update(load_json(output/"installed.json"))
             if review.returncode:
                 result["error"]="Guest installed-probe driver exited unsuccessfully"
             elif result.get("runtime",{}).get("tiger_binary_sha256")!=theme_hash:
-                result["error"]="Installed Tiger binary does not match the published archive"
+                result["error"]="Installed Tiger binary does not match the reviewed archive"
             else:
                 result["status"]="passed"
             if compare is not None:
@@ -412,7 +432,7 @@ print(json.dumps({'remaining':remaining(), 'socket_directory_removed':not Path(r
             else:result["cleanup_verified"]=False
             if not result["cleanup_verified"]:result["status"]="failed"
         if active():result.update(status="failed",cleanup_error="A preview process remains active")
-        if file_hash(archive)!=package:result.update(status="failed",error="Published archive changed during review")
+        if file_hash(archive)!=package:result.update(status="failed",error="Preview archive changed during review")
         if (output/"installed.json").exists():
             evidence=load_json(output/"installed.json")
             if not result.get("checks"):result["checks"]=evidence["checks"]
@@ -421,8 +441,9 @@ print(json.dumps({'remaining':remaining(), 'socket_directory_removed':not Path(r
             initial=load_json(output/"initial.json")
             restored=load_json(output/"restored.json") if (output/"restored.json").exists() else {}
             result["state_restored"]=(initial.get("scale")==restored.get("scale") and
-                initial["appearance"].get("theme")==restored.get("appearance",{}).get("theme"))
-            if not result["state_restored"]:result.update(status="failed",restore_error="Initial theme and density were not restored")
+                initial["appearance"].get("theme")==restored.get("appearance",{}).get("theme") and
+                ("screen_reader" not in initial or initial["screen_reader"]==restored.get("screen_reader")))
+            if not result["state_restored"]:result.update(status="failed",restore_error="Initial theme, density or accessibility settings were not restored")
         if any(row["status"]=="failed" for row in result["checks"]):result["status"]="failed"
         # Preserve the host evidence and only remove the private probe workspace.
         if work is not None and vm_running() and not active():

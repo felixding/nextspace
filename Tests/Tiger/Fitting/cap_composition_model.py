@@ -7,7 +7,7 @@ import numpy as np
 
 from .cap_model import Profile, fit_profile, check_uniform_fill
 from .rounded_layers import fit_halo
-from .common import UINT8, compile_library, digest, write_json
+from .common import UINT8, compile_library, digest, write_json, write_png
 from .recipe import cases
 
 
@@ -17,7 +17,9 @@ class Halo(C.Structure):
 
 class Placement(C.Structure):
     _fields_=[('profile',C.POINTER(Profile)),('x',C.c_int),('y',C.c_int),
-              ('width',C.c_int),('halo',C.POINTER(Halo)),('halo_inset',C.c_int)]
+              ('width',C.c_int),('halo',C.POINTER(Halo)),('halo_inset',C.c_int),
+              ('repeat_tile',C.c_bool),('phase',C.c_int),('end_coverage',C.c_int),
+              ('straight_ink',C.c_bool),('ink',C.c_uint8*3)]
 
 
 SOURCES=['CapLayer.c','CapComposition.c','RoundedLayer.c','ProceduralButton.c',
@@ -29,44 +31,82 @@ _profiles={}
 def fit_model(case,root,arrays,output,seeds,resolve_source):
     production=resolve_source('Libraries/NativeUI/Tiger/Fitted')
     library=compile_library(output,'cap-composition.dylib',[production/name for name in SOURCES],(production,))
-    profiles=[];halos=[];placements=[];parameters={}
-    for layer in case['layers']:
+    profiles={};halos={};parameters={}
+    def register(layer):
         name=layer['profile'];face=arrays[name]
         widths=layer['cap_widths'];seed=seeds.get(name)
         smooth=bool(layer.get('smooth_uniform_fill',False))
-        if smooth:check_uniform_fill(face,widths)
-        key=(digest(face),tuple(widths),json.dumps(seed,sort_keys=True),smooth)
-        if key not in _profiles:_profiles[key]=fit_profile(library,face,widths,seed)
-        profile,values=_profiles[key];profiles.append(profile)
-        profile.smooth_uniform_fill=smooth
-        values=dict(values,dimensions=[face.shape[1],face.shape[0],*widths])
-        if smooth:values['smooth_uniform_fill']=True
-        parameters[name]=values
-        halo=None;inset=layer.get('halo_inset',0)
+        inset=layer.get('halo_inset',0)
+        if name not in profiles:
+            if smooth:check_uniform_fill(face,widths)
+            key=(face.shape,digest(face),tuple(widths),json.dumps(seed,sort_keys=True),smooth)
+            if key not in _profiles:_profiles[key]=fit_profile(library,face,widths,seed)
+            profile,values=_profiles[key]
+            profile.smooth_uniform_fill=smooth
+            values=dict(values,dimensions=[face.shape[1],face.shape[0],*widths])
+            if smooth:values['smooth_uniform_fill']=True
+            profiles[name]=profile;parameters[name]=values
+        else:
+            if parameters[name]['dimensions']!=[face.shape[1],face.shape[0],*widths] or (
+                bool(parameters[name].get('smooth_uniform_fill'))!=smooth):
+                raise ValueError(f'Inconsistent geometry for reused primitive {name}')
+        halo=None
         if inset:
-            fitted=fit_halo({'face':np.pad(face,((inset,inset),(inset,inset),(0,0))),
-                'halo_mask':arrays[name+'_halo_mask'],'halo_rgba':arrays[name+'_halo_rgba']})
-            halo=Halo(((C.c_double*3)*5)(*((C.c_double*3)(*row) for row in fitted['kernel'])),
-                      fitted['bias'],(C.c_uint8*4)(*fitted['color']))
-            halos.append(halo);parameters[name+'_halo']=fitted
-        placements.append(Placement(C.pointer(profile),*layer['origin'],layer['width'],
-                                    C.pointer(halo) if halo else None,inset))
-    layers=(Placement*len(placements))(*placements)
+            # A compressed cap can produce an interacting contour within the
+            # blur radius. Fit its measured allocation without replacing the
+            # reusable face or duplicating its optical parameters.
+            halo_name=layer.get('halo_profile',name+'_halo')
+            if halo_name not in halos:
+                contour=arrays.get(halo_name+'_face')
+                if contour is None:contour=np.pad(face,((inset,inset),(inset,inset),(0,0)))
+                fitted=fit_halo({'face':contour,
+                    'halo_mask':arrays[halo_name+'_mask'],'halo_rgba':arrays[halo_name+'_rgba']})
+                halos[halo_name]=Halo(((C.c_double*3)*5)(*((C.c_double*3)(*row) for row in fitted['kernel'])),
+                    fitted['bias'],(C.c_uint8*4)(*fitted['color']))
+                parameters[halo_name]=fitted
+            halo=halos[halo_name]
+        ink=layer.get('ink')
+        if ink is not None and (len(ink)!=3 or any(not isinstance(v,int) or not 0<=v<=255 for v in ink)):
+            raise ValueError('An optical coverage layer requires three 8-bit ink channels')
+        return Placement(C.pointer(profiles[name]),*layer['origin'],layer['width'],
+                         C.pointer(halo) if halo is not None else None,inset,
+                         bool(layer.get('repeat_tile')),layer.get('phase',0),layer.get('end_coverage',0),
+                         ink is not None,(C.c_uint8*3)(*(ink or (0,0,0))))
+
+    def place(specifications):
+        placements=[register(specification) for specification in specifications]
+        return (Placement*len(placements))(*placements)
+
+    layers=place(case['layers'])
+    phase_layers=[place(phase) for phase in case.get('phase_layers',[])]
+    if phase_layers and len(phase_layers)!=case['phase_steps']+1:
+        raise ValueError('Every animation phase must register its optical placement')
     path=output/'cap-composition-fit.json';write_json(path,parameters)
     raster=library.NXTTigerRasterCapLayers
     raster.argtypes=(C.POINTER(Placement),C.c_size_t,C.c_int,C.c_int,C.c_int,C.c_int,UINT8,UINT8)
     raster.restype=C.c_bool
-    def render_ratio(background,p,q):
+    def raster_layers(background,p,q,placements):
         height,width=background.shape[:2]
         pixels=np.empty(((height*p+q-1)//q,(width*p+q-1)//q,3),np.uint8)
-        if not raster(layers,len(layers),width,height,p,q,background.ctypes.data_as(UINT8),pixels.ctypes.data_as(UINT8)):
+        if not raster(placements,len(placements),width,height,p,q,background.ctypes.data_as(UINT8),pixels.ctypes.data_as(UINT8)):
             raise RuntimeError('Cap composition rejected the native allocation')
         return pixels
+    def render_ratio(background,p,q):
+        return raster_layers(background,p,q,layers)
     def render(background,scale):
         ratio=Fraction(scale);return render_ratio(background,ratio.numerator,ratio.denominator)
     valid=all(score[0]==0 for value in parameters.values() for region in value.get('scores',[]) for score in region)
-    return {'render':render,'render_ratio':render_ratio,'valid':valid,'parameter_files':[path],
+    result={'render':render,'render_ratio':render_ratio,'valid':valid,'parameter_files':[path],
             'diagnostics':{'profiles':{name:value.get('scores') for name,value in parameters.items()}}}
+    if phase_layers:
+        def render_phase(background,p,q,phase,steps):
+            return raster_layers(background,p,q,phase_layers[phase])
+        def phase_reference(background,phase,steps):
+            return arrays[f'phase_{phase}']
+        for phase in range(len(phase_layers)):
+            write_png(output/f'phase-reference-{phase}.png',arrays[f'phase_{phase}'])
+        result.update(render_phase=render_phase,phase_reference=phase_reference)
+    return result
 
 
 def export_model(data,output,results):

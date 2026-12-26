@@ -2,7 +2,7 @@
 import math
 
 
-def native_device_rect(rect,ticks,window=None):
+def native_device_rect(rect,ticks,window=None,*,bottom_origin=False):
     """Align the native client buffer, then project its viewport onto the output."""
     x,y,w,h=rect
     scale=ticks/120
@@ -14,7 +14,12 @@ def native_device_rect(rect,ticks,window=None):
         # compositor places its cropped client surface on the output grid.
         left=aligned(window['x']+window['frame_left'])+aligned(x-window['x'])-round(source[0])
         top=aligned(window['y']+window['frame_top'])+aligned(y-window['y'])-round(source[1])
-    return left,top,math.ceil(w*scale),math.ceil(h*scale)
+    width,height=math.ceil(w*scale),math.ceil(h*scale)
+    if bottom_origin:
+        # The native image alignment rounds its extent. A nonflipped view
+        # retains that bottom origin when the drawn allocation rounds up.
+        top+=aligned(h)-height
+    return left,top,width,height
 
 
 def neutral_layer_capture(image,rect,ticks,backing_x,window=None):
@@ -74,6 +79,10 @@ def self_test():
             'viewport_source':[1,29,330,235]}
     assert native_device_rect((1311,846,24,24),150,window)==(1640,1057,30,30)
     assert native_device_rect((1335,849,76,18),150,window)==(1670,1061,95,23)
+    stepper={"x":588,"y":352,"frame_left":1,"frame_top":23,"server_decorated":True,
+             "viewport_source":[2,40,700,525]}
+    assert native_device_rect((629,415,19,27),210,stepper,bottom_origin=True)==(1101,725,34,48)
+    assert native_device_rect((629,487,15,22),210,stepper,bottom_origin=True)==(1101,852,27,39)
     framed = {"surface_width": 340, "surface_height": 150,
               "buffer_width": 599, "buffer_height": 305,
               "viewport_source": [2, 40, 595, 263]}
@@ -86,10 +95,10 @@ def self_test():
     assert wrong_scale["status"] == "failed"
 
 
-def rgb_layer_capture(image,rect,ticks,backing_rect,window=None):
+def rgb_layer_capture(image,rect,ticks,backing_rect,window=None,*,bottom_origin=False):
     """Measure an RGB layer and a corresponding exposed substrate allocation."""
-    left,top,width,height=native_device_rect(rect,ticks,window)
-    bx,by,bw,bh=native_device_rect(backing_rect,ticks,window)
+    left,top,width,height=native_device_rect(rect,ticks,window,bottom_origin=bottom_origin)
+    bx,by,bw,bh=native_device_rect(backing_rect,ticks,window,bottom_origin=bottom_origin)
     scale=ticks/120
     crop=image.crop((left,top,left+width,top+height))
     backing=[]
@@ -98,4 +107,4 @@ def rgb_layer_capture(image,rect,ticks,backing_rect,window=None):
         backing.append([image.getpixel((bx+min(bw-1,int(math.floor((x+.5)*scale))),py))[:3]
                         for x in range(int(rect[2]))])
     return crop,{'rect':list(rect),'scale':ticks,'pixel_size':list(crop.size),
-                 'backing_rgb':backing,'crop_origin':[left,top]}
+                 'backing_rgb':backing,'crop_origin':[left,top],'bottom_origin':bottom_origin}

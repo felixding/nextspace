@@ -177,7 +177,7 @@ class Seat:
         try:self.key(key)
         finally:self.yes(f"key {modifier} 0")
 
-    def capture(self,label):
+    def capture(self,label,*,on_frame=None):
         self.index+=1
         raw=self.work/f"capture-{self.index}.raw";png=self.work/f"{label}.png"
         log=self.root/"capture.jsonl"
@@ -190,6 +190,9 @@ class Seat:
             if frames and raw.exists() and raw.stat().st_size==frames[-1]["stride"]*frames[-1]["height"]:
                 return frames[-1]
         row=wait_until(frame)
+        # Time-sensitive observers belong at framebuffer delivery, before
+        # the screenshot encoding cost can advance a pending UI transition.
+        if on_frame is not None:on_frame()
         mode="RGBA" if row["format"]==0 else "RGB"
         bits="BGRA" if row["format"]==0 else "BGRX"
         image=Image.frombytes(mode,(row["width"],row["height"]),raw.read_bytes(),"raw",bits,row["stride"],-1 if row["flags"]&1 else 1).convert("RGB")
@@ -245,10 +248,13 @@ class Probe:
         self.rows=[];self.pending=b""
 
     def read(self,timeout=.05):
-        if self.proc.poll() is not None and not self.proc.stdout:raise RuntimeError("Probe exited")
         if b"\n" not in self.pending:
-            ready,_,_=select.select([self.proc.stdout],[],[],timeout)
-            if not ready:return None
+            exit_code=self.proc.poll()
+            ready,_,_=select.select([self.proc.stdout],[],[],0 if exit_code is not None else timeout)
+            if not ready:
+                if exit_code is not None:
+                    raise RuntimeError(f"Probe exited with status {exit_code}")
+                return None
             chunk=os.read(self.proc.stdout.fileno(),65536)
             if not chunk:raise RuntimeError(f"Probe exit {self.proc.poll()}")
             self.pending+=chunk
@@ -264,12 +270,12 @@ class Probe:
     def send(self,line):
         self.proc.stdin.write((line+"\n").encode());self.proc.stdin.flush()
 
-    def state(self):
-        return self.query("state","state")
+    def state(self,timeout=4):
+        return self.query("state","state",timeout)
 
-    def query(self,command,event):
+    def query(self,command,event,timeout=4):
         self.send(command)
-        deadline=time.monotonic()+4
+        deadline=time.monotonic()+timeout
         while time.monotonic()<deadline:
             row=self.read(.1)
             if row and row.get("event")==event:return row

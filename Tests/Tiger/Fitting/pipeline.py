@@ -54,9 +54,10 @@ def evaluate(render,backdrop,reference,output=None,render_ratio=None,device_spac
 def evaluate_animation(render,reference,backdrop,steps):
     """Verify every registered animation step through the same native scale contract."""
     records=[]
+    substrate=backdrop[:,:,0] if backdrop.ndim==3 else backdrop
     for scale in SCALES:
         ratio=Fraction(scale);p,q=ratio.numerator,ratio.denominator
-        weights,area,_=scale_matrices(backdrop,scale);footprints=np.asarray(weights.sum(1)).ravel()
+        weights,area,_=scale_matrices(substrate,scale);footprints=np.asarray(weights.sum(1)).ravel()
         different=maximum=0;repeat=equivalent=True;hashes=sha256()
         for phase in range(steps+1):
             logical=reference(backdrop,phase,steps)
@@ -66,11 +67,11 @@ def evaluate_animation(render,reference,backdrop,steps):
             equivalent &= np.array_equal(native,render(backdrop,p*4,q*4,phase,steps))
             anchor=render(backdrop,1,1,phase,steps)
             errors=np.abs(anchor.astype(np.int16)-logical.astype(np.int16))
-            different+=int(np.any(errors,axis=2).sum());maximum=max(maximum,int(errors.max()))
+            changed=np.any(errors,axis=2);maximum=max(maximum,int(errors.max()))
             for channel in range(3):
                 plane=native[:,:,channel].ravel().astype(np.int64)
                 if q==1:
-                    restored=((2*(weights@plane)+area)//(2*area)).reshape(backdrop.shape)
+                    restored=((2*(weights@plane)+area)//(2*area)).reshape(substrate.shape)
                 else:
                     # The deterministic repeat is the registered device
                     # prior. Its zero residual reconstructs the exact anchor,
@@ -78,9 +79,10 @@ def evaluate_animation(render,reference,backdrop,steps):
                     restored=anchor[:,:,channel].copy().ravel()
                     restored[(weights@(plane==0).astype(np.int64))==footprints]=0
                     restored[(weights@(plane==255).astype(np.int64))==footprints]=255
-                    restored=restored.reshape(backdrop.shape)
+                    restored=restored.reshape(substrate.shape)
                 error=abs(restored.astype(np.int16)-logical[:,:,channel].astype(np.int16))
-                different+=int(np.count_nonzero(error));maximum=max(maximum,int(error.max()))
+                changed|=error!=0;maximum=max(maximum,int(error.max()))
+            different+=int(changed.sum())
             hashes.update(native.tobytes())
         records.append({'scale':scale,'phases':steps+1,'differing_pixels':different,'maximum_channel_error':maximum,
                         'repeat_byte_identical':bool(repeat),'equivalent_scale_byte_identical':bool(equivalent),'native_sha256':hashes.hexdigest()})
@@ -318,7 +320,8 @@ def qualify_control(recipe_data,root,fixture,output,*,installed=False,wait_secon
     if installed and operations and recipe_data.get("installed_adapter") and result["fitting"]["status"]=="passed":
         try:
             driver=recipe.adapter(recipe_data,"installed_adapter","verify_installed")
-            result["installed"]=driver(root,recipe_data,output/"installed",wait_seconds)
+            installed_recipe=dict(recipe_data,_resume_installed=resume)
+            result["installed"]=driver(root,installed_recipe,output/"installed",wait_seconds)
             evidence=result["installed"]
             if evidence.get("status")=="passed":
                 if evidence.get("fitting_receipt_sha256")!=sha256((output/"fitted/fit-receipt.json").read_bytes()).hexdigest():

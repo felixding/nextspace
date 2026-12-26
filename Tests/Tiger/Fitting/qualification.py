@@ -215,16 +215,16 @@ def merge_installed_review(case,current,previous,current_package,previous_packag
 def verified_review_evidence(root,case,installed_path,review_path,
                              previous_installed=None,previous_package=None):
     """Validate the package, installed session and actual exploratory evidence."""
-    from .installed import file_hash
+    from .installed import file_hash,review_archive
 
     installed=load_json(installed_path)
     review=load_json(review_path)
-    package=root/".build/native-ui/nextspace-browser-controls-update.tar.gz"
+    package=review_archive(root)
     digest=file_hash(package)
     if package.with_suffix(".gz.sha256").read_text().split()[0]!=digest:
-        raise ValueError("Published package checksum differs from its sidecar")
+        raise ValueError("Review package checksum differs from its sidecar")
     if installed.get("package_sha256")!=digest or review.get("package_sha256")!=digest:
-        raise ValueError("Installed and exploratory evidence must match the published package")
+        raise ValueError("Installed and exploratory evidence must match the reviewed package")
     if not (installed.get("desktop_opened") and installed.get("storage_check")=="passed" and
             installed.get("cleanup_verified") and installed.get("state_restored")):
         raise ValueError("The installed review did not finish with its original desktop state")
